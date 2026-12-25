@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise · 礼物商店</title>
+<style>
+:root{--ink:#514568;--muted:#8d819f;--purple:#9676b8;--pink:#f3cddd;--blue:#dce9fb;--line:#eee5f4;--cream:#fffaf1}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(145deg,#f7efff,#fff6f7 48%,#f2f7ff);min-height:100vh}.top{max-width:1080px;margin:auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:900}.nav{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid #e9dff0;background:#ffffffbd;border-radius:999px;padding:9px 14px;color:var(--ink);text-decoration:none;font-size:13px}.wrap{max-width:1080px;margin:0 auto;padding:8px 20px 50px}.hero{border:1px solid #fff;background:linear-gradient(115deg,#fff9ff,#f0eaff 55%,#eaf4ff);border-radius:28px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:18px;box-shadow:0 12px 35px #78659a12}.eyebrow{font-size:11px;letter-spacing:2px;color:#9b83b0;font-weight:800}.hero h1{font-size:clamp(28px,5vw,42px);margin:8px 0}.hero p{color:var(--muted);line-height:1.7;margin:0}.mascot{font-size:76px}.balance{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.balance-card{flex:1;min-width:145px;background:#ffffffdc;border:1px solid var(--line);border-radius:18px;padding:15px}.balance-card b{display:block;font-size:25px}.balance-card small{color:var(--muted)}.panel{background:#ffffffd9;border:1px solid var(--line);border-radius:20px;padding:19px;margin-top:18px;box-shadow:0 8px 24px #6e57890a}.panel h2{font-size:21px;margin:3px 0 6px}.sub{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab,.btn{border:0;border-radius:12px;padding:10px 15px;font-weight:750;cursor:pointer}.tab{background:#f1eaf7;color:#71598d}.tab.active{background:#9676b8;color:white}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.item{border:1px solid var(--line);background:linear-gradient(160deg,#fff,#fbf7ff);border-radius:18px;padding:15px 12px;display:flex;flex-direction:column;gap:7px;min-height:190px}.item .emoji{font-size:39px;text-align:center}.item h3{font-size:15px;margin:0;text-align:center}.item p{font-size:12px;color:var(--muted);line-height:1.5;margin:0;text-align:center;min-height:34px}.cost{text-align:center;font-weight:850;color:#8965a9}.btn{background:#9676b8;color:white}.btn.secondary{background:#f1eaf7;color:#71598d}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.input{border:1px solid #e6ddec;border-radius:11px;padding:10px;color:var(--ink);background:white;min-width:0}.note{font-size:12px;color:var(--muted);line-height:1.65;margin-top:10px}.empty{color:var(--muted);font-size:13px;padding:14px;border:1px dashed #e4d9eb;border-radius:13px}.list{display:grid;gap:8px}.record{display:flex;align-items:center;gap:10px;background:#fbf8ff;border:1px solid var(--line);padding:10px 12px;border-radius:13px}.record .emoji{font-size:25px}.record .detail{flex:1;min-width:0}.record small{display:block;color:var(--muted)}.toast{padding:11px 13px;background:#eff8f2;border:1px solid #dcefe2;border-radius:12px;color:#55735e;font-size:13px;margin-top:12px;display:none}.footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin:22px 0}.tag{font-size:10px;padding:4px 8px;background:#f1e9fa;color:#80669d;border-radius:99px;align-self:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:21px}.mascot{font-size:55px}.panel{padding:15px}.top{padding:14px}.wrap{padding:6px 14px 36px}}@media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.item{padding:12px 9px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">🌈 Learning Paradise</div><div class="nav"><a class="pill" href="learning_paradise_v4_7_main_city.html">← 返回主城</a><a class="pill" href="learning_paradise_v4_9_reward_center.html">🎁 奖励中心</a></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">A LITTLE GIFT FOR EVERY BIG EFFORT</div><h1>礼物商店 🎀</h1><p>用努力收集来的奖牌，为伙伴挑选衣服、食物和房间装饰吧！<br>这里没有金币，只有学习旅程中获得的奖励。</p></div><div class="mascot">🧸</div></section>
+<section class="balance"><div class="balance-card"><b id="available">0 🏅</b><small>可用奖牌</small></div><div class="balance-card"><b id="earned">0 🏅</b><small>累计获得奖牌</small></div><div class="balance-card"><b id="owned">0 🎁</b><small>已收藏物品</small></div></section>
+<section class="panel"><div class="eyebrow">THE LITTLE MARKET</div><h2>挑选一份礼物</h2><p class="sub">奖牌是商店唯一的兑换方式。兑换不会删除你的历史成就；奖杯进度仍按累计获得的奖牌计算。</p><div class="tabs" id="tabs"><button class="tab active" data-cat="all">全部</button><button class="tab" data-cat="clothes">👕 伙伴衣服</button><button class="tab" data-cat="food">🍓 伙伴食物</button><button class="tab" data-cat="decor">🪴 房间装饰</button></div><div class="grid" id="shopGrid"></div><div class="toast" id="toast"></div></section>
+<section class="panel"><div class="row"><div><div class="eyebrow">MY LITTLE COLLECTION</div><h2>我的收藏篮 🧺</h2></div><span class="tag" id="collectionTag">0 件物品</span></div><p class="sub">兑换成功的物品会永久记录在这台设备的收藏篮中。</p><div class="list" id="inventory"></div></section>
+<section class="panel"><div class="eyebrow">EXCHANGE HISTORY</div><h2>兑换记录 📜</h2><div class="list" id="history"></div></section>
+<p class="footer">Learning Paradise · Small steps, lovely surprises ✨<br>奖牌和物品记录保存在当前浏览器。本版本暂不支持跨设备云端同步。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const AKEY='lpAcademyV31',RKEY='lpRewardCenterV49',SKEY='lpGiftShopV50';
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}}
+function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function academy(){return read(AKEY,{stars:0,medals:0,cleared:[]})}
+function rewards(){return read(RKEY,{examMedals:[],gifts:[],loginDates:[],claimedLogin:0})}
+function shopData(){return read(SKEY,{spentMedals:0,inventory:[],history:[]})}
+const catalog=[
+{id:'cl01',cat:'clothes',icon:'🧢',name:'星月睡帽',desc:'软绵绵的星月睡帽，适合睡前时光。',cost:1},
+{id:'cl02',cat:'clothes',icon:'🧥',name:'云朵外套',desc:'轻柔云朵风格的小外套。',cost:2},
+{id:'cl03',cat:'clothes',icon:'👑',name:'闪耀小皇冠',desc:'完成挑战后闪闪发光的小皇冠。',cost:4},
+{id:'cl04',cat:'clothes',icon:'🧣',name:'彩虹围巾',desc:'把彩虹带在伙伴身边。',cost:3},
+{id:'fd01',cat:'food',icon:'🍓',name:'草莓小蛋糕',desc:'甜甜的草莓点心。',cost:1},
+{id:'fd02',cat:'food',icon:'🥛',name:'暖暖牛奶',desc:'休息时的一杯暖心饮品。',cost:1},
+{id:'fd03',cat:'food',icon:'🍡',name:'彩虹团子',desc:'颜色缤纷的可爱小点心。',cost:2},
+{id:'fd04',cat:'food',icon:'🍰',name:'星星奶油蛋糕',desc:'特别日子才想吃的蛋糕。',cost:3},
+{id:'de01',cat:'decor',icon:'🌷',name:'春日花瓶',desc:'给房间添上一点春天气息。',cost:2},
+{id:'de02',cat:'decor',icon:'🪄',name:'魔法星灯',desc:'夜晚亮起柔和的小星光。',cost:3},
+{id:'de03',cat:'decor',icon:'🧸',name:'软软玩偶',desc:'放在房间里的陪伴小物。',cost:3},
+{id:'de04',cat:'decor',icon:'🌈',name:'彩虹地毯',desc:'让房间变得更有童话感。',cost:4}
+];
+let active='all';
+function medalTotals(){let a=academy(),r=rewards(),s=shopData();let earned=(Number(a.medals)||0)+(Array.isArray(r.examMedals)?r.examMedals.length:0);return {earned,available:Math.max(0,earned-(Number(s.spentMedals)||0))}}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3200)}
+function renderShop(){let s=shopData(),ownedIds=new Set(s.inventory.map(x=>x.id));let items=catalog.filter(x=>active==='all'||x.cat===active);$('shopGrid').innerHTML=items.map(x=>{let owned=ownedIds.has(x.id);return `<article class="item"><div class="emoji">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="cost">🏅 ${x.cost} 枚奖牌</div><span class="tag">${owned?'已收藏':({clothes:'伙伴衣服',food:'伙伴食物',decor:'房间装饰'}[x.cat])}</span><button class="btn ${owned?'secondary':''}" data-buy="${x.id}" ${owned?'disabled':''}>${owned?'已兑换 ✓':'兑换礼物'}</button></article>`}).join('');document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.buy)))}
+function buy(id){let item=catalog.find(x=>x.id===id);if(!item)return;let s=shopData(),tot=medalTotals();if(s.inventory.some(x=>x.id===id)){toast('这件礼物已经收藏啦！');return}if(tot.available<item.cost){toast(`还差 ${item.cost-tot.available} 枚奖牌哦，继续完成学习任务吧！`);return}s.spentMedals=(Number(s.spentMedals)||0)+item.cost;let record={...item,date:new Date().toLocaleDateString()};s.inventory.push(record);s.history.unshift(record);write(SKEY,s);render();toast(`${item.name} 已成功兑换，加入收藏篮啦！🎁`)}
+function render(){let t=medalTotals(),s=shopData();$('available').textContent=t.available+' 🏅';$('earned').textContent=t.earned+' 🏅';$('owned').textContent=s.inventory.length+' 🎁';$('collectionTag').textContent=s.inventory.length+' 件物品';$('inventory').innerHTML=s.inventory.length?s.inventory.map(x=>`<div class="record"><span class="emoji">${x.icon}</span><div class="detail"><b>${x.name}</b><small>${({clothes:'伙伴衣服',food:'伙伴食物',decor:'房间装饰'}[x.cat])} · 兑换于 ${x.date}</small></div><span class="tag">已收藏</span></div>`).join(''):'<div class="empty">收藏篮还是空的，挑一份喜欢的礼物吧！</div>';$('history').innerHTML=s.history.length?s.history.map(x=>`<div class="record"><span class="emoji">${x.icon}</span><div class="detail"><b>${x.name}</b><small>使用 ${x.cost} 枚奖牌 · ${x.date}</small></div></div>`).join(''):'<div class="empty">还没有兑换记录。</div>';renderShop()}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));renderShop()});
+render();
+</script></body></html>
