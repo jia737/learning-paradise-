@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜Homework Hub V6.2</title>
+<style>
+:root{--bg:#f5f4ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#38a780;--red:#df7181;--yellow:#e6ad4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7768d6,#a18de9);color:white;padding:26px 20px}
+.wrap{max-width:950px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{margin:8px 0 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white;color:var(--ink)}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f1;color:#c65365}
+button.green{background:#e4f6ee;color:#23845f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#f7f5ff;padding:12px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--main)}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item h3{margin:7px 0;font-size:16px}
+.item.overdue{border-left:4px solid var(--red);padding-left:12px}
+.item.done{opacity:.65}
+.badge{font-size:12px;padding:4px 8px;border-radius:8px;background:#f0eff6}
+.badge.high{background:#fff0f1;color:#c65365}
+.badge.medium{background:#fff5df;color:#966c1c}
+.badge.low{background:#e7f6ee;color:#27815e}
+.hidden{display:none!important}
+.progress{height:9px;background:#eceaf5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--main);width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>📚 Homework Hub</h1>
+<p>作业管理中心 · One task at a time.</p>
+<span class="tag">V6.2</span><span class="tag">11 Subjects</span><span class="tag">Task Tracker</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 作业总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部作业</span></div>
+<div class="stat"><strong id="pending">0</strong><span class="muted">待完成</span></div>
+<div class="stat"><strong id="completed">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="overdue">0</strong><span class="muted">已逾期</span></div>
+</div>
+<p class="muted" id="completionText">完成率：0%</p>
+<div class="progress"><div id="completionBar"></div></div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加作业</h2>
+<div class="grid">
+<div><label>科目</label><select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>作业类型</label><select id="type">
+<option>课本练习</option><option>作业簿</option><option>笔记整理</option>
+<option>项目 / Folio</option><option>测验准备</option><option>其他</option>
+</select></div>
+<div><label>截止日期</label><input type="date" id="due"></div>
+<div><label>优先级</label><select id="priority">
+<option value="medium">中</option><option value="high">高</option><option value="low">低</option>
+</select></div>
+<div><label>预计所需时间</label><select id="duration">
+<option>15 分钟</option><option>30 分钟</option><option>45 分钟</option>
+<option>1 小时</option><option>2 小时</option><option>未确定</option>
+</select></div>
+<div><label>状态</label><select id="status">
+<option value="pending">待完成</option><option value="doing">进行中</option><option value="done">已完成</option>
+</select></div>
+</div>
+<label>作业名称</label><input id="title" placeholder="例如：Science Exercise 1.1">
+<label>作业详情 / 页数 / 题号</label><textarea id="description" rows="3" placeholder="例如：Textbook page 12, Question 1–5"></textarea>
+<label>提醒备注（可选）</label><input id="note" placeholder="例如：老师要求带课本">
+<div class="actions">
+<button onclick="addTask()">保存作业</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 筛选作业</h2>
+<div class="grid">
+<div><label>科目</label><select id="filterSubject" onchange="renderTasks()">
+<option value="">全部科目</option>
+</select></div>
+<div><label>状态</label><select id="filterStatus" onchange="renderTasks()">
+<option value="">全部状态</option><option value="pending">待完成</option>
+<option value="doing">进行中</option><option value="done">已完成</option>
+</select></div>
+<div><label>截止日期</label><select id="filterDate" onchange="renderTasks()">
+<option value="">全部日期</option><option value="today">今天到期</option>
+<option value="week">未来 7 天</option><option value="overdue">已逾期</option>
+</select></div>
+<div><label>搜索</label><input id="search" placeholder="搜索作业名称或内容" oninput="renderTasks()"></div>
+</div>
+<div class="actions">
+<button class="secondary" onclick="setToday()">📅 今天的作业</button>
+<button class="secondary" onclick="clearFilters()">显示全部</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🗓️ 作业清单</h2>
+<div id="taskList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出作业数据</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入作业数据</button>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部作业</button>
+</div>
+<p class="muted">作业数据保存在当前设备浏览器中。清除浏览器网站数据可能会影响记录，请定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Homework Hub V6.2</footer>
+
+<script>
+const KEY="lp_homework_hub_v62";
+const SUBJECTS=["Science","Mathematics","Sejarah","Bahasa Melayu","English","Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"];
+let tasks=[];
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");tasks=Array.isArray(d)?d:[]}
+ catch(e){tasks=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks))}
+function clearForm(){
+ ["title","description","note","due"].forEach(id=>$(id).value="");
+ $("priority").value="medium";$("status").value="pending";
+}
+function addTask(){
+ const title=$("title").value.trim();
+ if(!title){alert("请填写作业名称。");return}
+ tasks.unshift({
+ id:uid(),subject:$("subject").value,type:$("type").value,
+ due:$("due").value,priority:$("priority").value,
+ duration:$("duration").value,status:$("status").value,
+ title,description:$("description").value.trim(),
+ note:$("note").value.trim(),created:Date.now(),completedAt:null
+ });
+ save();clearForm();renderAll();alert("作业已保存！");
+}
+function isOverdue(t){return t.status!=="done"&&t.due&&t.due<today()}
+function renderStats(){
+ const total=tasks.length,done=tasks.filter(t=>t.status==="done").length;
+ const pending=tasks.filter(t=>t.status!=="done").length;
+ const overdue=tasks.filter(isOverdue).length;
+ $("total").textContent=total;$("pending").textContent=pending;
+ $("completed").textContent=done;$("overdue").textContent=overdue;
+ const rate=total?Math.round(done/total*100):0;
+ $("completionText").textContent="完成率："+rate+"%";
+ $("completionBar").style.width=rate+"%";
+}
+function filtered(){
+ const s=$("filterSubject").value,st=$("filterStatus").value;
+ const fd=$("filterDate").value,q=$("search").value.toLowerCase();
+ const now=new Date();const end=new Date();end.setDate(now.getDate()+7);
+ const dateEnd=`${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-${String(end.getDate()).padStart(2,"0")}`;
+ return tasks.filter(t=>{
+  if(s&&t.subject!==s)return false;
+  if(st&&t.status!==st)return false;
+  if(fd==="today"&&t.due!==today())return false;
+  if(fd==="week"&&(!t.due||t.due<today()||t.due>dateEnd))return false;
+  if(fd==="overdue"&&!isOverdue(t))return false;
+  if(q&&!(t.title+" "+t.description+" "+t.note).toLowerCase().includes(q))return false;
+  return true;
+ }).sort((a,b)=>{
+  if(a.status==="done"&&b.status!=="done")return 1;
+  if(b.status==="done"&&a.status!=="done")return -1;
+  if(!a.due)return 1;if(!b.due)return -1;
+  return a.due.localeCompare(b.due);
+ });
+}
+function renderTasks(){
+ const arr=filtered();
+ $("taskList").innerHTML=arr.length?arr.map(t=>`
+ <div class="item ${isOverdue(t)?"overdue":""} ${t.status==="done"?"done":""}">
+ <div><span class="tag">${esc(t.subject)}</span><span class="tag">${esc(t.type)}</span>
+ <span class="badge ${t.priority}">${t.priority==="high"?"高优先级":t.priority==="medium"?"中优先级":"低优先级"}</span>
+ <span class="tag">${t.status==="done"?"已完成":t.status==="doing"?"进行中":"待完成"}</span></div>
+ <h3>${esc(t.title)}</h3>
+ <div class="muted">截止日期：${esc(t.due||"未设置")} · 预计时间：${esc(t.duration||"未设置")}</div>
+ ${isOverdue(t)?'<p style="color:#df7181;font-size:13px">⚠ 已逾期</p>':""}
+ ${t.description?`<p>${esc(t.description)}</p>`:""}
+ ${t.note?`<p class="muted">提醒：${esc(t.note)}</p>`:""}
+ <div class="actions">
+ ${t.status!=="done"?`<button class="green" onclick="completeTask('${t.id}')">✓ 完成</button>`:""}
+ <button class="secondary" onclick="changeStatus('${t.id}')">更改状态</button>
+ <button class="secondary" onclick="editTask('${t.id}')">编辑</button>
+ <button class="danger" onclick="deleteTask('${t.id}')">删除</button>
+ </div>
+ </div>`).join(""):'<p class="muted">这里暂时没有作业。可以放松一下，或添加新的作业。</p>';
+}
+function renderAll(){
+ renderStats();renderTasks();
+}
+function completeTask(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ t.status="done";t.completedAt=Date.now();save();renderAll();
+}
+function changeStatus(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ const options=["pending","doing","done"];
+ const labels={pending:"待完成",doing:"进行中",done:"已完成"};
+ const next=options[(options.indexOf(t.status)+1)%3];
+ t.status=next;if(next==="done")t.completedAt=Date.now();
+ save();renderAll();
+}
+function editTask(id){
+ const t=tasks.find(x=>x.id===id);if(!t)return;
+ const title=prompt("修改作业名称：",t.title);if(title===null)return;
+ const desc=prompt("修改作业详情：",t.description||"");if(desc===null)return;
+ const due=prompt("修改截止日期（YYYY-MM-DD，可留空）：",t.due||"");if(due===null)return;
+ t.title=title.trim();t.description=desc.trim();t.due=due.trim();
+ save();renderAll();
+}
+function deleteTask(id){
+ if(!confirm("确定删除这项作业吗？"))return;
+ tasks=tasks.filter(t=>t.id!==id);save();renderAll();
+}
+function setToday(){
+ $("filterDate").value="today";$("filterStatus").value="";renderTasks();
+}
+function clearFilters(){
+ ["filterSubject","filterStatus","filterDate","search"].forEach(id=>$(id).value="");
+ renderTasks();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(tasks,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Homework.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const arr=JSON.parse(reader.result);
+   if(!Array.isArray(arr))throw Error();
+   const ids=new Set(tasks.map(t=>t.id));
+   arr.forEach(t=>{if(t.title&&!ids.has(t.id))tasks.push({...t,id:t.id||uid()})});
+   save();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定删除所有作业吗？此操作无法恢复。"))return;
+ tasks=[];save();renderAll();
+}
+$("filterSubject").innerHTML='<option value="">全部科目</option>'+SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join("");
+load();renderAll();
+</script>
+</body>
+</html>
