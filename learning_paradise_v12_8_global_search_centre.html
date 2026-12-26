@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - 全站搜索中心</title>
+<style>
+:root{
+--bg:#f5f4fb;--card:#fff;--text:#29283a;--muted:#77758b;
+--primary:#7567d8;--soft:#eeebff;--border:#e9e6f2;
+--shadow:0 5px 22px rgba(50,40,100,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:28px 20px 35px;background:linear-gradient(135deg,#7567d8,#a18eea);color:white;border-radius:0 0 28px 28px}
+.header-inner{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;display:inline-block;margin-bottom:20px;opacity:.9}
+header h1{font-size:27px;margin:0 0 9px}
+header p{font-size:14px;line-height:1.7;margin:0;opacity:.9}
+main{max-width:1050px;margin:25px auto;padding:0 16px 50px}
+.search-panel,.panel{background:white;border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:9px}
+input[type=search]{flex:1;min-width:0;padding:15px;border:1px solid var(--border);border-radius:12px;font-size:15px;outline:none;background:#faf9ff}
+input:focus{border-color:var(--primary)}
+button{cursor:pointer;font:inherit}
+.search-btn{border:0;border-radius:12px;background:var(--primary);color:white;padding:0 20px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 13px}
+.section-title h2{font-size:19px;margin:0}
+.muted{font-size:12px;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.filter{border:1px solid var(--border);background:white;color:var(--muted);border-radius:22px;padding:8px 13px;font-size:12px}
+.filter.active{background:var(--primary);color:white;border-color:var(--primary)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick{border:1px solid var(--border);background:white;border-radius:14px;padding:14px;text-align:left}
+.quick strong{display:block;font-size:14px;margin-bottom:5px}
+.quick span{font-size:11px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.result{background:white;border:1px solid var(--border);border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.result h3{font-size:15px;margin:7px 0}
+.result p{font-size:12px;color:var(--muted);line-height:1.7;margin:7px 0}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:11px}
+.open{display:inline-block;margin-top:8px;color:var(--primary);font-size:12px;text-decoration:none;font-weight:700}
+.empty{grid-column:1/-1;background:white;border-radius:15px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.history{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.history button{border:1px solid var(--border);background:#faf9ff;color:var(--muted);padding:7px 11px;border-radius:20px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.notice{margin-top:17px;padding:14px;background:#f5f2ff;border:1px solid #e6e0ff;border-radius:13px;color:#625b8a;font-size:12px;line-height:1.8}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:650px){
+header h1{font-size:23px}
+.quick-grid{grid-template-columns:repeat(2,1fr)}
+.results{grid-template-columns:1fr}
+.search-btn{padding:0 14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header-inner">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🔎 全站搜索中心</h1>
+<p>不用一个模块一个模块地找。输入关键词，快速寻找学习工具、科目和平台功能。</p>
+</div>
+</header>
+
+<main>
+
+<div class="search-panel">
+<div class="search-row">
+<input id="searchInput" type="search" placeholder="搜索笔记、科目、功能、模块……">
+<button class="search-btn" id="searchButton">搜索</button>
+</div>
+<div class="filters" id="filters">
+<button class="filter active" data-filter="全部">全部</button>
+<button class="filter" data-filter="学习工具">学习工具</button>
+<button class="filter" data-filter="科目专区">科目专区</button>
+<button class="filter" data-filter="平台管理">平台管理</button>
+<button class="filter" data-filter="创意成长">创意成长</button>
+</div>
+</div>
+
+<div class="section-title">
+<h2>⚡ 快速查找</h2>
+</div>
+
+<div class="quick-grid">
+<button class="quick" data-keyword="数学">
+<strong>📐 数学</strong><span>公式与练习</span>
+</button>
+<button class="quick" data-keyword="科学">
+<strong>🔬 科学</strong><span>科学学习工具</span>
+</button>
+<button class="quick" data-keyword="历史">
+<strong>📜 历史</strong><span>历史整理</span>
+</button>
+<button class="quick" data-keyword="语言">
+<strong>📚 语言</strong><span>语言与文学</span>
+</button>
+<button class="quick" data-keyword="考试">
+<strong>📝 考试</strong><span>测验与模拟考</span>
+</button>
+<button class="quick" data-keyword="笔记">
+<strong>📒 笔记</strong><span>知识整理</span>
+</button>
+<button class="quick" data-keyword="AI">
+<strong>🤖 AI</strong><span>智能学习工具</span>
+</button>
+<button class="quick" data-keyword="计划">
+<strong>🗓️ 计划</strong><span>时间与任务</span>
+</button>
+</div>
+
+<div class="section-title">
+<h2>📌 搜索结果</h2>
+<span class="muted" id="resultCount">等待搜索</span>
+</div>
+<div class="results" id="results">
+<div class="empty">输入关键词，开始寻找 Learning Paradise 的内容。</div>
+</div>
+
+<div class="section-title">
+<h2>🕘 最近搜索</h2>
+</div>
+<div class="panel">
+<div class="history" id="history"></div>
+<div class="actions">
+<button class="btn secondary" id="clearHistory">清除搜索记录</button>
+</div>
+<p class="muted" id="historyMessage"></p>
+</div>
+
+<div class="section-title">
+<h2>🔍 搜索说明</h2>
+</div>
+<div class="panel">
+<p class="muted">
+目前本页面提供平台模块目录搜索。它不会自动读取其他 HTML 页面内部的笔记内容或题库资料。
+未来接入统一数据接口后，才可以扩展真正的跨模块内容搜索。
+</p>
+</div>
+
+<div class="notice">
+<strong>使用提醒</strong><br>
+1. 搜索结果会根据关键词匹配模块名称、科目和功能说明。<br>
+2. 只有已经创建且文件名称正确的页面，链接才能正常打开。<br>
+3. 最近搜索记录只保存在当前浏览器。<br>
+4. 搜索中心不会修改其他模块的学习资料。
+</div>
+
+</main>
+
+<footer>
+Learning Paradise · Global Search Centre<br>
+Find what you need. Learn what matters.
+</footer>
+
+<script>
+"use strict";
+
+const HISTORY_KEY="lp_global_search_history_v128";
+
+const modules=[
+{
+name:"学习计划中心",
+category:"学习工具",
+description:"建立每日任务、安排学习事项、查看计划进度。",
+keywords:"计划 planner 任务 时间 安排 待办",
+file:"learning_paradise_v5_4_study_planner.html"
+},
+{
+name:"笔记工作室",
+category:"学习工具",
+description:"建立、编辑、搜索和整理个人学习笔记。",
+keywords:"笔记 notes 整理 知识 重点",
+file:"learning_paradise_v5_5_notes_studio.html"
+},
+{
+name:"思维导图工作室",
+category:"学习工具",
+description:"使用中心主题和分支整理知识结构。",
+keywords:"思维导图 mind map 分支 结构",
+file:"learning_paradise_v5_6_mind_map_studio.html"
+},
+{
+name:"练习题库",
+category:"学习工具",
+description:"整理题目、答案、解析和错题记录。",
+keywords:"练习 题库 question 答案 错题",
+file:"learning_paradise_v5_7_question_bank.html"
+},
+{
+name:"模拟考试中心",
+category:"学习工具",
+description:"进行模拟测验、计时练习和成绩记录。",
+keywords:"考试 mock exam 测验 成绩 试卷",
+file:"learning_paradise_v5_8_exam_hall.html"
+},
+{
+name:"主动回忆训练",
+category:"学习工具",
+description:"使用记忆卡进行主动回忆与复习。",
+keywords:"记忆 背书 flashcard 回忆 复习",
+file:"learning_paradise_v5_9_memory_trainer.html"
+},
+{
+name:"词典中心",
+category:"科目专区",
+description:"整理词汇、释义、中文意思和词汇练习。",
+keywords:"词典 dictionary 单词 词汇 翻译",
+file:"learning_paradise_v6_0_dictionary.html"
+},
+{
+name:"语言实验室",
+category:"科目专区",
+description:"阅读、语音、写作和语言练习工具。",
+keywords:"语言 英语 华文 马来文 speaking reading",
+file:"learning_paradise_v6_1_language_lab.html"
+},
+{
+name:"作业中心",
+category:"学习工具",
+description:"记录作业、截止日期和完成状态。",
+keywords:"作业 homework 功课 截止日期",
+file:"learning_paradise_v6_2_homework_hub.html"
+},
+{
+name:"专注空间",
+category:"学习工具",
+description:"专注计时、休息计时与学习记录。",
+keywords:"专注 focus timer 计时 休息",
+file:"learning_paradise_v6_4_focus_room.html"
+},
+{
+name:"学习分析中心",
+category:"学习工具",
+description:"查看学习数据和学习活动概况。",
+keywords:"分析 analytics 数据 统计",
+file:"learning_paradise_v6_5_study_analytics.html"
+},
+{
+name:"目标花园",
+category:"创意成长",
+description:"设定目标、建立里程碑和追踪进度。",
+keywords:"目标 goal 成长 里程碑",
+file:"learning_paradise_v6_7_goal_garden.html"
+},
+{
+name:"考试日历",
+category:"学习工具",
+description:"整理考试日期和重要学习安排。",
+keywords:"考试日历 calendar 日期 时间",
+file:"learning_paradise_v7_0_exam_calendar.html"
+},
+{
+name:"成绩追踪中心",
+category:"学习工具",
+description:"记录各科成绩与成绩变化。",
+keywords:"成绩 grade 分数 科目",
+file:"learning_paradise_v7_2_grade_tracker.html"
+},
+{
+name:"资源图书馆",
+category:"学习工具",
+description:"整理学习资源、参考资料和链接。",
+keywords:"资源 library 资料 图书馆",
+file:"learning_paradise_v7_4_resource_library.html"
+},
+{
+name:"个人成长中心",
+category:"创意成长",
+description:"记录个人技能、阅读、目标与成长日记。",
+keywords:"成长 personal growth 技能 日记",
+file:"learning_paradise_v8_2_personal_growth.html"
+},
+{
+name:"知识探索中心",
+category:"创意成长",
+description:"记录知识主题、研究问题和探索发现。",
+keywords:"知识 research 探索 研究",
+file:"learning_paradise_v8_3_knowledge_explorer.html"
+},
+{
+name:"财务学习中心",
+category:"创意成长",
+description:"学习预算、储蓄和基础个人财务知识。",
+keywords:"财务 finance 预算 储蓄 金钱",
+file:"learning_paradise_v8_4_finance_center.html"
+},
+{
+name:"写作工作室",
+category:"创意成长",
+description:"整理故事、章节、角色和世界观。",
+keywords:"写作 writing 小说 故事 角色",
+file:"learning_paradise_v8_5_writing_studio.html"
+},
+{
+name:"数字技能中心",
+category:"创意成长",
+description:"整理编程、数字工具和技能学习项目。",
+keywords:"编程 coding programming 数字技能",
+file:"learning_paradise_v8_7_digital_skills.html"
+},
+{
+name:"科学实验室",
+category:"科目专区",
+description:"记录科学观察、实验数据与研究报告。",
+keywords:"科学 science 实验 观察 数据",
+file:"learning_paradise_v9_0_science_lab.html"
+},
+{
+name:"历史时光机",
+category:"科目专区",
+description:"整理历史时间线、人物、事件和因果关系。",
+keywords:"历史 sejarah history 人物 事件 时间线",
+file:"learning_paradise_v9_3_history_time_machine.html"
+},
+{
+name:"语言文学中心",
+category:"科目专区",
+description:"整理文学、诗歌、人物、情节和写作。",
+keywords:"华文 英文 马来文 文学 诗歌 小说",
+file:"learning_paradise_v9_4_language_literature.html"
+},
+{
+name:"RBT 创新实验室",
+category:"科目专区",
+description:"整理设计、技术知识和创新项目。",
+keywords:"RBT reka bentuk teknologi 设计 技术",
+file:"learning_paradise_v9_5_rbt_innovation_lab.html"
+},
+{
+name:"道德教育实验室",
+category:"科目专区",
+description:"整理道德知识、案例和价值判断。",
+keywords:"道德 moral pendidikan nilai 案例",
+file:"learning_paradise_v9_7_moral_values_lab.html"
+},
+{
+name:"PJPK 学习中心",
+category:"科目专区",
+description:"整理体育与健康教育知识。",
+keywords:"PJPK 体育 健康 sukan kesihatan",
+file:"learning_paradise_v9_8_pjpk_learning_hub.html"
+},
+{
+name:"PSV 艺术设计工作室",
+category:"科目专区",
+description:"整理艺术知识、设计原则和作品。",
+keywords:"PSV 艺术 seni visual 设计 绘画",
+file:"learning_paradise_v9_9_psv_art_design_studio.html"
+},
+{
+name:"马来文学习工作室",
+category:"科目专区",
+description:"整理马来文语法、作文、词汇与文学。",
+keywords:"BM Bahasa Melayu tatabahasa karangan",
+file:"learning_paradise_v10_3_bahasa_melayu_studio.html"
+},
+{
+name:"华文学习工作室",
+category:"科目专区",
+description:"整理华文阅读、文言文、古诗和作文。",
+keywords:"BC Bahasa Cina 华文 阅读 文言文 古诗",
+file:"learning_paradise_v10_4_chinese_language_studio.html"
+},
+{
+name:"英语提升工作室",
+category:"科目专区",
+description:"整理英语语法、词汇、阅读与写作。",
+keywords:"BI English grammar vocabulary writing",
+file:"learning_paradise_v10_5_english_excellence_studio.html"
+},
+{
+name:"数学中心",
+category:"科目专区",
+description:"整理数学公式、题目、错题和测验。",
+keywords:"MT Mathematics 数学 公式 计算",
+file:"learning_paradise_v10_6_mathematics_centre.html"
+},
+{
+name:"地理数据工作室",
+category:"科目专区",
+description:"整理地理数据、实地考察和 KBAT。",
+keywords:"GEO Geography 地理 地图 KBAT",
+file:"learning_paradise_v10_7_geography_data_studio.html"
+},
+{
+name:"作业辅助中心",
+category:"学习工具",
+description:"分步骤记录作业问题、提示和解析。",
+keywords:"作业 homework 解题 辅助 提示",
+file:"learning_paradise_v10_8_homework_assistant.html"
+},
+{
+name:"模拟考试中心",
+category:"学习工具",
+description:"建立限时模拟考试和考试分析记录。",
+keywords:"模拟考试 mock exam 限时",
+file:"learning_paradise_v10_9_mock_exam_centre.html"
+},
+{
+name:"互动学习教室",
+category:"学习工具",
+description:"建立课程、学习内容和互动小测验。",
+keywords:"互动 learning room 课程 lesson 视频",
+file:"learning_paradise_v11_0_interactive_learning_room.html"
+},
+{
+name:"复习回忆中心",
+category:"学习工具",
+description:"建立复习卡片和主动回忆记录。",
+keywords:"复习 revision recall 卡片 记忆",
+file:"learning_paradise_v11_1_revision_recall_centre.html"
+},
+{
+name:"AI 学习中心",
+category:"学习工具",
+description:"整理学习任务并生成 AI 学习提示词。",
+keywords:"AI 人工智能 学习 笔记 解释",
+file:"learning_paradise_v12_1_ai_learning_centre.html"
+},
+{
+name:"AI 娱乐中心",
+category:"创意成长",
+description:"进行故事、漫画和角色创作构思。",
+keywords:"AI 娱乐 小说 漫画 创作",
+file:"learning_paradise_v12_2_ai_entertainment_centre.html"
+},
+{
+name:"数据同步中心",
+category:"平台管理",
+description:"检查本机资料并进行备份和恢复。",
+keywords:"数据 同步 backup restore 备份",
+file:"learning_paradise_v11_3_data_sync_centre.html"
+},
+{
+name:"安全与隐私中心",
+category:"平台管理",
+description:"查看隐私设置、本机资料和安全检查清单。",
+keywords:"安全 privacy 隐私 localStorage",
+file:"learning_paradise_v12_3_security_privacy_centre.html"
+},
+{
+name:"发布准备中心",
+category:"平台管理",
+description:"整理发布检查、设备测试和版本记录。",
+keywords:"发布 release 测试 checklist",
+file:"learning_paradise_v12_4_release_preparation_centre.html"
+},
+{
+name:"反馈与建议中心",
+category:"平台管理",
+description:"记录功能建议、错误报告和内容纠正。",
+keywords:"反馈 feedback 建议 bug 错误",
+file:"learning_paradise_v12_5_feedback_suggestions_centre.html"
+},
+{
+name:"帮助与使用指南中心",
+category:"平台管理",
+description:"查看使用指南和常见问题。",
+keywords:"帮助 help guide FAQ 指南",
+file:"learning_paradise_v12_6_help_user_guide_centre.html"
+},
+{
+name:"公告与更新日志中心",
+category:"平台管理",
+description:"查看平台版本记录、公告和个人开发记录。",
+keywords:"公告 announcement changelog 更新 版本",
+file:"learning_paradise_v12_7_announcement_changelog_centre.html"
+}
+];
+
+let activeFilter="全部";
+let history=[];
+
+function loadHistory(){
+try{
+const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");
+history=Array.isArray(data)?data:[];
+}catch(e){history=[]}
+}
+
+function saveHistory(){
+try{
+localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,12)));
+}catch(e){}
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function runSearch(keyword){
+const input=document.getElementById("searchInput");
+if(keyword!==undefined) input.value=keyword;
+
+const query=input.value.trim().toLowerCase();
+
+if(!query){
+document.getElementById("resultCount").textContent="请输入关键词";
+document.getElementById("results").innerHTML=
+'<div class="empty">请输入关键词后再搜索。</div>';
+return;
+}
+
+if(!history.includes(input.value.trim())){
+history.unshift(input.value.trim());
+history=history.slice(0,12);
+saveHistory();
+renderHistory();
+}
+
+const results=modules.filter(item=>{
+const categoryMatch=activeFilter==="全部"||item.category===activeFilter;
+const text=(item.name+" "+item.description+" "+item.keywords+" "+item.category).toLowerCase();
+return categoryMatch&&text.includes(query);
+});
+
+document.getElementById("resultCount").textContent=
+"找到 "+results.length+" 个模块";
+
+document.getElementById("results").innerHTML=results.length?
+results.map(item=>`
+<article class="result">
+<span class="tag">${escapeHTML(item.category)}</span>
+<h3>${escapeHTML(item.name)}</h3>
+<p>${escapeHTML(item.description)}</p>
+<a class="open" href="${escapeHTML(item.file)}">打开模块 →</a>
+</article>
+`).join("")
+:'<div class="empty">没有找到匹配内容。试试其他关键词。</div>';
+}
+
+function renderHistory(){
+const area=document.getElementById("history");
+
+area.innerHTML=history.length?
+history.map(item=>
+`<button type="button" data-history="${escapeHTML(item)}">${escapeHTML(item)}</button>`
+).join("")
+:'<span class="muted">暂时没有搜索记录。</span>';
+}
+
+document.getElementById("searchButton").addEventListener("click",()=>runSearch());
+
+document.getElementById("searchInput").addEventListener("keydown",event=>{
+if(event.key==="Enter") runSearch();
+});
+
+document.getElementById("filters").addEventListener("click",event=>{
+const button=event.target.closest("[data-filter]");
+if(!button)return;
+
+activeFilter=button.dataset.filter;
+
+document.querySelectorAll(".filter").forEach(item=>{
+item.classList.toggle("active",item===button);
+});
+
+if(document.getElementById("searchInput").value.trim())runSearch();
+});
+
+document.querySelector(".quick-grid").addEventListener("click",event=>{
+const button=event.target.closest("[data-keyword]");
+if(button)runSearch(button.dataset.keyword);
+});
+
+document.getElementById("history").addEventListener("click",event=>{
+const button=event.target.closest("[data-history]");
+if(button)runSearch(button.dataset.history);
+});
+
+document.getElementById("clearHistory").addEventListener("click",()=>{
+if(!confirm("确定清除全部最近搜索记录吗？"))return;
+history=[];
+saveHistory();
+renderHistory();
+document.getElementById("historyMessage").textContent="搜索记录已清除。";
+});
+
+loadHistory();
+renderHistory();
+</script>
+</body>
+</html>
