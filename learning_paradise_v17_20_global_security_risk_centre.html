@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.20 全球平台安全监控与风险管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#485a9e,#8291d8);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary);border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛡️ V17.20 全球平台安全监控与风险管理中心</h1>
+<p>Global Security Monitoring & Risk Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">安全总览</button>
+<button data-tab="checklist">安全检查</button>
+<button data-tab="risks">风险管理</button>
+<button data-tab="incidents">事件记录</button>
+<button data-tab="actions">处理措施</button>
+<button data-tab="reports">安全报告</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">检查项目</div><div class="stat" id="checkCount">0</div></div>
+<div class="card"><div class="muted">已完成检查</div><div class="stat" id="doneCount">0</div></div>
+<div class="card"><div class="muted">风险记录</div><div class="stat" id="riskCount">0</div></div>
+<div class="card"><div class="muted">事件记录</div><div class="stat" id="incidentCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 安全检查完成度</h2>
+<div class="stat" id="completionText">0%</div>
+<div class="progress"><div id="completionBar" style="width:0%"></div></div>
+<p class="muted">此百分比只统计本页面手动维护的检查项目。</p>
+</div>
+<div class="card">
+<h2>⚠️ 当前风险概览</h2>
+<div id="riskOverview"></div>
+</div>
+<div class="card">
+<h2>安全监控范围</h2>
+<p class="muted">当前版本是本地安全管理记录工具，不会扫描网络、检测服务器入侵、验证账号安全或自动发现漏洞。真实安全监控需要专业服务器端系统。</p>
+</div>
+</section>
+
+<section class="panel" id="checklist">
+<div class="card">
+<h2>➕ 添加安全检查项目</h2>
+<div class="field"><label>检查项目</label><input id="cName" placeholder="例如：检查备份文件是否完整"></div>
+<div class="grid">
+<div class="field"><label>检查类别</label><select id="cCategory"><option>账号与权限</option><option>资料与隐私</option><option>网页与代码</option><option>备份与恢复</option><option>外部服务</option><option>内容安全</option><option>其他</option></select></div>
+<div class="field"><label>检查状态</label><select id="cStatus"><option>待检查</option><option>通过</option><option>需要处理</option><option>不适用</option></select></div>
+</div>
+<div class="field"><label>检查说明</label><textarea id="cDesc"></textarea></div>
+<button class="btn primary" onclick="addCheck()">添加检查项目</button>
+</div>
+<div class="card"><h2>检查清单</h2><div id="checkList"></div></div>
+</section>
+
+<section class="panel" id="risks">
+<div class="card">
+<h2>➕ 登记风险</h2>
+<div class="field"><label>风险名称</label><input id="rName" placeholder="例如：数据备份不足"></div>
+<div class="grid">
+<div class="field"><label>风险类别</label><select id="rCategory"><option>数据安全</option><option>账号权限</option><option>系统稳定性</option><option>隐私保护</option><option>外部服务</option><option>内容安全</option><option>其他</option></select></div>
+<div class="field"><label>风险等级</label><select id="rLevel"><option>低</option><option>中</option><option>高</option><option>严重</option></select></div>
+<div class="field"><label>处理状态</label><select id="rStatus"><option>待评估</option><option>处理中</option><option>已解决</option><option>已接受</option></select></div>
+</div>
+<div class="field"><label>风险描述</label><textarea id="rDesc"></textarea></div>
+<div class="field"><label>建议处理方式</label><textarea id="rPlan"></textarea></div>
+<button class="btn primary" onclick="addRisk()">保存风险</button>
+</div>
+<div class="card"><h2>风险登记表</h2><div id="riskList"></div></div>
+</section>
+
+<section class="panel" id="incidents">
+<div class="card">
+<h2>➕ 登记安全事件</h2>
+<div class="field"><label>事件名称</label><input id="iName" placeholder="填写事件标题"></div>
+<div class="grid">
+<div class="field"><label>事件类别</label><select id="iCategory"><option>资料异常</option><option>账号异常</option><option>页面错误</option><option>隐私问题</option><option>内容问题</option><option>其他</option></select></div>
+<div class="field"><label>事件状态</label><select id="iStatus"><option>新建</option><option>调查中</option><option>已处理</option><option>已关闭</option></select></div>
+</div>
+<div class="field"><label>事件描述</label><textarea id="iDesc"></textarea></div>
+<div class="field"><label>处理结果</label><textarea id="iResolution"></textarea></div>
+<button class="btn primary" onclick="addIncident()">保存事件</button>
+</div>
+<div class="card"><h2>事件历史</h2><div id="incidentList"></div></div>
+</section>
+
+<section class="panel" id="actions">
+<div class="card">
+<h2>➕ 安全改善措施</h2>
+<div class="field"><label>措施名称</label><input id="aName" placeholder="例如：建立定期备份制度"></div>
+<div class="grid">
+<div class="field"><label>关联风险</label><select id="aRisk"></select></div>
+<div class="field"><label>执行状态</label><select id="aStatus"><option>待执行</option><option>进行中</option><option>已完成</option><option>已取消</option></select></div>
+</div>
+<div class="field"><label>具体措施</label><textarea id="aDesc"></textarea></div>
+<button class="btn primary" onclick="addAction()">保存措施</button>
+</div>
+<div class="card"><h2>改善措施列表</h2><div id="actionList"></div></div>
+</section>
+
+<section class="panel" id="reports">
+<div class="card">
+<h2>📈 安全报告</h2>
+<div id="reportContent"></div>
+<div class="actions">
+<button class="btn primary" onclick="downloadReport()">导出报告 TXT</button>
+<button class="btn neutral" onclick="window.print()">打印报告</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.20 Global Security & Risk Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_security_risk_v1720";
+function fresh(){return{checks:[],risks:[],incidents:[],actions:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){const n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function riskName(id){const r=data.risks.find(x=>String(x.id)===String(id));return r?r.name:"未关联风险"}
+
+function addCheck(){
+ const name=val("cName");if(!name){notify("请填写检查项目");return}
+ data.checks.unshift({id:uid(),name,category:val("cCategory"),status:val("cStatus"),desc:val("cDesc"),time:new Date().toLocaleString()});
+ save();notify("检查项目已添加");
+ ["cName","cDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function setCheck(id,status){
+ const x=data.checks.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();notify("检查状态已更新");
+}
+function deleteCheck(id){
+ if(!confirm("确定删除该检查项目？"))return;
+ data.checks=data.checks.filter(x=>x.id!==id);save();
+}
+
+function addRisk(){
+ const name=val("rName");if(!name){notify("请填写风险名称");return}
+ data.risks.unshift({id:uid(),name,category:val("rCategory"),level:val("rLevel"),status:val("rStatus"),desc:val("rDesc"),plan:val("rPlan"),time:new Date().toLocaleString()});
+ save();notify("风险已登记");
+ ["rName","rDesc","rPlan"].forEach(x=>document.getElementById(x).value="");
+}
+function setRisk(id,status){
+ const x=data.risks.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();notify("风险状态已更新");
+}
+function deleteRisk(id){
+ if(data.actions.some(x=>String(x.riskId)===String(id))){notify("仍有关联改善措施，请先处理措施");return}
+ if(!confirm("确定删除该风险？"))return;
+ data.risks=data.risks.filter(x=>x.id!==id);save();
+}
+
+function addIncident(){
+ const name=val("iName");if(!name){notify("请填写事件名称");return}
+ data.incidents.unshift({id:uid(),name,category:val("iCategory"),status:val("iStatus"),desc:val("iDesc"),resolution:val("iResolution"),time:new Date().toLocaleString()});
+ save();notify("事件记录已保存");
+ ["iName","iDesc","iResolution"].forEach(x=>document.getElementById(x).value="");
+}
+function setIncident(id,status){
+ const x=data.incidents.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();notify("事件状态已更新");
+}
+function deleteIncident(id){
+ if(!confirm("确定删除此事件记录？"))return;
+ data.incidents=data.incidents.filter(x=>x.id!==id);save();
+}
+
+function addAction(){
+ const name=val("aName");if(!name){notify("请填写措施名称");return}
+ data.actions.unshift({id:uid(),name,riskId:val("aRisk"),status:val("aStatus"),desc:val("aDesc"),time:new Date().toLocaleString()});
+ save();notify("改善措施已保存");
+ ["aName","aDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function setAction(id,status){
+ const x=data.actions.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();notify("措施状态已更新");
+}
+function deleteAction(id){
+ if(!confirm("确定删除此改善措施？"))return;
+ data.actions=data.actions.filter(x=>x.id!==id);save();
+}
+
+function render(){
+ const done=data.checks.filter(x=>x.status==="通过"||x.status==="不适用").length;
+ const pct=data.checks.length?Math.round(done/data.checks.length*100):0;
+ document.getElementById("checkCount").textContent=data.checks.length;
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("riskCount").textContent=data.risks.length;
+ document.getElementById("incidentCount").textContent=data.incidents.length;
+ document.getElementById("completionText").textContent=pct+"%";
+ document.getElementById("completionBar").style.width=pct+"%";
+
+ const openRisks=data.risks.filter(x=>x.status!=="已解决"&&x.status!=="已接受");
+ document.getElementById("riskOverview").innerHTML=openRisks.slice(0,8).map(r=>`
+ <div class="row"><div><b>${esc(r.name)}</b><small>${esc(r.category)}</small></div>
+ <span class="tag ${r.level==="严重"||r.level==="高"?"red":r.level==="中"?"orange":""}">${esc(r.level)} · ${esc(r.status)}</span></div>
+ `).join("")||'<div class="empty">暂无未处理风险</div>';
+
+ document.getElementById("checkList").innerHTML=data.checks.map(c=>`
+ <div class="card">
+ <div class="row"><b>${esc(c.name)}</b><span class="tag ${c.status==="需要处理"?"red":c.status==="待检查"?"orange":""}">${esc(c.status)}</span></div>
+ <p class="muted">${esc(c.category)} · ${esc(c.time)}</p>
+ <p>${esc(c.desc||"暂无说明")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setCheck(${c.id},'通过')">标记通过</button>
+ <button class="btn orange" onclick="setCheck(${c.id},'需要处理')">需要处理</button>
+ <button class="btn neutral" onclick="setCheck(${c.id},'待检查')">待检查</button>
+ <button class="btn danger" onclick="deleteCheck(${c.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无检查项目</div>';
+
+ document.getElementById("riskList").innerHTML=data.risks.map(r=>`
+ <div class="card">
+ <div class="row"><b>${esc(r.name)}</b><span class="tag ${r.level==="严重"||r.level==="高"?"red":r.level==="中"?"orange":""}">${esc(r.level)}</span></div>
+ <p class="muted">${esc(r.category)} · ${esc(r.status)}</p>
+ <p>${esc(r.desc||"暂无描述")}</p>
+ <p class="muted">处理建议：${esc(r.plan||"暂无")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setRisk(${r.id},'处理中')">处理中</button>
+ <button class="btn primary" onclick="setRisk(${r.id},'已解决')">已解决</button>
+ <button class="btn neutral" onclick="setRisk(${r.id},'待评估')">待评估</button>
+ <button class="btn danger" onclick="deleteRisk(${r.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无风险记录</div>';
+
+ document.getElementById("incidentList").innerHTML=data.incidents.map(i=>`
+ <div class="card">
+ <div class="row"><b>${esc(i.name)}</b><span class="tag ${i.status==="新建"?"orange":i.status==="调查中"?"red":""}">${esc(i.status)}</span></div>
+ <p class="muted">${esc(i.category)} · ${esc(i.time)}</p>
+ <p>${esc(i.desc||"暂无描述")}</p>
+ <p class="muted">处理结果：${esc(i.resolution||"尚未填写")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setIncident(${i.id},'调查中')">调查中</button>
+ <button class="btn primary" onclick="setIncident(${i.id},'已处理')">已处理</button>
+ <button class="btn neutral" onclick="setIncident(${i.id},'已关闭')">已关闭</button>
+ <button class="btn danger" onclick="deleteIncident(${i.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无事件记录</div>';
+
+ const riskSelect=document.getElementById("aRisk");
+ const old=riskSelect.value;
+ riskSelect.innerHTML='<option value="">不关联风险</option>'+data.risks.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+ if(data.risks.some(r=>String(r.id)===old))riskSelect.value=old;
+
+ document.getElementById("actionList").innerHTML=data.actions.map(a=>`
+ <div class="card">
+ <div class="row"><b>${esc(a.name)}</b><span class="tag ${a.status==="已完成"?"":a.status==="进行中"?"orange":"red"}">${esc(a.status)}</span></div>
+ <p class="muted">关联风险：${esc(riskName(a.riskId))}</p>
+ <p>${esc(a.desc||"暂无措施说明")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setAction(${a.id},'进行中')">进行中</button>
+ <button class="btn primary" onclick="setAction(${a.id},'已完成')">已完成</button>
+ <button class="btn danger" onclick="deleteAction(${a.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无改善措施</div>';
+
+ document.getElementById("reportContent").innerHTML=`
+ <div class="grid">
+ <div><b>检查项目：</b>${data.checks.length}</div>
+ <div><b>检查完成：</b>${done}</div>
+ <div><b>检查完成率：</b>${pct}%</div>
+ <div><b>未解决风险：</b>${openRisks.length}</div>
+ <div><b>安全事件：</b>${data.incidents.length}</div>
+ <div><b>改善措施：</b>${data.actions.length}</div>
+ </div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+ <h3>风险等级统计</h3>
+ ${["严重","高","中","低"].map(level=>`<p>${level}：${data.risks.filter(x=>x.level===level&&x.status!=="已解决").length}</p>`).join("")}
+ <h3>改善措施进度</h3>
+ <p>已完成：${data.actions.filter(x=>x.status==="已完成").length}</p>
+ <p>进行中：${data.actions.filter(x=>x.status==="进行中").length}</p>
+ <p>待执行：${data.actions.filter(x=>x.status==="待执行").length}</p>
+ <p class="muted">报告生成时间：${new Date().toLocaleString()}</p>`;
+}
+
+function reportText(){
+ return [
+ "Learning Paradise V17.20 安全管理报告",
+ "生成时间："+new Date().toLocaleString(),
+ "检查项目："+data.checks.length,
+ "检查通过："+data.checks.filter(x=>x.status==="通过").length,
+ "风险记录："+data.risks.length,
+ "未解决风险："+data.risks.filter(x=>x.status!=="已解决"&&x.status!=="已接受").length,
+ "安全事件："+data.incidents.length,
+ "改善措施："+data.actions.length,
+ "",
+ "风险清单：",
+ ...data.risks.map(x=>"- "+x.name+" | "+x.level+" | "+x.status),
+ "",
+ "安全事件：",
+ ...data.incidents.map(x=>"- "+x.name+" | "+x.status),
+ "",
+ "改善措施：",
+ ...data.actions.map(x=>"- "+x.name+" | "+x.status)
+ ].join("\n");
+}
+function downloadReport(){
+ const blob=new Blob([reportText()],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1720_security_report.txt";
+ a.click();URL.revokeObjectURL(url);
+ notify("报告已导出");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.20",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1720_security_backup.json";
+ a.click();URL.revokeObjectURL(url);
+ notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["checks","risks","incidents","actions"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部安全资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
