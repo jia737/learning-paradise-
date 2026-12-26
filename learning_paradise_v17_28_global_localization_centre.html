@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.28 全球平台多语言与本地化管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#465a98,#8493db);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.translation{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}.translation{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌏 V17.28 全球平台多语言与本地化管理中心</h1>
+<p>Global Localization & Language Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">语言总览</button>
+<button data-tab="languages">语言管理</button>
+<button data-tab="dictionary">翻译词库</button>
+<button data-tab="translations">翻译内容</button>
+<button data-tab="review">翻译审核</button>
+<button data-tab="regional">地区设置</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">语言数量</div><div class="stat" id="languageCount">0</div></div>
+<div class="card"><div class="muted">词条数量</div><div class="stat" id="termCount">0</div></div>
+<div class="card"><div class="muted">翻译内容</div><div class="stat" id="translationCount">0</div></div>
+<div class="card"><div class="muted">待审核翻译</div><div class="stat" id="pendingCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 翻译审核状态</h2>
+<div id="statusStats"></div>
+</div>
+<div class="card">
+<h2>最近翻译更新</h2>
+<div id="recent"></div>
+</div>
+<div class="card">
+<h2>本地化说明</h2>
+<p class="muted">本模块负责管理语言资料、词库和翻译记录。语言切换只影响本页面的演示界面，不会自动翻译其他 HTML 模块。自动翻译、专业校对和全站同步需要另外开发。</p>
+</div>
+</section>
+
+<section class="panel" id="languages">
+<div class="card">
+<h2>➕ 新增语言</h2>
+<div class="grid">
+<div class="field"><label>语言名称</label><input id="languageName" placeholder="例如：Bahasa Melayu"></div>
+<div class="field"><label>语言代码</label><input id="languageCode" placeholder="例如：ms-MY"></div>
+<div class="field"><label>语言状态</label><select id="languageStatus"><option>启用</option><option>开发中</option><option>暂时停用</option></select></div>
+</div>
+<div class="field"><label>备注</label><textarea id="languageNote"></textarea></div>
+<button class="btn primary" onclick="addLanguage()">添加语言</button>
+</div>
+<div class="card">
+<h2>语言列表</h2>
+<div id="languageList"></div>
+</div>
+</section>
+
+<section class="panel" id="dictionary">
+<div class="card">
+<h2>➕ 新增翻译词条</h2>
+<div class="grid">
+<div class="field"><label>词条编号</label><input id="termKey" placeholder="例如：home.title"></div>
+<div class="field"><label>分类</label><select id="termCategory"><option>导航</option><option>按钮</option><option>学习功能</option><option>系统提示</option><option>考试功能</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>中文原文</label><input id="termSource" placeholder="输入中文原文"></div>
+<div class="field"><label>马来文</label><input id="termMalay" placeholder="输入马来文翻译"></div>
+<div class="field"><label>英文</label><input id="termEnglish" placeholder="输入英文翻译"></div>
+<div class="field"><label>备注</label><textarea id="termNote"></textarea></div>
+<button class="btn primary" onclick="addTerm()">保存词条</button>
+</div>
+<div class="card">
+<h2>翻译词库</h2>
+<input id="termSearch" oninput="renderTerms()" placeholder="搜索编号、原文或翻译">
+<div id="termList"></div>
+</div>
+</section>
+
+<section class="panel" id="translations">
+<div class="card">
+<h2>➕ 新增翻译内容</h2>
+<div class="field"><label>内容名称</label><input id="translationName" placeholder="例如：学习中心首页介绍"></div>
+<div class="grid">
+<div class="field"><label>原文语言</label><select id="sourceLanguage"><option>中文</option><option>马来文</option><option>英文</option></select></div>
+<div class="field"><label>目标语言</label><select id="targetLanguage"><option>马来文</option><option>英文</option><option>中文</option></select></div>
+</div>
+<div class="field"><label>原文内容</label><textarea id="originalText"></textarea></div>
+<div class="field"><label>翻译内容</label><textarea id="translatedText"></textarea></div>
+<div class="field"><label>审核状态</label><select id="translationStatus"><option>待审核</option><option>审核中</option><option>已通过</option><option>需修改</option></select></div>
+<button class="btn primary" onclick="addTranslation()">保存翻译</button>
+</div>
+<div class="card">
+<h2>翻译记录</h2>
+<div id="translationList"></div>
+</div>
+</section>
+
+<section class="panel" id="review">
+<div class="card">
+<h2>🛡️ 翻译质量审核</h2>
+<p class="muted">请核对原文含义、语法、用词、上下文及目标读者是否适合。审核状态由管理员手动设置。</p>
+<div id="reviewList"></div>
+</div>
+</section>
+
+<section class="panel" id="regional">
+<div class="card">
+<h2>🌐 地区与格式设置</h2>
+<div class="grid">
+<div class="field"><label>默认地区</label><select id="region"><option>马来西亚</option><option>新加坡</option><option>中国</option><option>英国</option><option>美国</option><option>其他</option></select></div>
+<div class="field"><label>日期格式</label><select id="dateFormat"><option value="DD/MM/YYYY">DD/MM/YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></div>
+<div class="field"><label>时间格式</label><select id="timeFormat"><option value="24小时制">24小时制</option><option value="12小时制">12小时制</option></select></div>
+<div class="field"><label>默认演示语言</label><select id="defaultLanguage"><option>中文</option><option>Bahasa Melayu</option><option>English</option></select></div>
+</div>
+<button class="btn primary" onclick="saveRegional()">保存地区设置</button>
+</div>
+<div class="card">
+<h2>页面语言演示</h2>
+<div class="field"><label>选择演示语言</label><select id="previewLanguage" onchange="previewLanguage()"><option>中文</option><option>Bahasa Melayu</option><option>English</option></select></div>
+<div class="card" style="background:#f7f8ff">
+<h2 id="demoTitle">欢迎来到学习天堂</h2>
+<p id="demoText" class="muted">在这里探索知识，发现自己的成长方向。</p>
+<button class="btn primary" id="demoButton">开始学习</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 语言资料备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部语言资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.28 Global Localization Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_localization_v1728";
+function fresh(){return{
+ languages:[
+ {id:1,name:"中文",code:"zh-CN",status:"启用",note:"默认语言"},
+ {id:2,name:"Bahasa Melayu",code:"ms-MY",status:"开发中",note:"马来西亚马来文"},
+ {id:3,name:"English",code:"en",status:"开发中",note:"英文"}
+ ],
+ terms:[],translations:[],
+ regional:{region:"马来西亚",dateFormat:"DD/MM/YYYY",timeFormat:"24小时制",defaultLanguage:"中文"}
+}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  return{
+   languages:Array.isArray(x.languages)?x.languages:d.languages,
+   terms:Array.isArray(x.terms)?x.terms:[],
+   translations:Array.isArray(x.translations)?x.translations:[],
+   regional:{...d.regional,...(x.regional||{})}
+  };
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function addLanguage(){
+ const name=val("languageName"),code=val("languageCode");
+ if(!name||!code){notify("请填写语言名称和代码");return}
+ if(data.languages.some(x=>x.code.toLowerCase()===code.toLowerCase())){notify("语言代码已存在");return}
+ data.languages.push({id:uid(),name,code,status:val("languageStatus"),note:val("languageNote")});
+ save();notify("语言已添加");
+ ["languageName","languageCode","languageNote"].forEach(x=>document.getElementById(x).value="");
+}
+function setLanguageStatus(id,status){
+ const x=data.languages.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteLanguage(id){
+ if(data.languages.length<=1){notify("至少保留一种语言");return}
+ if(!confirm("确定删除该语言？"))return;
+ data.languages=data.languages.filter(x=>x.id!==id);save();
+}
+function addTerm(){
+ const key=val("termKey"),source=val("termSource");
+ if(!key||!source){notify("请填写词条编号和中文原文");return}
+ if(data.terms.some(x=>x.key===key)){notify("词条编号已存在");return}
+ data.terms.unshift({id:uid(),key,category:val("termCategory"),source,malay:val("termMalay"),english:val("termEnglish"),note:val("termNote"),date:new Date().toLocaleString()});
+ save();notify("词条已保存");
+ ["termKey","termSource","termMalay","termEnglish","termNote"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteTerm(id){
+ if(!confirm("确定删除此词条？"))return;
+ data.terms=data.terms.filter(x=>x.id!==id);save();
+}
+function renderTerms(){
+ const q=val("termSearch").toLowerCase();
+ const list=data.terms.filter(x=>(x.key+" "+x.source+" "+x.malay+" "+x.english).toLowerCase().includes(q));
+ document.getElementById("termList").innerHTML=list.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.key)}</b><span class="tag">${esc(x.category)}</span></div>
+ <p><b>中文：</b>${esc(x.source)}</p>
+ <p><b>马来文：</b>${esc(x.malay||"尚未翻译")}</p>
+ <p><b>英文：</b>${esc(x.english||"尚未翻译")}</p>
+ <p class="muted">${esc(x.note||"")} · ${esc(x.date)}</p>
+ <button class="btn danger" onclick="deleteTerm(${x.id})">删除词条</button>
+ </div>`).join("")||'<div class="empty">暂无词条</div>';
+}
+function addTranslation(){
+ const name=val("translationName"),original=val("originalText"),translated=val("translatedText");
+ if(!name||!original||!translated){notify("请填写名称、原文和翻译");return}
+ data.translations.unshift({id:uid(),name,sourceLanguage:val("sourceLanguage"),targetLanguage:val("targetLanguage"),original,translated,status:val("translationStatus"),date:new Date().toLocaleString()});
+ save();notify("翻译内容已保存");
+ ["translationName","originalText","translatedText"].forEach(x=>document.getElementById(x).value="");
+}
+function setTranslationStatus(id,status){
+ const x=data.translations.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteTranslation(id){
+ if(!confirm("确定删除此翻译？"))return;
+ data.translations=data.translations.filter(x=>x.id!==id);save();
+}
+function translationCard(x){
+ return `<div class="card">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="需修改"?"red":x.status==="待审核"?"orange":""}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.sourceLanguage)} → ${esc(x.targetLanguage)} · ${esc(x.date)}</p>
+ <div class="translation"><div><small>原文</small><p>${esc(x.original)}</p></div><div><small>译文</small><p>${esc(x.translated)}</p></div></div>
+ <div class="actions">
+ <button class="btn primary" onclick="setTranslationStatus(${x.id},'已通过')">审核通过</button>
+ <button class="btn orange" onclick="setTranslationStatus(${x.id},'审核中')">审核中</button>
+ <button class="btn neutral" onclick="setTranslationStatus(${x.id},'需修改')">需修改</button>
+ <button class="btn danger" onclick="deleteTranslation(${x.id})">删除</button>
+ </div></div>`;
+}
+function saveRegional(){
+ data.regional={region:val("region"),dateFormat:val("dateFormat"),timeFormat:val("timeFormat"),defaultLanguage:val("defaultLanguage")};
+ save();notify("地区设置已保存");
+}
+function previewLanguage(){
+ const language=val("previewLanguage");
+ const texts={
+ "中文":["欢迎来到学习天堂","在这里探索知识，发现自己的成长方向。","开始学习"],
+ "Bahasa Melayu":["Selamat datang ke Learning Paradise","Terokai ilmu dan temui potensi diri anda.","Mula belajar"],
+ "English":["Welcome to Learning Paradise","Explore knowledge and discover your potential.","Start Learning"]
+ };
+ const t=texts[language];
+ document.getElementById("demoTitle").textContent=t[0];
+ document.getElementById("demoText").textContent=t[1];
+ document.getElementById("demoButton").textContent=t[2];
+}
+function render(){
+ document.getElementById("languageCount").textContent=data.languages.length;
+ document.getElementById("termCount").textContent=data.terms.length;
+ document.getElementById("translationCount").textContent=data.translations.length;
+ document.getElementById("pendingCount").textContent=data.translations.filter(x=>x.status!=="已通过").length;
+ const statuses=["待审核","审核中","已通过","需修改"];
+ document.getElementById("statusStats").innerHTML=statuses.map(s=>`
+ <div class="row"><span>${s}</span><b>${data.translations.filter(x=>x.status===s).length}</b></div>
+ `).join("");
+ document.getElementById("recent").innerHTML=data.translations.slice(0,5).map(x=>`
+ <div class="row"><span>${esc(x.name)}</span><small>${esc(x.date)}</small></div>
+ `).join("")||'<div class="empty">暂无翻译记录</div>';
+ document.getElementById("languageList").innerHTML=data.languages.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="启用"?"":"orange"}">${esc(x.status)}</span></div>
+ <p class="muted">语言代码：${esc(x.code)}</p><p>${esc(x.note||"")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setLanguageStatus(${x.id},'启用')">启用</button>
+ <button class="btn orange" onclick="setLanguageStatus(${x.id},'开发中')">开发中</button>
+ <button class="btn neutral" onclick="setLanguageStatus(${x.id},'暂时停用')">停用</button>
+ <button class="btn danger" onclick="deleteLanguage(${x.id})">删除</button>
+ </div></div>`).join("");
+ renderTerms();
+ document.getElementById("translationList").innerHTML=data.translations.map(translationCard).join("")||'<div class="empty">暂无翻译内容</div>';
+ document.getElementById("reviewList").innerHTML=data.translations.filter(x=>x.status!=="已通过").map(translationCard).join("")||'<div class="empty">目前没有待审核翻译</div>';
+ document.getElementById("region").value=data.regional.region;
+ document.getElementById("dateFormat").value=data.regional.dateFormat;
+ document.getElementById("timeFormat").value=data.regional.timeFormat;
+ document.getElementById("defaultLanguage").value=data.regional.defaultLanguage;
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.28",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1728_localization_backup.json";a.click();
+ URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   if(!Array.isArray(d.languages)||!Array.isArray(d.terms)||!Array.isArray(d.translations))throw Error();
+   data={languages:d.languages,terms:d.terms,translations:d.translations,regional:{...fresh().regional,...(d.regional||{})}};
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空全部语言、词库和翻译资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
