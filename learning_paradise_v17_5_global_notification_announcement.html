@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球通知与公告中心 V17.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#506bd2,#9a79d5);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#687add;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#dc6578}
+.card{background:white;border:1px solid #e7eaf3;border-radius:15px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:#687add;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:14px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small,.muted{color:#81899e}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#edf0ff}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+.announcement{border-left:4px solid #8290df;padding-left:13px}
+.announcement.high{border-left-color:#e4a34e}
+.announcement.urgent{border-left-color:#dc6578}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>📢 全球通知与公告管理中心</h1>
+<p>Learning Paradise · Global Notifications · V17.5</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">通知总览</button>
+<button class="secondary" onclick="show('create')">发布公告</button>
+<button class="secondary" onclick="show('all')">全部公告</button>
+<button class="secondary" onclick="show('inbox')">通知收件箱</button>
+<button class="secondary" onclick="show('archive')">公告归档</button>
+<button class="secondary" onclick="show('settings')">管理设置</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>通知管理总览</h2>
+<p>集中管理学习天堂的公告、提醒和活动通知。</p>
+<div class="notice">当前版本为本地公告管理工具。公告只保存在当前浏览器，不会自动发送给其他学生或设备。</div>
+</div>
+<div class="grid">
+<div class="card">公告总数<div class="stat" id="total">0</div></div>
+<div class="card">未读通知<div class="stat" id="unread">0</div></div>
+<div class="card">置顶公告<div class="stat" id="pinned">0</div></div>
+<div class="card">已归档<div class="stat" id="archived">0</div></div>
+</div>
+<div class="card">
+<h3>最近公告</h3>
+<div id="recent"></div>
+</div>
+<div class="card">
+<h3>快捷操作</h3>
+<div class="actions">
+<button onclick="show('create')">＋ 发布新公告</button>
+<button onclick="show('inbox')">查看通知</button>
+<button onclick="show('archive')">查看归档</button>
+</div>
+</div>
+</section>
+
+<section id="create" class="page">
+<div class="card">
+<h2>✍️ 发布公告</h2>
+<label>公告标题</label>
+<input id="title" placeholder="输入公告标题">
+<label>公告内容</label>
+<textarea id="content" rows="5" placeholder="输入公告内容"></textarea>
+<label>公告分类</label>
+<select id="category">
+<option>系统公告</option>
+<option>学习通知</option>
+<option>考试提醒</option>
+<option>活动公告</option>
+<option>校园消息</option>
+<option>维护通知</option>
+<option>其他</option>
+</select>
+<label>优先级</label>
+<select id="priority">
+<option>普通</option>
+<option>重要</option>
+<option>紧急</option>
+</select>
+<label>显示日期</label>
+<input id="startDate" type="date">
+<label>结束日期（可留空）</label>
+<input id="endDate" type="date">
+<label>发布者</label>
+<input id="author" placeholder="例如：Learning Paradise 管理团队">
+<label>是否置顶</label>
+<select id="isPinned"><option value="no">不置顶</option><option value="yes">置顶</option></select>
+<button onclick="publish()">发布公告</button>
+</div>
+</section>
+
+<section id="all" class="page">
+<div class="card">
+<h2>📋 全部公告</h2>
+<input id="search" placeholder="搜索标题、内容或分类..." oninput="render()">
+<div class="grid">
+<select id="filterCategory" onchange="render()">
+<option value="">全部分类</option>
+<option>系统公告</option><option>学习通知</option><option>考试提醒</option>
+<option>活动公告</option><option>校园消息</option><option>维护通知</option><option>其他</option>
+</select>
+<select id="filterPriority" onchange="render()">
+<option value="">全部优先级</option><option>普通</option><option>重要</option><option>紧急</option>
+</select>
+</div>
+<div id="allList"></div>
+</div>
+</section>
+
+<section id="inbox" class="page">
+<div class="card">
+<h2>📥 通知收件箱</h2>
+<p>查看当前浏览器中登记的公告。</p>
+<div class="actions">
+<button onclick="markAllRead()">全部标记已读</button>
+<button class="secondary" onclick="filterInbox('all')">全部</button>
+<button class="secondary" onclick="filterInbox('unread')">未读</button>
+<button class="secondary" onclick="filterInbox('read')">已读</button>
+</div>
+<div id="inboxList"></div>
+</div>
+</section>
+
+<section id="archive" class="page">
+<div class="card">
+<h2>🗃️ 公告归档</h2>
+<p>归档不再需要显示在主要公告列表中的内容。</p>
+<div id="archiveList"></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙️ 通知管理设置</h2>
+<label>默认发布者</label>
+<input id="defaultAuthor">
+<label>默认公告分类</label>
+<select id="defaultCategory">
+<option>系统公告</option><option>学习通知</option><option>考试提醒</option><option>活动公告</option><option>校园消息</option><option>维护通知</option><option>其他</option>
+</select>
+<label>首页显示最近公告数量</label>
+<select id="recentCount"><option value="3">3 条</option><option value="5">5 条</option><option value="10">10 条</option></select>
+<button onclick="saveSettings()">保存设置</button>
+</div>
+<div class="card">
+<h3>数据管理</h3>
+<div class="actions">
+<button onclick="exportData()">导出公告资料</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入公告资料</button>
+<button class="danger" onclick="clearAll()">清空全部公告</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</div>
+</section>
+<footer>Learning Paradise · Global Notifications · V17.5</footer>
+</main>
+
+<script>
+const KEY='lp_global_notifications_v175';
+const fresh=()=>({
+items:[],
+settings:{author:'Learning Paradise 管理团队',category:'系统公告',recentCount:5}
+});
+function load(){
+try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}
+}
+let db=load(),inboxMode='all';
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function publish(){
+const title=val('title'),content=val('content');
+if(!title||!content)return alert('请填写公告标题和内容');
+const start=val('startDate'),end=val('endDate');
+if(start&&end&&end<start)return alert('结束日期不能早于开始日期');
+db.items.unshift({
+id:uid(),title,content,category:val('category'),
+priority:val('priority'),startDate:start,endDate:end,
+author:val('author')||db.settings.author,
+pinned:val('isPinned')==='yes',
+read:false,archived:false,
+created:new Date().toISOString()
+});
+save();
+['title','content','startDate','endDate','author'].forEach(id=>document.getElementById(id).value='');
+alert('公告已保存在本地');
+show('all');
+}
+function removeItem(id){
+if(!confirm('确定删除这条公告？'))return;
+db.items=db.items.filter(x=>x.id!==id);save();
+}
+function togglePin(id){
+const x=db.items.find(x=>x.id===id);if(!x)return;
+x.pinned=!x.pinned;save();
+}
+function markRead(id){
+const x=db.items.find(x=>x.id===id);if(!x)return;
+x.read=true;save();
+}
+function markAllRead(){
+db.items.filter(x=>!x.archived).forEach(x=>x.read=true);save();
+}
+function archiveItem(id){
+const x=db.items.find(x=>x.id===id);if(!x)return;
+x.archived=true;save();
+}
+function restoreItem(id){
+const x=db.items.find(x=>x.id===id);if(!x)return;
+x.archived=false;save();
+}
+function filterInbox(mode){inboxMode=mode;render()}
+function priorityClass(p){return p==='紧急'?'urgent':p==='重要'?'high':''}
+function itemHTML(x,archived=false){
+return `<div class="item announcement ${priorityClass(x.priority)}">
+<b>${esc(x.title)}</b>
+<span class="badge">${esc(x.category)}</span>
+<span class="badge">${esc(x.priority)}</span>
+${x.pinned?'<span class="badge">置顶</span>':''}
+<p>${esc(x.content).replace(/\n/g,'<br>')}</p>
+<small>发布者：${esc(x.author)} · ${new Date(x.created).toLocaleString()}</small>
+${x.startDate?`<p><small>显示日期：${esc(x.startDate)}${x.endDate?' 至 '+esc(x.endDate):''}</small></p>`:''}
+<div class="actions">
+${!archived&&!x.read?`<button class="secondary" onclick="markRead('${x.id}')">标记已读</button>`:''}
+${archived?`<button class="secondary" onclick="restoreItem('${x.id}')">恢复公告</button>`:`<button class="secondary" onclick="archiveItem('${x.id}')">归档</button>`}
+<button class="secondary" onclick="togglePin('${x.id}')">${x.pinned?'取消置顶':'设为置顶'}</button>
+<button class="danger" onclick="removeItem('${x.id}')">删除</button>
+</div>
+</div>`;
+}
+function render(){
+const active=db.items.filter(x=>!x.archived);
+const archived=db.items.filter(x=>x.archived);
+document.getElementById('total').textContent=db.items.length;
+document.getElementById('unread').textContent=active.filter(x=>!x.read).length;
+document.getElementById('pinned').textContent=active.filter(x=>x.pinned).length;
+document.getElementById('archived').textContent=archived.length;
+const sorted=[...active].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.created.localeCompare(a.created));
+document.getElementById('recent').innerHTML=sorted.slice(0,Number(db.settings.recentCount||5)).map(x=>itemHTML(x)).join('')||'<div class="empty">暂时没有公告</div>';
+const q=(document.getElementById('search')?.value||'').toLowerCase();
+const cat=document.getElementById('filterCategory')?.value||'';
+const pri=document.getElementById('filterPriority')?.value||'';
+const filtered=sorted.filter(x=>(x.title+' '+x.content+' '+x.category).toLowerCase().includes(q)&&(!cat||x.category===cat)&&(!pri||x.priority===pri));
+document.getElementById('allList').innerHTML=filtered.map(x=>itemHTML(x)).join('')||'<div class="empty">没有符合条件的公告</div>';
+const inbox=active.filter(x=>inboxMode==='all'||(inboxMode==='unread'?!x.read:x.read));
+document.getElementById('inboxList').innerHTML=inbox.map(x=>itemHTML(x)).join('')||'<div class="empty">收件箱没有通知</div>';
+document.getElementById('archiveList').innerHTML=archived.map(x=>itemHTML(x,true)).join('')||'<div class="empty">暂无归档公告</div>';
+}
+function saveSettings(){
+db.settings={author:val('defaultAuthor')||'Learning Paradise 管理团队',category:val('defaultCategory'),recentCount:val('recentCount')};
+localStorage.setItem(KEY,JSON.stringify(db));alert('设置已保存');render();
+}
+function exportData(){
+const blob=new Blob([JSON.stringify({version:'17.5',created:new Date().toISOString(),data:db},null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='learning-paradise-v175-notifications.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+const file=e.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result),d=obj.data||obj;
+if(!Array.isArray(d.items))throw Error('文件格式不正确');
+if(!confirm('导入会替换当前公告资料，确定继续？'))return;
+db={...fresh(),...d};save();alert('导入成功');
+}catch(err){alert('导入失败：'+err.message)}
+};
+reader.readAsText(file);e.target.value='';
+}
+function clearAll(){
+if(!confirm('确定删除所有公告？建议先导出备份。'))return;
+db.items=[];save();
+}
+document.getElementById('defaultAuthor').value=db.settings.author;
+document.getElementById('defaultCategory').value=db.settings.category;
+document.getElementById('recentCount').value=db.settings.recentCount;
+render();
+</script>
+</body>
+</html>
