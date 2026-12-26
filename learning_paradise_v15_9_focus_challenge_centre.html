@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Focus Challenge</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.timer{text-align:center;padding:20px 10px}
+.clock{font-size:clamp(48px,12vw,75px);font-weight:800;letter-spacing:2px;color:var(--primary);font-variant-numeric:tabular-nums}
+.timer small{color:var(--muted)}
+.progress{height:10px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:15px 0}
+.progress span{display:block;height:100%;background:var(--green);width:0%;transition:width .3s}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.item h3{font-size:14px;margin:0 0 5px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🎯 智能学习专注挑战中心</h1>
+<p>Smart Focus Challenge Centre · Small steps, steady progress.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 我的专注纪录</h2>
+<div class="stats">
+<div class="stat"><strong id="sessions">0</strong><span>完成次数</span></div>
+<div class="stat"><strong id="minutes">0</strong><span>专注分钟</span></div>
+<div class="stat"><strong id="best">0</strong><span>最长单次（分钟）</span></div>
+<div class="stat"><strong id="today">0</strong><span>今日完成次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>⏱️ 专注计时器</h2>
+<div class="timer">
+<div id="modeLabel" class="muted">准备开始</div>
+<div class="clock" id="clock">15:00</div>
+<div class="progress"><span id="bar"></span></div>
+<div class="muted" id="timerHint">选择一个适合自己的时间，不需要追求最长纪录。</div>
+<div class="actions" style="justify-content:center">
+<button id="start">开始专注</button>
+<button class="secondary" id="pause">暂停</button>
+<button class="secondary" id="reset">重置</button>
+</div>
+</div>
+<div class="grid">
+<div><label>专注时长</label><select id="duration"><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="15" selected>15 分钟</option><option value="20">20 分钟</option><option value="25">25 分钟</option><option value="30">30 分钟</option></select></div>
+<div><label>休息时间</label><select id="breakDuration"><option value="3">3 分钟</option><option value="5" selected>5 分钟</option><option value="10">10 分钟</option></select></div>
+</div>
+<label>本次学习主题</label>
+<input id="focusTopic" placeholder="例如：Science Chapter 1 revision">
+<label>所属科目</label>
+<select id="focusSubject"><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select>
+</section>
+
+<section class="panel">
+<h2>🌿 专注挑战</h2>
+<p class="muted">完成一个小目标就很好。可以随时暂停或结束，不需要为了纪录勉强自己。</p>
+<div id="challengeList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 我的专注历史</h2>
+<div class="grid">
+<div><label>筛选科目</label><select id="filterSubject"><option value="">全部科目</option><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>搜索主题</label><input id="search" placeholder="输入关键词"></div>
+</div>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clear">清空纪录</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">纪录保存在当前浏览器。计时器在页面关闭后不会继续运行。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.9</footer>
+
+<script>
+"use strict";
+const KEY="lp_focus_challenge_v159";
+const $=id=>document.getElementById(id);
+let historyData=[],challenges=[];
+let remaining=900,total=900,interval=null,running=false,mode="focus";
+let completedToday=0;
+
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify({historyData,challenges}))}
+catch(e){alert("保存失败，请检查浏览器储存空间。")}
+}
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+historyData=Array.isArray(d.historyData)?d.historyData:[];
+challenges=Array.isArray(d.challenges)?d.challenges:[];
+}catch(e){historyData=[];challenges=[]}
+}
+function stopTimer(){if(interval!==null)clearInterval(interval);interval=null;running=false}
+function format(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderTimer(){
+$("clock").textContent=format(remaining);
+$("modeLabel").textContent=mode==="focus"?(running?"正在专注":"专注模式"):(running?"正在休息":"休息模式");
+$("bar").style.width=(total?((total-remaining)/total*100):0)+"%";
+$("start").textContent=running?"正在进行":"继续";
+}
+function setMode(next){
+stopTimer();mode=next;
+const mins=next==="focus"?Number($("duration").value):Number($("breakDuration").value);
+total=mins*60;remaining=total;renderTimer();
+$("timerHint").textContent=next==="focus"?"专注当前的小目标即可。":"可以喝水、伸展或看看远处。";
+}
+function renderStats(){
+const todayRows=historyData.filter(x=>x.date===today());
+$("sessions").textContent=historyData.length;
+$("minutes").textContent=Math.round(historyData.reduce((n,x)=>n+x.minutes,0));
+$("best").textContent=historyData.reduce((m,x)=>Math.max(m,x.minutes),0);
+$("today").textContent=todayRows.length;
+}
+function renderChallenges(){
+$("challengeList").innerHTML=challenges.length?challenges.map(c=>
+'<div class="item"><h3>'+esc(c.name)+'</h3><span class="tag">'+esc(c.subject)+'</span><span class="tag">'+(c.done?"已完成":"进行中")+'</span><p class="muted">'+esc(c.note||"")+'</p><div class="actions">'+
+(c.done?'':'<button class="green" data-done="'+c.id+'">完成挑战</button>')+
+'<button class="secondary" data-edit="'+c.id+'">编辑</button><button class="danger" data-delete="'+c.id+'">删除</button></div></div>'
+).join(""):'<p class="empty">还没有挑战。添加一个小目标开始吧。</p>';
+}
+function renderHistory(){
+let list=[...historyData];
+const subject=$("filterSubject").value,term=$("search").value.toLowerCase();
+list=list.filter(x=>(!subject||x.subject===subject)&&(x.topic+" "+x.subject).toLowerCase().includes(term));
+list.sort((a,b)=>b.timestamp-a.timestamp);
+$("history").innerHTML=list.length?list.map(x=>
+'<div class="item"><b>'+esc(x.topic||"自由专注")+'</b><span class="tag">'+esc(x.subject)+'</span><p class="muted">'+esc(x.date)+' · '+x.minutes+' 分钟</p></div>'
+).join(""):'<p class="empty">暂时没有符合条件的纪录。</p>';
+}
+function render(){renderStats();renderChallenges();renderHistory()}
+function completeFocus(){
+stopTimer();
+if(mode==="focus"){
+const minutes=Math.max(1,Math.round(total/60));
+historyData.push({id:uid(),topic:$("focusTopic").value.trim()||"自由专注",subject:$("focusSubject").value,minutes,date:today(),timestamp:Date.now()});
+save();render();
+alert("本次专注完成！记得休息一下。");
+setMode("break");
+}else{
+alert("休息时间结束。可以选择继续，也可以结束今天的学习。");
+setMode("focus");
+}
+}
+$("start").onclick=()=>{
+if(running)return;
+if(interval!==null)clearInterval(interval);
+running=true;renderTimer();
+interval=setInterval(()=>{
+remaining=Math.max(0,remaining-1);
+renderTimer();
+if(remaining<=0)completeFocus();
+},1000);
+};
+$("pause").onclick=()=>{stopTimer();renderTimer()};
+$("reset").onclick=()=>{stopTimer();setMode("focus")};
+$("duration").onchange=()=>{if(!running&&mode==="focus")setMode("focus")};
+$("breakDuration").onchange=()=>{if(!running&&mode==="break")setMode("break")};
+
+function addChallenge(){
+const name=prompt("请输入一个小挑战，例如：复习 Science 1.1");
+if(!name||!name.trim())return;
+const subject=$("focusSubject").value;
+challenges.push({id:uid(),name:name.trim(),subject,note:"",done:false});
+save();render();
+}
+const addButton=document.createElement("button");
+addButton.textContent="＋ 添加挑战";
+addButton.onclick=addChallenge;
+$("challengeList").before(addButton);
+
+$("challengeList").addEventListener("click",e=>{
+const t=e.target;
+if(t.dataset.done){
+const c=challenges.find(x=>x.id===t.dataset.done);
+if(c){c.done=true;save();render()}
+}
+if(t.dataset.delete){
+if(!confirm("确定删除这个挑战？"))return;
+challenges=challenges.filter(x=>x.id!==t.dataset.delete);save();render();
+}
+if(t.dataset.edit){
+const c=challenges.find(x=>x.id===t.dataset.edit);
+if(!c)return;
+const name=prompt("修改挑战名称：",c.name);
+if(name===null)return;
+c.name=name.trim()||c.name;save();render();
+}
+});
+["filterSubject","search"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderHistory));
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.9",historyData,challenges},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="learning-paradise-focus-v159.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!Array.isArray(d.historyData)||!Array.isArray(d.challenges))throw Error();
+if(!confirm("导入会替换现有纪录，确定继续吗？"))return;
+stopTimer();historyData=d.historyData;challenges=d.challenges;save();render();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clear").onclick=()=>{
+if(!confirm("确定清空全部专注纪录和挑战？"))return;
+historyData=[];challenges=[];save();render();
+};
+load();setMode("focus");render();
+</script>
+</body>
+</html>
