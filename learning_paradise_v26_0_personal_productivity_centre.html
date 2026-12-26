@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V26.0</title>
+<style>
+:root{--p:#675bd1;--bg:#f5f5fc;--ink:#292943;--muted:#85859b;--line:#e8e7f1;--soft:#efedff;--green:#369c78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#5147b5,#a18be8);color:white}
+header h1{font-size:23px;margin:0}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 13px;border-radius:20px}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);padding:13px;border-radius:13px}
+.stat strong{display:block;color:var(--p);font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--p);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:#fff0f1;color:#c65b6c}.btn.green{background:#e9f7f0;color:#278364}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:white}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.progress{height:8px;background:#eeeef6;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--p)}
+.timer{text-align:center;padding:20px}.timer strong{font-size:55px;color:var(--p);font-variant-numeric:tabular-nums}
+.notice{padding:11px;background:#fff8e9;color:#916b37;border-radius:10px;font-size:12px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.timer strong{font-size:43px}}
+</style>
+</head>
+<body>
+<header><h1>⏳ Personal Productivity Centre</h1><p>V26.0 · 个人效率与时间管理中心｜规划时间，管理行动</p></header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="taskCount">0</strong><span>全部任务</span></div>
+<div class="stat"><strong id="doneCount">0</strong><span>已完成任务</span></div>
+<div class="stat"><strong id="focusCount">0</strong><span>专注分钟</span></div>
+<div class="stat"><strong id="eventCount">0</strong><span>倒数事件</span></div>
+</div>
+<nav>
+<button class="active" data-page="home">效率总览</button>
+<button data-page="tasks">任务管理</button>
+<button data-page="schedule">时间规划</button>
+<button data-page="focus">专注计时</button>
+<button data-page="calendar">日历安排</button>
+<button data-page="countdown">倒数日</button>
+<button data-page="weekly">每周总结</button>
+<button data-page="analysis">效率分析</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel"><h2>🌤 今日效率仪表板</h2><p class="muted" id="todayLabel"></p><div id="todayProgress"></div></div>
+<div class="panel"><h2>📌 今日任务</h2><div id="todayTasks"></div></div>
+<div class="panel"><h2>🕒 今日时间安排</h2><div id="todaySchedule"></div></div>
+<div class="panel"><h2>🎯 最近倒数事件</h2><div id="homeCountdown"></div></div>
+</section>
+
+<section class="page" id="tasks">
+<div class="panel">
+<h2>📋 任务管理器</h2>
+<input type="hidden" id="taskId">
+<label>任务名称</label><input id="taskName" placeholder="例如：完成 Science 练习">
+<div class="grid">
+<div><label>任务类别</label><select id="taskCategory"><option>学业</option><option>复习</option><option>作业</option><option>生活</option><option>运动</option><option>创作</option><option>其他</option></select></div>
+<div><label>优先级</label><select id="taskPriority"><option>普通</option><option>重要</option><option>紧急</option></select></div>
+<div><label>计划日期</label><input type="date" id="taskDate"></div>
+<div><label>预计分钟</label><input type="number" id="taskDuration" min="1" placeholder="例如：30"></div>
+</div>
+<label>任务备注</label><textarea id="taskNote"></textarea>
+<div class="actions"><button class="btn" onclick="saveTask()">保存任务</button><button class="btn alt" onclick="clearTask()">清空</button></div>
+</div>
+<div class="panel"><h2>任务筛选</h2><div class="grid"><select id="taskFilter" onchange="renderTasks()"><option value="all">全部任务</option><option value="pending">未完成</option><option value="done">已完成</option></select><select id="taskDateFilter" onchange="renderTasks()"><option value="all">所有日期</option><option value="today">今天</option><option value="overdue">已逾期</option></select></div><div id="taskList"></div></div>
+</section>
+
+<section class="page" id="schedule">
+<div class="panel">
+<h2>🗓 时间区块规划</h2>
+<input type="hidden" id="blockId">
+<label>活动名称</label><input id="blockName" placeholder="例如：数学复习">
+<div class="grid">
+<div><label>日期</label><input type="date" id="blockDate"></div>
+<div><label>类别</label><select id="blockCategory"><option>学习</option><option>学校</option><option>补习</option><option>休息</option><option>运动</option><option>生活</option><option>其他</option></select></div>
+<div><label>开始时间</label><input type="time" id="blockStart"></div>
+<div><label>结束时间</label><input type="time" id="blockEnd"></div>
+</div>
+<label>备注</label><textarea id="blockNote"></textarea>
+<div class="actions"><button class="btn" onclick="saveBlock()">保存安排</button><button class="btn alt" onclick="clearBlock()">清空</button></div>
+</div>
+<div class="panel"><h2>时间表</h2><input type="date" id="scheduleDate" onchange="renderSchedule()"><div id="scheduleList"></div></div>
+</section>
+
+<section class="page" id="focus">
+<div class="panel">
+<h2>🍅 专注计时器</h2>
+<label>本次专注内容</label><input id="focusLabel" placeholder="例如：阅读历史课本">
+<div class="grid">
+<div><label>专注时长（分钟）</label><input id="focusMinutes" type="number" min="1" max="180" value="25"></div>
+<div><label>休息建议（分钟）</label><input id="breakMinutes" type="number" min="1" max="60" value="5"></div>
+</div>
+<div class="timer"><strong id="timerDisplay">25:00</strong><p class="muted" id="timerStatus">准备开始</p>
+<div class="actions" style="justify-content:center"><button class="btn" id="startTimer" onclick="startFocus()">开始</button><button class="btn alt" onclick="pauseFocus()">暂停</button><button class="btn red" onclick="resetFocus()">重置</button></div></div>
+<div class="notice">计时器仅在当前页面打开期间运行。切换页面或关闭浏览器后，计时可能停止；请以实际完成的专注时间为准。</div>
+</div>
+<div class="panel"><h2>专注记录</h2><div id="focusHistory"></div></div>
+</section>
+
+<section class="page" id="calendar">
+<div class="panel"><h2>📅 日历安排</h2><label>选择日期</label><input type="date" id="calendarDate" onchange="renderCalendar()"><div id="calendarItems"></div></div>
+<div class="panel"><h2>快速查看未来任务</h2><div id="upcoming"></div></div>
+</section>
+
+<section class="page" id="countdown">
+<div class="panel">
+<h2>⏰ 倒数日管理</h2>
+<input type="hidden" id="eventId">
+<label>事件名称</label><input id="eventName" placeholder="例如：学校考试">
+<div class="grid"><div><label>目标日期</label><input type="date" id="eventDate"></div><div><label>事件类别</label><select id="eventCategory"><option>考试</option><option>学校</option><option>个人目标</option><option>活动</option><option>其他</option></select></div></div>
+<label>备注</label><textarea id="eventNote"></textarea>
+<div class="actions"><button class="btn" onclick="saveEvent()">保存事件</button><button class="btn alt" onclick="clearEvent()">清空</button></div>
+</div>
+<div class="panel"><h2>我的倒数日</h2><div id="eventList"></div></div>
+</section>
+
+<section class="page" id="weekly">
+<div class="panel">
+<h2>📝 每周复盘</h2>
+<label>本周开始日期</label><input type="date" id="weekDate">
+<label>本周完成得好的事情</label><textarea id="weekGood"></textarea>
+<label>本周遇到的困难</label><textarea id="weekProblem"></textarea>
+<label>下周最重要的目标</label><textarea id="weekGoal"></textarea>
+<label>给自己的评价</label><select id="weekRating"><option>非常满意</option><option>满意</option><option>普通</option><option>需要改善</option></select>
+<div class="actions"><button class="btn" onclick="saveWeek()">保存总结</button></div>
+</div>
+<div class="panel"><h2>历史周总结</h2><div id="weekList"></div></div>
+</section>
+
+<section class="page" id="analysis">
+<div class="panel"><h2>📈 效率分析</h2><div id="analysisStats"></div></div>
+<div class="panel"><h2>任务完成情况</h2><div id="completionAnalysis"></div></div>
+<div class="panel"><h2>专注时间记录</h2><div id="focusAnalysis"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel"><h2>💾 数据备份</h2><div class="notice">所有资料只保存在当前浏览器。建议定期导出 JSON 文件。</div><div class="actions"><button class="btn" onclick="exportData()">导出 JSON</button><button class="btn alt" onclick="$('importFile').click()">导入 JSON</button><input hidden type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div><div id="dataInfo" class="muted"></div></div>
+<div class="panel"><h2>⚠️ 重置中心</h2><button class="btn red" onclick="resetAll()">清空全部效率资料</button></div>
+</section>
+</main>
+
+<script>
+const KEY="lp_v260_productivity";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=()=>({tasks:[],blocks:[],focus:[],events:[],weeks:[]});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return blank()}}
+let db=load(),timer=null,remaining=1500,running=false,focusStart=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存失败，请先导出备份。")}}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function remove(key,id){if(!confirm("确定删除这项资料？"))return;db[key]=db[key].filter(x=>x.id!==id);save()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+function clearTask(){clear(["taskId","taskName","taskDate","taskDuration","taskNote"])}
+function saveTask(){let name=$("taskName").value.trim();if(!name)return alert("请填写任务名称。");let id=$("taskId").value,old=db.tasks.find(t=>t.id===id),x={id:id||uid(),name,category:$("taskCategory").value,priority:$("taskPriority").value,date:$("taskDate").value||today(),duration:Number($("taskDuration").value)||0,note:$("taskNote").value,done:old?.done||false,created:old?.created||today()};if(id)db.tasks=db.tasks.map(t=>t.id===id?x:t);else db.tasks.push(x);clearTask();save()}
+function editTask(id){let t=db.tasks.find(x=>x.id===id);if(!t)return;$("taskId").value=t.id;$("taskName").value=t.name;$("taskCategory").value=t.category;$("taskPriority").value=t.priority;$("taskDate").value=t.date;$("taskDuration").value=t.duration;$("taskNote").value=t.note;page("tasks")}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function renderTasks(){let f=$("taskFilter").value,d=$("taskDateFilter").value;let arr=db.tasks.filter(t=>(f==="all"||(f==="done"&&t.done)||(f==="pending"&&!t.done))&&(d==="all"||(d==="today"&&t.date===today())||(d==="overdue"&&!t.done&&t.date<today()))).sort((a,b)=>a.date.localeCompare(b.date));$("taskList").innerHTML=arr.length?arr.map(t=>`<div class="item"><div><strong>${esc(t.name)}</strong><span class="tag">${esc(t.priority)}</span><span class="tag">${esc(t.category)}</span></div><div class="muted">${t.date} · ${t.duration||"未设"} 分钟</div><p class="muted">${esc(t.note)}</p><div class="actions"><button class="btn ${t.done?"green":"alt"} small" onclick="toggleTask('${t.id}')">${t.done?"✓ 已完成":"标记完成"}</button><button class="btn alt small" onclick="editTask('${t.id}')">编辑</button><button class="btn red small" onclick="remove('tasks','${t.id}')">删除</button></div></div>`).join(""):'<div class="empty">没有符合条件的任务。</div>'}
+function clearBlock(){clear(["blockId","blockName","blockDate","blockStart","blockEnd","blockNote"])}
+function saveBlock(){let name=$("blockName").value.trim(),start=$("blockStart").value,end=$("blockEnd").value;if(!name||!start||!end)return alert("请填写活动名称和时间。");if(end<=start)return alert("结束时间必须晚于开始时间。");let id=$("blockId").value,x={id:id||uid(),name,date:$("blockDate").value||today(),category:$("blockCategory").value,start,end,note:$("blockNote").value};if(id)db.blocks=db.blocks.map(b=>b.id===id?x:b);else db.blocks.push(x);clearBlock();save()}
+function editBlock(id){let b=db.blocks.find(x=>x.id===id);if(!b)return;$("blockId").value=b.id;$("blockName").value=b.name;$("blockDate").value=b.date;$("blockCategory").value=b.category;$("blockStart").value=b.start;$("blockEnd").value=b.end;$("blockNote").value=b.note;page("schedule")}
+function renderSchedule(){let date=$("scheduleDate").value||today();let arr=db.blocks.filter(b=>b.date===date).sort((a,b)=>a.start.localeCompare(b.start));$("scheduleList").innerHTML=arr.length?arr.map(b=>`<div class="item"><strong>${b.start} – ${b.end}</strong> · ${esc(b.name)}<span class="tag">${esc(b.category)}</span><div class="muted">${esc(b.note)}</div><div class="actions"><button class="btn alt small" onclick="editBlock('${b.id}')">编辑</button><button class="btn red small" onclick="remove('blocks','${b.id}')">删除</button></div></div>`).join(""):'<div class="empty">这一天还没有时间安排。</div>'}
+function startFocus(){if(running)return;let min=Math.max(1,Math.min(180,Number($("focusMinutes").value)||25));if(remaining<=0)remaining=min*60;if(!focusStart)focusStart=Date.now();running=true;$("timerStatus").textContent="专注进行中";timer=setInterval(()=>{remaining--;displayTimer();if(remaining<=0){finishFocus()}},1000);displayTimer()}
+function pauseFocus(){if(timer)clearInterval(timer);timer=null;running=false;$("timerStatus").textContent="已暂停"}
+function resetFocus(){pauseFocus();remaining=(Math.max(1,Number($("focusMinutes").value)||25))*60;focusStart=0;$("timerStatus").textContent="准备开始";displayTimer()}
+function displayTimer(){$("timerDisplay").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
+function finishFocus(){pauseFocus();let mins=Math.max(1,Math.round((Date.now()-focusStart)/60000));db.focus.unshift({id:uid(),label:$("focusLabel").value.trim()||"专注学习",minutes:mins,date:today()});save();remaining=0;focusStart=0;displayTimer();$("timerStatus").textContent="完成！本次专注已记录。";alert("专注完成！记得适当休息。")}
+function renderFocus(){$("focusHistory").innerHTML=db.focus.slice(0,30).map(f=>`<div class="item"><strong>${esc(f.label)}</strong><span class="tag">${f.minutes} 分钟</span><div class="muted">${f.date}</div><button class="btn red small" onclick="remove('focus','${f.id}')">删除</button></div>`).join("")||'<div class="empty">还没有专注记录。</div>'}
+function clearEvent(){clear(["eventId","eventName","eventDate","eventNote"])}
+function saveEvent(){let name=$("eventName").value.trim(),date=$("eventDate").value;if(!name||!date)return alert("请填写事件名称和日期。");let id=$("eventId").value,x={id:id||uid(),name,date,category:$("eventCategory").value,note:$("eventNote").value};if(id)db.events=db.events.map(e=>e.id===id?x:e);else db.events.push(x);clearEvent();save()}
+function editEvent(id){let e=db.events.find(x=>x.id===id);if(!e)return;$("eventId").value=e.id;$("eventName").value=e.name;$("eventDate").value=e.date;$("eventCategory").value=e.category;$("eventNote").value=e.note;page("countdown")}
+function daysUntil(date){return Math.ceil((new Date(date+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000)}
+function renderEvents(){$("eventList").innerHTML=db.events.length?db.events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>{let d=daysUntil(e.date);return `<div class="item"><strong>⏰ ${esc(e.name)}</strong><span class="tag">${esc(e.category)}</span><div style="font-size:22px;color:var(--p)">${d>0?"还有 "+d+" 天":d===0?"就是今天":"已过去 "+Math.abs(d)+" 天"}</div><div class="muted">${e.date} · ${esc(e.note)}</div><div class="actions"><button class="btn alt small" onclick="editEvent('${e.id}')">编辑</button><button class="btn red small" onclick="remove('events','${e.id}')">删除</button></div></div>`}).join(""):'<div class="empty">添加重要日期，记住未来的目标。</div>'}
+function renderCalendar(){let d=$("calendarDate").value||today();let tasks=db.tasks.filter(t=>t.date===d),blocks=db.blocks.filter(b=>b.date===d),events=db.events.filter(e=>e.date===d);let all=[...tasks.map(t=>`<div class="item">📋 ${esc(t.name)} <span class="tag">${t.done?"已完成":"任务"}</span></div>`),...blocks.map(b=>`<div class="item">🕒 ${b.start}–${b.end} ${esc(b.name)}</div>`),...events.map(e=>`<div class="item">🎯 ${esc(e.name)} <span class="tag">事件</span></div>`)];$("calendarItems").innerHTML=all.join("")||'<div class="empty">这一天没有安排。</div>';let upcoming=[...db.tasks.filter(t=>!t.done&&t.date>=today()).map(t=>({date:t.date,name:t.name,type:"任务"})),...db.events.filter(e=>e.date>=today()).map(e=>({date:e.date,name:e.name,type:"事件"}))].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,10);$("upcoming").innerHTML=upcoming.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><span class="tag">${x.type}</span><div class="muted">${x.date}</div></div>`).join("")||'<div class="empty">没有即将到来的安排。</div>'}
+function saveWeek(){let date=$("weekDate").value||today(),x={id:uid(),date,good:$("weekGood").value,problem:$("weekProblem").value,goal:$("weekGoal").value,rating:$("weekRating").value};let i=db.weeks.findIndex(w=>w.date===date);if(i>=0){if(!confirm("该日期已有总结，是否覆盖？"))return;db.weeks[i]=x}else db.weeks.unshift(x);save()}
+function renderWeeks(){$("weekList").innerHTML=db.weeks.map(w=>`<div class="item"><strong>${w.date}</strong><span class="tag">${esc(w.rating)}</span><p class="muted">做得好：${esc(w.good)}</p><p class="muted">困难：${esc(w.problem)}</p><p class="muted">下周目标：${esc(w.goal)}</p><button class="btn red small" onclick="remove('weeks','${w.id}')">删除</button></div>`).join("")||'<div class="empty">还没有每周总结。</div>'}
+function renderHome(){let tasks=db.tasks.filter(t=>t.date===today()),done=tasks.filter(t=>t.done).length;$("todayLabel").textContent="今天："+today();$("todayProgress").innerHTML=`<strong>${done}/${tasks.length} 项任务完成</strong><div class="progress"><i style="width:${tasks.length?done/tasks.length*100:0}%"></i></div>`;$("todayTasks").innerHTML=tasks.map(t=>`<div class="item"><strong>${esc(t.name)}</strong><span class="tag">${t.done?"完成":"待完成"}</span></div>`).join("")||'<div class="empty">今天还没有任务。</div>';$("todaySchedule").innerHTML=db.blocks.filter(b=>b.date===today()).sort((a,b)=>a.start.localeCompare(b.start)).map(b=>`<div class="item"><strong>${b.start}–${b.end}</strong> ${esc(b.name)}</div>`).join("")||'<div class="empty">今天没有时间区块。</div>';$("homeCountdown").innerHTML=db.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(e=>`<div class="item"><strong>${esc(e.name)}</strong><span class="tag">${daysUntil(e.date)} 天</span></div>`).join("")||'<div class="empty">暂时没有未来事件。</div>'}
+function renderAnalysis(){let total=db.tasks.length,done=db.tasks.filter(t=>t.done).length,mins=db.focus.reduce((s,x)=>s+x.minutes,0);$("analysisStats").innerHTML=`<div class="grid"><div class="item"><strong>任务总数</strong><h2>${total}</h2></div><div class="item"><strong>完成率</strong><h2>${total?Math.round(done/total*100):0}%</h2></div><div class="item"><strong>专注累计</strong><h2>${mins} 分钟</h2></div><div class="item"><strong>专注次数</strong><h2>${db.focus.length}</h2></div></div>`;$("completionAnalysis").innerHTML=`<div class="progress"><i style="width:${total?done/total*100:0}%"></i></div><div class="muted">已完成 ${done} 项，未完成 ${total-done} 项。</div>`;$("focusAnalysis").innerHTML=db.focus.slice(0,10).map(f=>`<div class="item"><strong>${esc(f.label)}</strong><span class="tag">${f.minutes} 分钟</span><div class="muted">${f.date}</div></div>`).join("")||'<div class="empty">暂无专注数据。</div>'}
+function renderAll(){$("taskCount").textContent=db.tasks.length;$("doneCount").textContent=db.tasks.filter(t=>t.done).length;$("focusCount").textContent=db.focus.reduce((s,x)=>s+x.minutes,0);$("eventCount").textContent=db.events.length;renderTasks();renderSchedule();renderFocus();renderEvents();renderCalendar();renderWeeks();renderHome();renderAnalysis();$("dataInfo").textContent=`任务 ${db.tasks.length} · 时间安排 ${db.blocks.length} · 专注记录 ${db.focus.length} · 事件 ${db.events.length} · 周总结 ${db.weeks.length}`}
+function exportData(){let b=new Blob([JSON.stringify({version:"26.0",data:db},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="learning_paradise_v26_backup.json";a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.tasks)||!Array.isArray(d.blocks)||!Array.isArray(d.focus)||!Array.isArray(d.events))throw Error();if(!confirm("导入会覆盖现有资料，确定继续？"))return;db={...blank(),...d};save();alert("导入成功。")}catch(err){alert("文件格式不正确。")}e.target.value=""};r.readAsText(f)}
+function resetAll(){if(!confirm("确定清空所有效率管理资料？"))return;if(!confirm("此操作无法撤销，再次确认。"))return;pauseFocus();db=blank();save()}
+$("taskDate").value=today();$("blockDate").value=today();$("scheduleDate").value=today();$("calendarDate").value=today();$("weekDate").value=today();displayTimer();renderAll();
+</script>
+</body>
+</html>
