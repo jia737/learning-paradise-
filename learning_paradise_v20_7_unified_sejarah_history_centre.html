@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.7｜Sejarah Centre</title>
+<style>
+:root{--bg:#f5f1eb;--ink:#403a35;--muted:#8b8177;--p:#a36c48;--soft:#f7eadd;--line:#eadfd5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#81533c,#bd8b62);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 6px 22px #4635280a}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:6px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#8a593c;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0ed;color:#b85d4b}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:10px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#8a593c;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;background:#fbf1e7;border-radius:10px;color:#8a6247;font-size:12px;line-height:1.8;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.timeline{border-left:3px solid #d7b69b;margin:18px 8px;padding-left:18px}
+.event{position:relative;padding:12px;background:#fffaf6;border:1px solid var(--line);border-radius:10px;margin-bottom:13px}
+.event:before{content:"";position:absolute;left:-26px;top:17px;width:12px;height:12px;background:#b47a53;border-radius:50%}
+.event strong{color:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>📜 学习天堂 · Sejarah History Centre</h1>
+<p>V20.7｜历史时间线 · 人物档案 · 事件关系 · 地点地图笔记 · 词汇库 · 主动回忆</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>历史事件</span><strong id="eventCount">0</strong></div>
+<div class="stat"><span>历史人物</span><strong id="personCount">0</strong></div>
+<div class="stat"><span>知识笔记</span><strong id="noteCount">0</strong></div>
+<div class="stat"><span>复习次数</span><strong id="reviewCount">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">历史大厅</button>
+<button data-page="timeline">时间线</button>
+<button data-page="addEvent">新增事件</button>
+<button data-page="people">人物档案</button>
+<button data-page="addPerson">新增人物</button>
+<button data-page="relations">事件因果</button>
+<button data-page="places">历史地点</button>
+<button data-page="vocabulary">历史词汇</button>
+<button data-page="addNote">新增笔记</button>
+<button data-page="recall">主动回忆</button>
+<button data-page="report">学习报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏛️ 历史探索大厅</h2>
+<div class="notice">学习历史不只是背年份。尝试把每件事连接起来：背景 → 原因 → 事件 → 结果 → 影响。所有历史内容请以 KSSM 课本和老师提供的资料为准，本工具不会自行编造史实。</div>
+<div class="grid">
+<div class="item"><h3>⏳ 时间线</h3><p>把事件按照年份排列，观察历史发展顺序。</p><button class="primary" onclick="go('timeline')">进入时间线</button></div>
+<div class="item"><h3>👑 人物档案</h3><p>整理人物身份、贡献、行动和相关事件。</p><button class="primary" onclick="go('people')">查看人物</button></div>
+<div class="item"><h3>🔗 事件因果</h3><p>训练解释历史事件发生的原因和影响。</p><button class="primary" onclick="go('relations')">进入因果分析</button></div>
+<div class="item"><h3>🧠 主动回忆</h3><p>不看笔记，尝试回忆人物、事件和重点。</p><button class="primary" onclick="go('recall')">开始复习</button></div>
+</div>
+<div class="item"><h3>最近记录的事件</h3><div id="recentEvents"></div></div>
+</div>
+</section>
+
+<section class="page" id="timeline">
+<div class="panel">
+<h2>⏳ 历史时间线</h2>
+<label>搜索事件</label><input id="eventSearch" oninput="renderEvents()" placeholder="事件、年份、章节">
+<div class="grid">
+<div><label>年级筛选</label><select id="eventGrade" onchange="renderEvents()"><option value="">全部</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>排序</label><select id="eventSort" onchange="renderEvents()"><option value="asc">年份由早到晚</option><option value="desc">年份由晚到早</option></select></div>
+</div>
+<div id="eventList"></div>
+</div>
+</section>
+
+<section class="page" id="addEvent">
+<div class="panel">
+<h2>➕ 新增历史事件</h2>
+<input type="hidden" id="eventId">
+<label>事件名称</label><input id="eTitle">
+<div class="grid">
+<div><label>年份 / 时期</label><input id="eYear" placeholder="例如：根据课本填写"></div>
+<div><label>年级</label><select id="eGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<label>章节</label><input id="eChapter">
+<label>事件背景</label><textarea id="eBackground"></textarea>
+<label>发生原因</label><textarea id="eCause"></textarea>
+<label>事件经过</label><textarea id="eProcess"></textarea>
+<label>事件结果</label><textarea id="eResult"></textarea>
+<label>历史影响</label><textarea id="eImpact"></textarea>
+<label>相关人物</label><input id="ePeople" placeholder="人物名称，可填写多位">
+<label>历史地点</label><input id="ePlace">
+<label>课本页数 / 资料来源</label><input id="eSource">
+<div class="actions"><button class="primary" onclick="saveEvent()">保存事件</button><button onclick="resetEvent()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="people">
+<div class="panel">
+<h2>👑 历史人物档案</h2>
+<label>搜索人物</label><input id="personSearch" oninput="renderPeople()">
+<div id="personList"></div>
+</div>
+</section>
+
+<section class="page" id="addPerson">
+<div class="panel">
+<h2>➕ 新增历史人物</h2>
+<input type="hidden" id="personId">
+<label>人物姓名</label><input id="pName">
+<div class="grid">
+<div><label>身份 / 职位</label><input id="pRole"></div>
+<div><label>所属时期</label><input id="pPeriod"></div>
+</div>
+<label>人物背景</label><textarea id="pBackground"></textarea>
+<label>主要行动</label><textarea id="pAction"></textarea>
+<label>贡献 / 成就</label><textarea id="pContribution"></textarea>
+<label>相关历史事件</label><input id="pEvents">
+<label>历史评价 / 重要性</label><textarea id="pImportance"></textarea>
+<label>课本来源</label><input id="pSource">
+<div class="actions"><button class="primary" onclick="savePerson()">保存人物</button><button onclick="resetPerson()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="relations">
+<div class="panel">
+<h2>🔗 历史事件因果分析</h2>
+<div class="notice">练习使用历史解释结构：背景因素、直接原因、主要事件、短期结果、长期影响。不要只写一个词，尝试解释“为什么”。</div>
+<label>选择事件</label><select id="relationEvent" onchange="showRelation()"></select>
+<div id="relationDisplay"></div>
+</div>
+</section>
+
+<section class="page" id="places">
+<div class="panel">
+<h2>🗺️ 历史地点笔记</h2>
+<input type="hidden" id="placeId">
+<label>地点名称</label><input id="hPlaceName">
+<label>所属国家 / 地区</label><input id="hPlaceRegion">
+<label>历史时期</label><input id="hPlacePeriod">
+<label>发生的历史事件</label><textarea id="hPlaceEvent"></textarea>
+<label>地点的历史重要性</label><textarea id="hPlaceImportance"></textarea>
+<label>资料来源</label><input id="hPlaceSource">
+<button class="primary" onclick="savePlace()">保存地点</button>
+<div id="placeList"></div>
+</div>
+</section>
+
+<section class="page" id="vocabulary">
+<div class="panel">
+<h2>📖 Sejarah 历史词汇</h2>
+<div class="notice">BM 关键词 + 中文解释。可自行建立课本词汇表，避免死记硬背。</div>
+<label>搜索词汇</label><input id="vocabSearch" oninput="renderVocabulary()">
+<div id="vocabList"></div>
+<hr>
+<h3>新增词汇</h3>
+<input type="hidden" id="vocabId">
+<label>Bahasa Melayu 词汇</label><input id="vWord" placeholder="例如：Kedaulatan">
+<label>中文解释</label><textarea id="vMeaning"></textarea>
+<label>BM 例句 / 课本语境</label><textarea id="vExample"></textarea>
+<button class="primary" onclick="saveVocabulary()">保存词汇</button>
+</div>
+</section>
+
+<section class="page" id="addNote">
+<div class="panel">
+<h2>📝 历史知识笔记</h2>
+<input type="hidden" id="noteId">
+<label>笔记标题</label><input id="nTitle">
+<div class="grid">
+<div><label>章节</label><input id="nChapter"></div>
+<div><label>知识类别</label><select id="nCategory"><option>政治</option><option>经济</option><option>社会</option><option>文化</option><option>人物</option><option>制度</option><option>其他</option></select></div>
+</div>
+<label>核心内容</label><textarea id="nContent"></textarea>
+<label>重要关键词</label><textarea id="nKeywords"></textarea>
+<label>容易混淆的地方</label><textarea id="nConfusion"></textarea>
+<label>考试重点 / KBAT</label><textarea id="nExam"></textarea>
+<div class="actions"><button class="primary" onclick="saveNote()">保存笔记</button><button onclick="resetNote()">清空</button></div>
+<div id="noteList"></div>
+</div>
+</section>
+
+<section class="page" id="recall">
+<div class="panel">
+<h2>🧠 历史主动回忆</h2>
+<div class="notice">选择一个主题，先尝试回答，再揭晓资料。建议用自己的话解释，而不是逐字背诵。</div>
+<div class="grid">
+<div><label>复习范围</label><select id="recallType"><option value="events">历史事件</option><option value="people">历史人物</option><option value="notes">历史笔记</option><option value="all">混合</option></select></div>
+<div><label>复习数量</label><select id="recallAmount"><option value="5">5 项</option><option value="10">10 项</option><option value="all">全部</option></select></div>
+</div>
+<button class="primary" onclick="startRecall()">开始复习</button>
+<div id="recallArea"></div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="panel"><h2>📊 历史学习报告</h2><div id="reportArea"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据只保存在当前浏览器。建议定期备份，避免更换设备或清除浏览器资料时丢失。</div>
+<button class="danger" onclick="clearData()">清空本模块数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V20.7 Sejarah History Centre</footer>
+</main>
+<script>
+const KEY="lp_v207_sejarah_history";
+const EMPTY={events:[],people:[],places:[],vocabulary:[],notes:[],reviews:[]};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load(),recallQueue=[];
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function resetEvent(){["eventId","eTitle","eYear","eChapter","eBackground","eCause","eProcess","eResult","eImpact","ePeople","ePlace","eSource"].forEach(id=>$(id).value="")}
+function saveEvent(){
+ if(!v("eTitle"))return alert("请填写事件名称");
+ let id=v("eventId"),old=db.events.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("eTitle"),year:v("eYear"),grade:v("eGrade"),chapter:v("eChapter"),background:v("eBackground"),cause:v("eCause"),process:v("eProcess"),result:v("eResult"),impact:v("eImpact"),people:v("ePeople"),place:v("ePlace"),source:v("eSource"),created:old?.created||new Date().toISOString()};
+ let i=db.events.findIndex(z=>z.id===id);if(i>=0)db.events[i]=x;else db.events.unshift(x);
+ resetEvent();save();go("timeline");
+}
+function editEvent(id){
+ let x=db.events.find(z=>z.id===id);if(!x)return;go("addEvent");$("eventId").value=id;
+ let m={title:"eTitle",year:"eYear",grade:"eGrade",chapter:"eChapter",background:"eBackground",cause:"eCause",process:"eProcess",result:"eResult",impact:"eImpact",people:"ePeople",place:"ePlace",source:"eSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deleteEvent(id){if(!confirm("删除这项历史事件？"))return;db.events=db.events.filter(x=>x.id!==id);save()}
+function renderEvents(){
+ let q=v("eventSearch").toLowerCase(),g=v("eventGrade"),sort=v("eventSort");
+ let a=db.events.filter(x=>(!g||x.grade===g)&&(`${x.title} ${x.year} ${x.chapter} ${x.people}`).toLowerCase().includes(q));
+ a.sort((x,y)=>{let a=Number(x.year),b=Number(y.year);if(Number.isFinite(a)&&Number.isFinite(b))return sort==="asc"?a-b:b-a;return sort==="asc"?String(x.year).localeCompare(String(y.year)):String(y.year).localeCompare(String(x.year))});
+ $("eventList").innerHTML='<div class="timeline">'+a.map(x=>`<div class="event"><strong>${esc(x.year||"未填写年份")} · ${esc(x.title)}</strong><p><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.chapter)}</span></p><p><b>背景：</b>${esc(x.background)}</p><p><b>原因：</b>${esc(x.cause)}</p><p><b>经过：</b>${esc(x.process)}</p><p><b>结果：</b>${esc(x.result)}</p><p><b>影响：</b>${esc(x.impact)}</p><p><b>人物：</b>${esc(x.people)}</p><p><b>地点：</b>${esc(x.place)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editEvent('${x.id}')">编辑</button><button class="small danger" onclick="deleteEvent('${x.id}')">删除</button></div></div>`).join("")+'</div>'||'<div class="empty">暂无事件。</div>';
+ if(!a.length)$("eventList").innerHTML='<div class="empty">暂无事件，请先新增。</div>';
+}
+function resetPerson(){["personId","pName","pRole","pPeriod","pBackground","pAction","pContribution","pEvents","pImportance","pSource"].forEach(id=>$(id).value="")}
+function savePerson(){
+ if(!v("pName"))return alert("请填写人物姓名");
+ let id=v("personId"),old=db.people.find(x=>x.id===id);
+ let x={id:id||uid(),name:v("pName"),role:v("pRole"),period:v("pPeriod"),background:v("pBackground"),action:v("pAction"),contribution:v("pContribution"),events:v("pEvents"),importance:v("pImportance"),source:v("pSource"),created:old?.created||new Date().toISOString()};
+ let i=db.people.findIndex(z=>z.id===id);if(i>=0)db.people[i]=x;else db.people.unshift(x);
+ resetPerson();save();go("people");
+}
+function editPerson(id){
+ let x=db.people.find(z=>z.id===id);if(!x)return;go("addPerson");$("personId").value=id;
+ let m={name:"pName",role:"pRole",period:"pPeriod",background:"pBackground",action:"pAction",contribution:"pContribution",events:"pEvents",importance:"pImportance",source:"pSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deletePerson(id){if(!confirm("删除人物档案？"))return;db.people=db.people.filter(x=>x.id!==id);save()}
+function renderPeople(){
+ let q=v("personSearch").toLowerCase(),a=db.people.filter(x=>(`${x.name} ${x.role} ${x.period} ${x.events}`).toLowerCase().includes(q));
+ $("personList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.role)}</span><span class="tag">${esc(x.period)}</span><p><b>背景：</b>${esc(x.background)}</p><p><b>行动：</b>${esc(x.action)}</p><p><b>贡献：</b>${esc(x.contribution)}</p><p><b>相关事件：</b>${esc(x.events)}</p><p><b>重要性：</b>${esc(x.importance)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editPerson('${x.id}')">编辑</button><button class="small danger" onclick="deletePerson('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无人物档案。</div>';
+}
+function renderRelationOptions(){
+ $("relationEvent").innerHTML='<option value="">选择事件</option>'+db.events.map(x=>`<option value="${x.id}">${esc(x.year)}｜${esc(x.title)}</option>`).join("");
+}
+function showRelation(){
+ let x=db.events.find(z=>z.id===v("relationEvent"));
+ if(!x){$("relationDisplay").innerHTML="";return}
+ $("relationDisplay").innerHTML=`<div class="item"><h3>${esc(x.title)}</h3><p><b>背景：</b>${esc(x.background)}</p><p><b>发生原因：</b>${esc(x.cause)}</p><p><b>事件经过：</b>${esc(x.process)}</p><p><b>直接结果：</b>${esc(x.result)}</p><p><b>长期影响：</b>${esc(x.impact)}</p><div class="notice">练习问题：如果没有这些原因，事件还会发生吗？这个事件又怎样影响后来的历史发展？试着用自己的话回答。</div></div>`;
+}
+function savePlace(){
+ if(!v("hPlaceName"))return alert("请填写地点名称");
+ db.places.unshift({id:uid(),name:v("hPlaceName"),region:v("hPlaceRegion"),period:v("hPlacePeriod"),event:v("hPlaceEvent"),importance:v("hPlaceImportance"),source:v("hPlaceSource")});
+ ["hPlaceName","hPlaceRegion","hPlacePeriod","hPlaceEvent","hPlaceImportance","hPlaceSource"].forEach(id=>$(id).value="");save();
+}
+function deletePlace(id){if(!confirm("删除地点？"))return;db.places=db.places.filter(x=>x.id!==id);save()}
+function renderPlaces(){
+ $("placeList").innerHTML=db.places.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.region)}</span><span class="tag">${esc(x.period)}</span><p><b>事件：</b>${esc(x.event)}</p><p><b>重要性：</b>${esc(x.importance)}</p><p><b>来源：</b>${esc(x.source)}</p><button class="small danger" onclick="deletePlace('${x.id}')">删除</button></div>`).join("")||'<div class="empty">暂无地点记录。</div>';
+}
+function saveVocabulary(){
+ if(!v("vWord"))return alert("请填写 BM 词汇");
+ let id=v("vocabId"),old=db.vocabulary.find(x=>x.id===id);
+ let x={id:id||uid(),word:v("vWord"),meaning:v("vMeaning"),example:v("vExample")};
+ let i=db.vocabulary.findIndex(z=>z.id===id);if(i>=0)db.vocabulary[i]=x;else db.vocabulary.unshift(x);
+ $("vocabId").value="";["vWord","vMeaning","vExample"].forEach(id=>$(id).value="");save();
+}
+function editVocabulary(id){
+ let x=db.vocabulary.find(z=>z.id===id);if(!x)return;$("vocabId").value=id;$("vWord").value=x.word;$("vMeaning").value=x.meaning;$("vExample").value=x.example;go("vocabulary");
+}
+function deleteVocabulary(id){if(!confirm("删除词汇？"))return;db.vocabulary=db.vocabulary.filter(x=>x.id!==id);save()}
+function renderVocabulary(){
+ let q=v("vocabSearch").toLowerCase(),a=db.vocabulary.filter(x=>(`${x.word} ${x.meaning} ${x.example}`).toLowerCase().includes(q));
+ $("vocabList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.word)}</h3><p><b>中文：</b>${esc(x.meaning)}</p><p><b>BM 例句：</b>${esc(x.example)}</p><div class="actions"><button class="small" onclick="editVocabulary('${x.id}')">编辑</button><button class="small danger" onclick="deleteVocabulary('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无词汇。</div>';
+}
+function resetNote(){["noteId","nTitle","nChapter","nContent","nKeywords","nConfusion","nExam"].forEach(id=>$(id).value="")}
+function saveNote(){
+ if(!v("nTitle")||!v("nContent"))return alert("请填写标题和核心内容");
+ let id=v("noteId"),old=db.notes.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("nTitle"),chapter:v("nChapter"),category:v("nCategory"),content:v("nContent"),keywords:v("nKeywords"),confusion:v("nConfusion"),exam:v("nExam"),created:old?.created||new Date().toISOString()};
+ let i=db.notes.findIndex(z=>z.id===id);if(i>=0)db.notes[i]=x;else db.notes.unshift(x);
+ resetNote();save();
+}
+function editNote(id){
+ let x=db.notes.find(z=>z.id===id);if(!x)return;$("noteId").value=id;
+ let m={title:"nTitle",chapter:"nChapter",category:"nCategory",content:"nContent",keywords:"nKeywords",confusion:"nConfusion",exam:"nExam"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");go("addNote");
+}
+function deleteNote(id){if(!confirm("删除笔记？"))return;db.notes=db.notes.filter(x=>x.id!==id);save()}
+function renderNotes(){
+ $("noteList").innerHTML=db.notes.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.chapter)}</span><span class="tag">${esc(x.category)}</span><p><b>内容：</b>${esc(x.content)}</p><p><b>关键词：</b>${esc(x.keywords)}</p><p><b>易混淆：</b>${esc(x.confusion)}</p><p><b>考试重点：</b>${esc(x.exam)}</p><div class="actions"><button class="small" onclick="editNote('${x.id}')">编辑</button><button class="small danger" onclick="deleteNote('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无笔记。</div>';
+}
+function startRecall(){
+ let type=v("recallType"),a=[];
+ if(type==="events"||type==="all")a.push(...db.events.map(x=>({id:x.id,kind:"事件",title:x.title,answer:`年份：${x.year}\n背景：${x.background}\n原因：${x.cause}\n经过：${x.process}\n结果：${x.result}\n影响：${x.impact}`})));
+ if(type==="people"||type==="all")a.push(...db.people.map(x=>({id:x.id,kind:"人物",title:x.name,answer:`身份：${x.role}\n时期：${x.period}\n行动：${x.action}\n贡献：${x.contribution}\n重要性：${x.importance}`})));
+ if(type==="notes"||type==="all")a.push(...db.notes.map(x=>({id:x.id,kind:"笔记",title:x.title,answer:`内容：${x.content}\n关键词：${x.keywords}\n考试重点：${x.exam}`})));
+ a.sort(()=>Math.random()-.5);let n=v("recallAmount");recallQueue=n==="all"?a:a.slice(0,Number(n));renderRecall();
+}
+function renderRecall(){
+ $("recallArea").innerHTML=recallQueue.map((x,i)=>`<div class="item"><span class="tag">${esc(x.kind)}</span><h3>${i+1}. ${esc(x.title)}</h3><textarea id="recallAnswer${i}" placeholder="先写下你记得的内容……"></textarea><details><summary>揭晓参考资料</summary><p>${esc(x.answer)}</p></details><button class="small" onclick="markRecall('${x.id}','${x.kind}')">标记已复习</button></div>`).join("")||'<div class="empty">还没有可复习的资料，请先建立档案。</div>';
+}
+function markRecall(id,kind){db.reviews.unshift({id:uid(),target:id,kind,date:new Date().toISOString()});save();alert("已记录复习")}
+function renderStats(){
+ $("eventCount").textContent=db.events.length;$("personCount").textContent=db.people.length;$("noteCount").textContent=db.notes.length;$("reviewCount").textContent=db.reviews.length;
+}
+function renderHome(){$("recentEvents").innerHTML=db.events.slice(0,5).map(x=>`<p>• ${esc(x.year)}｜${esc(x.title)}</p>`).join("")||"<p>暂无事件记录</p>"}
+function renderReport(){
+ let a=[["历史事件",db.events.length],["人物档案",db.people.length],["历史地点",db.places.length],["词汇",db.vocabulary.length],["知识笔记",db.notes.length],["复习次数",db.reviews.length]];
+ $("reportArea").innerHTML='<div class="grid">'+a.map(x=>`<div class="item"><h3>${x[0]}</h3><strong>${x[1]}</strong></div>`).join("")+'</div>';
+}
+function renderAll(){renderStats();renderHome();renderEvents();renderPeople();renderRelationOptions();renderPlaces();renderVocabulary();renderNotes();renderReport()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.7",data:db},null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v20_7_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!["events","people","places","vocabulary","notes","reviews"].every(k=>Array.isArray(d[k])))throw Error();if(!confirm("导入会覆盖现有资料，确定继续？"))return;db=d;save();alert("导入成功")}catch(err){alert("备份文件格式不正确")}e.target.value=""};
+ r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空全部 Sejarah 资料？"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
