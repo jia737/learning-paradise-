@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.34 学生项目与实践创新中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#40558d,#8999e0);color:white}
+header h1{font-size:23px;margin:0 0 8px}header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}.btn.orange{background:#fff4e5;color:var(--orange)}.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.notice{padding:13px;background:#eef5ff;border-radius:10px;color:#4c6195;font-size:13px;line-height:1.7}
+.progress{height:8px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:var(--primary);border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 V17.34 全球平台学生项目与实践创新中心</h1>
+<p>Global Student Projects & Innovation Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">项目总览</button>
+<button data-tab="projects">项目管理</button>
+<button data-tab="tasks">任务管理</button>
+<button data-tab="ideas">创意收集</button>
+<button data-tab="showcase">成果展示</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">项目总数</div><div class="stat" id="projectCount">0</div></div>
+<div class="card"><div class="muted">进行中项目</div><div class="stat" id="activeCount">0</div></div>
+<div class="card"><div class="muted">实践任务</div><div class="stat" id="taskCount">0</div></div>
+<div class="card"><div class="muted">创意记录</div><div class="stat" id="ideaCount">0</div></div>
+</div>
+<div class="card">
+<h2>🌟 我的项目空间</h2>
+<div class="notice">把知识变成作品：从一个小问题、一份计划开始，逐步尝试、记录过程、完成成果。项目不必很大，也不需要和别人比较。</div>
+<div id="overviewProjects" style="margin-top:14px"></div>
+</div>
+<div class="card">
+<h2>最近实践任务</h2>
+<div id="overviewTasks"></div>
+</div>
+</section>
+
+<section class="panel" id="projects">
+<div class="card">
+<h2>➕ 创建项目</h2>
+<div class="field"><label>项目名称</label><input id="projectName" placeholder="例如：制作一个个人学习网站"></div>
+<div class="grid">
+<div class="field"><label>项目领域</label><select id="projectCategory"><option>科技与编程</option><option>科学实验</option><option>艺术与设计</option><option>写作与出版</option><option>语言学习</option><option>校园活动</option><option>社会观察</option><option>其他</option></select></div>
+<div class="field"><label>项目阶段</label><select id="projectStatus"><option>构思中</option><option>计划中</option><option>进行中</option><option>已完成</option><option>暂时暂停</option></select></div>
+</div>
+<div class="field"><label>项目目标</label><textarea id="projectGoal" placeholder="希望解决什么问题？想做出什么成果？"></textarea></div>
+<div class="field"><label>预计完成日期</label><input type="date" id="projectDate"></div>
+<button class="btn primary" onclick="addProject()">创建项目</button>
+</div>
+<div class="card">
+<h2>项目清单</h2>
+<div id="projectList"></div>
+</div>
+</section>
+
+<section class="panel" id="tasks">
+<div class="card">
+<h2>➕ 添加实践任务</h2>
+<div class="field"><label>任务名称</label><input id="taskName" placeholder="例如：完成网站首页设计"></div>
+<div class="field"><label>所属项目</label><select id="taskProject"></select></div>
+<div class="grid">
+<div class="field"><label>优先程度</label><select id="taskPriority"><option>普通</option><option>重要</option><option>较紧急</option></select></div>
+<div class="field"><label>任务状态</label><select id="taskStatus"><option>待开始</option><option>进行中</option><option>已完成</option></select></div>
+<div class="field"><label>截止日期</label><input type="date" id="taskDate"></div>
+</div>
+<div class="field"><label>任务说明</label><textarea id="taskDescription"></textarea></div>
+<button class="btn primary" onclick="addTask()">添加任务</button>
+</div>
+<div class="card">
+<h2>实践任务列表</h2>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="panel" id="ideas">
+<div class="card">
+<h2>💡 创意收集箱</h2>
+<div class="field"><label>创意名称</label><input id="ideaName" placeholder="给你的创意取个名字"></div>
+<div class="field"><label>创意类别</label><select id="ideaCategory"><option>学习工具</option><option>科技产品</option><option>艺术创作</option><option>科学探索</option><option>校园改善</option><option>生活创意</option><option>其他</option></select></div>
+<div class="field"><label>创意内容</label><textarea id="ideaDescription" placeholder="想到什么就先记录下来，不需要一次写得很完整"></textarea></div>
+<div class="field"><label>下一步可以尝试什么</label><input id="ideaNext" placeholder="例如：画草图、查资料、做一个小测试"></div>
+<button class="btn primary" onclick="addIdea()">保存创意</button>
+</div>
+<div class="card">
+<h2>我的创意</h2>
+<div id="ideaList"></div>
+</div>
+</section>
+
+<section class="panel" id="showcase">
+<div class="card">
+<h2>🏆 项目成果展示</h2>
+<div class="field"><label>选择已完成项目</label><select id="showProject"></select></div>
+<div class="field"><label>成果名称</label><input id="showName" placeholder="例如：个人学习网站 V1.0"></div>
+<div class="field"><label>成果介绍</label><textarea id="showDescription" placeholder="介绍作品的用途、制作过程和收获"></textarea></div>
+<div class="field"><label>成果链接（可选）</label><input id="showUrl" placeholder="https://..."></div>
+<div class="field"><label>个人反思</label><textarea id="showReflection" placeholder="这次实践学到了什么？下次想改进什么？"></textarea></div>
+<button class="btn primary" onclick="addShowcase()">保存成果</button>
+</div>
+<div class="card">
+<h2>成果作品集</h2>
+<div id="showcaseList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 项目资料备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部项目资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.34 Student Project Centre</footer>
+</main>
+<div id="toast"></div>
+
+<script>
+const KEY="lp_global_student_project_v1734";
+function fresh(){return{projects:[],tasks:[],ideas:[],showcases:[]}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ return{
+ projects:Array.isArray(x.projects)?x.projects:[],
+ tasks:Array.isArray(x.tasks)?x.tasks:[],
+ ideas:Array.isArray(x.ideas)?x.ideas:[],
+ showcases:Array.isArray(x.showcases)?x.showcases:[]
+ };
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function toast(s){const n=document.getElementById("toast");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function safeUrl(s){if(!s)return"";try{const u=new URL(s);return["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return""}}
+function projectName(id){return data.projects.find(x=>x.id===id)?.name||"未关联项目"}
+function projectOptions(id){
+ const el=document.getElementById(id);
+ el.innerHTML='<option value="">请选择项目</option>'+data.projects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+}
+function addProject(){
+ const name=val("projectName");if(!name){toast("请填写项目名称");return}
+ data.projects.unshift({id:uid(),name,category:val("projectCategory"),status:val("projectStatus"),goal:val("projectGoal"),date:val("projectDate"),created:new Date().toLocaleString()});
+ save();["projectName","projectGoal","projectDate"].forEach(x=>document.getElementById(x).value="");toast("项目已创建");
+}
+function updateProject(id,status){const x=data.projects.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteProject(id){
+ if(data.tasks.some(x=>x.projectId===id)||data.showcases.some(x=>x.projectId===id)){toast("请先处理该项目关联的任务和成果");return}
+ if(!confirm("确定删除此项目？"))return;
+ data.projects=data.projects.filter(x=>x.id!==id);save();
+}
+function addTask(){
+ const name=val("taskName");if(!name){toast("请填写任务名称");return}
+ data.tasks.unshift({id:uid(),name,projectId:Number(val("taskProject"))||null,priority:val("taskPriority"),status:val("taskStatus"),date:val("taskDate"),description:val("taskDescription"),created:new Date().toLocaleString()});
+ save();["taskName","taskDate","taskDescription"].forEach(x=>document.getElementById(x).value="");toast("任务已添加");
+}
+function updateTask(id,status){const x=data.tasks.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteTask(id){if(!confirm("确定删除任务？"))return;data.tasks=data.tasks.filter(x=>x.id!==id);save()}
+function addIdea(){
+ const name=val("ideaName");if(!name){toast("请填写创意名称");return}
+ data.ideas.unshift({id:uid(),name,category:val("ideaCategory"),description:val("ideaDescription"),next:val("ideaNext"),created:new Date().toLocaleString()});
+ save();["ideaName","ideaDescription","ideaNext"].forEach(x=>document.getElementById(x).value="");toast("创意已保存");
+}
+function deleteIdea(id){if(!confirm("确定删除创意？"))return;data.ideas=data.ideas.filter(x=>x.id!==id);save()}
+function addShowcase(){
+ const projectId=Number(val("showProject"));
+ const name=val("showName"),description=val("showDescription");
+ if(!projectId||!name){toast("请选择项目并填写成果名称");return}
+ const url=val("showUrl");if(url&&!safeUrl(url)){toast("请输入有效的 HTTP 或 HTTPS 链接");return}
+ data.showcases.unshift({id:uid(),projectId,name,description,url:safeUrl(url),reflection:val("showReflection"),created:new Date().toLocaleString()});
+ save();["showName","showDescription","showUrl","showReflection"].forEach(x=>document.getElementById(x).value="");toast("成果已加入作品集");
+}
+function deleteShowcase(id){if(!confirm("确定删除这项成果？"))return;data.showcases=data.showcases.filter(x=>x.id!==id);save()}
+function render(){
+ document.getElementById("projectCount").textContent=data.projects.length;
+ document.getElementById("activeCount").textContent=data.projects.filter(x=>x.status==="进行中").length;
+ document.getElementById("taskCount").textContent=data.tasks.length;
+ document.getElementById("ideaCount").textContent=data.ideas.length;
+ document.getElementById("overviewProjects").innerHTML=data.projects.slice(0,5).map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="进行中"?"": "orange"}">${esc(x.status)}</span></div>`).join("")||'<div class="empty">还没有项目，先从一个小创意开始吧。</div>';
+ document.getElementById("overviewTasks").innerHTML=data.tasks.slice(0,5).map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="tag ${x.status==="已完成"?"":"orange"}">${esc(x.status)}</span></div>`).join("")||'<div class="empty">暂无实践任务</div>';
+ document.getElementById("projectList").innerHTML=data.projects.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="进行中"?"": "orange"}">${esc(x.status)}</span></div><p class="muted">${esc(x.category)} · 预计完成：${esc(x.date||"未设定")}</p><p>${esc(x.goal||"暂无项目目标")}</p><div class="actions"><button class="btn orange" onclick="updateProject(${x.id},'进行中')">进行中</button><button class="btn primary" onclick="updateProject(${x.id},'已完成')">已完成</button><button class="btn neutral" onclick="updateProject(${x.id},'暂时暂停')">暂停</button><button class="btn danger" onclick="deleteProject(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无项目</div>';
+ projectOptions("taskProject");projectOptions("showProject");
+ document.getElementById("taskList").innerHTML=data.tasks.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="已完成"?"":"orange"}">${esc(x.status)}</span></div><p class="muted">${esc(projectName(x.projectId))} · ${esc(x.priority)} · 截止：${esc(x.date||"未设定")}</p><p>${esc(x.description||"暂无说明")}</p><div class="actions"><button class="btn orange" onclick="updateTask(${x.id},'进行中')">进行中</button><button class="btn primary" onclick="updateTask(${x.id},'已完成')">完成</button><button class="btn danger" onclick="deleteTask(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无任务</div>';
+ document.getElementById("ideaList").innerHTML=data.ideas.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.category)}</span></div><p>${esc(x.description||"暂无创意说明")}</p><p class="muted">下一步：${esc(x.next||"尚未设定")}</p><div class="actions"><button class="btn danger" onclick="deleteIdea(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">创意箱还是空的，随时可以记录灵感。</div>';
+ document.getElementById("showcaseList").innerHTML=data.showcases.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">作品成果</span></div><p class="muted">所属项目：${esc(projectName(x.projectId))} · ${esc(x.created)}</p><p>${esc(x.description)}</p>${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">打开作品</a></p>`:""}<p><b>实践反思：</b>${esc(x.reflection||"暂无反思")}</p><div class="actions"><button class="btn danger" onclick="deleteShowcase(${x.id})">删除成果</button></div></div>`).join("")||'<div class="empty">还没有展示成果</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.34",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v1734_project_backup.json";a.click();URL.revokeObjectURL(url);toast("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.projects)||!Array.isArray(d.tasks)||!Array.isArray(d.ideas)||!Array.isArray(d.showcases))throw Error();
+ data={projects:d.projects,tasks:d.tasks,ideas:d.ideas,showcases:d.showcases};save();toast("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){if(!confirm("确定清空全部项目资料？"))return;data=fresh();save();toast("资料已清空")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+render();
+</script>
+</body>
+</html>
