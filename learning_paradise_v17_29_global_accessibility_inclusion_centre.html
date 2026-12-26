@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.29 全球平台无障碍与包容性学习管理中心</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#43578f,#8797df);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.check{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px}
+.check input{width:auto;margin-top:3px}
+.progress{height:9px;background:#eceef6;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--primary);width:0}
+.preview{padding:20px;background:#f7f8ff;border-radius:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+body.large-text{font-size:18px}
+body.high-contrast{--bg:#fff;--card:#fff;--text:#000;--muted:#292929;--primary:#003db8;--soft:#e6edff;--line:#777}
+body.reading-mode{font-family:Arial,"Microsoft YaHei",sans-serif;line-height:1.85;letter-spacing:.025em}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>♿ V17.29 全球平台无障碍与包容性学习管理中心</h1>
+<p>Global Accessibility & Inclusive Learning Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">总览</button>
+<button data-tab="settings">无障碍设置</button>
+<button data-tab="profiles">学习支持方案</button>
+<button data-tab="audit">无障碍检查</button>
+<button data-tab="feedback">体验反馈</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">支持方案数量</div><div class="stat" id="profileCount">0</div></div>
+<div class="card"><div class="muted">检查项目</div><div class="stat" id="auditCount">0</div></div>
+<div class="card"><div class="muted">已完成检查</div><div class="stat" id="doneCount">0</div></div>
+<div class="card"><div class="muted">体验反馈</div><div class="stat" id="feedbackCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 无障碍检查进度</h2>
+<div class="progress"><span id="progressBar"></span></div>
+<p class="muted" id="progressText">尚未开始检查</p>
+</div>
+<div class="card">
+<h2>设计原则</h2>
+<div class="row"><b>清晰易读</b><span class="tag">文字与布局</span></div>
+<div class="row"><b>操作简单</b><span class="tag">导航与交互</span></div>
+<div class="row"><b>多种学习方式</b><span class="tag">阅读、听觉、视觉</span></div>
+<div class="row"><b>尊重学习差异</b><span class="tag">灵活与包容</span></div>
+<div class="row"><b>不制造学习压力</b><span class="tag">自主选择</span></div>
+</div>
+<div class="card">
+<h2>重要说明</h2>
+<p class="muted">本模块提供当前页面的演示设置、支持方案记录和人工检查清单。设置不会自动应用到其他独立 HTML 页面，也不能替代专业无障碍测试或个人化教育支持。</p>
+</div>
+</section>
+
+<section class="panel" id="settings">
+<div class="card">
+<h2>🎨 视觉辅助</h2>
+<div class="field"><label>文字大小</label><select id="fontSize"><option value="normal">标准</option><option value="large">较大</option></select></div>
+<div class="field"><label>颜色对比</label><select id="contrast"><option value="normal">标准对比</option><option value="high">高对比</option></select></div>
+<div class="field"><label>阅读布局</label><select id="reading"><option value="normal">标准布局</option><option value="on">舒适阅读间距</option></select></div>
+<div class="field"><label>减少动画</label><select id="motion"><option value="normal">标准</option><option value="reduced">减少动态效果</option></select></div>
+<button class="btn primary" onclick="applySettings()">应用设置</button>
+<button class="btn neutral" onclick="resetSettings()">恢复默认</button>
+</div>
+<div class="card">
+<h2>🔊 语音辅助</h2>
+<div class="field"><label>朗读测试文字</label><textarea id="speechText">欢迎来到学习天堂。你可以按照自己的节奏学习，不需要和别人比较。</textarea></div>
+<div class="actions">
+<button class="btn primary" onclick="speakText()">朗读文字</button>
+<button class="btn neutral" onclick="stopSpeech()">停止朗读</button>
+</div>
+<p class="muted">语音功能依赖浏览器的语音合成支持。</p>
+</div>
+<div class="card">
+<h2>页面预览</h2>
+<div class="preview">
+<h2>学习天堂</h2>
+<p>每个人都有自己的学习节奏。你可以选择适合自己的方式，慢慢进步。</p>
+<button class="btn primary">示例按钮</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="profiles">
+<div class="card">
+<h2>➕ 新增学习支持方案</h2>
+<div class="field"><label>方案名称</label><input id="profileName" placeholder="例如：舒适阅读模式"></div>
+<div class="grid">
+<div class="field"><label>支持类别</label><select id="profileCategory"><option>阅读支持</option><option>视觉辅助</option><option>听觉辅助</option><option>操作辅助</option><option>学习节奏</option><option>语言支持</option><option>其他</option></select></div>
+<div class="field"><label>适用对象</label><select id="profileAudience"><option>所有学生</option><option>需要阅读辅助的学生</option><option>需要视觉辅助的学生</option><option>需要听觉辅助的学生</option><option>需要灵活学习节奏的学生</option></select></div>
+</div>
+<div class="field"><label>支持内容</label><textarea id="profileDescription" placeholder="描述支持方式和使用方法"></textarea></div>
+<div class="field"><label>实施状态</label><select id="profileStatus"><option>规划中</option><option>试行中</option><option>已完成</option></select></div>
+<button class="btn primary" onclick="addProfile()">保存方案</button>
+</div>
+<div class="card">
+<h2>支持方案列表</h2>
+<div id="profileList"></div>
+</div>
+</section>
+
+<section class="panel" id="audit">
+<div class="card">
+<h2>🔍 无障碍检查清单</h2>
+<p class="muted">逐项检查页面设计。勾选只代表已进行人工检查，不代表获得正式认证。</p>
+<div id="auditList"></div>
+<div class="actions">
+<button class="btn primary" onclick="saveAudit()">保存检查结果</button>
+<button class="btn neutral" onclick="resetAudit()">重置检查</button>
+</div>
+</div>
+<div class="card">
+<h2>检查备注</h2>
+<textarea id="auditNote" placeholder="记录发现的问题、改善方向或需要进一步测试的项目"></textarea>
+<button class="btn primary" onclick="saveAuditNote()">保存备注</button>
+</div>
+</section>
+
+<section class="panel" id="feedback">
+<div class="card">
+<h2>💬 无障碍体验反馈</h2>
+<div class="field"><label>反馈类别</label><select id="feedbackCategory"><option>文字阅读</option><option>颜色与对比</option><option>导航操作</option><option>语音辅助</option><option>手机适配</option><option>学习节奏</option><option>其他</option></select></div>
+<div class="field"><label>体验评价</label><select id="feedbackRating"><option value="5">5 - 非常顺畅</option><option value="4">4 - 顺畅</option><option value="3">3 - 普通</option><option value="2">2 - 不太方便</option><option value="1">1 - 很不方便</option></select></div>
+<div class="field"><label>反馈内容</label><textarea id="feedbackText" placeholder="描述遇到的困难或改善建议"></textarea></div>
+<button class="btn primary" onclick="addFeedback()">提交反馈</button>
+</div>
+<div class="card">
+<h2>反馈记录</h2>
+<div id="feedbackList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.29 Global Accessibility Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_accessibility_inclusion_v1729";
+const checklist=[
+"页面文字清晰，字号可以调整",
+"文字与背景之间有足够对比",
+"按钮有明确的文字或说明",
+"导航结构简单且容易理解",
+"手机屏幕上可以正常阅读",
+"表单输入框有清楚的标签",
+"错误提示容易理解",
+"不只依靠颜色传达重要信息",
+"重要操作有清楚的反馈",
+"页面不强迫用户进行快速操作",
+"学习内容提供不同理解方式",
+"用户可以选择适合自己的学习节奏"
+];
+function fresh(){return{profiles:[],feedback:[],audit:Array(checklist.length).fill(false),auditNote:"",settings:{fontSize:"normal",contrast:"normal",reading:"normal",motion:"normal"}}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ const d=fresh();
+ return{profiles:Array.isArray(x.profiles)?x.profiles:[],feedback:Array.isArray(x.feedback)?x.feedback:[],audit:Array.isArray(x.audit)?checklist.map((_,i)=>!!x.audit[i]):d.audit,auditNote:x.auditNote||"",settings:{...d.settings,...(x.settings||{})}};
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){const n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function addProfile(){
+ const name=val("profileName"),description=val("profileDescription");
+ if(!name||!description){notify("请填写方案名称和支持内容");return}
+ data.profiles.unshift({id:uid(),name,category:val("profileCategory"),audience:val("profileAudience"),description,status:val("profileStatus"),date:new Date().toLocaleString()});
+ save();notify("支持方案已保存");
+ ["profileName","profileDescription"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteProfile(id){
+ if(!confirm("确定删除这个方案？"))return;
+ data.profiles=data.profiles.filter(x=>x.id!==id);save();
+}
+function addFeedback(){
+ const content=val("feedbackText");if(!content){notify("请填写反馈内容");return}
+ data.feedback.unshift({id:uid(),category:val("feedbackCategory"),rating:Number(val("feedbackRating")),content,date:new Date().toLocaleString()});
+ save();document.getElementById("feedbackText").value="";notify("反馈已保存");
+}
+function deleteFeedback(id){
+ if(!confirm("确定删除这条反馈？"))return;
+ data.feedback=data.feedback.filter(x=>x.id!==id);save();
+}
+function saveAudit(){
+ data.audit=checklist.map((_,i)=>document.getElementById("audit"+i).checked);
+ save();notify("检查结果已保存");
+}
+function resetAudit(){
+ if(!confirm("确定重置所有检查项目？"))return;
+ data.audit=Array(checklist.length).fill(false);save();notify("检查清单已重置");
+}
+function saveAuditNote(){data.auditNote=val("auditNote");save();notify("检查备注已保存")}
+function applySettings(){
+ data.settings={fontSize:val("fontSize"),contrast:val("contrast"),reading:val("reading"),motion:val("motion")};
+ save();applyVisualSettings();notify("无障碍设置已应用");
+}
+function applyVisualSettings(){
+ document.body.classList.toggle("large-text",data.settings.fontSize==="large");
+ document.body.classList.toggle("high-contrast",data.settings.contrast==="high");
+ document.body.classList.toggle("reading-mode",data.settings.reading==="on");
+ document.documentElement.style.scrollBehavior=data.settings.motion==="reduced"?"auto":"smooth";
+}
+function resetSettings(){
+ data.settings=fresh().settings;save();applyVisualSettings();notify("设置已恢复默认");
+}
+function speakText(){
+ if(!("speechSynthesis" in window)){notify("当前浏览器不支持语音朗读");return}
+ stopSpeech();
+ const u=new SpeechSynthesisUtterance(val("speechText"));
+ u.lang="zh-CN";speechSynthesis.speak(u);
+}
+function stopSpeech(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+function render(){
+ document.getElementById("profileCount").textContent=data.profiles.length;
+ document.getElementById("auditCount").textContent=checklist.length;
+ const done=data.audit.filter(Boolean).length;
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("feedbackCount").textContent=data.feedback.length;
+ document.getElementById("progressBar").style.width=(done/checklist.length*100)+"%";
+ document.getElementById("progressText").textContent=done+" / "+checklist.length+" 项已检查";
+ document.getElementById("profileList").innerHTML=data.profiles.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.category)} · ${esc(x.audience)}</p><p>${esc(x.description)}</p>
+ <small>${esc(x.date)}</small><div class="actions"><button class="btn danger" onclick="deleteProfile(${x.id})">删除方案</button></div></div>
+ `).join("")||'<div class="empty">尚未建立支持方案</div>';
+ document.getElementById("auditList").innerHTML=checklist.map((x,i)=>`
+ <label class="check"><input type="checkbox" id="audit${i}" ${data.audit[i]?"checked":""}>${esc(x)}</label>
+ `).join("");
+ document.getElementById("auditNote").value=data.auditNote;
+ document.getElementById("feedbackList").innerHTML=data.feedback.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.category)}</b><span class="tag">${x.rating}/5 分</span></div>
+ <p>${esc(x.content)}</p><small>${esc(x.date)}</small>
+ <div class="actions"><button class="btn danger" onclick="deleteFeedback(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无体验反馈</div>';
+ document.getElementById("fontSize").value=data.settings.fontSize;
+ document.getElementById("contrast").value=data.settings.contrast;
+ document.getElementById("reading").value=data.settings.reading;
+ document.getElementById("motion").value=data.settings.motion;
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.29",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1729_accessibility_backup.json";a.click();URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.profiles)||!Array.isArray(d.feedback)||!Array.isArray(d.audit))throw Error();
+ data={...fresh(),...d,settings:{...fresh().settings,...(d.settings||{})}};
+ save();applyVisualSettings();notify("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空全部无障碍资料？"))return;
+ data=fresh();save();applyVisualSettings();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+render();applyVisualSettings();
+</script>
+</body>
+</html>
