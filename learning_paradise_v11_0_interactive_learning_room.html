@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.0 - Interactive Learning Room</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#34445a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#526b9d,#9aabd0);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}h2{font-size:19px;margin:0 0 14px}
+.panel{background:white;padding:18px;border-radius:15px;margin:14px 0;box-shadow:0 4px 16px #243c590c}
+label{display:block;color:#8491a4;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;font:14px Arial;color:#34445a}
+textarea{resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5b76aa;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#536da5}
+button.danger{background:#fff0f0;color:#b45d65}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}
+.muted{font-size:12px;color:#98a3b1;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:14px;margin:10px 0}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:#7793c2;width:0}
+.hidden{display:none}
+.lesson-content{white-space:pre-wrap;line-height:1.8;background:#f7f8fc;border-radius:12px;padding:16px;margin:12px 0}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:10px 0}
+.option{display:block;border:1px solid #e1e7f0;border-radius:9px;padding:10px;margin:7px 0;cursor:pointer}
+.option:has(input:checked){background:#eef2fa;border-color:#8ba0c7}
+.option input{width:auto;margin-right:8px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏫 Interactive Learning Room</h1>
+<p>互动学习 · 分段课程 · 即时小测 · 学习进度</p>
+<span class="tag">V11.0</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 Learning Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="courseCount">0</strong><span class="muted">课程总数</span></div>
+<div class="stat"><strong id="lessonCount">0</strong><span class="muted">学习单元</span></div>
+<div class="stat"><strong id="completedCount">0</strong><span class="muted">已完成单元</span></div>
+</div>
+</section>
+
+<section class="panel" id="library">
+<h2>📚 My Classrooms</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="filterSubject" onchange="renderCourses()"><option value="">全部科目</option></select></div>
+<div><label>搜索课程</label><input id="search" placeholder="输入课程或章节名称" oninput="renderCourses()"></div>
+</div>
+<div id="courseList"></div>
+</section>
+
+<section class="panel">
+<h2>➕ Create a Classroom</h2>
+<div class="grid">
+<div><label>课程名称</label><input id="newTitle" placeholder="例如：Human Nervous System"></div>
+<div><label>科目</label><select id="newSubject">
+<option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>Other</option>
+</select></div>
+<div><label>年级</label><select id="newGrade"><option>Form 1</option><option>Form 2</option><option selected>Form 3</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="newChapter" placeholder="例如：Chapter 1"></div>
+</div>
+<label>课程简介</label><textarea id="newDescription" rows="2" placeholder="这堂课将学习什么？"></textarea>
+<div class="actions"><button onclick="createCourse()">Create Classroom</button></div>
+</section>
+
+<section class="panel hidden" id="classroom">
+<div class="actions"><button class="secondary" onclick="backToLibrary()">← 返回课程列表</button></div>
+<h2 id="classTitle"></h2>
+<p class="muted" id="classInfo"></p>
+<p id="classDescription"></p>
+<div class="progress"><span id="classProgress"></span></div>
+<p class="muted" id="classProgressText"></p>
+<div class="actions"><button onclick="showLessonEditor()">＋ 添加学习单元</button></div>
+<div id="lessonList"></div>
+</section>
+
+<section class="panel hidden" id="lessonEditor">
+<h2 id="editorTitle">✏️ Add Learning Unit</h2>
+<label>单元标题</label><input id="lessonTitle" placeholder="例如：1.1 Introduction">
+<label>学习内容</label><textarea id="lessonContent" rows="7" placeholder="输入课文重点、解释、例子或笔记。"></textarea>
+<div class="grid">
+<div><label>图片链接（可选）</label><input id="lessonImage" placeholder="https://..."></div>
+<div><label>视频链接（可选）</label><input id="lessonVideo" placeholder="YouTube 或其他视频链接"></div>
+</div>
+<p class="muted">请使用自己有权使用的图片和学习资源。视频链接会在新页面打开。</p>
+<div class="actions">
+<button onclick="saveLesson()">Save Unit</button>
+<button class="secondary" onclick="cancelEditor()">Cancel</button>
+</div>
+</section>
+
+<section class="panel hidden" id="studyRoom">
+<div class="actions"><button class="secondary" onclick="backToClass()">← 返回课程</button></div>
+<h2 id="studyTitle"></h2>
+<div id="studyContent" class="lesson-content"></div>
+<div id="studyMedia"></div>
+<div class="actions">
+<button class="secondary" onclick="previousLesson()">Previous Unit</button>
+<button onclick="nextLesson()">Next Unit</button>
+<button id="completeButton" onclick="markComplete()">✓ Mark as Completed</button>
+</div>
+<div class="panel" style="background:#f7f8fc;box-shadow:none">
+<h2>🧠 Quick Check</h2>
+<p class="muted">为这个学习单元添加小测验，检查自己是否理解。</p>
+<div id="quizArea"></div>
+</div>
+</section>
+
+<section class="panel hidden" id="quizEditor">
+<h2>＋ Add a Quick Check</h2>
+<label>题目</label><textarea id="quizQuestion" rows="2"></textarea>
+<label>选项 A</label><input id="qa">
+<label>选项 B</label><input id="qb">
+<label>选项 C</label><input id="qc">
+<label>选项 D</label><input id="qd">
+<label>正确答案</label><select id="quizAnswer"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+<label>答案解析</label><textarea id="quizExplanation" rows="2"></textarea>
+<div class="actions"><button onclick="saveQuiz()">Save Question</button><button class="secondary" onclick="hideQuizEditor()">Cancel</button></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearData()">Clear All Data</button>
+</div>
+<p class="muted">课程、单元、测验和完成记录保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#98a3b1;font-size:12px">Learning Paradise · V11.0</footer>
+
+<script>
+const KEY="lp_interactive_learning_room_v110";
+const $=id=>document.getElementById(id);
+const subjects=["Science","Mathematics","Bahasa Melayu","English","Bahasa Cina","Sejarah","Geography","RBT","Pendidikan Moral","PSV","PJPK","Other"];
+let data={courses:[]},courseId=null,lessonId=null,editingId=null;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.courses))data=d}catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function course(){return data.courses.find(c=>c.id===courseId)}
+function lesson(){return course()?.lessons.find(l=>l.id===lessonId)}
+function updateStats(){
+ $("courseCount").textContent=data.courses.length;
+ $("lessonCount").textContent=data.courses.reduce((n,c)=>n+c.lessons.length,0);
+ $("completedCount").textContent=data.courses.reduce((n,c)=>n+c.lessons.filter(l=>l.completed).length,0);
+}
+function setupFilters(){
+ $("filterSubject").innerHTML='<option value="">全部科目</option>'+subjects.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+function renderCourses(){
+ const f=$("filterSubject").value,q=$("search").value.toLowerCase();
+ const list=data.courses.filter(c=>(!f||c.subject===f)&&(!q||(c.title+" "+c.chapter+" "+c.description).toLowerCase().includes(q)));
+ $("courseList").innerHTML=list.length?list.map(c=>{
+  const total=c.lessons.length,done=c.lessons.filter(l=>l.completed).length,p=total?Math.round(done/total*100):0;
+  return `<div class="item"><span class="tag">${esc(c.subject)}</span><span class="tag">${esc(c.grade)}</span><h3>${esc(c.title)}</h3><p class="muted">${esc(c.chapter)} · ${esc(c.description)}</p><div class="progress"><span style="width:${p}%"></span></div><p class="muted">${done}/${total} units completed · ${p}%</p><div class="actions"><button onclick="openCourse('${c.id}')">Enter Classroom</button><button class="secondary" onclick="renameCourse('${c.id}')">Edit</button><button class="danger" onclick="deleteCourse('${c.id}')">Delete</button></div></div>`;
+ }).join(""):'<p class="muted">还没有课程。可以先创建自己的第一间教室。</p>';
+ updateStats();
+}
+function createCourse(){
+ const title=$("newTitle").value.trim();if(!title)return alert("请填写课程名称。");
+ data.courses.push({id:uid(),title,subject:$("newSubject").value,grade:$("newGrade").value,chapter:$("newChapter").value.trim(),description:$("newDescription").value.trim(),lessons:[],created:new Date().toISOString()});
+ save();["newTitle","newChapter","newDescription"].forEach(id=>$(id).value="");renderCourses();
+}
+function deleteCourse(id){
+ if(!confirm("确定删除这间教室及其所有学习单元？"))return;
+ data.courses=data.courses.filter(c=>c.id!==id);save();renderCourses();
+}
+function renameCourse(id){
+ const c=data.courses.find(x=>x.id===id);if(!c)return;
+ const v=prompt("修改课程名称：",c.title);if(v===null||!v.trim())return;
+ c.title=v.trim();save();renderCourses();
+}
+function openCourse(id){
+ courseId=id;const c=course();if(!c)return;
+ $("library").classList.add("hidden");$("classroom").classList.remove("hidden");
+ $("classTitle").textContent="🏫 "+c.title;
+ $("classInfo").textContent=c.subject+" · "+c.grade+" · "+c.chapter;
+ $("classDescription").textContent=c.description;
+ renderLessons();
+}
+function renderLessons(){
+ const c=course();if(!c)return;
+ const total=c.lessons.length,done=c.lessons.filter(l=>l.completed).length,p=total?Math.round(done/total*100):0;
+ $("classProgress").style.width=p+"%";$("classProgressText").textContent=`学习进度：${done}/${total} · ${p}%`;
+ $("lessonList").innerHTML=c.lessons.length?c.lessons.map((l,i)=>`<div class="item"><span class="tag">Unit ${i+1}</span><span class="tag">${l.completed?"已完成":"未完成"}</span><b>${esc(l.title)}</b><p class="muted">${l.content.length} 个字符 · ${l.quizzes.length} 道小测题</p><div class="actions"><button onclick="openLesson('${l.id}')">Start Learning</button><button class="secondary" onclick="editLesson('${l.id}')">Edit</button><button class="danger" onclick="deleteLesson('${l.id}')">Delete</button></div></div>`).join(""):'<p class="muted">这间教室还没有学习单元，点击上方按钮添加。</p>';
+ updateStats();
+}
+function showLessonEditor(){
+ editingId=null;$("editorTitle").textContent="✏️ Add Learning Unit";
+ ["lessonTitle","lessonContent","lessonImage","lessonVideo"].forEach(id=>$(id).value="");
+ $("lessonEditor").classList.remove("hidden");
+}
+function editLesson(id){
+ const l=course().lessons.find(x=>x.id===id);if(!l)return;
+ editingId=id;$("editorTitle").textContent="✏️ Edit Learning Unit";
+ $("lessonTitle").value=l.title;$("lessonContent").value=l.content;$("lessonImage").value=l.image||"";$("lessonVideo").value=l.video||"";
+ $("lessonEditor").classList.remove("hidden");
+}
+function saveLesson(){
+ const title=$("lessonTitle").value.trim();if(!title)return alert("请填写单元标题。");
+ const c=course();if(!c)return;
+ const obj={title,content:$("lessonContent").value,image:$("lessonImage").value.trim(),video:$("lessonVideo").value.trim()};
+ if(editingId){Object.assign(c.lessons.find(l=>l.id===editingId),obj)}
+ else c.lessons.push({id:uid(),...obj,completed:false,quizzes:[]});
+ save();cancelEditor();renderLessons();
+}
+function cancelEditor(){$("lessonEditor").classList.add("hidden")}
+function deleteLesson(id){
+ if(!confirm("确定删除这个学习单元？"))return;
+ course().lessons=course().lessons.filter(l=>l.id!==id);save();renderLessons();
+}
+function openLesson(id){
+ lessonId=id;const l=lesson();if(!l)return;
+ $("classroom").classList.add("hidden");$("studyRoom").classList.remove("hidden");
+ $("studyTitle").textContent=l.title;$("studyContent").textContent=l.content||"尚未添加学习内容。";
+ let media="";
+ if(l.image&&/^https?:\/\//i.test(l.image))media+=`<img src="${esc(l.image)}" alt="学习图片" style="max-width:100%;border-radius:12px;margin:10px 0">`;
+ if(l.video&&/^https?:\/\//i.test(l.video))media+=`<p><a href="${esc(l.video)}" target="_blank" rel="noopener">▶ 打开学习视频</a></p>`;
+ $("studyMedia").innerHTML=media;
+ $("completeButton").textContent=l.completed?"✓ 已完成（点击取消）":"✓ Mark as Completed";
+ renderQuiz();
+}
+function markComplete(){
+ const l=lesson();if(!l)return;l.completed=!l.completed;save();
+ $("completeButton").textContent=l.completed?"✓ 已完成（点击取消）":"✓ Mark as Completed";
+ updateStats();
+}
+function backToLibrary(){
+ $("classroom").classList.add("hidden");$("library").classList.remove("hidden");renderCourses();
+}
+function backToClass(){
+ $("studyRoom").classList.add("hidden");$("quizEditor").classList.add("hidden");$("classroom").classList.remove("hidden");renderLessons();
+}
+function previousLesson(){moveLesson(-1)}
+function nextLesson(){moveLesson(1)}
+function moveLesson(step){
+ const c=course(),i=c.lessons.findIndex(l=>l.id===lessonId),n=i+step;
+ if(n<0||n>=c.lessons.length)return alert("已经到达课程边界。");
+ openLesson(c.lessons[n].id);
+}
+function showQuizEditor(){
+ ["quizQuestion","qa","qb","qc","qd","quizExplanation"].forEach(id=>$(id).value="");
+ $("quizEditor").classList.remove("hidden");
+}
+function hideQuizEditor(){$("quizEditor").classList.add("hidden")}
+function saveQuiz(){
+ const q=$("quizQuestion").value.trim();
+ const opts=[$("qa").value.trim(),$("qb").value.trim(),$("qc").value.trim(),$("qd").value.trim()];
+ if(!q||opts.some(x=>!x))return alert("请填写题目和四个选项。");
+ lesson().quizzes.push({id:uid(),question:q,options:opts,answer:$("quizAnswer").value,explanation:$("quizExplanation").value.trim()});
+ save();hideQuizEditor();renderQuiz();
+}
+function renderQuiz(){
+ const l=lesson();if(!l)return;
+ $("quizArea").innerHTML=`<div class="actions"><button onclick="showQuizEditor()">＋ Add Question</button></div>`+(l.quizzes.length?l.quizzes.map((q,i)=>`<div class="item"><b>Q${i+1}. ${esc(q.question)}</b><div>${q.options.map((o,j)=>`<div class="option"><label><input type="radio" name="quiz_${q.id}" value="${"ABCD"[j]}"> ${"ABCD"[j]}. ${esc(o)}</label></div>`).join("")}</div><div class="actions"><button class="secondary" onclick="checkQuiz('${q.id}')">Check Answer</button><button class="danger" onclick="deleteQuiz('${q.id}')">Delete</button></div><div id="feedback_${q.id}" class="muted"></div></div>`).join(""):'<p class="muted">还没有小测题目。你可以为这个单元添加四选一练习。</p>');
+}
+function checkQuiz(id){
+ const q=lesson().quizzes.find(x=>x.id===id);if(!q)return;
+ const selected=document.querySelector(`input[name="quiz_${id}"]:checked`);
+ const box=$("feedback_"+id);
+ if(!selected){box.textContent="请先选择一个答案。";return}
+ const ok=selected.value===q.answer;
+ box.innerHTML=(ok?"<b style='color:#43856b'>答对了！</b>":"<b style='color:#b45d65'>再复习一次吧。</b>")+"<br>正确答案："+q.answer+"<br>解析："+esc(q.explanation||"暂无解析。");
+}
+function deleteQuiz(id){
+ if(!confirm("删除这道小测题？"))return;
+ lesson().quizzes=lesson().quizzes.filter(q=>q.id!==id);save();renderQuiz();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Interactive Learning Room",version:"V11.0",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="LearningParadise_LearningRoom.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Array.isArray(d.courses))throw Error();
+   if(!confirm("导入会替换当前教室数据，确定继续？"))return;
+   data=d;save();backToLibrary();renderCourses();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearData(){
+ if(!confirm("确定清除所有课程、单元和小测题？此操作无法撤销。"))return;
+ data={courses:[]};save();backToLibrary();renderCourses();
+}
+load();setupFilters();renderCourses();
+</script>
+</body>
+</html>
