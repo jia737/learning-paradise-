@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Digital Skills Lab V8.7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#304253;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#315d79,#659bb0);color:white;padding:28px 20px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #263e500b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#8493a0;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e0e9ee;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#304253}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#477f98;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf4f7;color:#477f98}
+button.danger{background:#fff0ef;color:#c15f58}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf4f7;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#477f98;display:block}
+.muted{font-size:13px;color:#8493a0;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid #e3ebef;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf4f7;color:#477f98;font-size:12px;margin:2px}
+.bar{height:9px;background:#eaf0f2;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#69a6ad}
+.empty{text-align:center;padding:18px;color:#9ba7af}
+.hidden{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f8;padding:12px;border-radius:9px;font-size:13px;color:#405768}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>💻 Digital Skills Lab</h1>
+<p>数字技能实验室 · Learn, Build, Create.</p>
+<span class="tag">V8.7</span>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel">
+<h2>🌟 我的数字技能概况</h2>
+<div class="stats">
+<div class="stat"><strong id="skillCount">0</strong><span class="muted">技能记录</span></div>
+<div class="stat"><strong id="projectCount">0</strong><span class="muted">数字项目</span></div>
+<div class="stat"><strong id="snippetCount">0</strong><span class="muted">代码收藏</span></div>
+<div class="stat"><strong id="taskCount">0</strong><span class="muted">待完成练习</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🧠 技能学习记录</h2>
+<label>技能名称</label>
+<input id="skillName" maxlength="100" placeholder="例如：HTML、Python、UI Design">
+<div class="grid">
+<div><label>技能类别</label>
+<select id="skillCategory">
+<option>编程语言</option><option>网页开发</option><option>应用开发</option>
+<option>设计与创作</option><option>数据分析</option><option>电脑基础</option><option>网络与安全</option><option>其他</option>
+</select></div>
+<div><label>熟悉程度</label>
+<select id="skillLevel">
+<option value="1">1 - 初次接触</option>
+<option value="2">2 - 学习基础</option>
+<option value="3">3 - 能完成简单任务</option>
+<option value="4">4 - 能独立制作项目</option>
+<option value="5">5 - 持续深入学习</option>
+</select></div>
+</div>
+<label>学习笔记</label>
+<textarea id="skillNote" rows="3" maxlength="2000" placeholder="记录学到了什么、哪里还不明白……"></textarea>
+<div class="actions"><button onclick="addSkill()">保存技能</button></div>
+<div id="skillList"></div>
+</section>
+
+<section class="panel">
+<h2>🛠️ 数字项目管理</h2>
+<label>项目名称</label>
+<input id="projectName" maxlength="120" placeholder="例如：我的第一个网页">
+<div class="grid">
+<div><label>项目类别</label>
+<select id="projectCategory">
+<option>网站</option><option>应用程序</option><option>小游戏</option>
+<option>自动化工具</option><option>数据项目</option><option>设计作品</option><option>其他</option>
+</select></div>
+<div><label>项目状态</label>
+<select id="projectStatus">
+<option value="idea">构思中</option><option value="building">制作中</option>
+<option value="testing">测试中</option><option value="done">已完成</option><option value="paused">暂停</option>
+</select></div>
+</div>
+<label>项目目标</label>
+<textarea id="projectGoal" rows="3" maxlength="2000" placeholder="这个项目要解决什么问题？想制作出什么？"></textarea>
+<label>使用的技术</label>
+<input id="projectTech" maxlength="300" placeholder="例如：HTML, CSS, JavaScript">
+<div class="actions"><button onclick="addProject()">创建项目</button></div>
+<div id="projectList"></div>
+</section>
+
+<section class="panel">
+<h2>⌨️ 代码片段收藏</h2>
+<label>代码标题</label>
+<input id="snippetTitle" maxlength="120" placeholder="例如：HTML 基本结构">
+<div class="grid">
+<div><label>编程语言</label>
+<select id="snippetLanguage">
+<option>HTML</option><option>CSS</option><option>JavaScript</option>
+<option>Python</option><option>Java</option><option>C++</option><option>其他</option>
+</select></div>
+<div><label>用途</label><input id="snippetPurpose" maxlength="200" placeholder="这段代码有什么用途？"></div>
+</div>
+<label>代码内容</label>
+<textarea id="snippetCode" rows="7" maxlength="20000" placeholder="在这里保存自己的代码……"></textarea>
+<label>理解与备注</label>
+<textarea id="snippetNote" rows="2" maxlength="1500" placeholder="记录代码原理、使用方式和注意事项……"></textarea>
+<div class="actions"><button onclick="addSnippet()">保存代码</button></div>
+<div id="snippetList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 学习资源收藏</h2>
+<label>资源名称</label>
+<input id="resourceName" maxlength="150" placeholder="课程、教程、文档或网站名称">
+<div class="grid">
+<div><label>资源类型</label>
+<select id="resourceType">
+<option>教学视频</option><option>官方网站</option><option>课程</option>
+<option>电子书</option><option>练习平台</option><option>文章</option><option>其他</option>
+</select></div>
+<div><label>学习主题</label><input id="resourceTopic" maxlength="100" placeholder="例如：Python 基础"></div>
+</div>
+<label>资源网址</label>
+<input id="resourceUrl" type="url" maxlength="500" placeholder="https://...">
+<label>备注</label>
+<textarea id="resourceNote" rows="2" maxlength="1000"></textarea>
+<div class="actions"><button onclick="addResource()">保存资源</button></div>
+<div id="resourceList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 技能练习任务</h2>
+<label>任务名称</label>
+<input id="taskName" maxlength="150" placeholder="例如：制作一个个人介绍网页">
+<div class="grid">
+<div><label>所属技能</label><input id="taskSkill" maxlength="100" placeholder="例如：HTML"></div>
+<div><label>难度</label>
+<select id="taskDifficulty"><option>入门</option><option>基础</option><option>中等</option><option>进阶</option></select></div>
+</div>
+<label>任务要求</label>
+<textarea id="taskDescription" rows="3" maxlength="1500" placeholder="完成任务需要做到什么？"></textarea>
+<div class="actions"><button onclick="addTask()">添加任务</button></div>
+<div id="taskList"></div>
+</section>
+
+<section class="panel">
+<h2>📔 数字技能学习日志</h2>
+<label>今天学了什么？</label>
+<textarea id="journalLearned" rows="3" maxlength="2500"></textarea>
+<label>遇到的问题</label>
+<textarea id="journalProblem" rows="2" maxlength="1500"></textarea>
+<label>下一步计划</label>
+<textarea id="journalNext" rows="2" maxlength="1500"></textarea>
+<div class="actions"><button onclick="addJournal()">保存学习日志</button></div>
+<div id="journalList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索资料</h2>
+<input id="search" oninput="renderSearch()" placeholder="搜索技能、项目、代码或学习资源">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。代码片段只作为个人学习记录，不会自动执行。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8493a0;font-size:12px">
+Learning Paradise · Digital Skills Lab V8.7
+</footer>
+
+<script>
+const KEY="lp_digital_skills_v87";
+const $=id=>document.getElementById(id);
+let data={skills:[],projects:[],snippets:[],resources:[],tasks:[],journals:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+function addSkill(){
+ const name=$("skillName").value.trim();
+ if(!name){alert("请填写技能名称。");return}
+ data.skills.push({id:uid(),name,category:$("skillCategory").value,level:Number($("skillLevel").value),note:$("skillNote").value.trim()});
+ $("skillName").value="";$("skillNote").value="";
+ save();render();
+}
+function addProject(){
+ const name=$("projectName").value.trim();
+ if(!name){alert("请填写项目名称。");return}
+ data.projects.push({
+  id:uid(),name,category:$("projectCategory").value,
+  status:$("projectStatus").value,goal:$("projectGoal").value.trim(),
+  tech:$("projectTech").value.trim(),created:today()
+ });
+ ["projectName","projectGoal","projectTech"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addSnippet(){
+ const title=$("snippetTitle").value.trim(),code=$("snippetCode").value;
+ if(!title||!code.trim()){alert("请填写代码标题和内容。");return}
+ data.snippets.push({
+  id:uid(),title,language:$("snippetLanguage").value,
+  purpose:$("snippetPurpose").value.trim(),code,
+  note:$("snippetNote").value.trim(),created:today()
+ });
+ ["snippetTitle","snippetPurpose","snippetCode","snippetNote"].forEach(id=>$(id).value="");
+ save();render();
+}
+function copySnippet(id){
+ const x=data.snippets.find(v=>v.id===id);if(!x)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(x.code).then(()=>alert("代码已复制。")).catch(()=>alert("复制失败，请手动选择代码。"));
+ }else alert("当前浏览器不支持自动复制，请手动选择代码。");
+}
+function addResource(){
+ const name=$("resourceName").value.trim(),url=$("resourceUrl").value.trim();
+ if(!name){alert("请填写资源名称。");return}
+ if(url&&!/^https?:\/\//i.test(url)){alert("网址请以 http:// 或 https:// 开头。");return}
+ data.resources.push({
+  id:uid(),name,type:$("resourceType").value,
+  topic:$("resourceTopic").value.trim(),url,
+  note:$("resourceNote").value.trim()
+ });
+ ["resourceName","resourceTopic","resourceUrl","resourceNote"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addTask(){
+ const name=$("taskName").value.trim();
+ if(!name){alert("请填写任务名称。");return}
+ data.tasks.push({
+  id:uid(),name,skill:$("taskSkill").value.trim(),
+  difficulty:$("taskDifficulty").value,
+  description:$("taskDescription").value.trim(),
+  done:false,created:today()
+ });
+ ["taskName","taskSkill","taskDescription"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addJournal(){
+ const learned=$("journalLearned").value.trim();
+ if(!learned){alert("请填写今天的学习内容。");return}
+ data.journals.push({
+  id:uid(),learned,problem:$("journalProblem").value.trim(),
+  next:$("journalNext").value.trim(),date:today()
+ });
+ ["journalLearned","journalProblem","journalNext"].forEach(id=>$(id).value="");
+ save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项资料吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function toggleTask(id){
+ const x=data.tasks.find(v=>v.id===id);if(!x)return;
+ x.done=!x.done;save();render();
+}
+function renderStats(){
+ $("skillCount").textContent=data.skills.length;
+ $("projectCount").textContent=data.projects.length;
+ $("snippetCount").textContent=data.snippets.length;
+ $("taskCount").textContent=data.tasks.filter(x=>!x.done).length;
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function renderSkills(){
+ $("skillList").innerHTML=data.skills.length?[...data.skills].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.category)}</span><h3>${esc(x.name)}</h3>
+ <p class="muted">熟悉程度：${x.level}/5</p>
+ <div class="bar"><span style="width:${x.level*20}%"></span></div>
+ <p class="muted">${esc(x.note)}</p>${del("skills",x.id)}</div>`).join(""):'<div class="empty">还没有技能记录。</div>';
+}
+function renderProjects(){
+ const labels={idea:"构思中",building:"制作中",testing:"测试中",done:"已完成",paused:"暂停"};
+ $("projectList").innerHTML=data.projects.length?[...data.projects].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.category)}</span><span class="tag">${labels[x.status]||"未设定"}</span>
+ <h3>${esc(x.name)}</h3><p class="muted">${esc(x.goal)}</p>
+ <p class="muted">技术：${esc(x.tech)}</p>
+ ${del("projects",x.id)}</div>`).join(""):'<div class="empty">还没有数字项目。</div>';
+}
+function renderSnippets(){
+ $("snippetList").innerHTML=data.snippets.length?[...data.snippets].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.language)}</span><h3>${esc(x.title)}</h3>
+ <p class="muted">${esc(x.purpose)}</p><pre>${esc(x.code)}</pre>
+ <p class="muted">${esc(x.note)}</p>
+ <div class="actions"><button class="secondary small" onclick="copySnippet('${x.id}')">复制代码</button>${del("snippets",x.id)}</div>
+ </div>`).join(""):'<div class="empty">还没有收藏代码。</div>';
+}
+function renderResources(){
+ $("resourceList").innerHTML=data.resources.length?[...data.resources].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.topic)}</span>
+ <h3>${esc(x.name)}</h3><p class="muted">${esc(x.note)}</p>
+ ${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener">打开学习资源</a></p>`:""}
+ ${del("resources",x.id)}</div>`).join(""):'<div class="empty">还没有学习资源。</div>';
+}
+function renderTasks(){
+ $("taskList").innerHTML=data.tasks.length?[...data.tasks].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.skill||"未分类")}</span><span class="tag">${esc(x.difficulty)}</span>
+ <h3 style="${x.done?"text-decoration:line-through;color:#9ba7af":""}">${esc(x.name)}</h3>
+ <p class="muted">${esc(x.description)}</p>
+ <div class="actions"><button class="secondary small" onclick="toggleTask('${x.id}')">${x.done?"取消完成":"标记完成"}</button>${del("tasks",x.id)}</div>
+ </div>`).join(""):'<div class="empty">还没有练习任务。</div>';
+}
+function renderJournals(){
+ $("journalList").innerHTML=data.journals.length?[...data.journals].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.date)}</span>
+ <h3>学习内容</h3><p class="muted" style="white-space:pre-wrap">${esc(x.learned)}</p>
+ <h3>遇到的问题</h3><p class="muted" style="white-space:pre-wrap">${esc(x.problem)}</p>
+ <h3>下一步计划</h3><p class="muted" style="white-space:pre-wrap">${esc(x.next)}</p>
+ ${del("journals",x.id)}</div>`).join(""):'<div class="empty">还没有学习日志。</div>';
+}
+function renderSearch(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const groups={技能:data.skills,项目:data.projects,代码:data.snippets,资源:data.resources,任务:data.tasks,日志:data.journals};
+ const results=[];
+ Object.entries(groups).forEach(([type,arr])=>arr.forEach(x=>{
+  const text=Object.values(x).filter(v=>typeof v==="string").join(" ");
+  if(text.toLowerCase().includes(q))results.push({type,title:x.name||x.title||"学习记录",text:text.slice(0,220)});
+ }));
+ $("searchResults").innerHTML=results.length?results.map(x=>`
+ <div class="item"><span class="tag">${x.type}</span><h3>${esc(x.title)}</h3><p class="muted">${esc(x.text)}</p></div>`).join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();renderSkills();renderProjects();renderSnippets();
+ renderResources();renderTasks();renderJournals();renderSearch();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Digital Skills Lab",version:"V8.7",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_DigitalSkills.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部数字技能资料吗？此操作无法恢复。"))return;
+ data={skills:[],projects:[],snippets:[],resources:[],tasks:[],journals:[]};
+ save();render();
+}
+load();render();
+</script>
+</body>
+</html>
