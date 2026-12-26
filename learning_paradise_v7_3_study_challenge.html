@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Study Challenge V7.3</title>
+<style>
+:root{--bg:#f5f5fc;--ink:#30334b;--muted:#8589a0;--main:#796bd0;--soft:#efedff;--line:#e8e6f2;--gold:#fff3d8;--green:#e8f6ed;--pink:#fff0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7567bd,#aa8bd1);color:white;padding:27px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:14px Arial,"Microsoft YaHei"}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.gold{background:var(--gold);color:#926c24}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f5f3ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:9px;background:#eeedf5;border-radius:20px;overflow:hidden;margin:9px 0}
+.fill{height:100%;background:#9a86d9;border-radius:20px}
+.entry{padding:11px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.wrap{padding:11px}.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏅 Study Challenge</h1>
+<p>学习挑战中心 · Small challenges, meaningful progress.</p>
+<span class="tag">V7.3</span><span class="tag">Challenge System</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌟 我的挑战统计</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">完成挑战</span></div>
+<div class="stat"><strong id="stars">0</strong><span class="muted">获得星星</span></div>
+<div class="stat"><strong id="active">0</strong><span class="muted">进行中</span></div>
+<div class="stat"><strong id="streak">0</strong><span class="muted">连续挑战日</span></div>
+</div>
+<p class="muted">挑战是自愿的。休息、调整目标和暂时暂停都没有惩罚。</p>
+</section>
+
+<section class="panel">
+<h2>🎯 创建挑战</h2>
+<label>挑战名称</label>
+<input id="name" maxlength="100" placeholder="例如：完成 Science Chapter 1 复习">
+<div class="grid">
+<div><label>挑战周期</label>
+<select id="period"><option value="daily">每日挑战</option><option value="weekly">每周挑战</option><option value="custom">自定义挑战</option></select></div>
+<div><label>相关科目</label>
+<select id="subject"><option value="">不指定</option><option>Science</option><option>Mathematics</option><option>Sejarah</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>难度</label>
+<select id="difficulty"><option value="easy">轻松</option><option value="normal">普通</option><option value="hard">进阶</option></select></div>
+<div><label>完成期限</label><input id="deadline" type="date"></div>
+</div>
+<label>挑战说明</label>
+<textarea id="description" rows="2" maxlength="500" placeholder="写下完成挑战的方法或目标……"></textarea>
+<label>奖励星星（1–20）</label>
+<input id="reward" type="number" min="1" max="20" value="3">
+<div class="actions"><button onclick="addChallenge()">创建挑战</button><button class="secondary" onclick="clearForm()">清空</button></div>
+</section>
+
+<section class="panel">
+<h2>🌈 挑战筛选</h2>
+<div class="grid">
+<div><label>挑战状态</label>
+<select id="filterStatus" onchange="renderChallenges()"><option value="">全部状态</option><option value="active">进行中</option><option value="done">已完成</option><option value="paused">已暂停</option></select></div>
+<div><label>挑战周期</label>
+<select id="filterPeriod" onchange="renderChallenges()"><option value="">全部周期</option><option value="daily">每日</option><option value="weekly">每周</option><option value="custom">自定义</option></select></div>
+</div>
+<input id="search" oninput="renderChallenges()" placeholder="搜索挑战名称或科目……">
+</section>
+
+<section class="panel">
+<h2>🚀 我的挑战</h2>
+<div id="challengeList" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>🏆 完成历史</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出挑战记录</button>
+<button class="secondary" onclick="$('file').click()">导入记录</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部记录</button>
+</div>
+<p class="muted">资料保存在当前浏览器中。建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Study Challenge V7.3</footer>
+
+<script>
+const KEY="lp_study_challenge_v73";
+const $=id=>document.getElementById(id);
+let challenges=[],history=[],balance=0;
+const periodNames={daily:"每日挑战",weekly:"每周挑战",custom:"自定义挑战"};
+const difficultyNames={easy:"轻松",normal:"普通",hard:"进阶"};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  challenges=Array.isArray(d.challenges)?d.challenges:[];
+  history=Array.isArray(d.history)?d.history:[];
+  balance=Number(d.balance)||0;
+ }catch(e){challenges=[];history=[];balance=0}
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify({challenges,history,balance}))}
+function clearForm(){
+ $("name").value="";$("period").value="daily";$("subject").value="";
+ $("difficulty").value="easy";$("deadline").value="";$("description").value="";
+ $("reward").value=3;
+}
+function addChallenge(){
+ const name=$("name").value.trim(),reward=Number($("reward").value);
+ if(!name){alert("请填写挑战名称。");return}
+ if(!Number.isInteger(reward)||reward<1||reward>20){alert("奖励星星必须是 1–20 的整数。");return}
+ const deadline=$("deadline").value;
+ if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline)){alert("日期格式不正确。");return}
+ challenges.unshift({id:uid(),name,period:$("period").value,subject:$("subject").value,difficulty:$("difficulty").value,deadline,description:$("description").value.trim(),reward,status:"active",created:today(),completedAt:"",progress:0});
+ persist();clearForm();renderAll();
+}
+function completeChallenge(id){
+ const c=challenges.find(x=>x.id===id);if(!c||c.status!=="active")return;
+ if(!confirm("确认完成这个挑战吗？你将获得 "+c.reward+" 颗星星。"))return;
+ c.status="done";c.completedAt=today();c.progress=100;
+ balance+=c.reward;
+ history.unshift({id:uid(),challengeId:c.id,name:c.name,reward:c.reward,date:today()});
+ persist();renderAll();
+}
+function pauseChallenge(id){
+ const c=challenges.find(x=>x.id===id);if(!c)return;
+ c.status=c.status==="paused"?"active":"paused";
+ persist();renderAll();
+}
+function updateProgress(id){
+ const c=challenges.find(x=>x.id===id);if(!c||c.status!=="active")return;
+ const v=prompt("请输入目前进度（0–99）：",String(c.progress||0));
+ if(v===null)return;
+ const n=Number(v);
+ if(!Number.isInteger(n)||n<0||n>99){alert("请输入 0–99 的整数。");return}
+ c.progress=n;persist();renderAll();
+}
+function deleteChallenge(id){
+ if(!confirm("确定删除这个挑战吗？"))return;
+ challenges=challenges.filter(x=>x.id!==id);persist();renderAll();
+}
+function streakDays(){
+ const days=[...new Set(history.map(x=>x.date))].sort().reverse();
+ if(!days.length)return 0;
+ let cursor=new Date(today()+"T00:00:00");
+ if(days[0]!==today())cursor.setDate(cursor.getDate()-1);
+ let count=0;
+ for(const s of days){
+  const expected=cursor.getFullYear()+"-"+String(cursor.getMonth()+1).padStart(2,"0")+"-"+String(cursor.getDate()).padStart(2,"0");
+  if(s!==expected)break;
+  count++;cursor.setDate(cursor.getDate()-1);
+ }
+ return count;
+}
+function renderStats(){
+ $("total").textContent=history.length;
+ $("stars").textContent=balance;
+ $("active").textContent=challenges.filter(x=>x.status==="active").length;
+ $("streak").textContent=streakDays();
+}
+function renderChallenges(){
+ const status=$("filterStatus").value,period=$("filterPeriod").value,q=$("search").value.trim().toLowerCase();
+ const arr=challenges.filter(c=>(!status||c.status===status)&&(!period||c.period===period)&&(!q||[c.name,c.subject,c.description].join(" ").toLowerCase().includes(q)));
+ const statusNames={active:"进行中",done:"已完成",paused:"已暂停"};
+ $("challengeList").innerHTML=arr.length?arr.map(c=>`
+ <div class="item">
+ <span class="tag">${periodNames[c.period]||"挑战"}</span>
+ <span class="tag">${difficultyNames[c.difficulty]||"普通"}</span>
+ <span class="tag">${statusNames[c.status]||"进行中"}</span>
+ <h3>${esc(c.name)}</h3>
+ <div class="muted">${esc(c.subject||"不指定科目")} · 创建于 ${esc(c.created)}</div>
+ ${c.deadline?`<div class="muted">完成期限：${esc(c.deadline)}</div>`:""}
+ ${c.description?`<p class="muted">${esc(c.description)}</p>`:""}
+ <div class="muted">完成进度：${c.status==="done"?100:c.progress||0}% · 奖励：⭐ ${c.reward}</div>
+ <div class="track"><div class="fill" style="width:${c.status==="done"?100:c.progress||0}%"></div></div>
+ <div class="actions">
+ ${c.status==="active"?`<button onclick="completeChallenge('${c.id}')">完成挑战</button><button class="secondary small" onclick="updateProgress('${c.id}')">更新进度</button><button class="gold small" onclick="pauseChallenge('${c.id}')">暂停</button>`:""}
+ ${c.status==="paused"?`<button class="secondary" onclick="pauseChallenge('${c.id}')">继续挑战</button>`:""}
+ <button class="danger small" onclick="deleteChallenge('${c.id}')">删除</button>
+ </div></div>`).join(""):'<div class="empty">没有符合条件的挑战。创建一个小目标开始吧！</div>';
+}
+function renderHistory(){
+ $("history").innerHTML=history.length?history.slice(0,40).map(h=>`
+ <div class="entry"><strong>${esc(h.name)}</strong>
+ <span class="tag">⭐ +${h.reward}</span>
+ <div class="muted">${esc(h.date)}</div></div>`).join(""):'<div class="empty">完成挑战后，记录会出现在这里。</div>';
+}
+function renderAll(){renderStats();renderChallenges();renderHistory()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Study Challenge",version:"V7.3",challenges,history,balance},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_StudyChallenge.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d.challenges)||!Array.isArray(d.history)||!Number.isFinite(Number(d.balance)))throw Error();
+   if(!confirm("导入将覆盖当前挑战资料，确定继续吗？"))return;
+   challenges=d.challenges;history=d.history;balance=Number(d.balance);
+   persist();renderAll();alert("挑战记录导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部挑战和历史记录吗？此操作无法恢复。"))return;
+ challenges=[];history=[];balance=0;persist();renderAll();
+}
+load();clearForm();renderAll();
+</script>
+</body>
+</html>
