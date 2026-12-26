@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.0｜全平台统一中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#26334d;--muted:#78839a;--primary:#6879d9;--soft:#edf0ff;--line:#e7eaf2;--green:#319c79;--red:#d86e7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:30px 5%;background:linear-gradient(120deg,#6277d6,#9585dc);color:white}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1250px;margin:auto;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--primary);margin-top:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5365bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--primary);color:white}
+button.danger{background:#fff0f1;color:var(--red)}
+button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);font:inherit;font-size:13px}
+textarea{min-height:70px;resize:vertical}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 10px}
+p{line-height:1.6}
+.muted{font-size:12px;color:var(--muted)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin-top:9px;background:white}
+.item h4{font-size:14px;margin:0 0 7px}
+.item p{font-size:12px;color:var(--muted);margin:5px 0;white-space:pre-wrap}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:#5969bf;font-size:11px;margin:2px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.empty{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.progress{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress i{display:block;height:100%;background:var(--primary)}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.module-card{background:white;border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.module-card h4{margin:0 0 6px;font-size:13px}
+.module-card p{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.module-card button{margin-top:7px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px}
+@media(max-width:720px){main{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:23px 5%}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌈 学习天堂 · 全平台统一中心</h1>
+<p>V18.0｜统一入口 · 模块管理 · 整合检查 · 快捷导航</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>登记模块</span><strong id="total">0</strong></div>
+<div class="stat"><span>已确认模块</span><strong id="verified">0</strong></div>
+<div class="stat"><span>功能分类</span><strong id="categories">0</strong></div>
+<div class="stat"><span>整合进度</span><strong id="progressText">0%</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="modules">模块中心</button>
+<button data-page="add">添加模块</button>
+<button data-page="categories">分类管理</button>
+<button data-page="checks">整合检查</button>
+<button data-page="duplicates">重复检查</button>
+<button data-page="settings">统一设置</button>
+<button data-page="backup">数据备份</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 学习天堂总入口</h2>
+<p class="muted">把不同学习模块集中在一个入口，方便查找、打开和管理。</p>
+<div class="notice">模块需要先登记文件名或网址，才能从这里打开。此页面不会自动扫描 GitHub，也不会自动修改其他模块的代码。</div>
+<div class="grid">
+<div class="module-card"><h3>📚 学科学习</h3><p>进入教材、课堂、笔记和练习相关模块。</p><button onclick="filterCategory('学科学习')">查看模块</button></div>
+<div class="module-card"><h3>🧠 学习工具</h3><p>进入记忆、错题、思维导图和复习工具。</p><button onclick="filterCategory('学习工具')">查看模块</button></div>
+<div class="module-card"><h3>📅 学习规划</h3><p>进入日历、目标、时间管理和考试准备。</p><button onclick="filterCategory('学习规划')">查看模块</button></div>
+<div class="module-card"><h3>🎨 创作与娱乐</h3><p>进入作品、创作、展示和娱乐相关模块。</p><button onclick="filterCategory('创作与娱乐')">查看模块</button></div>
+<div class="module-card"><h3>🌟 个人成长</h3><p>进入成长记录、作品集和个人发展工具。</p><button onclick="filterCategory('个人成长')">查看模块</button></div>
+<div class="module-card"><h3>⚙️ 平台管理</h3><p>进入管理、备份、设置和整合工具。</p><button onclick="filterCategory('平台管理')">查看模块</button></div>
+</div>
+</div>
+<div class="panel" style="margin-top:14px">
+<h2>📊 平台状态</h2>
+<div id="overview"></div>
+</div>
+<div class="panel" style="margin-top:14px">
+<h2>⭐ 最近添加的模块</h2>
+<div id="recent"></div>
+</div>
+</section>
+
+<section class="page" id="modules">
+<div class="panel">
+<h2>🗂️ 全部模块</h2>
+<div class="grid">
+<div><label>搜索模块</label><input id="search" placeholder="输入名称、版本或关键词" oninput="renderModules()"></div>
+<div><label>按分类筛选</label><select id="filter" onchange="renderModules()"><option value="">全部分类</option></select></div>
+</div>
+<div class="module-grid" id="moduleGrid"></div>
+</div>
+</section>
+
+<section class="page" id="add">
+<div class="panel">
+<h2>➕ 添加新模块</h2>
+<label>模块名称</label><input id="name" placeholder="例如：科学互动课堂">
+<div class="grid">
+<div><label>版本编号</label><input id="version" placeholder="例如 V14.5"></div>
+<div><label>分类</label><select id="category"></select></div>
+</div>
+<label>HTML 文件名</label><input id="file" placeholder="learning_paradise_xxx.html">
+<label>完整网址（可选）</label><input id="url" placeholder="https://...">
+<label>模块简介</label><textarea id="description" placeholder="这个模块有什么用途？"></textarea>
+<label>当前状态</label><select id="status"><option>待检查</option><option>正常</option><option>开发中</option><option>暂时停用</option><option>发现问题</option></select>
+<button class="primary" onclick="addModule()">保存模块</button>
+</div>
+</section>
+
+<section class="page" id="categories">
+<div class="panel">
+<h2>🏷️ 分类管理</h2>
+<label>新增分类名称</label><input id="newCategory" placeholder="输入分类名称">
+<button class="primary" onclick="addCategory()">新增分类</button>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section class="page" id="checks">
+<div class="panel">
+<h2>🔍 模块整合检查</h2>
+<p class="muted">逐个登记模块的人工检查情况。</p>
+<label>选择模块</label><select id="checkModule"></select>
+<div class="grid">
+<div><label>导航检查</label><select id="checkNav"><option>未检查</option><option>通过</option><option>未通过</option></select></div>
+<div><label>页面显示</label><select id="checkDisplay"><option>未检查</option><option>通过</option><option>未通过</option></select></div>
+<div><label>主要功能</label><select id="checkFunction"><option>未检查</option><option>通过</option><option>未通过</option></select></div>
+<div><label>数据保存</label><select id="checkData"><option>未检查</option><option>通过</option><option>未通过</option></select></div>
+</div>
+<label>检查备注</label><textarea id="checkNote" placeholder="记录测试结果或问题"></textarea>
+<button class="primary" onclick="saveCheck()">保存检查结果</button>
+</div>
+<div class="panel" style="margin-top:14px">
+<h3>检查历史</h3><div id="checkHistory"></div>
+</div>
+</section>
+
+<section class="page" id="duplicates">
+<div class="panel">
+<h2>🧹 重复模块检查</h2>
+<p class="muted">根据模块名称和文件名进行简单比对，帮助发现可能重复的登记项目。</p>
+<button class="primary" onclick="findDuplicates()">开始检查</button>
+<div id="duplicateResults"></div>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="panel">
+<h2>⚙️ 统一设置</h2>
+<label>平台名称</label><input id="platformName" value="学习天堂 Learning Paradise">
+<label>平台介绍</label><textarea id="platformDesc">为学生提供学习、成长和创作空间。</textarea>
+<label>默认打开分类</label><select id="defaultCategory"></select>
+<label>首页显示方式</label><select id="displayMode"><option value="grid">卡片网格</option><option value="list">列表</option></select>
+<button class="primary" onclick="saveSettings()">保存设置</button>
+</div>
+<div class="panel" style="margin-top:14px">
+<h3>当前设置</h3><div id="settingsSummary" class="muted"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 统一备份与恢复</h2>
+<p class="muted">备份本页面的模块目录、分类、检查记录和设置。</p>
+<div class="row">
+<button class="primary" onclick="exportBackup()">导出 JSON</button>
+<button onclick="document.getElementById('backupFile').click()">导入 JSON</button>
+<input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+</div>
+<div class="notice">建议每次大量修改后导出备份。导入会覆盖当前数据。</div>
+<button class="danger" onclick="resetAll()">清除本页面数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.0 Unified Platform Centre</footer>
+</main>
+
+<script>
+const KEY="lp_unified_platform_v180";
+const defaultCategories=["学科学习","学习工具","学习规划","创作与娱乐","个人成长","平台管理","其他"];
+const initialModules=[
+["个人指挥仪表板","V16.0","学习规划","learning_paradise_v16_0_personal_command_dashboard.html","查看个人学习概况与快捷入口。"],
+["全局模块导航中心","V16.1","平台管理","learning_paradise_v16_1_global_module_navigation.html","集中管理学习模块入口。"],
+["中央广场","V16.5","平台管理","learning_paradise_v16_5_central_plaza.html","平台活动、留言、展示和互动中心。"],
+["全局管理中心","V17.0","平台管理","learning_paradise_v17_0_global_management_centre.html","平台管理功能入口。"],
+["最终整合管理中心","V17.35","平台管理","learning_paradise_v17_35_final_integrated_management_centre.html","研究、创作、整合、验收和发布管理。"]
+];
+const defaults={
+categories:defaultCategories,
+modules:initialModules.map((x,i)=>({id:i+1,name:x[0],version:x[1],category:x[2],file:x[3],url:"",description:x[4],status:"待检查",created:new Date().toISOString()})),
+checks:[],
+settings:{name:"学习天堂 Learning Paradise",desc:"为学生提供学习、成长和创作空间。",defaultCategory:"学科学习",displayMode:"grid"}
+};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(x&&Array.isArray(x.modules))return {...clone(defaults),...x};
+ }catch(e){}
+ return clone(defaults);
+}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function v(id){return document.getElementById(id).value.trim()}
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function filterCategory(c){
+ go("modules");
+ document.getElementById("filter").value=c;
+ renderModules();
+}
+function fillSelect(id,values,includeAll=false){
+ const el=document.getElementById(id),old=el.value;
+ el.innerHTML=(includeAll?'<option value="">全部分类</option>':"")+values.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+ if(values.includes(old))el.value=old;
+}
+function addModule(){
+ if(!v("name"))return alert("请填写模块名称");
+ const file=v("file"),url=v("url");
+ if(url&&!/^https?:\/\//i.test(url))return alert("网址必须以 http:// 或 https:// 开头");
+ if(!file&&!url)return alert("请至少填写 HTML 文件名或完整网址");
+ db.modules.unshift({id:Date.now(),name:v("name"),version:v("version"),category:v("category"),file,url,description:v("description"),status:v("status"),created:new Date().toISOString()});
+ ["name","version","file","url","description"].forEach(id=>document.getElementById(id).value="");
+ save();go("modules");
+}
+function renderModules(){
+ const q=v("search").toLowerCase(),cat=v("filter");
+ const arr=db.modules.filter(m=>(!cat||m.category===cat)&&(`${m.name} ${m.version} ${m.file} ${m.description}`).toLowerCase().includes(q));
+ document.getElementById("moduleGrid").innerHTML=arr.length?arr.map(m=>`
+ <div class="module-card">
+ <h4>${esc(m.name)}</h4>
+ <span class="tag">${esc(m.version||"未注明版本")}</span>
+ <span class="tag">${esc(m.category)}</span>
+ <span class="tag">${esc(m.status)}</span>
+ <p>${esc(m.description)}</p>
+ <p>${esc(m.file||"未填写文件名")}</p>
+ <div class="actions">
+ ${m.url?`<button class="small primary" onclick="openModule(${m.id})">打开网址</button>`:`<button class="small primary" onclick="openFile(${m.id})">打开文件</button>`}
+ <button class="small" onclick="editStatus(${m.id})">修改状态</button>
+ <button class="small danger" onclick="deleteModule(${m.id})">删除</button>
+ </div></div>`).join(""):'<div class="empty">没有找到模块</div>';
+}
+function openModule(id){
+ const m=db.modules.find(x=>x.id===id);if(!m)return;
+ if(m.url)window.open(m.url,"_blank","noopener");
+ else openFile(id);
+}
+function openFile(id){
+ const m=db.modules.find(x=>x.id===id);if(!m)return;
+ if(!m.file)return alert("没有登记文件名");
+ window.location.href=m.file;
+}
+function editStatus(id){
+ const m=db.modules.find(x=>x.id===id);if(!m)return;
+ const s=prompt("输入新状态：正常 / 待检查 / 开发中 / 暂时停用 / 发现问题",m.status);
+ if(s===null||!s.trim())return;
+ m.status=s.trim();save();
+}
+function deleteModule(id){
+ if(!confirm("确定删除这个模块登记？不会删除 GitHub 上的实际文件。"))return;
+ db.modules=db.modules.filter(m=>m.id!==id);save();
+}
+function addCategory(){
+ const x=v("newCategory");
+ if(!x)return alert("请填写分类名称");
+ if(db.categories.includes(x))return alert("这个分类已经存在");
+ db.categories.push(x);document.getElementById("newCategory").value="";save();
+}
+function renderCategories(){
+ document.getElementById("categoryList").innerHTML=db.categories.map(c=>`
+ <div class="item"><span>${esc(c)}</span>
+ <span class="tag">${db.modules.filter(m=>m.category===c).length} 个模块</span>
+ <button class="small danger" onclick="deleteCategory('${encodeURIComponent(c)}')">删除分类</button></div>`).join("");
+}
+function deleteCategory(encoded){
+ const c=decodeURIComponent(encoded);
+ if(db.modules.some(m=>m.category===c))return alert("这个分类还有模块，请先调整这些模块的分类。");
+ if(!confirm("确定删除分类？"))return;
+ db.categories=db.categories.filter(x=>x!==c);save();
+}
+function saveCheck(){
+ const id=Number(v("checkModule"));
+ if(!id)return alert("请先选择模块");
+ const m=db.modules.find(x=>x.id===id);if(!m)return;
+ db.checks.unshift({id:Date.now(),moduleId:id,name:m.name,nav:v("checkNav"),display:v("checkDisplay"),func:v("checkFunction"),data:v("checkData"),note:v("checkNote"),date:new Date().toLocaleString()});
+ const c=db.checks[0];
+ const results=[c.nav,c.display,c.func,c.data];
+ m.status=results.every(x=>x==="通过")?"正常":results.includes("未通过")?"发现问题":"待检查";
+ ["checkNote"].forEach(x=>document.getElementById(x).value="");
+ save();
+}
+function renderChecks(){
+ document.getElementById("checkHistory").innerHTML=db.checks.length?db.checks.map(c=>`
+ <div class="item"><h4>${esc(c.name)}</h4>
+ <span class="tag">导航：${esc(c.nav)}</span><span class="tag">显示：${esc(c.display)}</span><span class="tag">功能：${esc(c.func)}</span><span class="tag">数据：${esc(c.data)}</span>
+ <p>${esc(c.note)}</p><p>${esc(c.date)}</p>
+ <button class="small danger" onclick="deleteCheck(${c.id})">删除记录</button></div>`).join(""):'<div class="empty">尚无检查记录</div>';
+}
+function deleteCheck(id){if(!confirm("删除这条检查记录？"))return;db.checks=db.checks.filter(x=>x.id!==id);save()}
+function findDuplicates(){
+ const groups={};
+ db.modules.forEach(m=>{
+ const name=m.name.trim().toLowerCase(),file=m.file.trim().toLowerCase();
+ if(name)(groups["name:"+name]??=[]).push(m);
+ if(file)(groups["file:"+file]??=[]).push(m);
+ });
+ const seen=new Set(),dups=[];
+ Object.values(groups).forEach(group=>{
+ if(group.length>1){
+ const ids=group.map(x=>x.id).sort().join(",");
+ if(!seen.has(ids)){seen.add(ids);dups.push(group)}
+ }
+ });
+ document.getElementById("duplicateResults").innerHTML=dups.length?dups.map(g=>`
+ <div class="item"><h4>可能重复的模块</h4>${g.map(m=>`<p>${esc(m.name)} · ${esc(m.version)} · ${esc(m.file)}</p>`).join("")}</div>`).join(""):'<div class="empty">没有发现名称或文件名完全相同的登记项目。</div>';
+}
+function saveSettings(){
+ db.settings={name:v("platformName"),desc:v("platformDesc"),defaultCategory:v("defaultCategory"),displayMode:v("displayMode")};
+ save();alert("设置已保存");
+}
+function renderSettings(){
+ document.getElementById("platformName").value=db.settings.name;
+ document.getElementById("platformDesc").value=db.settings.desc;
+ document.getElementById("defaultCategory").value=db.settings.defaultCategory;
+ document.getElementById("displayMode").value=db.settings.displayMode;
+ document.getElementById("settingsSummary").textContent=`平台名称：${db.settings.name}｜默认分类：${db.settings.defaultCategory}｜显示方式：${db.settings.displayMode==="grid"?"卡片网格":"列表"}`;
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise V18.0",exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+ try{
+ const obj=JSON.parse(r.result),d=obj.data||obj;
+ if(!Array.isArray(d.modules)||!Array.isArray(d.categories))throw Error();
+ if(!confirm("导入将覆盖本页面现有数据，确定继续？"))return;
+ db={...clone(defaults),...d};save();alert("导入成功");
+ }catch(err){alert("文件格式不正确，无法导入")}
+ e.target.value="";
+ };
+ r.readAsText(f);
+}
+function resetAll(){
+ if(!confirm("确定清除本页面所有数据？此操作无法撤销。"))return;
+ db=clone(defaults);save();
+}
+function renderHome(){
+ const total=db.modules.length,ok=db.modules.filter(m=>m.status==="正常").length;
+ const pct=total?Math.round(ok/total*100):0;
+ document.getElementById("total").textContent=total;
+ document.getElementById("verified").textContent=ok;
+ document.getElementById("categories").textContent=db.categories.length;
+ document.getElementById("progressText").textContent=pct+"%";
+ document.getElementById("overview").innerHTML=`
+ <p>模块总数：${total}</p><p>正常模块：${ok}</p><p>待检查：${db.modules.filter(m=>m.status==="待检查").length}</p><p>发现问题：${db.modules.filter(m=>m.status==="发现问题").length}</p>
+ <div class="progress"><i style="width:${pct}%"></i></div><p class="muted">此进度按已人工标记为“正常”的模块计算。</p>`;
+ document.getElementById("recent").innerHTML=db.modules.slice(0,5).map(m=>`<div class="item"><b>${esc(m.name)}</b><span class="tag">${esc(m.version)}</span><p>${esc(m.description)}</p></div>`).join("")||'<div class="empty">暂无模块</div>';
+}
+function renderAll(){
+ fillSelect("filter",db.categories,true);
+ fillSelect("category",db.categories);
+ fillSelect("defaultCategory",db.categories);
+ document.getElementById("checkModule").innerHTML='<option value="">选择模块</option>'+db.modules.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");
+ renderHome();renderModules();renderCategories();renderChecks();renderSettings();
+}
+renderAll();
+</script>
+</body>
+</html>
