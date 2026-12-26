@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜Language Lab V6.1</title>
+<style>
+:root{--bg:#f5f4ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#38a780;--red:#df7181}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7768d6,#a18de9);color:white;padding:26px 20px}
+.wrap{max-width:950px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{margin:8px 0 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white;color:var(--ink)}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.green{background:#e4f6ee;color:#23845f}
+button.danger{background:#fff0f1;color:#c65365}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f7f5ff;padding:12px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--main)}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.hidden{display:none!important}
+.reading{background:#f8f7ff;border-radius:13px;padding:17px;line-height:1.9;white-space:pre-wrap}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.feedback{padding:12px;background:#f7f5ff;border-radius:10px;margin-top:10px;line-height:1.7}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>🌍 Language Lab</h1>
+<p>语言训练中心 · Read, Speak, Write and Grow.</p>
+<span class="tag">V6.1</span><span class="tag">Reading</span><span class="tag">Speaking</span><span class="tag">Writing</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 我的语言进度</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">练习次数</span></div>
+<div class="stat"><strong id="reading">0</strong><span class="muted">阅读练习</span></div>
+<div class="stat"><strong id="speaking">0</strong><span class="muted">朗读练习</span></div>
+</div>
+<p class="muted" id="lastPractice">开始第一次语言练习吧！</p>
+</section>
+
+<section class="panel">
+<h2>📖 Reading 阅读理解</h2>
+<div class="grid">
+<div><label>语言</label>
+<select id="readLang">
+<option>English</option><option>Bahasa Melayu</option><option>华文</option>
+</select></div>
+<div><label>练习难度</label>
+<select id="readLevel"><option>基础</option><option>中等</option><option>挑战</option></select></div>
+</div>
+<label>阅读文章</label>
+<textarea id="passage" rows="7" placeholder="粘贴文章，或在这里输入自己的阅读材料……"></textarea>
+<label>文章标题（可选）</label>
+<input id="passageTitle" placeholder="例如：The Importance of Education">
+<div class="actions">
+<button onclick="showReading()">开始阅读</button>
+<button class="secondary" onclick="clearReading()">清空</button>
+</div>
+<div id="readingArea" class="hidden">
+<div class="reading" id="readingText"></div>
+<div class="actions">
+<button class="secondary" onclick="speakText('readingText','readLang')">🔊 朗读文章</button>
+<button class="secondary" onclick="stopSpeech()">停止朗读</button>
+</div>
+<label>阅读理解问题</label>
+<textarea id="readQuestion" rows="2" placeholder="根据文章提出一个问题……"></textarea>
+<label>你的答案</label>
+<textarea id="readAnswer" rows="3" placeholder="写下你的答案……"></textarea>
+<label>参考答案（可选）</label>
+<textarea id="readExpected" rows="2" placeholder="填写参考答案，方便自己核对"></textarea>
+<div class="actions">
+<button onclick="saveReading()">保存阅读记录</button>
+<button class="secondary" onclick="toggleReadAnswer()">查看参考答案</button>
+</div>
+<div id="readFeedback" class="feedback hidden"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🗣️ Speaking 朗读与发音</h2>
+<label>选择语言</label>
+<select id="speakLang">
+<option value="en-US">English</option>
+<option value="ms-MY">Bahasa Melayu</option>
+<option value="zh-CN">华文（普通话）</option>
+</select>
+<label>输入练习句子</label>
+<textarea id="speakText" rows="4" placeholder="输入想要朗读的句子……"></textarea>
+<div class="actions">
+<button onclick="speakOwnText()">🔊 听示范朗读</button>
+<button class="secondary" onclick="stopSpeech()">停止</button>
+<button class="green" onclick="startRecognition()">🎤 开始语音练习</button>
+<button class="secondary" onclick="stopRecognition()">停止识别</button>
+</div>
+<div id="speechResult" class="feedback">语音识别结果会显示在这里。是否支持取决于浏览器和设备。</div>
+<p class="muted">语音识别可能需要麦克风权限及网络支持。若设备不支持，仍可使用朗读示范功能。识别结果仅供练习参考，不代表专业发音评分。</p>
+</section>
+
+<section class="panel">
+<h2>✍️ Writing 写作练习</h2>
+<div class="grid">
+<div><label>语言</label><select id="writeLang"><option>English</option><option>Bahasa Melayu</option><option>华文</option></select></div>
+<div><label>写作类型</label><select id="writeType"><option>日常句子</option><option>短文</option><option>作文</option><option>邮件</option><option>其他</option></select></div>
+</div>
+<label>写作题目</label>
+<input id="writeTopic" placeholder="例如：My Favourite Hobby">
+<label>我的作品</label>
+<textarea id="writing" rows="7" placeholder="开始写作……"></textarea>
+<div class="actions">
+<button onclick="saveWriting()">保存作品</button>
+<button class="secondary" onclick="clearWriting()">清空</button>
+</div>
+<p class="muted">本模块负责保存练习作品，不会自动判定作文分数或虚构老师评分。</p>
+</section>
+
+<section class="panel">
+<h2>🔄 Translation 翻译练习</h2>
+<div class="grid">
+<div><label>原文语言</label><select id="sourceLang"><option>English</option><option>Bahasa Melayu</option><option>华文</option></select></div>
+<div><label>目标语言</label><select id="targetLang"><option>华文</option><option>English</option><option>Bahasa Melayu</option></select></div>
+</div>
+<label>原文</label>
+<textarea id="sourceText" rows="3" placeholder="输入要翻译的内容……"></textarea>
+<label>我的翻译</label>
+<textarea id="myTranslation" rows="3" placeholder="写下你的翻译……"></textarea>
+<label>参考翻译（可选）</label>
+<textarea id="expectedTranslation" rows="3" placeholder="填写参考答案，方便核对"></textarea>
+<div class="actions">
+<button onclick="saveTranslation()">保存翻译练习</button>
+<button class="secondary" onclick="checkTranslation()">查看参考翻译</button>
+</div>
+<div id="translationFeedback" class="feedback hidden"></div>
+</section>
+
+<section class="panel">
+<h2>📚 我的词汇复习</h2>
+<p class="muted">读取 Dictionary V6.0 中已经保存的词汇。</p>
+<div id="dictionaryBox"></div>
+<div class="actions">
+<button class="secondary" onclick="loadDictionary()">重新读取词汇</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🗂️ 我的练习记录</h2>
+<div id="history"></div>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出练习记录</button>
+<button class="danger" onclick="clearHistory()">清空练习记录</button>
+</div>
+</section>
+</main>
+<footer>Learning Paradise · Language Lab V6.1</footer>
+
+<script>
+const KEY="lp_language_lab_v61";
+const DICT_KEY="lp_dictionary_v60";
+let data={records:[]};
+let recognition=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  data={records:Array.isArray(d.records)?d.records:[]};
+ }catch(e){data={records:[]}}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function addRecord(type,details){
+ data.records.unshift({id:Date.now(),type,date:new Date().toLocaleString(),...details});
+ data.records=data.records.slice(0,300);
+ save();renderStats();renderHistory();
+}
+function renderStats(){
+ const r=data.records;
+ $("total").textContent=r.length;
+ $("reading").textContent=r.filter(x=>x.type==="阅读").length;
+ $("speaking").textContent=r.filter(x=>x.type==="朗读").length;
+ $("lastPractice").textContent=r.length?"最近练习："+r[0].date:"开始第一次语言练习吧！";
+}
+function showReading(){
+ const text=$("passage").value.trim();
+ if(!text){alert("请先输入阅读文章。");return}
+ $("readingText").textContent=($("passageTitle").value.trim()||"阅读材料")+"\n\n"+text;
+ $("readingArea").classList.remove("hidden");
+}
+function clearReading(){
+ ["passage","passageTitle","readQuestion","readAnswer","readExpected"].forEach(id=>$(id).value="");
+ $("readingArea").classList.add("hidden");
+ $("readFeedback").classList.add("hidden");
+}
+function toggleReadAnswer(){
+ const a=$("readExpected").value.trim();
+ if(!a){alert("你还没有填写参考答案。");return}
+ $("readFeedback").classList.remove("hidden");
+ $("readFeedback").textContent="参考答案："+a;
+}
+function saveReading(){
+ const p=$("passage").value.trim(),a=$("readAnswer").value.trim();
+ if(!p||!a){alert("请先输入文章和自己的答案。");return}
+ addRecord("阅读",{language:$("readLang").value,title:$("passageTitle").value.trim(),question:$("readQuestion").value.trim(),answer:a,expected:$("readExpected").value.trim(),level:$("readLevel").value});
+ alert("阅读练习已保存！");
+}
+function speakText(elementId,langId){
+ const text=$(elementId).textContent;
+ if(!text.trim()){alert("没有可朗读的文字。");return}
+ say(text,$(langId).value);
+}
+function say(text,lang){
+ if(!("speechSynthesis" in window)){alert("此浏览器暂不支持语音朗读。");return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=lang;u.rate=0.9;
+ speechSynthesis.speak(u);
+}
+function speakOwnText(){
+ const text=$("speakText").value.trim();
+ if(!text){alert("请先输入句子。");return}
+ say(text,$("speakLang").value);
+ addRecord("朗读",{language:$("speakLang").value,text});
+}
+function stopSpeech(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+function startRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("当前浏览器不支持语音识别。可以继续使用朗读示范功能。");return}
+ if(recognition)recognition.stop();
+ recognition=new SR();
+ recognition.lang=$("speakLang").value;
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ $("speechResult").textContent="正在等待语音输入……";
+ recognition.onresult=e=>{
+  const result=e.results[0][0].transcript;
+  $("speechResult").textContent="识别结果："+result;
+  addRecord("语音识别",{language:$("speakLang").value,text:result});
+ };
+ recognition.onerror=e=>{$("speechResult").textContent="识别遇到问题："+e.error};
+ recognition.onend=()=>{};
+ try{recognition.start()}catch(e){$("speechResult").textContent="无法启动识别，请稍后再试。"}
+}
+function stopRecognition(){if(recognition){recognition.stop();recognition=null}}
+function saveWriting(){
+ const text=$("writing").value.trim(),topic=$("writeTopic").value.trim();
+ if(!text){alert("请先写下一些内容。");return}
+ addRecord("写作",{language:$("writeLang").value,type:$("writeType").value,topic,text});
+ alert("作品已保存！");
+}
+function clearWriting(){["writeTopic","writing"].forEach(id=>$(id).value="")}
+function saveTranslation(){
+ const source=$("sourceText").value.trim(),mine=$("myTranslation").value.trim();
+ if(!source||!mine){alert("请填写原文和自己的翻译。");return}
+ addRecord("翻译",{sourceLang:$("sourceLang").value,targetLang:$("targetLang").value,source,mine,expected:$("expectedTranslation").value.trim()});
+ alert("翻译练习已保存！");
+}
+function checkTranslation(){
+ const v=$("expectedTranslation").value.trim();
+ if(!v){alert("还没有填写参考翻译。");return}
+ $("translationFeedback").classList.remove("hidden");
+ $("translationFeedback").textContent="参考翻译："+v;
+}
+function loadDictionary(){
+ let words=[];
+ try{const d=JSON.parse(localStorage.getItem(DICT_KEY)||"[]");if(Array.isArray(d))words=d}catch(e){}
+ $("dictionaryBox").innerHTML=words.length?words.slice(0,20).map(w=>`
+ <div class="item"><b>${esc(w.term)}</b> <span class="tag">${esc(w.language)}</span>
+ <div>${esc(w.meaning)}</div><div class="muted">${esc(w.chinese||"")}</div></div>
+ `).join(""):'<p class="muted">还没有读取到词汇。请先在 Dictionary V6.0 添加词汇。</p>';
+}
+function renderHistory(){
+ $("history").innerHTML=data.records.length?data.records.slice(0,30).map(r=>`
+ <div class="item">
+ <span class="tag">${esc(r.type)}</span><span class="muted">${esc(r.date)}</span>
+ <div><b>${esc(r.title||r.topic||r.language||r.text||"语言练习")}</b></div>
+ <div class="muted">${esc(r.answer||r.text||r.mine||"")}</div>
+ </div>`).join(""):'<p class="muted">还没有练习记录。</p>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_LanguageLab.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function clearHistory(){
+ if(!confirm("确定清空所有语言练习记录吗？"))return;
+ data={records:[]};save();renderStats();renderHistory();
+}
+load();renderStats();renderHistory();loadDictionary();
+</script>
+</body>
+</html>
