@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6d28d9">
+<title>Reward Center V5.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ff;color:#30234b;font-family:Arial,sans-serif}
+header{padding:30px 18px;text-align:center;color:white;background:linear-gradient(130deg,#4c1d95,#7c3aed,#a78bfa)}
+header h1{margin:0;font-size:27px}
+header p{color:#ede9fe}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #e9ddff;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #4c1d9509}
+h2{font-size:19px;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f5f0ff;padding:13px;border-radius:12px}
+.stat b{display:block;font-size:23px;color:#6d28d9}
+.muted{color:#8b8299;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.item{border:1px solid #e9ddff;border-radius:14px;padding:14px;background:#fdfcff}
+.item .icon{font-size:32px}
+.item b{display:block;margin:7px 0}
+.item button{width:100%;margin-top:8px}
+button{border:0;border-radius:10px;padding:11px 14px;background:#6d28d9;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{background:#ede9fe;color:#5b21b6}
+button.danger{background:#fee2e2;color:#991b1b}
+input,select{width:100%;padding:11px;border:1px solid #ddd0f5;border-radius:9px;margin:5px 0 12px;background:white;color:#30234b}
+label{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #eee7f8;text-align:left;font-size:14px}
+.tag{font-size:11px;background:#ede9fe;color:#6d28d9;padding:4px 7px;border-radius:20px}
+footer{text-align:center;padding:20px;color:#9589a8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎁 Reward Center</h1>
+<p>奖励中心 · 努力值得被奖励</p>
+</header>
+
+<main>
+<section class="card">
+<h2>💜 我的奖励账户</h2>
+<div class="stats">
+<div class="stat"><b id="balance">0</b><span class="muted">当前星星</span></div>
+<div class="stat"><b id="earned">0</b><span class="muted">累计获得</span></div>
+<div class="stat"><b id="spent">0</b><span class="muted">累计兑换</span></div>
+</div>
+<p class="muted">星星可以通过学习活动获得。奖励由你自主选择，不需要为了兑换而过度学习。</p>
+</section>
+
+<section class="card">
+<h2>⭐ 星星管理</h2>
+<label>增加星星</label>
+<input id="addAmount" type="number" min="1" max="10000" placeholder="输入星星数量">
+<label>获得原因</label>
+<input id="addReason" maxlength="60" placeholder="例如：完成今日学习任务">
+<button onclick="addStars()">确认获得</button>
+<p class="muted">本版本先使用手动记录；之后整合其他建筑时再自动同步学习奖励。</p>
+</section>
+
+<section class="card">
+<h2>🛍️ 奖励商店</h2>
+<p class="muted">使用星星兑换自己喜欢的小奖励。所有奖励都不需要真实付款。</p>
+<div class="grid" id="shop"></div>
+</section>
+
+<section class="card">
+<h2>✨ 自定义奖励</h2>
+<label>奖励名称</label>
+<input id="customName" maxlength="40" placeholder="例如：看一集喜欢的节目">
+<label>奖励图标</label>
+<select id="customIcon">
+<option>🎬</option><option>🎨</option><option>📚</option>
+<option>🍰</option><option>🎮</option><option>🎧</option>
+<option>🌈</option><option>🌷</option><option>🎁</option>
+</select>
+<label>所需星星</label>
+<input id="customCost" type="number" min="1" max="10000" placeholder="例如：30">
+<button onclick="addCustom()">添加到商店</button>
+</section>
+
+<section class="card">
+<h2>📜 兑换与获得记录</h2>
+<div class="row">
+<b>最近记录</b>
+<button class="secondary" onclick="clearHistory()">清空历史显示</button>
+</div>
+<div id="history" class="muted">还没有记录。</div>
+</section>
+
+<section class="card">
+<h2>💾 数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportData()">导出数据</button>
+<button class="danger" onclick="resetData()">重置奖励中心</button>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Reward Center V5.3</footer>
+
+<script>
+const KEY="lp_reward_center_v53";
+
+const DEFAULT_REWARDS=[
+{id:"r1",name:"自由休息时间",icon:"☁️",cost:10,desc:"安排一段轻松休息时间"},
+{id:"r2",name:"喜欢的音乐时间",icon:"🎧",cost:15,desc:"享受音乐"},
+{id:"r3",name:"创意时间",icon:"🎨",cost:20,desc:"画画或做手工"},
+{id:"r4",name:"特别阅读时间",icon:"📖",cost:25,desc:"阅读喜欢的书"},
+{id:"r5",name:"电影或节目时间",icon:"🎬",cost:40,desc:"选择一部喜欢的作品"},
+{id:"r6",name:"小小惊喜",icon:"🎁",cost:60,desc:"安排一个喜欢的小惊喜"},
+{id:"r7",name:"个人兴趣日",icon:"🌈",cost:100,desc:"留出时间做喜欢的事"}
+];
+
+function emptyData(){
+ return {
+  balance:0,
+  earned:0,
+  spent:0,
+  rewards:DEFAULT_REWARDS.map(x=>({...x})),
+  history:[]
+ };
+}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(!d||typeof d!=="object")return emptyData();
+  return {
+   ...emptyData(),
+   ...d,
+   rewards:Array.isArray(d.rewards)?d.rewards:DEFAULT_REWARDS.map(x=>({...x})),
+   history:Array.isArray(d.history)?d.history:[]
+  };
+ }catch(e){return emptyData()}
+}
+
+let data=load();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function log(text,type){
+ data.history.unshift({
+  text,
+  type,
+  date:new Date().toLocaleString()
+ });
+ data.history=data.history.slice(0,100);
+}
+
+function addStars(){
+ const amount=Number(document.getElementById("addAmount").value);
+ const reason=document.getElementById("addReason").value.trim();
+
+ if(!Number.isInteger(amount)||amount<1||amount>10000){
+  alert("请输入 1 至 10000 之间的整数。");
+  return;
+ }
+ if(!reason){
+  alert("请填写获得星星的原因。");
+  return;
+ }
+
+ data.balance+=amount;
+ data.earned+=amount;
+ log("获得 "+amount+" 颗星星："+reason,"earn");
+
+ document.getElementById("addAmount").value="";
+ document.getElementById("addReason").value="";
+ save();
+}
+
+function redeem(id){
+ const reward=data.rewards.find(x=>x.id===id);
+ if(!reward)return;
+
+ if(data.balance<reward.cost){
+  alert("星星不足！继续完成学习任务，慢慢累积吧。");
+  return;
+ }
+
+ if(!confirm("确定兑换「"+reward.name+"」吗？需要 "+reward.cost+" 颗星星。"))return;
+
+ data.balance-=reward.cost;
+ data.spent+=reward.cost;
+ log("兑换奖励："+reward.name+"（"+reward.cost+" 颗星星）","redeem");
+ save();
+}
+
+function addCustom(){
+ const name=document.getElementById("customName").value.trim();
+ const icon=document.getElementById("customIcon").value;
+ const cost=Number(document.getElementById("customCost").value);
+
+ if(!name){
+  alert("请输入奖励名称。");
+  return;
+ }
+ if(!Number.isInteger(cost)||cost<1||cost>10000){
+  alert("请输入 1 至 10000 之间的整数。");
+  return;
+ }
+
+ data.rewards.push({
+  id:"custom_"+Date.now(),
+  name,
+  icon,
+  cost,
+  desc:"自定义奖励",
+  custom:true
+ });
+
+ log("新增自定义奖励："+name,"custom");
+
+ document.getElementById("customName").value="";
+ document.getElementById("customCost").value="";
+ save();
+}
+
+function removeReward(id){
+ const r=data.rewards.find(x=>x.id===id);
+ if(!r||!r.custom)return;
+ if(!confirm("确定删除这个自定义奖励吗？"))return;
+
+ data.rewards=data.rewards.filter(x=>x.id!==id);
+ log("删除自定义奖励："+r.name,"custom");
+ save();
+}
+
+function clearHistory(){
+ if(!confirm("确定清空兑换与获得历史吗？星星余额不会改变。"))return;
+ data.history=[];
+ save();
+}
+
+function renderShop(){
+ document.getElementById("shop").innerHTML=data.rewards.map(r=>`
+  <div class="item">
+   <div class="icon">${escapeHTML(r.icon)}</div>
+   <b>${escapeHTML(r.name)}</b>
+   <p class="muted">${escapeHTML(r.desc||"自定义奖励")}</p>
+   <span class="tag">⭐ ${r.cost} 颗</span>
+   <button onclick="redeem('${escapeHTML(r.id)}')"
+    ${data.balance<r.cost?"disabled":""}>兑换</button>
+   ${r.custom?`<button class="secondary" onclick="removeReward('${escapeHTML(r.id)}')">删除自定义奖励</button>`:""}
+  </div>
+ `).join("");
+}
+
+function renderHistory(){
+ const el=document.getElementById("history");
+ if(!data.history.length){
+  el.textContent="还没有记录。";
+  return;
+ }
+ el.innerHTML=data.history.slice(0,30).map(h=>`
+  <p>${h.type==="earn"?"⭐":h.type==="redeem"?"🎁":"✨"}
+  ${escapeHTML(h.text)}
+  <span class="muted">· ${escapeHTML(h.date)}</span></p>
+ `).join("");
+}
+
+function render(){
+ document.getElementById("balance").textContent=data.balance;
+ document.getElementById("earned").textContent=data.earned;
+ document.getElementById("spent").textContent=data.spent;
+ renderShop();
+ renderHistory();
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Learning_Paradise_Reward_Data.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetData(){
+ if(!confirm("确定重置所有奖励中心数据吗？此操作无法撤销。"))return;
+ data=emptyData();
+ save();
+}
+
+render();
+</script>
+</body>
+</html>
