@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.19 全球平台数据同步与跨模块通信中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#5268c6,#8997e9);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.step{padding:12px;background:#f7f8fd;border-radius:10px;margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔄 V17.19 全球平台数据同步与跨模块通信中心</h1>
+<p>Global Data Synchronization & Cross-Module Communication Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">通信总览</button>
+<button data-tab="modules">模块登记</button>
+<button data-tab="channels">通信频道</button>
+<button data-tab="sync">同步任务</button>
+<button data-tab="mapping">数据映射</button>
+<button data-tab="history">同步历史</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">登记模块</div><div class="stat" id="moduleCount">0</div></div>
+<div class="card"><div class="muted">通信频道</div><div class="stat" id="channelCount">0</div></div>
+<div class="card"><div class="muted">同步任务</div><div class="stat" id="syncCount">0</div></div>
+<div class="card"><div class="muted">同步记录</div><div class="stat" id="historyCount">0</div></div>
+</div>
+<div class="card">
+<h2>📡 模块通信状态</h2>
+<div id="moduleOverview"></div>
+</div>
+<div class="card">
+<h2>跨模块通信说明</h2>
+<p class="muted">当前版本用于登记通信关系、同步计划和数据结构。手动模拟同步只会在本页面生成记录，不会读取或修改其他模块的数据。真正跨页面、跨设备同步需要共享接口、后端服务和数据库。</p>
+</div>
+</section>
+
+<section class="panel" id="modules">
+<div class="card">
+<h2>➕ 登记平台模块</h2>
+<div class="grid">
+<div class="field"><label>模块名称</label><input id="mName" placeholder="例如：学习报告中心"></div>
+<div class="field"><label>模块编号</label><input id="mCode" placeholder="例如：V14.3"></div>
+<div class="field"><label>模块类别</label><select id="mCategory"><option>学习管理</option><option>系统管理</option><option>数据分析</option><option>用户管理</option><option>资源管理</option><option>其他</option></select></div>
+<div class="field"><label>模块状态</label><select id="mStatus"><option>可用</option><option>开发中</option><option>规划中</option><option>停用</option></select></div>
+</div>
+<div class="field"><label>页面文件名称</label><input id="mFile" placeholder="learning_paradise_module.html"></div>
+<div class="field"><label>模块说明</label><textarea id="mDesc"></textarea></div>
+<button class="btn primary" onclick="addModule()">登记模块</button>
+</div>
+<div class="card"><h2>模块目录</h2><div id="moduleList"></div></div>
+</section>
+
+<section class="panel" id="channels">
+<div class="card">
+<h2>➕ 创建通信频道</h2>
+<div class="grid">
+<div class="field"><label>频道名称</label><input id="cName" placeholder="例如：学习数据频道"></div>
+<div class="field"><label>通信类别</label><select id="cType"><option>学习数据交换</option><option>用户资料交换</option><option>通知消息</option><option>任务状态交换</option><option>系统事件</option><option>其他</option></select></div>
+<div class="field"><label>频道状态</label><select id="cStatus"><option>规划中</option><option>待连接</option><option>已登记</option><option>停用</option></select></div>
+</div>
+<div class="field"><label>频道用途</label><textarea id="cPurpose"></textarea></div>
+<button class="btn primary" onclick="addChannel()">保存频道</button>
+</div>
+<div class="card"><h2>频道目录</h2><div id="channelList"></div></div>
+</section>
+
+<section class="panel" id="sync">
+<div class="card">
+<h2>➕ 创建数据同步任务</h2>
+<div class="grid">
+<div class="field"><label>任务名称</label><input id="tName" placeholder="例如：学习报告数据同步"></div>
+<div class="field"><label>来源模块</label><select id="tSource"></select></div>
+<div class="field"><label>目标模块</label><select id="tTarget"></select></div>
+<div class="field"><label>同步方向</label><select id="tDirection"><option>单向同步</option><option>双向同步</option><option>仅导出</option><option>仅导入</option></select></div>
+<div class="field"><label>任务状态</label><select id="tStatus"><option>规划中</option><option>待执行</option><option>已启用</option><option>停用</option></select></div>
+<div class="field"><label>同步频率</label><select id="tFrequency"><option>手动</option><option>每日</option><option>每周</option><option>每月</option><option>事件触发</option></select></div>
+</div>
+<div class="field"><label>同步内容</label><textarea id="tContent" placeholder="描述需要交换的数据"></textarea></div>
+<button class="btn primary" onclick="addSync()">保存同步任务</button>
+</div>
+<div class="card"><h2>同步任务列表</h2><div id="syncList"></div></div>
+<div class="card">
+<h2>▶ 手动模拟同步</h2>
+<div class="field"><label>选择任务</label><select id="simulateTask"></select></div>
+<div class="field"><label>模拟结果</label><select id="simulateResult"><option>成功</option><option>失败</option><option>跳过</option></select></div>
+<div class="field"><label>备注</label><textarea id="simulateNote"></textarea></div>
+<button class="btn primary" onclick="simulateSync()">记录模拟同步</button>
+</div>
+</section>
+
+<section class="panel" id="mapping">
+<div class="card">
+<h2>➕ 数据字段映射</h2>
+<div class="grid">
+<div class="field"><label>映射名称</label><input id="mapName" placeholder="例如：学生资料映射"></div>
+<div class="field"><label>来源字段</label><input id="mapSource" placeholder="student_name"></div>
+<div class="field"><label>目标字段</label><input id="mapTarget" placeholder="profile_name"></div>
+<div class="field"><label>数据类型</label><select id="mapType"><option>文字</option><option>数字</option><option>日期</option><option>布尔值</option><option>数组</option><option>对象</option></select></div>
+</div>
+<div class="field"><label>转换规则</label><textarea id="mapRule" placeholder="例如：将来源字段的文字内容复制到目标字段"></textarea></div>
+<button class="btn primary" onclick="addMapping()">保存映射</button>
+</div>
+<div class="card"><h2>字段映射目录</h2><div id="mappingList"></div></div>
+</section>
+
+<section class="panel" id="history">
+<div class="card">
+<h2>📜 同步历史</h2>
+<div class="field"><label>筛选结果</label><select id="historyFilter" onchange="renderHistory()"><option value="">全部结果</option><option>成功</option><option>失败</option><option>跳过</option></select></div>
+<div id="historyList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.19 Global Data Synchronization & Cross-Module Communication Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_data_sync_communication_v1719";
+
+function fresh(){
+ return {modules:[],channels:[],tasks:[],mappings:[],history:[]};
+}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function moduleName(id){
+ const m=data.modules.find(x=>String(x.id)===String(id));
+ return m?m.name:"未登记模块";
+}
+function taskName(id){
+ const t=data.tasks.find(x=>String(x.id)===String(id));
+ return t?t.name:"已删除任务";
+}
+
+function addModule(){
+ const name=val("mName"),code=val("mCode");
+ if(!name||!code){notify("请填写模块名称和编号");return}
+ if(data.modules.some(x=>x.code.toLowerCase()===code.toLowerCase())){
+  notify("模块编号已存在");return;
+ }
+ data.modules.unshift({
+  id:uid(),name,code,category:val("mCategory"),
+  status:val("mStatus"),file:val("mFile"),
+  desc:val("mDesc"),created:new Date().toLocaleString()
+ });
+ save();notify("模块登记成功");
+ ["mName","mCode","mFile","mDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteModule(id){
+ const linked=data.tasks.some(x=>String(x.source)===String(id)||String(x.target)===String(id));
+ if(linked){notify("该模块仍被同步任务引用，请先删除相关任务");return}
+ if(!confirm("确定删除该模块？"))return;
+ data.modules=data.modules.filter(x=>x.id!==id);
+ save();notify("模块已删除");
+}
+
+function addChannel(){
+ const name=val("cName");
+ if(!name){notify("请填写频道名称");return}
+ data.channels.unshift({
+  id:uid(),name,type:val("cType"),status:val("cStatus"),
+  purpose:val("cPurpose"),created:new Date().toLocaleString()
+ });
+ save();notify("通信频道已创建");
+ ["cName","cPurpose"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteChannel(id){
+ if(!confirm("确定删除此频道？"))return;
+ data.channels=data.channels.filter(x=>x.id!==id);
+ save();notify("频道已删除");
+}
+
+function addSync(){
+ const name=val("tName"),source=val("tSource"),target=val("tTarget");
+ if(!name||!source||!target){notify("请填写任务名称并选择来源和目标模块");return}
+ if(source===target){notify("来源模块和目标模块不能相同");return}
+ data.tasks.unshift({
+  id:uid(),name,source,target,direction:val("tDirection"),
+  status:val("tStatus"),frequency:val("tFrequency"),
+  content:val("tContent"),created:new Date().toLocaleString()
+ });
+ save();notify("同步任务已保存");
+ ["tName","tContent"].forEach(x=>document.getElementById(x).value="");
+}
+
+function deleteTask(id){
+ if(!confirm("确定删除此同步任务？"))return;
+ data.tasks=data.tasks.filter(x=>x.id!==id);
+ save();notify("同步任务已删除");
+}
+
+function simulateSync(){
+ const t=data.tasks.find(x=>String(x.id)===val("simulateTask"));
+ if(!t){notify("请选择同步任务");return}
+ if(t.status!=="已启用"){notify("请先将任务状态设为已启用");return}
+ data.history.unshift({
+  id:uid(),taskId:t.id,taskName:t.name,
+  source:moduleName(t.source),target:moduleName(t.target),
+  result:val("simulateResult"),note:val("simulateNote"),
+  time:new Date().toLocaleString(),
+  mode:"本地模拟"
+ });
+ save();notify("模拟同步记录已保存");
+ document.getElementById("simulateNote").value="";
+}
+
+function addMapping(){
+ const name=val("mapName"),source=val("mapSource"),target=val("mapTarget");
+ if(!name||!source||!target){notify("请填写映射名称和字段");return}
+ data.mappings.unshift({
+  id:uid(),name,source,target,type:val("mapType"),
+  rule:val("mapRule"),created:new Date().toLocaleString()
+ });
+ save();notify("字段映射已保存");
+ ["mapName","mapSource","mapTarget","mapRule"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteMapping(id){
+ if(!confirm("确定删除此字段映射？"))return;
+ data.mappings=data.mappings.filter(x=>x.id!==id);
+ save();notify("映射已删除");
+}
+function deleteHistory(id){
+ if(!confirm("确定删除这条历史记录？"))return;
+ data.history=data.history.filter(x=>x.id!==id);
+ save();notify("历史记录已删除");
+}
+
+function fillSelect(id,items,placeholder){
+ const el=document.getElementById(id);
+ const old=el.value;
+ el.innerHTML=`<option value="">${placeholder}</option>`+
+ items.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+ if(items.some(x=>String(x.id)===old))el.value=old;
+}
+
+function renderHistory(){
+ const f=val("historyFilter");
+ const list=data.history.filter(x=>!f||x.result===f);
+ document.getElementById("historyList").innerHTML=
+ list.map(x=>`
+ <div class="row">
+ <div><b>${esc(x.taskName)}</b>
+ <small>${esc(x.source)} → ${esc(x.target)}</small>
+ <small>${esc(x.mode)} · ${esc(x.time)}</small>
+ <small>${esc(x.note||"无备注")}</small></div>
+ <div><span class="tag ${x.result==="失败"?"red":x.result==="跳过"?"orange":""}">${esc(x.result)}</span>
+ <button class="btn danger" onclick="deleteHistory(${x.id})">删除</button></div>
+ </div>`).join("")||'<div class="empty">暂无同步记录</div>';
+}
+
+function render(){
+ document.getElementById("moduleCount").textContent=data.modules.length;
+ document.getElementById("channelCount").textContent=data.channels.length;
+ document.getElementById("syncCount").textContent=data.tasks.length;
+ document.getElementById("historyCount").textContent=data.history.length;
+
+ document.getElementById("moduleOverview").innerHTML=
+ data.modules.slice(0,10).map(m=>`
+ <div class="row">
+ <div><b>${esc(m.name)}</b><small>${esc(m.code)} · ${esc(m.category)}</small></div>
+ <span class="tag ${m.status==="停用"?"red":m.status==="规划中"?"orange":""}">${esc(m.status)}</span>
+ </div>`).join("")||'<div class="empty">尚未登记模块</div>';
+
+ document.getElementById("moduleList").innerHTML=
+ data.modules.map(m=>`
+ <div class="card">
+ <div class="row"><b>${esc(m.name)}</b><span class="tag">${esc(m.status)}</span></div>
+ <p class="muted">${esc(m.code)} · ${esc(m.category)}</p>
+ <p>${esc(m.desc||"暂无说明")}</p>
+ <p><code>${esc(m.file||"未填写页面文件")}</code></p>
+ <button class="btn danger" onclick="deleteModule(${m.id})">删除模块</button>
+ </div>`).join("")||'<div class="empty">暂无模块</div>';
+
+ document.getElementById("channelList").innerHTML=
+ data.channels.map(c=>`
+ <div class="card">
+ <div class="row"><b>${esc(c.name)}</b><span class="tag">${esc(c.status)}</span></div>
+ <p class="muted">${esc(c.type)}</p>
+ <p>${esc(c.purpose||"暂无说明")}</p>
+ <button class="btn danger" onclick="deleteChannel(${c.id})">删除频道</button>
+ </div>`).join("")||'<div class="empty">暂无频道</div>';
+
+ fillSelect("tSource",data.modules,"请选择来源模块");
+ fillSelect("tTarget",data.modules,"请选择目标模块");
+ fillSelect("simulateTask",data.tasks,"请选择同步任务");
+
+ document.getElementById("syncList").innerHTML=
+ data.tasks.map(t=>`
+ <div class="card">
+ <div class="row"><b>${esc(t.name)}</b><span class="tag ${t.status==="停用"?"red":t.status==="规划中"?"orange":""}">${esc(t.status)}</span></div>
+ <p>${esc(moduleName(t.source))} → ${esc(moduleName(t.target))}</p>
+ <p class="muted">${esc(t.direction)} · ${esc(t.frequency)}</p>
+ <p>${esc(t.content||"暂无同步内容说明")}</p>
+ <button class="btn danger" onclick="deleteTask(${t.id})">删除任务</button>
+ </div>`).join("")||'<div class="empty">暂无同步任务</div>';
+
+ document.getElementById("mappingList").innerHTML=
+ data.mappings.map(m=>`
+ <div class="card">
+ <b>${esc(m.name)}</b>
+ <p><code>${esc(m.source)} → ${esc(m.target)}</code></p>
+ <p class="muted">${esc(m.type)} · ${esc(m.rule||"无转换规则")}</p>
+ <button class="btn danger" onclick="deleteMapping(${m.id})">删除映射</button>
+ </div>`).join("")||'<div class="empty">暂无字段映射</div>';
+
+ renderHistory();
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify({
+  version:"17.19",exportedAt:new Date().toISOString(),data
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1719_sync_backup.json";
+ a.click();URL.revokeObjectURL(url);
+ notify("备份已导出");
+}
+
+function importData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   const d=x.data||x;
+   const keys=["modules","channels","tasks","mappings","history"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};
+   keys.forEach(k=>data[k]=d[k]);
+   save();notify("数据导入成功");
+  }catch(e){alert("导入失败：JSON 格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+
+function clearData(){
+ if(!confirm("确定清空本模块全部数据？此操作无法撤销。"))return;
+ data=fresh();save();notify("数据已清空");
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+
+render();
+</script>
+</body>
+</html>
