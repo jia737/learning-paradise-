@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Knowledge Explorer V8.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5fc;color:#34364d;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(120deg,#5368a9,#8c91d4);color:white}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #34345b0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px}
+label{display:block;color:#8589a0;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e7e5f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#34364d}
+button{border:0;border-radius:9px;padding:10px 14px;background:#6977bd;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#efeffb;color:#6977bd}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f0f0fc;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:24px;color:#6977bd;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:13px;color:#8589a0;line-height:1.6}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#efeffb;color:#6977bd;font-size:12px;margin:2px}
+.item{border:1px solid #e8e6f2;border-radius:12px;padding:13px;margin:10px 0}
+.empty{text-align:center;padding:20px;color:#999}
+.hidden{display:none}
+.favorite{color:#d69a38}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🔭 Knowledge Explorer</h1>
+<p>知识探索中心 · Stay curious. Keep discovering.</p>
+<span class="tag">V8.3</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌟 探索概况</h2>
+<div class="stats">
+<div class="stat"><strong id="notesCount">0</strong><span class="muted">知识笔记</span></div>
+<div class="stat"><strong id="questionsCount">0</strong><span class="muted">探索问题</span></div>
+<div class="stat"><strong id="projectsCount">0</strong><span class="muted">研究主题</span></div>
+<div class="stat"><strong id="favoritesCount">0</strong><span class="muted">收藏知识</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>💡 新知识记录</h2>
+<label>知识标题</label>
+<input id="title" maxlength="120" placeholder="例如：为什么天空是蓝色的？">
+<div class="grid">
+<div><label>知识领域</label>
+<select id="category">
+<option>科学</option><option>历史</option><option>地理</option>
+<option>科技</option><option>数学</option><option>艺术</option>
+<option>语言</option><option>自然与环境</option><option>文化</option><option>其他</option>
+</select></div>
+<div><label>发现日期</label><input id="date" type="date"></div>
+</div>
+<label>知识内容</label>
+<textarea id="content" rows="5" maxlength="5000" placeholder="写下你发现的新知识、原理或解释……"></textarea>
+<label>资料来源（选填）</label>
+<input id="source" maxlength="300" placeholder="书籍、网站或其他资料来源">
+<label>标签（使用逗号分隔）</label>
+<input id="tags" maxlength="200" placeholder="例如：宇宙,物理,自然">
+<div class="actions">
+<button onclick="addNote()">保存知识</button>
+<button class="secondary" onclick="clearNoteForm()">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>❓ 我的探索问题</h2>
+<label>想知道的问题</label>
+<input id="question" maxlength="300" placeholder="例如：为什么有些动物会冬眠？">
+<div class="grid">
+<div><label>所属领域</label><input id="questionCategory" maxlength="60" placeholder="例如：生物学"></div>
+<div><label>探索状态</label>
+<select id="questionStatus"><option value="pending">还没找到答案</option><option value="researching">正在探索</option><option value="answered">已经找到答案</option></select>
+</div>
+</div>
+<label>目前找到的答案（选填）</label>
+<textarea id="answer" rows="3" maxlength="2000"></textarea>
+<div class="actions"><button onclick="addQuestion()">保存问题</button></div>
+<div id="questionList"></div>
+</section>
+
+<section class="panel">
+<h2>🔬 研究主题</h2>
+<label>研究主题名称</label>
+<input id="projectName" maxlength="120" placeholder="例如：太阳系探索">
+<label>研究目标</label>
+<textarea id="projectGoal" rows="3" maxlength="1000" placeholder="这次想研究什么？"></textarea>
+<div class="grid">
+<div><label>开始日期</label><input id="projectDate" type="date"></div>
+<div><label>研究状态</label>
+<select id="projectStatus"><option value="planned">计划中</option><option value="ongoing">进行中</option><option value="completed">已完成</option></select>
+</div>
+</div>
+<div class="actions"><button onclick="addProject()">创建研究主题</button></div>
+<div id="projectList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 知识资料库</h2>
+<div class="grid">
+<div><label>搜索知识</label><input id="search" oninput="renderNotes()" placeholder="输入标题、内容或标签"></div>
+<div><label>领域筛选</label>
+<select id="filter" onchange="renderNotes()">
+<option value="">全部领域</option>
+<option>科学</option><option>历史</option><option>地理</option><option>科技</option><option>数学</option><option>艺术</option><option>语言</option><option>自然与环境</option><option>文化</option><option>其他</option>
+</select></div>
+</div>
+<div id="noteList"></div>
+</section>
+
+<section class="panel">
+<h2>⭐ 我的收藏</h2>
+<div id="favoriteList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出知识资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。导出 JSON 可以备份或转移资料。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · Knowledge Explorer V8.3</footer>
+
+<script>
+const KEY="lp_knowledge_explorer_v83";
+const $=id=>document.getElementById(id);
+const questionStates={pending:"待探索",researching:"探索中",answered:"已找到答案"};
+const projectStates={planned:"计划中",ongoing:"进行中",completed:"已完成"};
+let data={notes:[],questions:[],projects:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)data={
+   notes:Array.isArray(d.notes)?d.notes:[],
+   questions:Array.isArray(d.questions)?d.questions:[],
+   projects:Array.isArray(d.projects)?d.projects:[]
+  };
+ }catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function clearNoteForm(){
+ ["title","content","source","tags"].forEach(id=>$(id).value="");
+ $("category").value="科学";$("date").value=today();
+}
+function addNote(){
+ const title=$("title").value.trim(),content=$("content").value.trim();
+ if(!title||!content){alert("请填写知识标题和内容。");return}
+ data.notes.push({
+  id:uid(),title,content,category:$("category").value,
+  date:$("date").value||today(),source:$("source").value.trim(),
+  tags:$("tags").value.split(",").map(x=>x.trim()).filter(Boolean),
+  favorite:false,created:today()
+ });
+ clearNoteForm();save();render();
+}
+function editNote(id){
+ const x=data.notes.find(v=>v.id===id);if(!x)return;
+ const title=prompt("知识标题：",x.title);if(title===null)return;
+ if(!title.trim())return;
+ const content=prompt("知识内容：",x.content);if(content===null)return;
+ x.title=title.trim();x.content=content;save();render();
+}
+function toggleFavorite(id){
+ const x=data.notes.find(v=>v.id===id);if(!x)return;
+ x.favorite=!x.favorite;save();render();
+}
+function addQuestion(){
+ const question=$("question").value.trim();
+ if(!question){alert("请填写探索问题。");return}
+ data.questions.push({
+  id:uid(),question,category:$("questionCategory").value.trim(),
+  status:$("questionStatus").value,answer:$("answer").value.trim(),created:today()
+ });
+ $("question").value="";$("questionCategory").value="";$("answer").value="";
+ $("questionStatus").value="pending";save();render();
+}
+function updateQuestion(id){
+ const x=data.questions.find(v=>v.id===id);if(!x)return;
+ const answer=prompt("记录目前找到的答案：",x.answer||"");
+ if(answer===null)return;
+ x.answer=answer;
+ const options=["pending","researching","answered"];
+ const current=options.indexOf(x.status);
+ x.status=options[(current+1)%options.length];
+ save();render();
+}
+function addProject(){
+ const name=$("projectName").value.trim();
+ if(!name){alert("请填写研究主题。");return}
+ data.projects.push({
+  id:uid(),name,goal:$("projectGoal").value.trim(),
+  date:$("projectDate").value||today(),
+  status:$("projectStatus").value,created:today()
+ });
+ $("projectName").value="";$("projectGoal").value="";
+ $("projectDate").value="";$("projectStatus").value="planned";
+ save();render();
+}
+function toggleProject(id){
+ const x=data.projects.find(v=>v.id===id);if(!x)return;
+ const order=["planned","ongoing","completed"];
+ x.status=order[(order.indexOf(x.status)+1)%order.length];
+ save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function renderStats(){
+ $("notesCount").textContent=data.notes.length;
+ $("questionsCount").textContent=data.questions.length;
+ $("projectsCount").textContent=data.projects.length;
+ $("favoritesCount").textContent=data.notes.filter(x=>x.favorite).length;
+}
+function noteCard(x){
+ return `<div class="item">
+ <span class="tag">${esc(x.category)}</span>
+ <span class="tag">${esc(x.date)}</span>
+ <h3>${esc(x.title)}</h3>
+ <p class="muted" style="white-space:pre-wrap">${esc(x.content)}</p>
+ ${x.source?`<p class="muted">来源：${esc(x.source)}</p>`:""}
+ ${x.tags.map(t=>`<span class="tag">#${esc(t)}</span>`).join("")}
+ <div class="actions">
+ <button class="secondary small" onclick="toggleFavorite('${x.id}')">${x.favorite?"取消收藏":"⭐ 收藏"}</button>
+ <button class="secondary small" onclick="editNote('${x.id}')">编辑</button>
+ <button class="danger small" onclick="removeItem('notes','${x.id}')">删除</button>
+ </div></div>`;
+}
+function renderNotes(){
+ const q=$("search").value.trim().toLowerCase(),cat=$("filter").value;
+ const list=data.notes.filter(x=>(!cat||x.category===cat)&&(!q||[x.title,x.content,x.source,...x.tags].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ $("noteList").innerHTML=list.length?list.map(noteCard).join(""):'<div class="empty">没有找到知识记录。</div>';
+}
+function renderFavorites(){
+ const list=data.notes.filter(x=>x.favorite);
+ $("favoriteList").innerHTML=list.length?list.map(noteCard).join(""):'<div class="empty">还没有收藏知识。</div>';
+}
+function renderQuestions(){
+ $("questionList").innerHTML=data.questions.length?[...data.questions].reverse().map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.category||"未分类")}</span><span class="tag">${questionStates[x.status]}</span>
+ <h3>${esc(x.question)}</h3>
+ ${x.answer?`<p class="muted">${esc(x.answer)}</p>`:""}
+ <div class="actions">
+ <button class="secondary small" onclick="updateQuestion('${x.id}')">更新答案 / 状态</button>
+ <button class="danger small" onclick="removeItem('questions','${x.id}')">删除</button>
+ </div></div>`).join(""):'<div class="empty">还没有探索问题。</div>';
+}
+function renderProjects(){
+ $("projectList").innerHTML=data.projects.length?[...data.projects].reverse().map(x=>`
+ <div class="item">
+ <span class="tag">${projectStates[x.status]}</span>
+ <h3>${esc(x.name)}</h3>
+ <p class="muted">${esc(x.date)}</p>
+ ${x.goal?`<p class="muted">${esc(x.goal)}</p>`:""}
+ <div class="actions">
+ <button class="secondary small" onclick="toggleProject('${x.id}')">更新状态</button>
+ <button class="danger small" onclick="removeItem('projects','${x.id}')">删除</button>
+ </div></div>`).join(""):'<div class="empty">还没有研究主题。</div>';
+}
+function render(){renderStats();renderNotes();renderFavorites();renderQuestions();renderProjects()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Knowledge Explorer",version:"V8.3",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_KnowledgeExplorer.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result),v=d.data||d;
+   if(!v||!["notes","questions","projects"].every(k=>Array.isArray(v[k])))throw Error();
+   if(!confirm("导入会覆盖当前知识资料，确定继续吗？"))return;
+   data={notes:v.notes,questions:v.questions,projects:v.projects};
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空全部知识资料吗？此操作无法恢复。"))return;
+ data={notes:[],questions:[],projects:[]};save();render();
+}
+$("date").value=today();
+load();render();
+</script>
+</body>
+</html>
