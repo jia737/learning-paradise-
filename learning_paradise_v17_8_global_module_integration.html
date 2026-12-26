@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球模块连接与整合中心 V17.8</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#3d62b5,#9179d8);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#687add;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#dc6578}
+.card{background:white;border:1px solid #e7eaf3;border-radius:15px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:#687add;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:14px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small{color:#81899e}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#edf0ff}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+.module{border:1px solid #e7eaf3;border-radius:12px;padding:14px;margin:10px 0}
+.linkline{padding:10px;background:#f5f6fc;border-radius:9px;margin:8px 0}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>🔗 全球模块连接与整合中心</h1>
+<p>Learning Paradise · Global Module Integration · V17.8</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">整合总览</button>
+<button class="secondary" onclick="show('modules')">模块登记</button>
+<button class="secondary" onclick="show('connections')">连接关系</button>
+<button class="secondary" onclick="show('dependencies')">依赖管理</button>
+<button class="secondary" onclick="show('tests')">整合测试记录</button>
+<button class="secondary" onclick="show('settings')">数据管理</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>模块整合总览</h2>
+<p>建立学习天堂的模块目录、连接关系和整合进度记录。</p>
+<div class="notice">
+本页面负责记录和规划整合关系，不会自动修改其他 HTML 文件，也不会自动建立真实的跨页面数据连接。实际连接仍需要开发相应接口。
+</div>
+</div>
+<div class="grid">
+<div class="card">登记模块<div class="stat" id="moduleCount">0</div></div>
+<div class="card">连接关系<div class="stat" id="connectionCount">0</div></div>
+<div class="card">待整合项目<div class="stat" id="pendingCount">0</div></div>
+<div class="card">测试记录<div class="stat" id="testCount">0</div></div>
+</div>
+<div class="card">
+<h3>整合进度</h3>
+<div id="progressSummary"></div>
+</div>
+<div class="card">
+<h3>最近整合活动</h3>
+<div id="recent"></div>
+</div>
+</section>
+
+<section id="modules" class="page">
+<div class="card">
+<h2>📦 模块登记</h2>
+<label>模块名称</label>
+<input id="moduleName" placeholder="例如：智能错题分析中心">
+<label>模块版本</label>
+<input id="moduleVersion" placeholder="例如：V14.8">
+<label>HTML 文件名</label>
+<input id="moduleFile" placeholder="例如：learning_paradise_v14_8_wrong_answer.html">
+<label>模块分类</label>
+<select id="moduleCategory">
+<option>学习系统</option><option>管理系统</option><option>数据系统</option><option>社区系统</option><option>娱乐系统</option><option>其他</option>
+</select>
+<label>模块状态</label>
+<select id="moduleStatus">
+<option>独立运行</option><option>准备整合</option><option>整合中</option><option>已整合</option><option>暂停开发</option>
+</select>
+<button onclick="addModule()">登记模块</button>
+</div>
+<div class="card">
+<h3>模块目录</h3>
+<input id="moduleSearch" placeholder="搜索模块名称或文件名..." oninput="render()">
+<div id="moduleList"></div>
+</div>
+</section>
+
+<section id="connections" class="page">
+<div class="card">
+<h2>🔗 建立模块连接关系</h2>
+<label>来源模块</label>
+<select id="sourceModule"></select>
+<label>目标模块</label>
+<select id="targetModule"></select>
+<label>连接类型</label>
+<select id="connectionType">
+<option>页面导航</option>
+<option>共享数据</option>
+<option>统一账号</option>
+<option>API 接口</option>
+<option>事件通知</option>
+<option>其他</option>
+</select>
+<label>连接状态</label>
+<select id="connectionStatus">
+<option>计划中</option><option>开发中</option><option>待测试</option><option>已验证</option><option>连接失败</option>
+</select>
+<label>连接说明</label>
+<textarea id="connectionNote"></textarea>
+<button onclick="addConnection()">登记连接关系</button>
+</div>
+<div class="card">
+<h3>连接关系目录</h3>
+<div id="connectionList"></div>
+</div>
+</section>
+
+<section id="dependencies" class="page">
+<div class="card">
+<h2>🧩 模块依赖管理</h2>
+<label>主模块</label>
+<select id="depMain"></select>
+<label>依赖模块</label>
+<select id="depChild"></select>
+<label>依赖说明</label>
+<textarea id="depNote" placeholder="例如：主模块需要打开目标模块的页面"></textarea>
+<button onclick="addDependency()">新增依赖</button>
+</div>
+<div class="card">
+<h3>依赖关系目录</h3>
+<div id="dependencyList"></div>
+</div>
+</section>
+
+<section id="tests" class="page">
+<div class="card">
+<h2>🧪 整合测试记录</h2>
+<label>测试项目</label>
+<input id="testName" placeholder="例如：学习首页跳转测试">
+<label>涉及模块</label>
+<select id="testModule"></select>
+<label>测试结果</label>
+<select id="testResult"><option>待测试</option><option>通过</option><option>失败</option><option>需要修复</option></select>
+<label>测试说明</label>
+<textarea id="testNote"></textarea>
+<button onclick="addTest()">保存测试记录</button>
+</div>
+<div class="card">
+<h3>测试历史</h3>
+<div id="testList"></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙️ 数据管理</h2>
+<div class="actions">
+<button onclick="exportData()">导出整合资料</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入整合资料</button>
+<button class="danger" onclick="resetData()">重置本模块</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<div class="notice">建议在大量修改模块关系前先导出备份。导入文件会替换当前 V17.8 的登记资料。</div>
+</div>
+<div class="card">
+<h3>整合开发原则</h3>
+<ul>
+<li>先登记模块，再建立连接关系。</li>
+<li>每个连接都应有明确的来源和目标。</li>
+<li>共享数据需要明确数据格式和储存规则。</li>
+<li>重要连接完成后，应进行实际浏览器测试。</li>
+<li>不要把私人密钥写进公开网页。</li>
+</ul>
+</div>
+</section>
+
+<footer>Learning Paradise · Global Module Integration · V17.8</footer>
+</main>
+
+<script>
+const KEY='lp_global_module_integration_v178';
+const fresh=()=>({modules:[],connections:[],dependencies:[],tests:[],history:[]});
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||'null');
+return d?{...fresh(),...d}:fresh();
+}catch(e){return fresh()}
+}
+let db=load();
+function save(){
+localStorage.setItem(KEY,JSON.stringify(db));
+render();
+}
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function log(action,detail){
+db.history.unshift({id:uid(),action,detail,time:new Date().toLocaleString()});
+db.history=db.history.slice(0,200);
+}
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function moduleOptions(id){
+const el=document.getElementById(id);
+const old=el.value;
+el.innerHTML='<option value="">请选择模块</option>'+db.modules.map(m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.version)})</option>`).join('');
+if(db.modules.some(m=>m.id===old))el.value=old;
+}
+function addModule(){
+const name=val('moduleName'),file=val('moduleFile');
+if(!name||!file)return alert('请填写模块名称和文件名');
+if(db.modules.some(m=>m.file===file))return alert('这个文件名已经登记过');
+db.modules.unshift({
+id:uid(),name,version:val('moduleVersion')||'未填写',
+file,category:val('moduleCategory'),status:val('moduleStatus'),
+created:new Date().toISOString()
+});
+log('登记模块',name);
+['moduleName','moduleVersion','moduleFile'].forEach(id=>document.getElementById(id).value='');
+save();
+}
+function deleteModule(id){
+const used=db.connections.some(x=>x.source===id||x.target===id)||db.dependencies.some(x=>x.main===id||x.child===id);
+if(used)return alert('该模块仍存在连接或依赖关系，请先删除相关关系');
+if(!confirm('确定删除该模块登记？'))return;
+const m=db.modules.find(x=>x.id===id);
+db.modules=db.modules.filter(x=>x.id!==id);
+log('删除模块',m?.name||id);
+save();
+}
+function updateModule(id){
+const m=db.modules.find(x=>x.id===id);if(!m)return;
+const s=prompt('输入模块状态：独立运行、准备整合、整合中、已整合、暂停开发',m.status);
+if(!['独立运行','准备整合','整合中','已整合','暂停开发'].includes(s))return alert('状态无效');
+m.status=s;log('更新模块状态',m.name+'：'+s);save();
+}
+function addConnection(){
+const source=val('sourceModule'),target=val('targetModule');
+if(!source||!target)return alert('请选择来源和目标模块');
+if(source===target)return alert('来源模块和目标模块不能相同');
+const a=db.modules.find(x=>x.id===source),b=db.modules.find(x=>x.id===target);
+if(!a||!b)return alert('模块不存在');
+db.connections.unshift({
+id:uid(),source,target,type:val('connectionType'),
+status:val('connectionStatus'),note:val('connectionNote'),
+created:new Date().toISOString()
+});
+log('新增连接',a.name+' → '+b.name);
+save();
+}
+function updateConnection(id){
+const x=db.connections.find(x=>x.id===id);if(!x)return;
+const s=prompt('输入状态：计划中、开发中、待测试、已验证、连接失败',x.status);
+if(!['计划中','开发中','待测试','已验证','连接失败'].includes(s))return alert('状态无效');
+x.status=s;log('更新连接状态',s);save();
+}
+function deleteConnection(id){
+if(!confirm('确定删除这条连接关系？'))return;
+db.connections=db.connections.filter(x=>x.id!==id);
+log('删除连接关系',id);save();
+}
+function addDependency(){
+const main=val('depMain'),child=val('depChild');
+if(!main||!child)return alert('请选择两个模块');
+if(main===child)return alert('模块不能依赖自己');
+if(db.dependencies.some(x=>x.main===main&&x.child===child))return alert('这条依赖关系已存在');
+db.dependencies.unshift({id:uid(),main,child,note:val('depNote'),created:new Date().toISOString()});
+log('新增依赖关系',getName(main)+' → '+getName(child));save();
+}
+function deleteDependency(id){
+if(!confirm('确定删除依赖关系？'))return;
+db.dependencies=db.dependencies.filter(x=>x.id!==id);
+log('删除依赖关系',id);save();
+}
+function getName(id){return db.modules.find(x=>x.id===id)?.name||'未知模块'}
+function addTest(){
+const name=val('testName'),module=val('testModule');
+if(!name||!module)return alert('请填写测试项目并选择模块');
+db.tests.unshift({id:uid(),name,module,result:val('testResult'),note:val('testNote'),time:new Date().toLocaleString()});
+log('新增测试记录',name+'：'+val('testResult'));
+['testName','testNote'].forEach(id=>document.getElementById(id).value='');
+save();
+}
+function deleteTest(id){
+if(!confirm('确定删除测试记录？'))return;
+db.tests=db.tests.filter(x=>x.id!==id);log('删除测试记录',id);save();
+}
+function render(){
+document.getElementById('moduleCount').textContent=db.modules.length;
+document.getElementById('connectionCount').textContent=db.connections.length;
+document.getElementById('pendingCount').textContent=db.connections.filter(x=>x.status!=='已验证').length;
+document.getElementById('testCount').textContent=db.tests.length;
+const done=db.connections.filter(x=>x.status==='已验证').length;
+const percent=db.connections.length?Math.round(done/db.connections.length*100):0;
+document.getElementById('progressSummary').innerHTML=`
+<p>已验证连接：${done} / ${db.connections.length}</p>
+<div style="height:10px;background:#edf0f5;border-radius:20px;overflow:hidden">
+<div style="height:100%;width:${percent}%;background:#7186dc"></div></div>
+<p>${percent}% 已验证</p>
+<p>已整合模块：${db.modules.filter(x=>x.status==='已整合').length} 个</p>`;
+document.getElementById('recent').innerHTML=db.history.slice(0,6).map(x=>`<div class="item"><b>${esc(x.action)}</b><p>${esc(x.detail)}</p><small>${esc(x.time)}</small></div>`).join('')||'<div class="empty">暂无操作</div>';
+moduleOptions('sourceModule');
+moduleOptions('targetModule');
+moduleOptions('depMain');
+moduleOptions('depChild');
+moduleOptions('testModule');
+const q=(document.getElementById('moduleSearch')?.value||'').toLowerCase();
+const modules=db.modules.filter(m=>(m.name+' '+m.file+' '+m.category).toLowerCase().includes(q));
+document.getElementById('moduleList').innerHTML=modules.map(m=>`
+<div class="module"><b>${esc(m.name)}</b> <span class="badge">${esc(m.status)}</span>
+<p>${esc(m.version)} · ${esc(m.category)}</p>
+<small>${esc(m.file)}</small>
+<div class="actions"><button class="secondary" onclick="updateModule('${m.id}')">更新状态</button><button class="danger" onclick="deleteModule('${m.id}')">删除登记</button></div></div>`).join('')||'<div class="empty">暂无模块登记</div>';
+document.getElementById('connectionList').innerHTML=db.connections.map(x=>`
+<div class="item"><b>${esc(getName(x.source))} → ${esc(getName(x.target))}</b>
+<span class="badge">${esc(x.status)}</span>
+<p>连接类型：${esc(x.type)}</p><small>${esc(x.note)}</small>
+<div class="actions"><button class="secondary" onclick="updateConnection('${x.id}')">更新状态</button><button class="danger" onclick="deleteConnection('${x.id}')">删除</button></div></div>`).join('')||'<div class="empty">暂无连接关系</div>';
+document.getElementById('dependencyList').innerHTML=db.dependencies.map(x=>`
+<div class="item"><b>${esc(getName(x.main))} → ${esc(getName(x.child))}</b>
+<p>${esc(x.note)}</p>
+<div class="actions"><button class="danger" onclick="deleteDependency('${x.id}')">删除依赖</button></div></div>`).join('')||'<div class="empty">暂无依赖关系</div>';
+document.getElementById('testList').innerHTML=db.tests.map(x=>`
+<div class="item"><b>${esc(x.name)}</b> <span class="badge">${esc(x.result)}</span>
+<p>模块：${esc(getName(x.module))}</p><p>${esc(x.note)}</p>
+<small>${esc(x.time)}</small>
+<div class="actions"><button class="danger" onclick="deleteTest('${x.id}')">删除记录</button></div></div>`).join('')||'<div class="empty">暂无测试记录</div>';
+}
+function exportData(){
+const blob=new Blob([JSON.stringify({version:'17.8',created:new Date().toISOString(),data:db},null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='learning-paradise-v178-integration.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+const file=e.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result),d=obj.data||obj;
+if(!Array.isArray(d.modules)||!Array.isArray(d.connections)||!Array.isArray(d.dependencies)||!Array.isArray(d.tests)||!Array.isArray(d.history))throw Error('文件格式不正确');
+if(!confirm('导入会替换当前整合资料，确定继续？'))return;
+db={...fresh(),...d};save();alert('导入成功');
+}catch(err){alert('导入失败：'+err.message)}
+};
+reader.readAsText(file);e.target.value='';
+}
+function resetData(){
+if(!confirm('确定清空本模块全部登记和测试记录？建议先备份。'))return;
+db=fresh();save();
+}
+render();
+</script>
+</body>
+</html>
