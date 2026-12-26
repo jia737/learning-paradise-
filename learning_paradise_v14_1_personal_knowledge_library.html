@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Personal Knowledge Library</title>
+<style>
+:root{
+--bg:#f2f5fa;--card:#fff;--text:#29364b;--muted:#8290a4;
+--primary:#657eb0;--soft:#eaf0fa;--border:#e1e8f1;
+--gold:#d6a85e;--green:#67a48a;--shadow:0 5px 22px #344c7010
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 18px 36px;background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:19px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:21px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.knowledge{border:1px solid var(--border);border-radius:13px;padding:14px;margin:10px 0}
+.knowledge h3{font-size:14px;margin:0 0 6px}
+.knowledge p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--primary);border-radius:20px;font-size:10px;margin:3px}
+.star{color:var(--gold)}
+.empty{font-size:12px;color:var(--muted)}
+.notice{background:var(--soft);padding:13px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>📚 个人知识图书馆</h1>
+<p>Personal Knowledge Library · Collect ideas, build understanding.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 我的知识收藏概览</h2>
+<p class="desc">看看自己已经收藏了多少知识。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>知识总数</span></div>
+<div class="stat"><strong id="favorites">0</strong><span>重点收藏</span></div>
+<div class="stat"><strong id="reviewed">0</strong><span>已复习</span></div>
+<div class="stat"><strong id="pending">0</strong><span>待复习</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 收藏新知识</h2>
+<p class="desc">把课堂重点、阅读收获、生活发现或自己的理解整理起来。</p>
+<label for="title">知识标题</label>
+<input id="title" maxlength="120" placeholder="例如：Human Nervous System">
+
+<div class="grid">
+<div>
+<label for="category">知识分类</label>
+<select id="category">
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>个人成长</option>
+<option>编程与科技</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="source">知识来源</label>
+<select id="source">
+<option>课本</option><option>老师讲解</option>
+<option>补习材料</option><option>阅读</option>
+<option>网络资料</option><option>个人思考</option>
+<option>其他</option>
+</select>
+</div>
+</div>
+
+<label for="content">知识内容</label>
+<textarea id="content" maxlength="10000" placeholder="写下知识重点、解释、例子或自己的理解……"></textarea>
+
+<label for="tags">标签（用逗号分隔）</label>
+<input id="tags" maxlength="300" placeholder="例如：Form 3, Chapter 1, Important">
+
+<div class="actions">
+<button id="add">保存知识</button>
+<button class="secondary" id="reset">清空输入</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 知识搜索</h2>
+<div class="grid">
+<div>
+<label for="search">搜索标题、内容或标签</label>
+<input id="search" placeholder="输入关键词……">
+</div>
+<div>
+<label for="filter">分类筛选</label>
+<select id="filter">
+<option value="">全部分类</option>
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>个人成长</option>
+<option>编程与科技</option><option>其他</option>
+</select>
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="statusFilter">复习状态</label>
+<select id="statusFilter">
+<option value="">全部状态</option>
+<option value="pending">待复习</option>
+<option value="reviewed">已复习</option>
+</select>
+</div>
+<div>
+<label for="sort">排序方式</label>
+<select id="sort">
+<option value="new">最新收藏</option>
+<option value="old">最早收藏</option>
+<option value="title">标题排序</option>
+<option value="favorite">重点优先</option>
+</select>
+</div>
+</div>
+<div id="results"></div>
+</section>
+
+<section class="panel">
+<h2>⭐ 重点知识收藏夹</h2>
+<p class="desc">把特别重要、容易忘记的内容放在这里。</p>
+<div id="favoriteList"></div>
+</section>
+
+<section class="panel">
+<h2>🎲 随机知识回顾</h2>
+<p class="desc">随机抽取一条收藏知识，尝试回忆内容。</p>
+<div id="randomCard" class="knowledge">
+<p class="empty">点击按钮开始随机回顾。</p>
+</div>
+<div class="actions">
+<button id="random">抽取知识</button>
+<button class="secondary" id="randomReveal" disabled>显示完整内容</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📤 知识库备份</h2>
+<p class="desc">导出或导入你的知识收藏数据。</p>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importButton">导入 JSON</button>
+<button class="danger" id="clearAll">清空知识库</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="message" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>知识管理小提示</strong><br>
+收藏知识不等于已经掌握知识。可以先用自己的话解释，再合上笔记尝试回忆。知识库只保存在当前浏览器，不会自动同步到其他设备。
+</div>
+</main>
+
+<footer>Learning Paradise · Personal Knowledge Library</footer>
+
+<script>
+"use strict";
+const KEY="lp_personal_knowledge_library_v141";
+const $=id=>document.getElementById(id);
+let records=[];
+let randomRecord=null;
+let randomRevealed=false;
+
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(x))records=x;
+}catch(e){records=[];}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(records));
+render();
+}catch(e){
+$("message").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+function renderStats(){
+$("total").textContent=records.length;
+$("favorites").textContent=records.filter(x=>x.favorite).length;
+$("reviewed").textContent=records.filter(x=>x.reviewed).length;
+$("pending").textContent=records.filter(x=>!x.reviewed).length;
+}
+function tagsHTML(tags){
+return (tags||[]).map(t=>'<span class="tag">'+escapeHTML(t)+'</span>').join("");
+}
+function cardHTML(x){
+return '<article class="knowledge">'+
+'<h3>'+escapeHTML(x.title)+' '+(x.favorite?'<span class="star">★</span>':'')+'</h3>'+
+'<span class="tag">'+escapeHTML(x.category)+'</span>'+
+'<span class="tag">'+escapeHTML(x.source)+'</span>'+
+'<span class="tag">'+(x.reviewed?"已复习":"待复习")+'</span>'+
+'<p>'+escapeHTML(x.content)+'</p>'+
+'<div>'+tagsHTML(x.tags)+'</div>'+
+'<small class="empty">收藏日期：'+escapeHTML(x.created)+'</small>'+
+'<div class="actions">'+
+'<button class="secondary" data-review="'+escapeHTML(x.id)+'">'+(x.reviewed?"标记待复习":"标记已复习")+'</button>'+
+'<button class="secondary" data-favorite="'+escapeHTML(x.id)+'">'+(x.favorite?"取消重点":"设为重点")+'</button>'+
+'<button class="secondary" data-edit="'+escapeHTML(x.id)+'">编辑</button>'+
+'<button class="danger" data-delete="'+escapeHTML(x.id)+'">删除</button>'+
+'</div></article>';
+}
+function renderResults(){
+let list=[...records];
+const q=$("search").value.trim().toLowerCase();
+const category=$("filter").value;
+const status=$("statusFilter").value;
+const sort=$("sort").value;
+list=list.filter(x=>
+(!category||x.category===category)&&
+(!status||(status==="reviewed"?x.reviewed:!x.reviewed))&&
+(!q||(x.title+" "+x.content+" "+(x.tags||[]).join(" ")).toLowerCase().includes(q))
+);
+if(sort==="new")list.sort((a,b)=>b.created.localeCompare(a.created));
+if(sort==="old")list.sort((a,b)=>a.created.localeCompare(b.created));
+if(sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title));
+if(sort==="favorite")list.sort((a,b)=>Number(b.favorite)-Number(a.favorite));
+$("results").innerHTML=list.length?list.map(cardHTML).join(""):'<p class="empty">没有找到符合条件的知识。</p>';
+}
+function renderFavorites(){
+const list=records.filter(x=>x.favorite);
+$("favoriteList").innerHTML=list.length?list.map(cardHTML).join(""):'<p class="empty">还没有重点收藏。</p>';
+}
+function render(){
+renderStats();
+renderResults();
+renderFavorites();
+}
+function clearInputs(){
+["title","content","tags"].forEach(id=>$(id).value="");
+}
+$("add").addEventListener("click",()=>{
+const title=$("title").value.trim();
+const content=$("content").value.trim();
+if(!title||!content){alert("请填写知识标题和内容。");return;}
+const tags=$("tags").value.split(",").map(x=>x.trim()).filter(Boolean);
+records.push({
+id:Date.now()+"-"+Math.random(),
+title,content,
+category:$("category").value,
+source:$("source").value,
+tags,
+favorite:false,
+reviewed:false,
+created:new Date().toISOString().slice(0,10),
+updated:new Date().toISOString()
+});
+clearInputs();
+save();
+$("message").textContent="知识已收藏。";
+});
+$("reset").addEventListener("click",clearInputs);
+
+function handleRecordAction(e){
+const id=e.target.dataset.review||e.target.dataset.favorite||e.target.dataset.delete||e.target.dataset.edit;
+if(!id)return;
+const item=records.find(x=>String(x.id)===id);
+if(!item)return;
+if(e.target.dataset.review!==undefined){
+item.reviewed=!item.reviewed;
+item.updated=new Date().toISOString();
+save();
+}
+if(e.target.dataset.favorite!==undefined){
+item.favorite=!item.favorite;
+save();
+}
+if(e.target.dataset.delete!==undefined){
+if(!confirm("确定删除这条知识？"))return;
+records=records.filter(x=>String(x.id)!==id);
+save();
+}
+if(e.target.dataset.edit!==undefined){
+const title=prompt("修改标题：",item.title);
+if(title===null)return;
+if(!title.trim()){alert("标题不能为空。");return;}
+const content=prompt("修改知识内容：",item.content);
+if(content===null)return;
+if(!content.trim()){alert("内容不能为空。");return;}
+item.title=title.trim();
+item.content=content.trim();
+item.updated=new Date().toISOString();
+save();
+}
+}
+$("results").addEventListener("click",handleRecordAction);
+$("favoriteList").addEventListener("click",handleRecordAction);
+
+["search","filter","statusFilter","sort"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",renderResults);
+});
+
+$("random").addEventListener("click",()=>{
+if(!records.length){
+$("randomCard").innerHTML='<p class="empty">知识库还是空的，先收藏一些知识吧。</p>';
+$("randomReveal").disabled=true;
+return;
+}
+randomRecord=records[Math.floor(Math.random()*records.length)];
+randomRevealed=false;
+$("randomCard").innerHTML=
+'<h3>🎲 '+escapeHTML(randomRecord.title)+'</h3>'+
+'<span class="tag">'+escapeHTML(randomRecord.category)+'</span>'+
+'<p>试着回忆：这个知识点的核心内容是什么？</p>'+
+'<p class="empty">点击「显示完整内容」查看收藏的笔记。</p>';
+$("randomReveal").disabled=false;
+});
+$("randomReveal").addEventListener("click",()=>{
+if(!randomRecord)return;
+randomRevealed=true;
+$("randomCard").innerHTML=
+'<h3>'+escapeHTML(randomRecord.title)+'</h3>'+
+'<span class="tag">'+escapeHTML(randomRecord.category)+'</span>'+
+'<p>'+escapeHTML(randomRecord.content)+'</p>'+
+'<div>'+tagsHTML(randomRecord.tags)+'</div>';
+$("randomReveal").disabled=true;
+});
+
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-knowledge-library.json",JSON.stringify({
+version:"14.1",records,exportedAt:new Date().toISOString()
+},null,2));
+$("message").textContent="知识库备份已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=parsed.records;
+if(!Array.isArray(incoming))throw new Error("Invalid backup");
+if(!confirm("导入将替换当前知识库，确定继续吗？"))return;
+records=incoming;
+save();
+$("message").textContent="知识库导入成功。";
+}catch(err){
+$("message").textContent="导入失败，请检查 JSON 文件。";
+}
+e.target.value="";
+});
+$("clearAll").addEventListener("click",()=>{
+if(!confirm("确定清空全部知识收藏？此操作无法自动恢复。"))return;
+records=[];
+randomRecord=null;
+save();
+$("message").textContent="知识库已清空。";
+});
+load();
+render();
+</script>
+</body>
+</html>
