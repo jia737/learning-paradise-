@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Study Report V7.9</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5fc;color:#30334b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(120deg,#596fae,#8d83d4);color:white}
+.wrap{max-width:1000px;margin:auto;padding:16px}h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;padding:18px;border-radius:16px;margin:13px 0;box-shadow:0 4px 15px #34345b0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px}
+label{display:block;font-size:13px;color:#8589a0;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e7e5f0;border-radius:9px;font:14px Arial;background:white;color:#30334b}
+button{border:0;padding:10px 14px;border-radius:9px;background:#756bd0;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#efedff;color:#756bd0}button.danger{background:#fff0f0;color:#c65365}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f3f1ff;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;color:#756bd0;font-size:24px;margin-bottom:5px}
+.muted{font-size:13px;color:#8589a0;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid #e8e6f2;border-radius:11px;padding:12px;margin:9px 0}
+.bar{height:10px;background:#eeeef5;border-radius:20px;overflow:hidden;margin:7px 0}
+.bar span{display:block;height:100%;background:#897bd6;border-radius:20px}
+canvas{width:100%;height:220px;display:block}
+.empty{text-align:center;color:#8589a0;padding:18px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#efedff;color:#756bd0;font-size:12px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📈 Study Report</h1>
+<p>学习报告中心 · Understand your progress, celebrate every step.</p>
+<span class="tag">V7.9</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📅 报告范围</h2>
+<div class="grid">
+<div><label>开始日期</label><input type="date" id="start"></div>
+<div><label>结束日期</label><input type="date" id="end"></div>
+</div>
+<div class="actions">
+<button onclick="generate()">生成报告</button>
+<button class="secondary" onclick="setRange(7)">最近7天</button>
+<button class="secondary" onclick="setRange(30)">最近30天</button>
+<button class="secondary" onclick="setMonth()">本月</button>
+</div>
+<p class="muted" id="rangeText"></p>
+</section>
+
+<section class="panel">
+<h2>🌟 学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="minutes">0</strong><span class="muted">学习分钟</span></div>
+<div class="stat"><strong id="sessions">0</strong><span class="muted">专注次数</span></div>
+<div class="stat"><strong id="tasks">0%</strong><span class="muted">作业完成率</span></div>
+<div class="stat"><strong id="questions">0</strong><span class="muted">练习题数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📚 科目学习分布</h2>
+<div id="subjects"></div>
+</section>
+
+<section class="panel">
+<h2>📊 每日学习趋势</h2>
+<canvas id="chart" width="900" height="260"></canvas>
+<p class="muted">图表根据本地专注记录生成。没有记录的日期会显示为零。</p>
+</section>
+
+<section class="panel">
+<h2>🎯 目标与习惯</h2>
+<div class="stats">
+<div class="stat"><strong id="goals">0</strong><span class="muted">目标数量</span></div>
+<div class="stat"><strong id="goalRate">—</strong><span class="muted">目标完成率</span></div>
+<div class="stat"><strong id="habits">0</strong><span class="muted">习惯数量</span></div>
+<div class="stat"><strong id="streak">0</strong><span class="muted">最佳连续记录</span></div>
+</div>
+<div id="habitDetails"></div>
+</section>
+
+<section class="panel">
+<h2>🏆 考试成绩概览</h2>
+<div id="grades"></div>
+</section>
+
+<section class="panel">
+<h2>📝 我的报告总结</h2>
+<label>这段时间做得不错的地方</label>
+<textarea id="good" rows="3" placeholder="记录自己的进步……"></textarea>
+<label>遇到的困难</label>
+<textarea id="difficulty" rows="3" placeholder="哪些内容还需要加强？"></textarea>
+<label>下一阶段的小目标</label>
+<textarea id="next" rows="3" placeholder="下一步想完成什么？"></textarea>
+<div class="actions">
+<button onclick="saveReflection()">保存总结</button>
+<button class="secondary" onclick="exportReport()">导出报告</button>
+</div>
+<p class="muted" id="saved"></p>
+</section>
+
+<section class="panel">
+<h2>🔌 数据连接状态</h2>
+<div id="connections"></div>
+<p class="muted">本报告只读取当前浏览器中指定学习模块的数据。尚未连接的模块不会被假装成已有数据。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · Study Report V7.9</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEYS={
+focus:"lp_focus_room_v64",
+homework:"lp_homework_hub_v62",
+questions:"lp_question_bank_v57",
+goals:"lp_goal_garden_v67",
+habits:"lp_habit_tracker_v76",
+grades:"lp_grade_tracker_v72",
+reflection:"lp_study_report_reflection_v79"
+};
+const subjects=["Science","Mathematics","Sejarah","Bahasa Melayu","English","Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"];
+let report={};
+function read(key){
+ try{const v=localStorage.getItem(key);return v?JSON.parse(v):null}catch(e){return null}
+}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")?new Date(s+"T12:00:00"):null}
+function setRange(n){
+ const end=new Date(),start=new Date();
+ start.setDate(end.getDate()-n+1);
+ $("start").value=dateKey(start);$("end").value=dateKey(end);generate();
+}
+function setMonth(){
+ const d=new Date();
+ $("start").value=dateKey(new Date(d.getFullYear(),d.getMonth(),1));
+ $("end").value=dateKey(d);generate();
+}
+function getRange(){
+ const a=parseDate($("start").value),b=parseDate($("end").value);
+ if(!a||!b||a>b){alert("请检查开始和结束日期。");return null}
+ return {a,b,from:dateKey(a),to:dateKey(b)};
+}
+function within(s,r){return typeof s==="string"&&s>=r.from&&s<=r.to}
+function getFocus(r){
+ const d=read(KEYS.focus);
+ if(!d)return {connected:false,minutes:0,sessions:0,days:{}};
+ let logs=Array.isArray(d.history)?d.history:[];
+ let filtered=logs.filter(x=>within(x.date||x.day||x.startedAt?.slice(0,10),r));
+ let minutes=filtered.reduce((n,x)=>n+Number(x.minutes||x.duration||0),0);
+ let days={};
+ filtered.forEach(x=>{
+  const day=x.date||x.day||x.startedAt?.slice(0,10);
+  if(day)days[day]=(days[day]||0)+Number(x.minutes||x.duration||0);
+ });
+ return {connected:true,minutes,sessions:filtered.length,days};
+}
+function getHomework(r){
+ const d=read(KEYS.homework);
+ if(!d)return {connected:false,done:0,total:0,rate:0};
+ const list=Array.isArray(d)?d:Array.isArray(d.tasks)?d.tasks:[];
+ const relevant=list.filter(x=>within(x.due||x.date||x.createdAt?.slice(0,10),r));
+ const done=relevant.filter(x=>["done","completed","已完成"].includes(String(x.status||"").toLowerCase())).length;
+ return {connected:true,done,total:relevant.length,rate:relevant.length?Math.round(done/relevant.length*100):0};
+}
+function getQuestions(r){
+ const d=read(KEYS.questions);
+ if(!d)return {connected:false,count:0};
+ const list=Array.isArray(d.questions)?d.questions:[];
+ return {connected:true,count:list.filter(x=>within(x.date||x.createdAt?.slice(0,10),r)).length};
+}
+function getGoals(){
+ const d=read(KEYS.goals);
+ if(!d)return {connected:false,total:0,done:0,rate:0};
+ const list=Array.isArray(d.goals)?d.goals:Array.isArray(d)?d:[];
+ const done=list.filter(x=>x.status==="completed"||x.status==="done"||x.completed===true).length;
+ return {connected:true,total:list.length,done,rate:list.length?Math.round(done/list.length*100):0};
+}
+function getHabits(){
+ const d=read(KEYS.habits);
+ if(!d)return {connected:false,total:0,streak:0,items:[]};
+ const list=Array.isArray(d.habits)?d.habits:Array.isArray(d)?d:[];
+ return {connected:true,total:list.length,streak:0,items:list};
+}
+function getGrades(){
+ const d=read(KEYS.grades);
+ if(!d)return {connected:false,list:[]};
+ const list=Array.isArray(d.records)?d.records:Array.isArray(d)?d:[];
+ return {connected:true,list};
+}
+function generate(){
+ const r=getRange();if(!r)return;
+ $("rangeText").textContent=r.from+" 至 "+r.to;
+ const f=getFocus(r),h=getHomework(r),q=getQuestions(r),g=getGoals(),hab=getHabits(),gr=getGrades();
+ report={range:r,focus:f,homework:h,questions:q,goals:g,habits:hab,grades:gr};
+ $("minutes").textContent=f.minutes;
+ $("sessions").textContent=f.sessions;
+ $("tasks").textContent=h.connected?h.rate+"%":"—";
+ $("questions").textContent=q.count;
+ $("goals").textContent=g.total;
+ $("goalRate").textContent=g.connected?g.rate+"%":"—";
+ $("habits").textContent=hab.total;
+ $("streak").textContent="—";
+ renderSubjects(f);
+ renderChart(f,r);
+ renderGrades(gr,r);
+ renderHabits(hab);
+ renderConnections({f,h,q,g,hab,gr});
+ loadReflection();
+}
+function renderSubjects(f){
+ const d=read(KEYS.focus);
+ const totals={};
+ if(d&&Array.isArray(d.history)){
+  d.history.filter(x=>within(x.date||x.day,report.range)).forEach(x=>{
+   const s=x.subject||"未分类";
+   totals[s]=(totals[s]||0)+Number(x.minutes||x.duration||0);
+  });
+ }
+ const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+ $("subjects").innerHTML=entries.length?entries.map(([s,n])=>`
+ <div class="item"><div style="display:flex;justify-content:space-between"><b>${escapeHTML(s)}</b><span>${n} 分钟</span></div>
+ <div class="bar"><span style="width:${Math.min(100,n/Math.max(1,f.minutes)*100)}%"></span></div></div>`).join(""):'<div class="empty">暂时没有科目时长记录。</div>';
+}
+function renderChart(f,r){
+ const c=$("chart"),ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ const days=[],cur=new Date(r.a);
+ while(cur<=r.b&&days.length<62){days.push(dateKey(cur));cur.setDate(cur.getDate()+1)}
+ const values=days.map(d=>f.days[d]||0),max=Math.max(30,...values);
+ const left=42,right=15,top=15,bottom=40,w=c.width-left-right,h=c.height-top-bottom;
+ ctx.strokeStyle="#e9e7f2";ctx.fillStyle="#8589a0";ctx.font="12px Arial";
+ for(let i=0;i<=4;i++){
+  const y=top+h*i/4;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(c.width-right,y);ctx.stroke();
+  ctx.fillText(Math.round(max*(1-i/4)),5,y+4);
+ }
+ const step=w/days.length;
+ values.forEach((v,i)=>{
+  const bh=v/max*h;
+  ctx.fillStyle="#897bd6";
+  ctx.fillRect(left+i*step+step*.18,top+h-bh,Math.max(2,step*.64),bh);
+  if(days.length<=14){ctx.fillStyle="#8589a0";ctx.fillText(days[i].slice(5),left+i*step,top+h+19)}
+ });
+}
+function renderGrades(gr,r){
+ if(!gr.connected){$("grades").innerHTML='<div class="empty">尚未找到成绩记录。</div>';return}
+ const list=gr.list.filter(x=>within(x.date||x.createdAt?.slice(0,10),r));
+ if(!list.length){$("grades").innerHTML='<div class="empty">所选日期范围内没有成绩记录。</div>';return}
+ $("grades").innerHTML=list.map(x=>{
+  const score=Number(x.score),max=Number(x.maxScore||100);
+  return `<div class="item"><b>${escapeHTML(x.subject||"未分类")}</b>
+  <span style="float:right">${Number.isFinite(score)?score:"—"} / ${max}</span>
+  <div class="muted">${escapeHTML(x.examType||x.type||"考试")} · ${escapeHTML(x.date||"")}</div></div>`;
+ }).join("");
+}
+function renderHabits(h){
+ $("habitDetails").innerHTML=h.items.length?h.items.map(x=>`
+ <div class="item"><b>${escapeHTML(x.name||"未命名习惯")}</b><p class="muted">${escapeHTML(x.category||"习惯记录")}</p></div>`).join(""):'<p class="muted">暂无习惯资料。连续记录统计将在后续数据整合阶段完善。</p>';
+}
+function renderConnections(o){
+ const arr=[["Focus Room V6.4",o.f.connected],["Homework Hub V6.2",o.h.connected],["Question Bank V5.7",o.q.connected],["Goal Garden V6.7",o.g.connected],["Habit Tracker V7.6",o.hab.connected],["Grade Tracker V7.2",o.gr.connected]];
+ $("connections").innerHTML=arr.map(([n,ok])=>`<div class="item">${escapeHTML(n)} <span style="float:right;color:${ok?"#32865b":"#a0a0ae"}">${ok?"● 已找到数据":"○ 尚未连接"}</span></div>`).join("");
+}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveReflection(){
+ const data={good:$("good").value,difficulty:$("difficulty").value,next:$("next").value};
+ localStorage.setItem(KEYS.reflection,JSON.stringify(data));
+ $("saved").textContent="已保存。";
+}
+function loadReflection(){
+ const d=read(KEYS.reflection);if(!d)return;
+ $("good").value=d.good||"";$("difficulty").value=d.difficulty||"";$("next").value=d.next||"";
+}
+function exportReport(){
+ const content={app:"Learning Paradise Study Report",version:"V7.9",generatedAt:new Date().toISOString(),report,reflection:{good:$("good").value,difficulty:$("difficulty").value,next:$("next").value}};
+ const blob=new Blob([JSON.stringify(content,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_StudyReport.json";a.click();URL.revokeObjectURL(url);
+}
+setRange(7);
+</script>
+</body>
+</html>
