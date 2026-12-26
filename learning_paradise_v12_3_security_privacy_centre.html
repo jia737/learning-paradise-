@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.3 - Security & Privacy Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5877a5;--border:#e1e7f0;--soft:#edf1f7;--green:#39856a;--orange:#b88a48;--red:#b95e6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:#fff;padding:18px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:17px}
+.hero{padding:24px;border-radius:18px;background:linear-gradient(120deg,#3e6486,#83a6b9);color:white}
+.hero h2{margin:0 0 8px}.hero p{margin:0;line-height:1.7}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:14px}
+.panel h3{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:5px}
+.item{padding:12px 0;border-bottom:1px solid var(--border);line-height:1.6}
+.item:last-child{border:0}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:var(--soft);font-size:11px}
+.good{color:var(--green)}.warn{color:var(--orange)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:white;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.check{display:flex;align-items:flex-start;gap:10px;padding:9px 0;line-height:1.5}
+.check input{margin-top:4px;min-width:17px;min-height:17px}
+.check label{font-size:13px}
+textarea{width:100%;min-height:85px;border:1px solid var(--border);border-radius:9px;padding:11px;font:inherit}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛡️ Learning Paradise</h1>
+<p>V12.3 · Security & Privacy Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>你的数据，应该由你掌控。</h2>
+<p>了解平台如何处理资料、管理本机数据，并建立安全使用习惯。透明、可控、尊重隐私。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>LP 数据项目</small><strong id="dataCount">0</strong></div>
+<div class="stat"><small>本机数据估算</small><strong id="dataSize">0 KB</strong></div>
+<div class="stat"><small>安全检查项目</small><strong id="checkCount">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>🔍 本机隐私检查</h3>
+<p class="note">只扫描当前网站来源下的 localStorage，不会读取其他网站或手机中的私人资料。</p>
+<div class="item">LP 数据键：<strong id="keys">0</strong></div>
+<div class="item">统一数据中心：<span id="unified" class="status">检查中</span></div>
+<div class="item">用户账户资料：<span id="account" class="status">检查中</span></div>
+<div class="item">通知中心：<span id="notifications" class="status">检查中</span></div>
+<div class="item">学习 AI 记录：<span id="learningAI" class="status">检查中</span></div>
+<div class="item">娱乐 AI 记录：<span id="entertainmentAI" class="status">检查中</span></div>
+<div class="actions"><button onclick="scan()">重新扫描</button></div>
+</section>
+
+<section class="panel">
+<h3>🔐 隐私偏好</h3>
+<p class="note">以下选择保存在当前浏览器，只作为个人偏好记录，不代表已改变服务器端设置。</p>
+<div class="check">
+<input type="checkbox" id="minData">
+<label for="minData">我希望只填写功能必需的资料。</label>
+</div>
+<div class="check">
+<input type="checkbox" id="noSensitive">
+<label for="noSensitive">我会避免输入密码、身份证号码、住址等敏感资料。</label>
+</div>
+<div class="check">
+<input type="checkbox" id="backupReminder">
+<label for="backupReminder">我希望定期备份重要学习数据。</label>
+</div>
+<div class="check">
+<input type="checkbox" id="aiReview">
+<label for="aiReview">使用 AI 前，我会检查输入内容是否包含私人资料。</label>
+</div>
+<button onclick="savePreferences()">保存隐私偏好</button>
+</section>
+
+<section class="panel">
+<h3>🧰 安全检查清单</h3>
+<p class="note">请自行检查项目。勾选状态只代表你完成了自我检查，不是专业安全认证。</p>
+<div id="checklist"></div>
+<div class="actions">
+<button onclick="saveChecks()">保存检查状态</button>
+<button class="secondary" onclick="resetChecks()">重置清单</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>💾 数据备份与导出</h3>
+<p class="note">导出当前网站来源下所有 lp_ 开头的 localStorage 数据。备份文件可能包含个人学习资料，请勿公开上传。</p>
+<div class="actions">
+<button onclick="exportBackup()">导出全部 LP 数据</button>
+<button class="secondary" onclick="document.getElementById('backupFile').click()">恢复备份</button>
+<input id="backupFile" type="file" accept=".json,application/json" hidden onchange="restoreBackup(event)">
+</div>
+</section>
+
+<section class="panel">
+<h3>🧹 数据管理</h3>
+<p class="note">清理操作不可随意撤销。建议先导出备份，并确认自己理解每个选项的影响。</p>
+<div class="actions">
+<button class="secondary" onclick="removeOldKeys()">清理空白 LP 数据键</button>
+<button class="danger" onclick="clearAllLP()">删除全部 LP 本机数据</button>
+</div>
+<p id="message" class="note" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>🔑 AI 密钥与账号安全</h3>
+<div class="item"><strong>不要把私人 API 密钥放进公开 HTML。</strong><p class="note">GitHub Pages 上的前端代码可以被访问。未来接入真实 AI 时，应通过安全后端管理密钥。</p></div>
+<div class="item"><strong>不要把密码写进学习笔记。</strong><p class="note">目前本机账户资料模块不是正式登录系统，也不提供密码认证。</p></div>
+<div class="item"><strong>不要相信不明链接。</strong><p class="note">打开外部资源前，检查网站地址与内容来源。</p></div>
+<div class="item"><strong>使用共享设备后记得保护资料。</strong><p class="note">不要让其他人轻易访问你的个人浏览器资料。</p></div>
+</section>
+
+<section class="panel">
+<h3>📜 平台隐私原则</h3>
+<div class="item"><strong>1. 资料最少化</strong><p class="note">只收集实现功能所需的资料。</p></div>
+<div class="item"><strong>2. 用户控制</strong><p class="note">让用户能够查看、导出和管理自己的资料。</p></div>
+<div class="item"><strong>3. 学习与娱乐 AI 分离</strong><p class="note">两套系统应使用独立数据流程、额度和调用策略。</p></div>
+<div class="item"><strong>4. 不出售用户资料</strong><p class="note">平台未来的正式政策应明确说明资料使用、储存、分享和删除方式。</p></div>
+<div class="item"><strong>5. 透明说明</strong><p class="note">发生资料处理或服务变更时，应以清楚的方式通知用户。</p></div>
+<p class="note">以上是平台设计原则，不是已完成的法律合规声明。公开发布前仍须根据实际服务、适用法律和数据处理方式制定正式隐私政策。</p>
+</section>
+</main>
+<footer>Learning Paradise · V12.3 · Security & Privacy Centre</footer>
+
+<script>
+"use strict";
+const PREF="lp_security_preferences_v123";
+const CHECK="lp_security_checklist_v123";
+const checklistItems=[
+"我没有在公开页面放置私人 API 密钥。",
+"我没有在笔记中保存账号密码。",
+"我已经了解本机储存与云端储存的区别。",
+"我已经为重要学习资料建立备份。",
+"我会检查外部链接的来源。",
+"我不会在公共设备留下未保护的个人资料。",
+"我知道如何导出和管理自己的数据。",
+"我了解 AI 不应被当作绝对正确的信息来源。"
+];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function scan(){
+ let count=0,size=0;
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i),v=localStorage.getItem(k)||"";
+  if(k&&k.startsWith("lp_")){count++;size+=(k.length+v.length)*2}
+ }
+ $("dataCount").textContent=count;
+ $("keys").textContent=count;
+ $("dataSize").textContent=(size/1024).toFixed(1)+" KB";
+ const keys=[
+ ["unified","lp_unified_data_v117"],
+ ["account","lp_user_account_v118"],
+ ["notifications","lp_notification_centre_v119"],
+ ["learningAI","lp_ai_learning_v121"],
+ ["entertainmentAI","lp_ai_entertainment_v122"]
+ ];
+ keys.forEach(([id,key])=>{
+  const exists=localStorage.getItem(key)!==null;
+  $(id).textContent=exists?"已发现本机记录":"尚未发现记录";
+  $(id).className="status "+(exists?"good":"warn");
+ });
+}
+function loadPreferences(){
+ try{
+  const p=JSON.parse(localStorage.getItem(PREF)||"{}");
+  ["minData","noSensitive","backupReminder","aiReview"].forEach(id=>$(id).checked=!!p[id]);
+ }catch(e){}
+}
+function savePreferences(){
+ const p={};
+ ["minData","noSensitive","backupReminder","aiReview"].forEach(id=>p[id]=$(id).checked);
+ localStorage.setItem(PREF,JSON.stringify(p));
+ message("隐私偏好已保存在本机。");
+}
+function renderChecklist(){
+ let saved=[];
+ try{saved=JSON.parse(localStorage.getItem(CHECK)||"[]")}catch(e){}
+ $("checklist").innerHTML=checklistItems.map((item,i)=>`
+ <div class="check">
+ <input type="checkbox" id="c${i}" ${saved.includes(i)?"checked":""}>
+ <label for="c${i}">${esc(item)}</label>
+ </div>`).join("");
+ $("checkCount").textContent=checklistItems.length;
+}
+function saveChecks(){
+ const done=checklistItems.map((_,i)=>i).filter(i=>$("c"+i).checked);
+ localStorage.setItem(CHECK,JSON.stringify(done));
+ message("安全检查状态已保存。完成 "+done.length+" / "+checklistItems.length+" 项。");
+}
+function resetChecks(){
+ if(!confirm("确定重置所有安全检查状态？"))return;
+ localStorage.removeItem(CHECK);renderChecklist();message("检查清单已重置。");
+}
+function download(name,data){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=name;a.click();
+ URL.revokeObjectURL(url);
+}
+function exportBackup(){
+ const data={format:"LEARNING_PARADISE_BACKUP",version:123,createdAt:new Date().toISOString(),data:{}};
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith("lp_"))data.data[k]=localStorage.getItem(k);
+ }
+ download("learning_paradise_security_backup.json",data);
+ message("备份已导出。请妥善保管文件。");
+}
+function restoreBackup(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(d.format!=="LEARNING_PARADISE_BACKUP"||!d.data||typeof d.data!=="object"||Array.isArray(d.data))throw Error();
+   const entries=Object.entries(d.data);
+   if(!entries.every(([k,v])=>k.startsWith("lp_")&&typeof v==="string"))throw Error();
+   if(!confirm("恢复备份会覆盖同名 LP 数据。建议先导出目前的数据。确定继续？"))return;
+   entries.forEach(([k,v])=>localStorage.setItem(k,v));
+   scan();loadPreferences();renderChecklist();
+   message("备份恢复完成。请重新打开相关模块检查。");
+  }catch(err){message("备份文件无效或版本不兼容。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function removeOldKeys(){
+ const empty=[];
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith("lp_")&&localStorage.getItem(k)==="")empty.push(k);
+ }
+ if(!empty.length){message("没有发现空白 LP 数据键。");return}
+ if(!confirm("将删除 "+empty.length+" 个内容为空的 LP 数据键。继续吗？"))return;
+ empty.forEach(k=>localStorage.removeItem(k));
+ scan();message("已清理 "+empty.length+" 个空白数据键。");
+}
+function clearAllLP(){
+ const keys=[];
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith("lp_"))keys.push(k);
+ }
+ if(!confirm("警告：这会删除当前网站来源下全部 LP 本机数据，包括笔记、任务、成绩、个人资料和记录。此操作无法撤销。确定继续？"))return;
+ if(!confirm("最后确认：你已经备份，或接受全部 LP 数据永久丢失吗？"))return;
+ keys.forEach(k=>localStorage.removeItem(k));
+ scan();loadPreferences();renderChecklist();
+ message("全部 LP 本机数据已删除。");
+}
+function message(t){$("message").textContent=t}
+scan();loadPreferences();renderChecklist();
+</script>
+</body>
+</html>
