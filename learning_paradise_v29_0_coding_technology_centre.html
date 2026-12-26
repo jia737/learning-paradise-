@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V29.0</title>
+<style>
+:root{--p:#5369bd;--bg:#f4f6fc;--ink:#252b43;--muted:#858ba1;--line:#e3e7f1;--soft:#edf0ff;--green:#e8f6ef;--red:#fff0f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#344a91,#8299d9);color:white}
+header h1{font-size:23px;margin:0}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 13px;border-radius:20px}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);padding:13px;border-radius:13px}
+.stat strong{display:block;font-size:22px;color:var(--p)}.stat span{font-size:11px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--p);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:var(--red);color:#bd596b}.btn.green{background:var(--green);color:#267d57}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.code{font-family:ui-monospace,Consolas,monospace;background:#1e2435;color:#e5eaff;border:0;min-height:180px;font-size:12px;line-height:1.6;tab-size:2}
+iframe{width:100%;height:300px;border:1px solid var(--line);border-radius:10px;background:white}
+.progress{height:8px;background:#eceef5;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--p)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5fa;padding:12px;border-radius:9px;font-size:12px}
+.challenge{background:#eef0ff;border-radius:12px;padding:15px;line-height:1.7}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}iframe{height:250px}}
+</style>
+</head>
+<body>
+<header>
+<h1>💻 Coding & Technology Centre</h1>
+<p>V29.0 · 个人编程与科技探索中心｜从零开始探索数字世界</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="projectCount">0</strong><span>编程项目</span></div>
+<div class="stat"><strong id="snippetCount">0</strong><span>代码片段</span></div>
+<div class="stat"><strong id="noteCount">0</strong><span>学习笔记</span></div>
+<div class="stat"><strong id="challengeCount">0</strong><span>完成挑战</span></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">科技首页</button>
+<button data-page="lab">代码实验室</button>
+<button data-page="projects">项目管理</button>
+<button data-page="snippets">代码收藏</button>
+<button data-page="notes">学习笔记</button>
+<button data-page="glossary">术语词典</button>
+<button data-page="challenges">编程挑战</button>
+<button data-page="debug">Debug档案</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🚀 我的科技探索空间</h2>
+<p class="muted">从 HTML 页面开始，再慢慢认识 CSS、JavaScript、Python、人工智能和其他科技领域。</p>
+<div class="challenge"><strong>今日编程灵感</strong><p id="dailyIdea">制作一个属于自己的个人介绍网页。</p><button class="btn alt small" onclick="newIdea()">换一个灵感</button></div>
+</div>
+<div class="panel"><h2>📌 最近项目</h2><div id="homeProjects"></div></div>
+<div class="panel"><h2>🧩 最近代码片段</h2><div id="homeSnippets"></div></div>
+<div class="panel"><h2>🌱 学习统计</h2><div id="homeStats" class="muted"></div></div>
+</section>
+
+<section class="page" id="lab">
+<div class="panel">
+<h2>🧪 网页代码实验室</h2>
+<p class="muted">编写 HTML、CSS 和 JavaScript，点击运行后在下方预览。实验代码只在这个预览框内执行。</p>
+<label>HTML</label>
+<textarea id="htmlCode" class="code" spellcheck="false"><h1>Hello, World!</h1>
+<p>这是我的第一个网页。</p>
+<button onclick="document.getElementById('message').textContent='你成功运行了 JavaScript！'">点击我</button>
+<p id="message"></p></textarea>
+<label>CSS</label>
+<textarea id="cssCode" class="code" spellcheck="false">body {
+  font-family: Arial, sans-serif;
+  padding: 25px;
+  background: #f0f2ff;
+  color: #344a91;
+}
+h1 { color: #725bc7; }
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #725bc7;
+  color: white;
+}</textarea>
+<label>JavaScript</label>
+<textarea id="jsCode" class="code" spellcheck="false">console.log("Hello from JavaScript!");</textarea>
+<div class="actions">
+<button class="btn" onclick="runCode()">▶ 运行代码</button>
+<button class="btn alt" onclick="resetCode()">恢复示例</button>
+<button class="btn alt" onclick="saveLabSnippet()">收藏当前代码</button>
+</div>
+</div>
+<div class="panel">
+<h2>👀 即时预览</h2>
+<iframe id="preview" sandbox="allow-scripts" title="代码预览"></iframe>
+<h3>运行信息</h3>
+<div id="runStatus" class="muted">尚未运行代码。</div>
+</div>
+<div class="panel">
+<h2>📖 代码实验提示</h2>
+<div class="item"><strong>HTML</strong><p class="muted">负责网页结构，例如标题、段落、图片和按钮。</p></div>
+<div class="item"><strong>CSS</strong><p class="muted">负责外观，例如颜色、字体、间距和布局。</p></div>
+<div class="item"><strong>JavaScript</strong><p class="muted">负责互动，例如点击按钮、计算和动态更新内容。</p></div>
+<div class="notice muted">安全提示：预览环境与主页面隔离。不要在实验代码中输入密码、API Key 或个人敏感资料。</div>
+</div>
+</section>
+
+<section class="page" id="projects">
+<div class="panel">
+<h2>📁 编程项目管理</h2>
+<input type="hidden" id="projectId">
+<label>项目名称</label><input id="projectName" placeholder="例如：我的第一个网页">
+<div class="grid">
+<div><label>技术分类</label><select id="projectTech"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>Scratch</option><option>人工智能知识</option><option>其他</option></select></div>
+<div><label>项目状态</label><select id="projectStatus"><option>构思中</option><option>学习中</option><option>开发中</option><option>测试中</option><option>已完成</option></select></div>
+<div><label>开始日期</label><input type="date" id="projectStart"></div>
+<div><label>目标日期</label><input type="date" id="projectEnd"></div>
+</div>
+<label>项目目标</label><textarea id="projectGoal"></textarea>
+<label>项目任务（每行一项）</label><textarea id="projectTasks" placeholder="了解基础知识&#10;完成初版&#10;测试功能&#10;整理成果"></textarea>
+<label>进度（%）</label><input type="number" id="projectProgress" min="0" max="100" value="0">
+<div class="actions"><button class="btn" onclick="saveProject()">保存项目</button><button class="btn alt" onclick="clearProject()">清空</button></div>
+</div>
+<div class="panel"><h2>项目列表</h2><div id="projectList"></div></div>
+</section>
+
+<section class="page" id="snippets">
+<div class="panel">
+<h2>🧩 代码片段收藏夹</h2>
+<input type="hidden" id="snippetId">
+<label>片段名称</label><input id="snippetTitle" placeholder="例如：简单按钮">
+<div class="grid">
+<div><label>语言</label><select id="snippetLanguage"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>其他</option></select></div>
+<div><label>分类</label><select id="snippetCategory"><option>基础语法</option><option>页面结构</option><option>页面设计</option><option>互动功能</option><option>算法</option><option>其他</option></select></div>
+</div>
+<label>代码内容</label><textarea id="snippetCode" class="code" spellcheck="false"></textarea>
+<label>用途说明</label><textarea id="snippetDescription"></textarea>
+<div class="actions"><button class="btn" onclick="saveSnippet()">保存片段</button><button class="btn alt" onclick="clearSnippet()">清空</button></div>
+</div>
+<div class="panel"><h2>收藏列表</h2><input id="snippetSearch" placeholder="搜索片段" oninput="renderSnippets()"><div id="snippetList"></div></div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📚 科技学习笔记</h2>
+<input type="hidden" id="noteId">
+<label>笔记标题</label><input id="noteTitle">
+<div class="grid">
+<div><label>学习领域</label><select id="noteTopic"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>人工智能</option><option>电脑基础</option><option>网络安全</option><option>其他</option></select></div>
+<div><label>掌握程度</label><select id="noteLevel"><option>未掌握</option><option>学习中</option><option>基本掌握</option><option>已掌握</option></select></div>
+</div>
+<label>重点内容</label><textarea id="noteContent" style="min-height:150px"></textarea>
+<label>自己的理解 / 例子</label><textarea id="noteExample"></textarea>
+<label>学习来源</label><input id="noteSource">
+<div class="actions"><button class="btn" onclick="saveNote()">保存笔记</button><button class="btn alt" onclick="clearNote()">清空</button></div>
+</div>
+<div class="panel"><h2>笔记档案</h2><div id="noteList"></div></div>
+</section>
+
+<section class="page" id="glossary">
+<div class="panel">
+<h2>📖 科技术语词典</h2>
+<input type="hidden" id="termId">
+<label>英文术语</label><input id="termEnglish" placeholder="例如：Algorithm">
+<label>中文名称</label><input id="termChinese" placeholder="算法">
+<label>简单解释</label><textarea id="termMeaning"></textarea>
+<label>生活例子</label><textarea id="termExample"></textarea>
+<div class="actions"><button class="btn" onclick="saveTerm()">保存术语</button><button class="btn alt" onclick="clearTerm()">清空</button><button class="btn green" onclick="randomTerm()">随机复习</button></div>
+<div id="termRandom"></div>
+</div>
+<div class="panel"><h2>术语列表</h2><div id="termList"></div></div>
+</section>
+
+<section class="page" id="challenges">
+<div class="panel">
+<h2>🎮 编程挑战</h2>
+<p class="muted">每个挑战都可以慢慢完成。重点是理解过程，不是追求速度。</p>
+<div id="challengeCard"></div>
+<div class="actions"><button class="btn alt" onclick="nextChallenge()">换一个挑战</button><button class="btn" onclick="completeChallenge()">标记完成</button></div>
+</div>
+<div class="panel"><h2>完成记录</h2><div id="challengeHistory"></div></div>
+</section>
+
+<section class="page" id="debug">
+<div class="panel">
+<h2>🐞 Debug 错误档案</h2>
+<input type="hidden" id="debugId">
+<label>错误标题</label><input id="debugTitle" placeholder="例如：按钮点击没有反应">
+<div class="grid">
+<div><label>语言</label><select id="debugLanguage"><option>HTML</option><option>CSS</option><option>JavaScript</option><option>Python</option><option>其他</option></select></div>
+<div><label>处理状态</label><select id="debugStatus"><option>待解决</option><option>寻找原因</option><option>已解决</option></select></div>
+</div>
+<label>错误现象</label><textarea id="debugProblem"></textarea>
+<label>可能原因</label><textarea id="debugCause"></textarea>
+<label>解决方法</label><textarea id="debugSolution"></textarea>
+<label>下次如何避免？</label><textarea id="debugAvoid"></textarea>
+<div class="actions"><button class="btn" onclick="saveDebug()">保存记录</button><button class="btn alt" onclick="clearDebug()">清空</button></div>
+</div>
+<div class="panel"><h2>错误档案</h2><div id="debugList"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据备份</h2>
+<p class="muted">数据保存在当前浏览器。更换设备、清理浏览器数据前，请先导出备份。</p>
+<div class="actions"><button class="btn" onclick="exportData()">导出 JSON</button><button class="btn alt" onclick="$('importFile').click()">导入 JSON</button><input hidden type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div>
+<div id="dataInfo" class="muted"></div>
+</div>
+<div class="panel"><h2>⚠️ 重置中心</h2><button class="btn red" onclick="resetAll()">删除全部科技学习资料</button></div>
+</section>
+</main>
+
+<script>
+const KEY="lp_v290_coding_technology";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const blank=()=>({projects:[],snippets:[],notes:[],terms:[],challenges:[],debug:[]});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return blank()}}
+let db=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存失败，请先导出备份或减少资料。")}}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function remove(key,id){if(!confirm("确定删除这项资料？"))return;db[key]=db[key].filter(x=>x.id!==id);save()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+
+const ideas=["制作一个个人介绍网页。","设计一个简单的待办清单。","写一个可以计算数学题的小工具。","设计一个课程时间表页面。","制作一个互动问答小网页。","学习如何使用 CSS Grid。","了解 JavaScript 的数组和循环。","设计一个自己的作品展示网站。","了解人工智能如何识别图片。","制作一个简单的学习计时器。"];
+function newIdea(){$("dailyIdea").textContent=ideas[Math.floor(Math.random()*ideas.length)]}
+
+const starterHTML='<h1>Hello, World!</h1>\n<p>这是我的第一个网页。</p>\n<button onclick="document.getElementById(\\'message\\').textContent=\\'成功！\\'">点击我</button>\n<p id="message"></p>';
+const starterCSS='body { font-family: Arial; padding: 25px; background: #f0f2ff; color: #344a91; }\nh1 { color: #725bc7; }\nbutton { padding: 10px 16px; border: 0; border-radius: 8px; background: #725bc7; color: white; }';
+const starterJS='console.log("Hello from JavaScript!");';
+function runCode(){let html=$("htmlCode").value,css=$("cssCode").value,js=$("jsCode").value;let safeJS=js.replace(/<\/script/gi,"<\\/script");let doc='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'+css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+html+'<script>window.onerror=function(message){document.body.insertAdjacentHTML("beforeend","<pre style=\\"color:#b33\\">运行错误："+String(message).replace(/[&<>]/g," ")+"</pre>")};try{'+safeJS+'}catch(e){document.body.insertAdjacentHTML("beforeend","<pre style=\\"color:#b33\\">"+String(e)+"</pre>")}<\/script></body></html>';$("preview").srcdoc=doc;$("runStatus").textContent="已将代码载入隔离预览框。若没有显示预期结果，请检查语法和浏览器控制台相关问题。"}
+function resetCode(){$("htmlCode").value=starterHTML;$("cssCode").value=starterCSS;$("jsCode").value=starterJS;$("runStatus").textContent="已恢复示例代码。"}
+function saveLabSnippet(){let title=prompt("给这组代码取个名字：");if(!title)return;db.snippets.unshift({id:uid(),title,language:"HTML/CSS/JS",category:"实验室代码",code:"<!-- HTML -->\n"+$("htmlCode").value+"\n\n/* CSS */\n"+$("cssCode").value+"\n\n// JavaScript\n"+$("jsCode").value,description:"从代码实验室收藏",date:today()});save();alert("已收藏代码片段。")}
+
+function clearProject(){clear(["projectId","projectName","projectStart","projectEnd","projectGoal","projectTasks"]);$("projectProgress").value=0}
+function saveProject(){let name=$("projectName").value.trim();if(!name)return alert("请填写项目名称。");let id=$("projectId").value,x={id:id||uid(),name,tech:$("projectTech").value,status:$("projectStatus").value,start:$("projectStart").value,end:$("projectEnd").value,goal:$("projectGoal").value,tasks:$("projectTasks").value,progress:Math.max(0,Math.min(100,Number($("projectProgress").value)||0))};if(id)db.projects=db.projects.map(p=>p.id===id?x:p);else db.projects.unshift(x);clearProject();save()}
+function editProject(id){let x=db.projects.find(p=>p.id===id);if(!x)return;$("projectId").value=x.id;$("projectName").value=x.name;$("projectTech").value=x.tech;$("projectStatus").value=x.status;$("projectStart").value=x.start;$("projectEnd").value=x.end;$("projectGoal").value=x.goal;$("projectTasks").value=x.tasks;$("projectProgress").value=x.progress;page("projects")}
+function renderProjects(){$("projectList").innerHTML=db.projects.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><span class="tag">${esc(p.tech)}</span><span class="tag">${esc(p.status)}</span><div class="progress"><i style="width:${p.progress}%"></i></div><div class="muted">${p.progress}% · ${p.start||"未设置开始日期"} 至 ${p.end||"未设置目标日期"}</div><p class="muted">${esc(p.goal)}</p><pre>${esc(p.tasks)}</pre><div class="actions"><button class="btn alt small" onclick="editProject('${p.id}')">编辑</button><button class="btn red small" onclick="remove('projects','${p.id}')">删除</button></div></div>`).join("")||'<div class="empty">还没有项目。</div>'}
+
+function clearSnippet(){clear(["snippetId","snippetTitle","snippetCode","snippetDescription"])}
+function saveSnippet(){let title=$("snippetTitle").value.trim();if(!title)return alert("请填写片段名称。");let id=$("snippetId").value,x={id:id||uid(),title,language:$("snippetLanguage").value,category:$("snippetCategory").value,code:$("snippetCode").value,description:$("snippetDescription").value,date:today()};if(id)db.snippets=db.snippets.map(s=>s.id===id?x:s);else db.snippets.unshift(x);clearSnippet();save()}
+function editSnippet(id){let x=db.snippets.find(s=>s.id===id);if(!x)return;$("snippetId").value=x.id;$("snippetTitle").value=x.title;$("snippetLanguage").value=x.language;$("snippetCategory").value=x.category;$("snippetCode").value=x.code;$("snippetDescription").value=x.description;page("snippets")}
+function copySnippet(id){let x=db.snippets.find(s=>s.id===id);if(!x)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(x.code).then(()=>alert("代码已复制。")).catch(()=>alert("复制失败，请手动选择代码。"));else alert("当前浏览器不支持自动复制，请打开编辑查看代码。")}
+function renderSnippets(){let q=$("snippetSearch").value.toLowerCase();let arr=db.snippets.filter(s=>(s.title+s.code+s.description).toLowerCase().includes(q));$("snippetList").innerHTML=arr.map(s=>`<div class="item"><strong>${esc(s.title)}</strong><span class="tag">${esc(s.language)}</span><span class="tag">${esc(s.category)}</span><p class="muted">${esc(s.description)}</p><pre>${esc(s.code.slice(0,900))}${s.code.length>900?"…":""}</pre><div class="actions"><button class="btn alt small" onclick="editSnippet('${s.id}')">编辑</button><button class="btn alt small" onclick="copySnippet('${s.id}')">复制代码</button><button class="btn red small" onclick="remove('snippets','${s.id}')">删除</button></div></div>`).join("")||'<div class="empty">收藏你的第一个代码片段。</div>'}
+
+function clearNote(){clear(["noteId","noteTitle","noteContent","noteExample","noteSource"])}
+function saveNote(){let title=$("noteTitle").value.trim();if(!title)return alert("请填写笔记标题。");let id=$("noteId").value,x={id:id||uid(),title,topic:$("noteTopic").value,level:$("noteLevel").value,content:$("noteContent").value,example:$("noteExample").value,source:$("noteSource").value,date:today()};if(id)db.notes=db.notes.map(n=>n.id===id?x:n);else db.notes.unshift(x);clearNote();save()}
+function editNote(id){let x=db.notes.find(n=>n.id===id);if(!x)return;$("noteId").value=x.id;$("noteTitle").value=x.title;$("noteTopic").value=x.topic;$("noteLevel").value=x.level;$("noteContent").value=x.content;$("noteExample").value=x.example;$("noteSource").value=x.source;page("notes")}
+function renderNotes(){$("noteList").innerHTML=db.notes.map(n=>`<div class="item"><strong>${esc(n.title)}</strong><span class="tag">${esc(n.topic)}</span><span class="tag">${esc(n.level)}</span><p class="muted">${esc(n.content)}</p><p class="muted">自己的理解：${esc(n.example)}</p><p class="muted">来源：${esc(n.source)} · ${n.date}</p><div class="actions"><button class="btn alt small" onclick="editNote('${n.id}')">编辑</button><button class="btn red small" onclick="remove('notes','${n.id}')">删除</button></div></div>`).join("")||'<div class="empty">还没有学习笔记。</div>'}
+
+function clearTerm(){clear(["termId","termEnglish","termChinese","termMeaning","termExample"])}
+function saveTerm(){let en=$("termEnglish").value.trim(),cn=$("termChinese").value.trim();if(!en||!cn)return alert("请填写英文和中文名称。");let id=$("termId").value,x={id:id||uid(),en,cn,meaning:$("termMeaning").value,example:$("termExample").value};if(id)db.terms=db.terms.map(t=>t.id===id?x:t);else db.terms.push(x);clearTerm();save()}
+function editTerm(id){let x=db.terms.find(t=>t.id===id);if(!x)return;$("termId").value=x.id;$("termEnglish").value=x.en;$("termChinese").value=x.cn;$("termMeaning").value=x.meaning;$("termExample").value=x.example;page("glossary")}
+function randomTerm(){if(!db.terms.length)return alert("请先添加术语。");let x=db.terms[Math.floor(Math.random()*db.terms.length)];$("termRandom").innerHTML=`<div class="item"><strong>${esc(x.en)}</strong><button class="btn alt small" onclick="document.getElementById('termAnswer').hidden=false">显示答案</button><div id="termAnswer" hidden><p>${esc(x.cn)}</p><p class="muted">${esc(x.meaning)}</p><p class="muted">${esc(x.example)}</p></div></div>`}
+function renderTerms(){$("termList").innerHTML=db.terms.map(t=>`<div class="item"><strong>${esc(t.en)}</strong> — ${esc(t.cn)}<p class="muted">${esc(t.meaning)}</p><p class="muted">${esc(t.example)}</p><div class="actions"><button class="btn alt small" onclick="editTerm('${t.id}')">编辑</button><button class="btn red small" onclick="remove('terms','${t.id}')">删除</button></div></div>`).join("")||'<div class="empty">添加你的第一个科技术语。</div>'}
+
+const challenges=[
+{q:"HTML 的主要作用是什么？",a:"建立网页结构，例如标题、段落和按钮。"},
+{q:"CSS 主要负责什么？",a:"控制网页外观，例如颜色、字体、间距和布局。"},
+{q:"JavaScript 可以用来做什么？",a:"为网页添加互动和逻辑，例如点击事件、计算和动态内容。"},
+{q:"什么是变量？",a:"变量是用来储存数据的名称，程序可以读取或修改它的值。"},
+{q:"什么是 Bug？",a:"Bug 是程序中的错误或缺陷，可能导致结果不符合预期。"},
+{q:"什么是 Algorithm？",a:"算法是一组有顺序的步骤，用来解决某个问题。"},
+{q:"什么是 Responsive Design？",a:"响应式设计让网页能适应不同屏幕大小和设备。"},
+{q:"为什么要备份代码？",a:"备份能降低资料遗失的风险，也方便恢复旧版本。"},
+{q:"什么是 API？",a:"API 是不同软件或系统之间按照约定交换信息的接口。"},
+{q:"什么是 Database？",a:"数据库用于有组织地储存和管理数据。"}
+];
+let challengeIndex=0;
+function renderChallenge(){let x=challenges[challengeIndex];$("challengeCard").innerHTML=`<div class="challenge"><span class="tag">挑战 ${challengeIndex+1}/${challenges.length}</span><h3>${x.q}</h3><button class="btn alt small" onclick="document.getElementById('challengeAnswer').hidden=false">查看参考答案</button><p id="challengeAnswer" hidden>${x.a}</p></div>`;$("challengeHistory").innerHTML=db.challenges.map(c=>`<div class="item"><strong>${esc(c.question)}</strong><p class="muted">${c.date}</p></div>`).join("")||'<div class="empty">完成挑战后会显示在这里。</div>'}
+function nextChallenge(){challengeIndex=(challengeIndex+1)%challenges.length;renderChallenge()}
+function completeChallenge(){let x=challenges[challengeIndex];if(db.challenges.some(c=>c.question===x.q&&c.date===today()))return alert("今天已经记录过这道挑战。");db.challenges.unshift({id:uid(),question:x.q,date:today()});save();alert("挑战完成！");nextChallenge()}
+
+function clearDebug(){clear(["debugId","debugTitle","debugProblem","debugCause","debugSolution","debugAvoid"])}
+function saveDebug(){let title=$("debugTitle").value.trim();if(!title)return alert("请填写错误标题。");let id=$("debugId").value,x={id:id||uid(),title,language:$("debugLanguage").value,status:$("debugStatus").value,problem:$("debugProblem").value,cause:$("debugCause").value,solution:$("debugSolution").value,avoid:$("debugAvoid").value,date:today()};if(id)db.debug=db.debug.map(d=>d.id===id?x:d);else db.debug.unshift(x);clearDebug();save()}
+function editDebug(id){let x=db.debug.find(d=>d.id===id);if(!x)return;$("debugId").value=x.id;$("debugTitle").value=x.title;$("debugLanguage").value=x.language;$("debugStatus").value=x.status;$("debugProblem").value=x.problem;$("debugCause").value=x.cause;$("debugSolution").value=x.solution;$("debugAvoid").value=x.avoid;page("debug")}
+function renderDebug(){$("debugList").innerHTML=db.debug.map(d=>`<div class="item"><strong>${esc(d.title)}</strong><span class="tag">${esc(d.language)}</span><span class="tag">${esc(d.status)}</span><p class="muted">错误现象：${esc(d.problem)}</p><p class="muted">可能原因：${esc(d.cause)}</p><p class="muted">解决方法：${esc(d.solution)}</p><p class="muted">避免方法：${esc(d.avoid)}</p><div class="actions"><button class="btn alt small" onclick="editDebug('${d.id}')">编辑</button><button class="btn red small" onclick="remove('debug','${d.id}')">删除</button></div></div>`).join("")||'<div class="empty">记录你的第一个 Debug 案例。</div>'}
+
+function renderHome(){$("projectCount").textContent=db.projects.length;$("snippetCount").textContent=db.snippets.length;$("noteCount").textContent=db.notes.length;$("challengeCount").textContent=db.challenges.length;$("homeProjects").innerHTML=db.projects.slice(0,4).map(p=>`<div class="item"><strong>${esc(p.name)}</strong><span class="tag">${esc(p.status)}</span><div class="progress"><i style="width:${p.progress}%"></i></div><div class="muted">${p.progress}%</div></div>`).join("")||'<div class="empty">还没有项目。</div>';$("homeSnippets").innerHTML=db.snippets.slice(0,4).map(s=>`<div class="item"><strong>${esc(s.title)}</strong><span class="tag">${esc(s.language)}</span></div>`).join("")||'<div class="empty">还没有收藏代码。</div>';$("homeStats").textContent=`项目 ${db.projects.length} 个 · 代码片段 ${db.snippets.length} 个 · 笔记 ${db.notes.length} 条 · 术语 ${db.terms.length} 个 · Debug ${db.debug.length} 条`}
+function renderAll(){renderHome();renderProjects();renderSnippets();renderNotes();renderTerms();renderChallenge();renderDebug();$("dataInfo").textContent=`项目 ${db.projects.length} · 代码片段 ${db.snippets.length} · 笔记 ${db.notes.length} · 术语 ${db.terms.length} · 挑战 ${db.challenges.length} · Debug ${db.debug.length}`}
+function exportData(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify({version:"29.0",data:db},null,2)],{type:"application/json"}));a.href=u;a.download="learning_paradise_v29_backup.json";a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.projects)||!Array.isArray(d.snippets)||!Array.isArray(d.notes)||!Array.isArray(d.terms))throw Error();if(!confirm("导入会覆盖现有科技学习资料，确定继续？"))return;db={...blank(),...d};save();alert("导入成功。")}catch(err){alert("备份文件格式不正确。")}e.target.value=""};r.readAsText(f)}
+function resetAll(){if(!confirm("确定删除全部科技学习资料？"))return;if(!confirm("此操作无法撤销，再次确认。"))return;db=blank();save()}
+newIdea();runCode();renderAll();
+</script>
+</body>
+</html>
