@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Writing Studio V8.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3f8;color:#40364b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#795b91,#b28caf);color:white;padding:28px 20px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #4934530b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#93869c;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ebe3ef;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#40364b}
+textarea{line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#89699c;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f2edf5;color:#89699c}
+button.danger{background:#fff0f1;color:#c45d72}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f3edf6;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#89699c;display:block}
+.muted{font-size:13px;color:#93869c;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid #eee6f0;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#f2edf5;color:#89699c;font-size:12px;margin:2px}
+.bar{height:9px;background:#eee8f0;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#a781b8}
+.empty{text-align:center;padding:20px;color:#aaa}
+.hidden{display:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button.active{background:#5d456e;color:white}
+.editor{min-height:220px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>✍️ Creative Writing Studio</h1>
+<p>创作天地 · Every story begins with an idea.</p>
+<span class="tag">V8.5</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📚 我的创作概况</h2>
+<div class="stats">
+<div class="stat"><strong id="projectCount">0</strong><span class="muted">创作项目</span></div>
+<div class="stat"><strong id="chapterCount">0</strong><span class="muted">章节数量</span></div>
+<div class="stat"><strong id="wordCount">0</strong><span class="muted">累计字数</span></div>
+<div class="stat"><strong id="characterCount">0</strong><span class="muted">角色数量</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 创作项目</h2>
+<label>作品名称</label>
+<input id="projectName" maxlength="120" placeholder="例如：聆听·梦想">
+<div class="grid">
+<div><label>作品类型</label>
+<select id="projectType">
+<option>长篇小说</option><option>短篇小说</option><option>校园故事</option>
+<option>奇幻故事</option><option>诗歌</option><option>散文</option><option>其他</option>
+</select></div>
+<div><label>创作状态</label>
+<select id="projectStatus"><option value="planning">构思中</option><option value="writing">创作中</option><option value="completed">已完成</option><option value="paused">暂时暂停</option></select>
+</div>
+</div>
+<label>作品简介</label>
+<textarea id="projectDescription" rows="3" maxlength="1500" placeholder="写下这个作品的故事简介……"></textarea>
+<div class="actions"><button onclick="addProject()">创建作品</button></div>
+<div id="projectList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 章节编辑器</h2>
+<label>选择作品</label>
+<select id="chapterProject"></select>
+<div class="grid">
+<div><label>章节标题</label><input id="chapterTitle" maxlength="150" placeholder="例如：第一章 · 初遇"></div>
+<div><label>章节编号</label><input id="chapterNumber" maxlength="30" placeholder="例如：01"></div>
+</div>
+<label>正文内容</label>
+<textarea id="chapterContent" class="editor" maxlength="50000" placeholder="在这里开始你的创作……"></textarea>
+<p class="muted">当前字数：<strong id="liveWords">0</strong></p>
+<div class="actions">
+<button onclick="saveChapter()">保存章节</button>
+<button class="secondary" onclick="clearChapter()">清空编辑器</button>
+</div>
+<div id="chapterList"></div>
+</section>
+
+<section class="panel">
+<h2>👥 角色资料库</h2>
+<label>所属作品</label><select id="characterProject"></select>
+<div class="grid">
+<div><label>角色名称</label><input id="characterName" maxlength="80" placeholder="角色名字"></div>
+<div><label>角色身份</label><input id="characterRole" maxlength="100" placeholder="主角、配角、老师等"></div>
+</div>
+<label>人物设定</label><textarea id="characterDescription" rows="3" maxlength="3000" placeholder="性格、背景、经历、目标……"></textarea>
+<label>人物关系（选填）</label><input id="characterRelation" maxlength="500" placeholder="与其他角色的关系">
+<div class="actions"><button onclick="addCharacter()">保存角色</button></div>
+<div id="characterList"></div>
+</section>
+
+<section class="panel">
+<h2>🌍 世界观与设定</h2>
+<label>所属作品</label><select id="worldProject"></select>
+<div class="grid">
+<div><label>设定类别</label>
+<select id="worldCategory"><option>地点</option><option>时代背景</option><option>组织</option><option>规则</option><option>文化</option><option>其他</option></select></div>
+<div><label>设定名称</label><input id="worldTitle" maxlength="120" placeholder="例如：学校图书馆"></div>
+</div>
+<label>详细设定</label><textarea id="worldContent" rows="4" maxlength="5000" placeholder="记录地点、背景、规则和细节……"></textarea>
+<div class="actions"><button onclick="addWorld()">保存设定</button></div>
+<div id="worldList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 灵感收集箱</h2>
+<div class="grid">
+<div><label>灵感标题</label><input id="ideaTitle" maxlength="150" placeholder="突然想到的点子"></div>
+<div><label>灵感类别</label><select id="ideaCategory"><option>剧情</option><option>人物</option><option>对话</option><option>场景</option><option>结局</option><option>其他</option></select></div>
+</div>
+<label>灵感内容</label><textarea id="ideaContent" rows="3" maxlength="3000" placeholder="先记录下来，以后再慢慢发展……"></textarea>
+<div class="actions"><button onclick="addIdea()">保存灵感</button></div>
+<div id="ideaList"></div>
+</section>
+
+<section class="panel">
+<h2>📔 写作日记</h2>
+<label>今天的创作记录</label><textarea id="journalContent" rows="4" maxlength="3000" placeholder="今天写了什么？遇到什么困难？有什么新想法？"></textarea>
+<div class="actions"><button onclick="addJournal()">保存日记</button></div>
+<div id="journalList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索创作资料</h2>
+<input id="search" oninput="renderSearch()" placeholder="搜索作品、章节、角色、设定或灵感">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部作品</button>
+<button class="secondary" onclick="$('file').click()">导入作品</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。建议定期导出备份。创作正文不会自动上传到网络。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#93869c;font-size:12px">Learning Paradise · Creative Writing Studio V8.5</footer>
+
+<script>
+const KEY="lp_writing_studio_v85";
+const $=id=>document.getElementById(id);
+let data={projects:[],chapters:[],characters:[],world:[],ideas:[],journals:[]};
+let editingChapter=null;
+
+const projectStates={planning:"构思中",writing:"创作中",completed:"已完成",paused:"暂时暂停"};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function words(s){return (String(s||"").match(/[\u3400-\u9fff]|[A-Za-z0-9]+/g)||[]).length}
+function today(){return new Date().toISOString().slice(0,10)}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d){
+   Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+  }
+ }catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function projectName(id){return data.projects.find(x=>x.id===id)?.name||"未指定作品"}
+function refreshSelects(){
+ ["chapterProject","characterProject","worldProject"].forEach(id=>{
+  const el=$(id),old=el.value;
+  el.innerHTML='<option value="">选择作品</option>'+data.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  if(data.projects.some(p=>p.id===old))el.value=old;
+ });
+}
+function addProject(){
+ const name=$("projectName").value.trim();
+ if(!name){alert("请填写作品名称。");return}
+ data.projects.push({id:uid(),name,type:$("projectType").value,status:$("projectStatus").value,description:$("projectDescription").value.trim(),created:today()});
+ $("projectName").value="";$("projectDescription").value="";
+ save();render();
+}
+function updateProject(id){
+ const p=data.projects.find(x=>x.id===id);if(!p)return;
+ const s=prompt("输入状态：planning / writing / completed / paused",p.status);
+ if(s===null)return;
+ if(!projectStates[s]){alert("状态无效。");return}
+ p.status=s;save();render();
+}
+function deleteRecord(type,id){
+ if(!confirm("确定删除这项资料吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function clearChapter(){
+ editingChapter=null;
+ $("chapterTitle").value="";$("chapterNumber").value="";$("chapterContent").value="";
+ $("liveWords").textContent="0";
+}
+function saveChapter(){
+ const projectId=$("chapterProject").value;
+ const title=$("chapterTitle").value.trim(),content=$("chapterContent").value.trim();
+ if(!projectId){alert("请先选择作品。");return}
+ if(!title||!content){alert("请填写章节标题和正文。");return}
+ if(editingChapter){
+  const c=data.chapters.find(x=>x.id===editingChapter);
+  if(c){c.projectId=projectId;c.title=title;c.number=$("chapterNumber").value.trim();c.content=content;c.words=words(content);c.updated=today()}
+ }else{
+  data.chapters.push({id:uid(),projectId,title,number:$("chapterNumber").value.trim(),content,words:words(content),created:today()});
+ }
+ clearChapter();save();render();
+}
+function editChapter(id){
+ const c=data.chapters.find(x=>x.id===id);if(!c)return;
+ editingChapter=id;$("chapterProject").value=c.projectId;
+ $("chapterTitle").value=c.title;$("chapterNumber").value=c.number||"";
+ $("chapterContent").value=c.content;$("liveWords").textContent=words(c.content);
+ $("chapterTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function addCharacter(){
+ const projectId=$("characterProject").value,name=$("characterName").value.trim();
+ if(!projectId||!name){alert("请选择作品并填写角色名称。");return}
+ data.characters.push({id:uid(),projectId,name,role:$("characterRole").value.trim(),description:$("characterDescription").value.trim(),relation:$("characterRelation").value.trim()});
+ ["characterName","characterRole","characterDescription","characterRelation"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addWorld(){
+ const projectId=$("worldProject").value,title=$("worldTitle").value.trim(),content=$("worldContent").value.trim();
+ if(!projectId||!title||!content){alert("请填写作品、设定名称和详细内容。");return}
+ data.world.push({id:uid(),projectId,category:$("worldCategory").value,title,content});
+ $("worldTitle").value="";$("worldContent").value="";
+ save();render();
+}
+function addIdea(){
+ const title=$("ideaTitle").value.trim(),content=$("ideaContent").value.trim();
+ if(!title||!content){alert("请填写灵感标题和内容。");return}
+ data.ideas.push({id:uid(),title,category:$("ideaCategory").value,content,date:today()});
+ $("ideaTitle").value="";$("ideaContent").value="";
+ save();render();
+}
+function addJournal(){
+ const content=$("journalContent").value.trim();
+ if(!content){alert("请先写下今天的创作记录。");return}
+ data.journals.push({id:uid(),content,date:today()});
+ $("journalContent").value="";save();render();
+}
+function renderStats(){
+ $("projectCount").textContent=data.projects.length;
+ $("chapterCount").textContent=data.chapters.length;
+ $("wordCount").textContent=data.chapters.reduce((n,x)=>n+words(x.content),0).toLocaleString();
+ $("characterCount").textContent=data.characters.length;
+}
+function renderProjects(){
+ $("projectList").innerHTML=data.projects.length?[...data.projects].reverse().map(p=>{
+ const cs=data.chapters.filter(x=>x.projectId===p.id);
+ const wc=cs.reduce((n,x)=>n+words(x.content),0);
+ return `<div class="item"><span class="tag">${esc(p.type)}</span><span class="tag">${projectStates[p.status]||"未设定"}</span>
+ <h3>${esc(p.name)}</h3><p class="muted">${esc(p.description)}</p>
+ <p class="muted">${cs.length} 个章节 · ${wc.toLocaleString()} 字</p>
+ <div class="actions"><button class="secondary small" onclick="updateProject('${p.id}')">更新状态</button><button class="danger small" onclick="deleteRecord('projects','${p.id}')">删除作品</button></div></div>`;
+ }).join(""):'<div class="empty">还没有作品，创建你的第一个故事吧！</div>';
+}
+function renderChapters(){
+ const list=data.chapters.filter(x=>!$("chapterProject").value||x.projectId===$("chapterProject").value);
+ $("chapterList").innerHTML=list.length?[...list].reverse().map(c=>`
+ <div class="item"><span class="tag">${esc(projectName(c.projectId))}</span><span class="tag">${c.words||words(c.content)} 字</span>
+ <h3>${esc(c.number)} ${esc(c.title)}</h3><p class="muted">${esc(c.created)}</p>
+ <div class="actions"><button class="secondary small" onclick="editChapter('${c.id}')">编辑</button><button class="secondary small" onclick="downloadChapter('${c.id}')">导出章节</button><button class="danger small" onclick="deleteRecord('chapters','${c.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有章节。</div>';
+}
+function downloadChapter(id){
+ const c=data.chapters.find(x=>x.id===id);if(!c)return;
+ const blob=new Blob([c.title+"\n\n"+c.content],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=(c.title||"chapter")+".txt";a.click();URL.revokeObjectURL(url);
+}
+function renderCharacters(){
+ $("characterList").innerHTML=data.characters.length?[...data.characters].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(projectName(x.projectId))}</span><span class="tag">${esc(x.role)}</span>
+ <h3>${esc(x.name)}</h3><p class="muted">${esc(x.description)}</p><p class="muted">人物关系：${esc(x.relation)}</p>
+ <button class="danger small" onclick="deleteRecord('characters','${x.id}')">删除</button></div>`).join(""):'<div class="empty">还没有角色资料。</div>';
+}
+function renderWorld(){
+ $("worldList").innerHTML=data.world.length?[...data.world].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(projectName(x.projectId))}</span><span class="tag">${esc(x.category)}</span>
+ <h3>${esc(x.title)}</h3><p class="muted" style="white-space:pre-wrap">${esc(x.content)}</p>
+ <button class="danger small" onclick="deleteRecord('world','${x.id}')">删除</button></div>`).join(""):'<div class="empty">还没有世界观设定。</div>';
+}
+function renderIdeas(){
+ $("ideaList").innerHTML=data.ideas.length?[...data.ideas].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.date)}</span>
+ <h3>${esc(x.title)}</h3><p class="muted" style="white-space:pre-wrap">${esc(x.content)}</p>
+ <button class="danger small" onclick="deleteRecord('ideas','${x.id}')">删除</button></div>`).join(""):'<div class="empty">灵感收集箱还是空的。</div>';
+}
+function renderJournals(){
+ $("journalList").innerHTML=data.journals.length?[...data.journals].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.date)}</span><p style="white-space:pre-wrap">${esc(x.content)}</p>
+ <button class="danger small" onclick="deleteRecord('journals','${x.id}')">删除</button></div>`).join(""):'<div class="empty">还没有写作日记。</div>';
+}
+function renderSearch(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const results=[];
+ for(const [type,arr] of Object.entries({作品:data.projects,章节:data.chapters,角色:data.characters,设定:data.world,灵感:data.ideas,日记:data.journals})){
+  arr.forEach(x=>{
+   const str=Object.values(x).filter(v=>typeof v==="string").join(" ").toLowerCase();
+   if(str.includes(q))results.push({type,title:x.name||x.title||x.number||type,detail:str.slice(0,220)});
+  });
+ }
+ $("searchResults").innerHTML=results.length?results.map(x=>`<div class="item"><span class="tag">${x.type}</span><h3>${esc(x.title)}</h3><p class="muted">${esc(x.detail)}</p></div>`).join(""):'<div class="empty">没有找到相关内容。</div>';
+}
+function render(){
+ refreshSelects();renderStats();renderProjects();renderChapters();
+ renderCharacters();renderWorld();renderIdeas();renderJournals();renderSearch();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Writing Studio",version:"V8.5",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_WritingStudio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前创作资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部创作资料吗？此操作无法恢复。"))return;
+ data={projects:[],chapters:[],characters:[],world:[],ideas:[],journals:[]};
+ clearChapter();save();render();
+}
+$("chapterContent").addEventListener("input",()=>{$("liveWords").textContent=words($("chapterContent").value)});
+$("chapterProject").addEventListener("change",renderChapters);
+load();render();
+</script>
+</body>
+</html>
