@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Weekly Quiz Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+.desc,.muted{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.question{padding:14px;border:1px solid var(--line);border-radius:12px;margin:11px 0}
+.question h3{font-size:14px;margin:0 0 9px}
+.option{display:flex;gap:9px;align-items:flex-start;padding:9px;border:1px solid var(--line);border-radius:9px;margin:7px 0;font-size:13px;cursor:pointer}
+.option input{width:auto;margin-top:4px}
+.result{padding:12px;border-radius:10px;margin:9px 0;background:var(--soft)}
+.good{color:#438968}.bad{color:#b34b4b}
+.bar{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:var(--primary)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>📝 每周学习测验中心</h1>
+<p>Weekly Learning Quiz Centre · Practice, check and improve.</p>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>📊 测验总览</h2>
+<div class="stats">
+<div class="stat"><strong id="qCount">0</strong><span>题库题目</span></div>
+<div class="stat"><strong id="testCount">0</strong><span>完成测验</span></div>
+<div class="stat"><strong id="avgScore">0%</strong><span>平均成绩</span></div>
+<div class="stat"><strong id="wrongCount">0</strong><span>累计错题</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 创建题目</h2>
+<p class="desc">可以添加自己的课本题目、老师练习题或复习题。</p>
+<div class="grid">
+<div><label>年级</label><select id="grade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><select id="subject"><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>章节</label><input id="chapter" placeholder="例如：Chapter 1"></div>
+<div><label>题目类型</label><select id="type"><option value="mcq">选择题</option><option value="tf">判断题</option></select></div>
+</div>
+<label>题目内容</label>
+<textarea id="question" placeholder="输入题目"></textarea>
+<div id="optionsArea">
+<label>选项 A</label><input id="opt0" placeholder="选项 A">
+<label>选项 B</label><input id="opt1" placeholder="选项 B">
+<label>选项 C</label><input id="opt2" placeholder="选项 C">
+<label>选项 D</label><input id="opt3" placeholder="选项 D">
+</div>
+<label>正确答案</label>
+<select id="answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+<label>答案解析</label>
+<textarea id="explanation" placeholder="解释为什么这个答案正确"></textarea>
+<div class="actions"><button id="saveQuestion">＋ 保存题目</button><button class="secondary" id="clearQuestion">清空</button></div>
+</section>
+
+<section class="panel">
+<h2>🎯 开始每周测验</h2>
+<div class="grid">
+<div><label>年级</label><select id="testGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><select id="testSubject"><option value="">全部科目</option><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>测验题数</label><select id="amount"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="15">15 题</option><option value="20">20 题</option><option value="all">全部题目</option></select></div>
+<div><label>题目顺序</label><select id="order"><option value="random">随机抽题</option><option value="normal">按添加顺序</option></select></div>
+</div>
+<div class="actions"><button id="start">开始测验</button></div>
+<p class="desc" id="available"></p>
+</section>
+
+<section class="panel" id="quizPanel" hidden>
+<h2>✏️ 正在测验</h2>
+<div style="display:flex;justify-content:space-between;font-size:12px"><b id="quizSubject"></b><span id="quizProgress"></span></div>
+<div class="bar"><span id="quizBar" style="width:0%"></span></div>
+<div id="quizQuestions"></div>
+<div class="actions"><button id="submitQuiz">提交答案并批改</button></div>
+</section>
+
+<section class="panel" id="resultPanel" hidden>
+<h2>🏆 测验结果</h2>
+<div class="stats">
+<div class="stat"><strong id="score">0%</strong><span>正确率</span></div>
+<div class="stat"><strong id="correct">0</strong><span>答对</span></div>
+<div class="stat"><strong id="incorrect">0</strong><span>答错</span></div>
+<div class="stat"><strong id="unanswered">0</strong><span>未作答</span></div>
+</div>
+<div id="review"></div>
+<div class="actions"><button id="newQuiz">再测一次</button></div>
+</section>
+
+<section class="panel">
+<h2>📚 我的题库</h2>
+<div class="grid">
+<div><label>搜索题目</label><input id="search" placeholder="搜索题目、章节"></div>
+<div><label>题库筛选</label><select id="bankSubject"><option value="">全部科目</option><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+</div>
+<div id="bankList"></div>
+</section>
+
+<section class="panel">
+<h2>📈 测验历史</h2>
+<div id="history"></div>
+<div class="actions">
+<button id="export">导出备份 JSON</button>
+<button class="secondary" id="importBtn">导入备份</button>
+<button class="danger" id="clearHistory">清空测验历史</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc">题库和成绩只保存在当前浏览器。请定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.1</footer>
+
+<script>
+"use strict";
+const KEY="lp_weekly_quiz_centre_v151";
+const $=id=>document.getElementById(id);
+let questions=[],history=[],active=[],answers={};
+
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){
+localStorage.setItem(KEY,JSON.stringify({questions,history}));
+render();
+}
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+questions=Array.isArray(d.questions)?d.questions:[];
+history=Array.isArray(d.history)?d.history:[];
+}catch(e){questions=[];history=[]}
+}
+function renderStats(){
+$("qCount").textContent=questions.length;
+$("testCount").textContent=history.length;
+const avg=history.length?Math.round(history.reduce((a,b)=>a+b.score,0)/history.length):0;
+$("avgScore").textContent=avg+"%";
+$("wrongCount").textContent=history.reduce((n,h)=>n+(h.wrongIds||[]).length,0);
+}
+function renderBank(){
+const term=$("search").value.toLowerCase();
+const subject=$("bankSubject").value;
+const list=questions.filter(q=>
+(!subject||q.subject===subject)&&
+(q.question+" "+q.chapter).toLowerCase().includes(term)
+);
+$("bankList").innerHTML=list.length?list.map(q=>
+'<article class="question"><h3>'+esc(q.question)+'</h3>'+
+'<span class="muted">'+esc(q.grade)+' · '+esc(q.subject)+' · '+esc(q.chapter)+'</span>'+
+'<p class="muted">正确答案：'+esc(q.options[q.answer])+'</p>'+
+'<p class="muted">解析：'+esc(q.explanation||"暂无解析")+'</p>'+
+'<div class="actions"><button class="secondary" data-edit="'+q.id+'">编辑</button><button class="danger" data-delete="'+q.id+'">删除</button></div></article>'
+).join(""):'<p class="empty">还没有符合条件的题目。</p>';
+}
+function renderHistory(){
+$("history").innerHTML=history.length?history.slice().reverse().map(h=>
+'<div class="result"><b>'+esc(h.grade)+' · '+esc(h.subject)+'</b><br>'+
+'<span class="muted">'+esc(h.date)+' · '+h.total+' 题</span>'+
+'<h2>'+h.score+'% 正确率</h2>'+
+'<span class="muted">答对 '+h.correct+' 题，答错 '+h.wrong+' 题，未作答 '+h.unanswered+' 题</span></div>'
+).join(""):'<p class="empty">完成第一次测验后，成绩会显示在这里。</p>';
+}
+function render(){
+renderStats();renderBank();renderHistory();
+const g=$("testGrade").value,s=$("testSubject").value;
+const n=questions.filter(q=>q.grade===g&&(!s||q.subject===s)).length;
+$("available").textContent="符合条件的题目："+n+" 题";
+}
+function clearForm(){
+["chapter","question","explanation","opt0","opt1","opt2","opt3"].forEach(id=>$(id).value="");
+$("answer").value="0";
+}
+$("type").onchange=()=>{
+const tf=$("type").value==="tf";
+["opt0","opt1","opt2","opt3"].forEach((id,i)=>{
+$(id).parentElement.previousElementSibling.style.display=tf&&i>1?"none":"block";
+$(id).style.display=tf&&i>1?"none":"block";
+});
+$("opt0").value=tf?"正确":"";
+$("opt1").value=tf?"错误":"";
+$("opt2").value="";
+$("opt3").value="";
+$("answer").innerHTML=tf?'<option value="0">正确</option><option value="1">错误</option>':'<option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>';
+};
+$("saveQuestion").onclick=()=>{
+const question=$("question").value.trim();
+const tf=$("type").value==="tf";
+const options=tf?["正确","错误"]:["opt0","opt1","opt2","opt3"].map(id=>$(id).value.trim());
+if(!question||options.some(x=>!x)){
+alert("请填写题目和所有选项。");return;
+}
+const q={
+id:uid(),grade:$("grade").value,subject:$("subject").value,
+chapter:$("chapter").value.trim(),type:$("type").value,
+question,options,answer:Number($("answer").value),
+explanation:$("explanation").value.trim()
+};
+questions.push(q);save();clearForm();
+alert("题目已保存！");
+};
+$("clearQuestion").onclick=clearForm;
+
+function startQuiz(){
+const g=$("testGrade").value,s=$("testSubject").value;
+let pool=questions.filter(q=>q.grade===g&&(!s||q.subject===s));
+if(!pool.length){alert("当前条件没有题目，请先添加题目。");return}
+if($("order").value==="random")pool.sort(()=>Math.random()-.5);
+const amount=$("amount").value;
+active=pool.slice(0,amount==="all"?pool.length:Number(amount));
+answers={};
+$("quizSubject").textContent=g+" · "+(s||"全部科目");
+$("quizPanel").hidden=false;
+$("resultPanel").hidden=true;
+renderQuiz();
+$("quizPanel").scrollIntoView({behavior:"smooth"});
+}
+function renderQuiz(){
+$("quizProgress").textContent=active.length+" 道题";
+$("quizBar").style.width="100%";
+$("quizQuestions").innerHTML=active.map((q,i)=>
+'<article class="question"><h3>'+String(i+1)+'. '+esc(q.question)+'</h3>'+
+q.options.map((o,j)=>
+'<label class="option"><input type="radio" name="q'+i+'" value="'+j+'" '+(answers[q.id]===j?"checked":"")+'><span>'+String.fromCharCode(65+j)+'. '+esc(o)+'</span></label>'
+).join("")+'</article>'
+).join("");
+$("quizQuestions").onchange=e=>{
+if(e.target.type==="radio"){
+const i=Number(e.target.name.slice(1));
+answers[active[i].id]=Number(e.target.value);
+}
+};
+}
+function submitQuiz(){
+if(!active.length)return;
+let correct=0,wrong=0,unanswered=0;
+const wrongIds=[];
+const details=active.map((q,i)=>{
+const selected=answers[q.id];
+const isAnswered=Number.isInteger(selected);
+const right=isAnswered&&selected===q.answer;
+if(!isAnswered)unanswered++;
+else if(right)correct++;
+else{wrong++;wrongIds.push(q.id)}
+return {q,selected,right};
+});
+const score=Math.round(correct/active.length*100);
+const subject=$("testSubject").value||"全部科目";
+history.push({
+id:uid(),grade:$("testGrade").value,subject,
+date:new Date().toLocaleString(),
+total:active.length,correct,wrong,unanswered,score,wrongIds
+});
+save();
+$("score").textContent=score+"%";
+$("correct").textContent=correct;
+$("incorrect").textContent=wrong;
+$("unanswered").textContent=unanswered;
+$("review").innerHTML=details.map((d,i)=>
+'<div class="result"><b>'+(i+1)+'. '+esc(d.q.question)+'</b><p class="'+(d.right?"good":"bad")+'">'+
+(d.right?"✓ 回答正确":d.selected===undefined?"未作答":"✗ 回答错误")+
+'</p><p class="muted">你的答案：'+(d.selected===undefined?"未作答":esc(d.q.options[d.selected]))+
+'<br>正确答案：'+esc(d.q.options[d.q.answer])+
+'<br>解析：'+esc(d.q.explanation||"暂无解析")+'</p></div>'
+).join("");
+$("resultPanel").hidden=false;
+$("quizPanel").hidden=true;
+$("resultPanel").scrollIntoView({behavior:"smooth"});
+active=[];answers={};
+}
+$("start").onclick=startQuiz;
+$("submitQuiz").onclick=()=>{
+if(confirm("确定提交测验并查看结果吗？"))submitQuiz();
+};
+$("newQuiz").onclick=()=>{$("resultPanel").hidden=true;$("testSubject").value="";render()};
+$("search").oninput=renderBank;
+$("bankSubject").onchange=renderBank;
+$("testGrade").onchange=render;
+$("testSubject").onchange=render;
+
+$("bankList").addEventListener("click",e=>{
+const id=e.target.dataset.delete;
+const edit=e.target.dataset.edit;
+if(id){
+if(!confirm("确定删除这道题目？"))return;
+questions=questions.filter(q=>q.id!==id);save();
+}
+if(edit){
+const q=questions.find(x=>x.id===edit);
+if(!q)return;
+const updated=prompt("修改题目内容：",q.question);
+if(updated===null)return;
+q.question=updated.trim()||q.question;
+q.explanation=prompt("修改答案解析：",q.explanation)||q.explanation;
+save();
+}
+});
+
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.1",questions,history},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="learning-paradise-weekly-quiz-v151.json";a.click();
+URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const file=e.target.files[0];if(!file)return;
+try{
+const d=JSON.parse(await file.text());
+if(!Array.isArray(d.questions)||!Array.isArray(d.history))throw Error();
+if(!confirm("导入会替换目前的题库和测验历史，确定吗？"))return;
+questions=d.questions;history=d.history;save();
+alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clearHistory").onclick=()=>{
+if(!confirm("确定清空所有测验历史吗？"))return;
+history=[];save();
+};
+load();render();
+</script>
+</body>
+</html>
