@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Revision Tracker V7.1</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#29364b;--muted:#8490a3;--main:#527fbd;--soft:#eaf2ff;--line:#e5eaf2;--green:#e8f6ed;--gold:#fff4dc;--red:#ffeded}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#426eaa,#82a9d4);color:white;padding:26px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{margin:8px 0;opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #314b700d}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:14px Arial,"Microsoft YaHei"}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.green{background:var(--green);color:#287a50}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f2f6fc;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#75a5d4;border-radius:20px}
+.entry{padding:11px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.wrap{padding:11px}.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📖 Revision Tracker</h1>
+<p>复习追踪器 · Review, remember, improve.</p>
+<span class="tag">V7.1</span><span class="tag">Revision System</span>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 复习总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">章节总数</span></div>
+<div class="stat"><strong id="mastered">0</strong><span class="muted">已掌握</span></div>
+<div class="stat"><strong id="due">0</strong><span class="muted">待复习</span></div>
+<div class="stat"><strong id="reviews">0</strong><span class="muted">复习次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">➕ 添加复习章节</h2>
+<label>科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select>
+<label>章节名称</label>
+<input id="chapter" maxlength="120" placeholder="例如：Chapter 1 - Human Nervous System">
+<label>章节编号（可选）</label>
+<input id="chapterNo" maxlength="30" placeholder="例如：1.1">
+<div class="grid">
+<div><label>掌握程度</label>
+<select id="level">
+<option value="0">尚未开始</option>
+<option value="1">初步接触</option>
+<option value="2">需要加强</option>
+<option value="3">基本掌握</option>
+<option value="4">熟练掌握</option>
+</select></div>
+<div><label>下次复习日期</label><input id="nextDate" type="date"></div>
+</div>
+<label>复习重点 / 容易出错的地方</label>
+<textarea id="notes" rows="3" maxlength="1000" placeholder="记录自己容易忘记或需要加强的知识点……"></textarea>
+<div class="actions">
+<button onclick="saveChapter()">保存章节</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+<button class="secondary hidden" id="cancel" onclick="cancelEdit()">取消编辑</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 查找章节</h2>
+<div class="grid">
+<div><label>科目筛选</label>
+<select id="filterSubject" onchange="renderChapters()">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>复习状态</label>
+<select id="filterStatus" onchange="renderChapters()">
+<option value="">全部状态</option><option value="due">待复习</option>
+<option value="mastered">已掌握</option><option value="new">尚未开始</option>
+</select></div>
+</div>
+<label>关键词</label>
+<input id="search" oninput="renderChapters()" placeholder="搜索科目、章节或笔记……">
+</section>
+
+<section class="panel">
+<h2>📚 我的复习章节</h2>
+<div id="chapterList" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>🕒 最近复习记录</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出复习记录</button>
+<button class="secondary" onclick="$('file').click()">导入记录</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部记录</button>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Revision Tracker V7.1</footer>
+
+<script>
+const KEY="lp_revision_tracker_v71";
+const $=id=>document.getElementById(id);
+let chapters=[],history=[],editingId=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dateDiff(s){
+ if(!s)return null;
+ const a=s.split("-").map(Number),b=today().split("-").map(Number);
+ return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(b[0],b[1]-1,b[2]))/86400000);
+}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  chapters=Array.isArray(d.chapters)?d.chapters:[];
+  history=Array.isArray(d.history)?d.history:[];
+ }catch(e){chapters=[];history=[]}
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify({chapters,history}))}
+function clearForm(){
+ $("subject").value="Science";$("chapter").value="";$("chapterNo").value="";
+ $("level").value="0";$("nextDate").value="";$("notes").value="";
+}
+function saveChapter(){
+ const name=$("chapter").value.trim();
+ if(!name){alert("请填写章节名称。");return}
+ const old=chapters.find(x=>x.id===editingId);
+ const item={
+ id:editingId||uid(),subject:$("subject").value,name,
+ number:$("chapterNo").value.trim(),level:Number($("level").value),
+ nextDate:$("nextDate").value,notes:$("notes").value.trim(),
+ reviewCount:old?.reviewCount||0,lastReviewed:old?.lastReviewed||"",
+ created:old?.created||Date.now()
+ };
+ if(editingId){
+  const i=chapters.findIndex(x=>x.id===editingId);
+  if(i>=0)chapters[i]=item;
+ }else chapters.unshift(item);
+ persist();cancelEdit();clearForm();renderAll();
+}
+function cancelEdit(){
+ editingId=null;$("formTitle").textContent="➕ 添加复习章节";
+ $("cancel").classList.add("hidden");
+}
+function editChapter(id){
+ const x=chapters.find(c=>c.id===id);if(!x)return;
+ editingId=id;$("subject").value=x.subject;$("chapter").value=x.name;
+ $("chapterNo").value=x.number||"";$("level").value=String(x.level||0);
+ $("nextDate").value=x.nextDate||"";$("notes").value=x.notes||"";
+ $("formTitle").textContent="📝 编辑复习章节";
+ $("cancel").classList.remove("hidden");
+ $("formTitle").scrollIntoView({behavior:"smooth"});
+}
+function reviewChapter(id){
+ const x=chapters.find(c=>c.id===id);if(!x)return;
+ const choice=prompt("这次复习后的掌握程度：\n0 = 尚未掌握\n1 = 初步接触\n2 = 需要加强\n3 = 基本掌握\n4 = 熟练掌握\n\n输入 0–4：",String(x.level||0));
+ if(choice===null)return;
+ const level=Number(choice);
+ if(!Number.isInteger(level)||level<0||level>4){alert("请输入 0 到 4 的整数。");return}
+ const next=prompt("下次复习日期（YYYY-MM-DD），留空则不设置：",x.nextDate||"");
+ if(next===null)return;
+ if(next&&!/^\d{4}-\d{2}-\d{2}$/.test(next)){alert("日期格式不正确。");return}
+ if(next){
+  const d=new Date(next+"T00:00:00");
+  if(Number.isNaN(d.getTime())||localDate(d)!==next){alert("请输入有效日期。");return}
+ }
+ x.level=level;x.reviewCount=(x.reviewCount||0)+1;
+ x.lastReviewed=today();x.nextDate=next;
+ history.unshift({id:uid(),chapterId:id,subject:x.subject,name:x.name,date:today(),level});
+ history=history.slice(0,300);
+ persist();renderAll();
+}
+function localDate(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function deleteChapter(id){
+ if(!confirm("确定删除这个章节及相关复习记录吗？"))return;
+ chapters=chapters.filter(x=>x.id!==id);
+ history=history.filter(x=>x.chapterId!==id);
+ persist();renderAll();
+}
+function levelText(n){
+ return ["尚未开始","初步接触","需要加强","基本掌握","熟练掌握"][n]||"尚未开始";
+}
+function renderStats(){
+ const due=chapters.filter(x=>x.nextDate&&dateDiff(x.nextDate)<=0&&x.level<4).length;
+ $("total").textContent=chapters.length;
+ $("mastered").textContent=chapters.filter(x=>x.level>=4).length;
+ $("due").textContent=due;
+ $("reviews").textContent=chapters.reduce((n,x)=>n+(x.reviewCount||0),0);
+}
+function renderChapters(){
+ const sub=$("filterSubject").value,status=$("filterStatus").value,q=$("search").value.trim().toLowerCase();
+ const arr=chapters.filter(x=>{
+  const diff=x.nextDate?dateDiff(x.nextDate):null;
+  const isDue=diff!==null&&diff<=0&&x.level<4;
+  return (!sub||x.subject===sub)&&
+   (!status||(status==="due"&&isDue)||(status==="mastered"&&x.level>=4)||(status==="new"&&x.level===0))&&
+   (!q||[x.subject,x.name,x.number,x.notes].join(" ").toLowerCase().includes(q));
+ });
+ $("chapterList").innerHTML=arr.length?arr.map(x=>{
+  const diff=x.nextDate?dateDiff(x.nextDate):null;
+  const due=diff!==null&&diff<=0&&x.level<4;
+  const dateLabel=!x.nextDate?"未安排":diff===0?"今天复习":diff<0?"已逾期 "+Math.abs(diff)+" 天":"还有 "+diff+" 天";
+  return `<div class="item">
+  <span class="tag">${esc(x.subject)}</span>
+  <span class="tag">${esc(levelText(x.level))}</span>
+  <h3>${esc(x.number?x.number+" ":"")}${esc(x.name)}</h3>
+  <div class="muted">复习次数：${x.reviewCount||0} 次 · 下次复习：${esc(dateLabel)}</div>
+  <div class="track"><div class="fill" style="width:${x.level*25}%"></div></div>
+  ${x.notes?`<p class="muted">${esc(x.notes)}</p>`:""}
+  <div class="muted">上次复习：${esc(x.lastReviewed||"尚未复习")}</div>
+  <div class="actions">
+  <button class="${due?"":"green"} small" onclick="reviewChapter('${x.id}')">记录复习</button>
+  <button class="secondary small" onclick="editChapter('${x.id}')">编辑</button>
+  <button class="danger small" onclick="deleteChapter('${x.id}')">删除</button>
+  </div></div>`;
+ }).join(""):'<div class="empty">没有找到符合条件的章节。</div>';
+}
+function renderHistory(){
+ $("history").innerHTML=history.length?history.slice(0,30).map(h=>`
+ <div class="entry">
+ <strong>${esc(h.name)}</strong> <span class="tag">${esc(h.subject)}</span>
+ <div class="muted">${esc(h.date)} · ${esc(levelText(h.level))}</div>
+ </div>`).join(""):'<div class="empty">还没有复习记录。</div>';
+}
+function renderAll(){renderStats();renderChapters();renderHistory()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Revision Tracker",version:"V7.1",chapters,history},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_RevisionTracker.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d.chapters)||!Array.isArray(d.history))throw Error();
+   if(!confirm("导入将覆盖现有复习记录，确定继续吗？"))return;
+   chapters=d.chapters;history=d.history;persist();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空所有章节和复习记录？此操作无法恢复。"))return;
+ chapters=[];history=[];persist();renderAll();
+}
+load();clearForm();renderAll();
+</script>
+</body>
+</html>
