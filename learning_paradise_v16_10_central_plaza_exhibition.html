@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V16.10 中央广场主题展览馆</title>
+<style>
+:root{
+  --bg:#f4f5fb;--card:#fff;--text:#252943;
+  --muted:#7b8094;--primary:#6658d3;
+  --soft:#eeecff;--border:#e7e8f0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+header{
+  background:linear-gradient(135deg,#5144b8,#a18af1);
+  color:white;padding:30px 20px 36px;border-radius:0 0 28px 28px
+}
+.header-inner,main{max-width:1050px;margin:auto}
+header .tag{
+  display:inline-block;border:1px solid #ffffff70;
+  padding:6px 11px;border-radius:20px;font-size:12px
+}
+h1{font-size:27px;margin:17px 0 8px}
+header p{line-height:1.7;color:#f0edff;margin:0}
+main{padding:22px 16px 40px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat,.panel,.exhibition{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:17px;box-shadow:0 4px 16px #25264a08
+}
+.stat{text-align:center;padding:15px}
+.stat strong{display:block;font-size:25px;color:var(--primary)}
+.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 15px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+label{font-size:13px;font-weight:600;color:#555b70}
+input,select,textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--border);
+  border-radius:10px;background:white;color:var(--text);
+  font:inherit;outline:none
+}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 3px #6658d31a
+}
+button{
+  border:0;border-radius:10px;padding:10px 14px;
+  background:var(--soft);color:var(--primary);
+  font-weight:600;cursor:pointer
+}
+button.primary{background:var(--primary);color:white}
+button.danger{background:#fff0f2;color:#d94c65}
+button.small{font-size:12px;padding:7px 10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+#sourceWorks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.source-item{
+  border:1px solid var(--border);padding:12px;border-radius:12px;
+  display:flex;gap:10px;align-items:flex-start
+}
+.source-item input{width:auto;margin-top:4px}
+.source-item strong{font-size:14px}
+.source-item small{display:block;color:var(--muted);margin-top:5px}
+.exhibitions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.exhibition{overflow:hidden}
+.exhibition-head{
+  padding:19px;background:linear-gradient(135deg,#eeeaff,#eaf3ff)
+}
+.exhibition-head .emoji{font-size:30px}
+.exhibition-head h3{margin:10px 0 5px;font-size:18px}
+.exhibition-head p{font-size:13px;color:#666b82;line-height:1.6;margin:0}
+.exhibition-body{padding:14px}
+.exhibition-meta{font-size:12px;color:var(--muted)}
+.exhibition-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.empty{
+  text-align:center;color:var(--muted);padding:30px;
+  background:white;border-radius:14px;grid-column:1/-1
+}
+.preview{
+  display:none;position:fixed;inset:0;background:#161626dd;
+  z-index:10;overflow:auto;padding:20px
+}
+.preview.show{display:block}
+.preview-box{
+  max-width:800px;margin:25px auto;background:white;
+  border-radius:20px;padding:24px
+}
+.preview-box h2{font-size:25px}
+.preview-work{
+  border:1px solid var(--border);padding:13px;
+  border-radius:12px;margin:10px 0
+}
+.preview-work h3{margin:0 0 6px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){
+  .exhibitions,#sourceWorks{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .stats{gap:7px}
+  .stat{padding:12px 5px}
+  .stat strong{font-size:21px}
+}
+@media print{
+  body{background:white}
+  header,.stats,.panel,footer,.preview-actions{display:none!important}
+  .preview{display:block!important;position:static;background:white;padding:0}
+  .preview-box{box-shadow:none;margin:0;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="tag">LEARNING PARADISE · V16.10</span>
+    <h1>🏛️ 中央广场主题展览馆</h1>
+    <p>把优秀作品汇聚起来，打造属于自己的主题展览。<br>让创意被看见，让成长留下痕迹。</p>
+  </div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><strong id="totalExhibitions">0</strong><span>展览总数</span></div>
+    <div class="stat"><strong id="totalExhibited">0</strong><span>展出作品数量</span></div>
+    <div class="stat"><strong id="totalCategories">0</strong><span>展览主题数量</span></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="formTitle">✨ 创建主题展览</h2>
+    <form id="exhibitionForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field">
+          <label for="title">展览名称 *</label>
+          <input id="title" maxlength="80" required placeholder="例如：我的科学探索之旅">
+        </div>
+        <div class="field">
+          <label for="theme">展览主题</label>
+          <select id="theme">
+            <option>学习成长</option>
+            <option>科学探索</option>
+            <option>艺术创作</option>
+            <option>语言文学</option>
+            <option>思维训练</option>
+            <option>校园生活</option>
+            <option>综合展览</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="emoji">展览图标</label>
+          <input id="emoji" maxlength="8" value="🏛️">
+        </div>
+        <div class="field">
+          <label for="date">展览日期</label>
+          <input id="date" type="date">
+        </div>
+        <div class="field full">
+          <label for="description">展览介绍</label>
+          <textarea id="description" maxlength="1200" placeholder="介绍本次展览的主题、目的与特色……"></textarea>
+        </div>
+        <div class="field full">
+          <label>从 V16.9 选择展出作品</label>
+          <p class="hint" id="sourceStatus">正在读取作品展示馆资料……</p>
+          <div id="sourceWorks"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit" id="saveBtn">创建展览</button>
+        <button type="button" id="cancelBtn" hidden>取消编辑</button>
+      </div>
+      <p class="hint" id="formMessage" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>🎟️ 我的主题展览</h2>
+    <div class="form-grid" style="margin-bottom:14px">
+      <div class="field">
+        <label for="search">搜索展览</label>
+        <input id="search" type="search" placeholder="输入展览名称……">
+      </div>
+      <div class="field">
+        <label for="filter">筛选主题</label>
+        <select id="filter">
+          <option value="全部">全部主题</option>
+          <option>学习成长</option>
+          <option>科学探索</option>
+          <option>艺术创作</option>
+          <option>语言文学</option>
+          <option>思维训练</option>
+          <option>校园生活</option>
+          <option>综合展览</option>
+          <option>其他</option>
+        </select>
+      </div>
+    </div>
+    <div id="exhibitions" class="exhibitions"></div>
+  </section>
+
+  <section class="panel">
+    <h2>💾 展览资料管理</h2>
+    <p class="hint">展览资料保存在当前浏览器中。建议定期导出备份。</p>
+    <div class="actions">
+      <button class="primary" id="exportBtn">导出展览备份</button>
+      <button id="importBtn">导入展览备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint" id="backupMessage"></p>
+  </section>
+</main>
+
+<div class="preview" id="preview">
+  <div class="preview-box">
+    <div class="preview-actions actions">
+      <button id="closePreview">关闭预览</button>
+      <button class="primary" id="printPreview">打印展览</button>
+    </div>
+    <div id="previewContent"></div>
+  </div>
+</div>
+
+<footer>
+  Learning Paradise · 学习天堂 V16.10<br>
+  中央广场主题展览馆
+</footer>
+
+<script>
+"use strict";
+
+const KEY = "lp_central_plaza_exhibition_v1610";
+const SOURCE_KEY = "lp_central_plaza_showcase_v169";
+const $ = id => document.getElementById(id);
+
+let exhibitions = [];
+let sourceWorks = [];
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function safeUrl(value){
+  if(!value) return "";
+  try{
+    const url = new URL(value);
+    return ["http:","https:"].includes(url.protocol) ? url.href : "";
+  }catch{return "";}
+}
+
+function newId(){
+  return "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2,8);
+}
+
+function localToday(){
+  const d = new Date();
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000)
+    .toISOString().slice(0,10);
+}
+
+function loadExhibitions(){
+  try{
+    const data = JSON.parse(localStorage.getItem(KEY)||"[]");
+    exhibitions = Array.isArray(data)
+      ? data.filter(x=>x && typeof x.id==="string" && typeof x.title==="string")
+      : [];
+  }catch{
+    exhibitions=[];
+  }
+}
+
+function saveExhibitions(){
+  try{
+    localStorage.setItem(KEY,JSON.stringify(exhibitions));
+    return true;
+  }catch{
+    alert("保存失败，请检查浏览器储存空间。");
+    return false;
+  }
+}
+
+function loadSourceWorks(){
+  try{
+    const data = JSON.parse(localStorage.getItem(SOURCE_KEY)||"[]");
+    sourceWorks = Array.isArray(data)
+      ? data.filter(x=>x && typeof x.id==="string" && typeof x.title==="string")
+      : [];
+  }catch{
+    sourceWorks=[];
+  }
+
+  $("sourceStatus").textContent = sourceWorks.length
+    ? "已读取 " + sourceWorks.length + " 份作品。勾选想放入展览的作品。"
+    : "暂时没有读取到作品。请先在 V16.9 添加作品，并确认两个页面使用相同网站来源及浏览器。";
+
+  renderSourceWorks([]);
+}
+
+function renderSourceWorks(selected){
+  const box=$("sourceWorks");
+
+  if(!sourceWorks.length){
+    box.innerHTML='<div class="empty">暂无可选择的作品。</div>';
+    return;
+  }
+
+  box.innerHTML=sourceWorks.map(work=>{
+    const checked=selected.includes(work.id)?"checked":"";
+    return `
+      <label class="source-item">
+        <input type="checkbox" name="selectedWorks" value="${escapeHTML(work.id)}" ${checked}>
+        <span>
+          <strong>${escapeHTML(work.emoji||"🌟")} ${escapeHTML(work.title)}</strong>
+          <small>${escapeHTML(work.category||"其他")} · ${escapeHTML(work.date||"未填写日期")}</small>
+        </span>
+      </label>
+    `;
+  }).join("");
+}
+
+function selectedIds(){
+  return [...document.querySelectorAll('input[name="selectedWorks"]:checked')]
+    .map(input=>input.value);
+}
+
+function updateStats(){
+  $("totalExhibitions").textContent=exhibitions.length;
+  $("totalExhibited").textContent=exhibitions.reduce(
+    (sum,item)=>sum+(Array.isArray(item.workIds)?item.workIds.length:0),0
+  );
+  $("totalCategories").textContent=new Set(exhibitions.map(x=>x.theme)).size;
+}
+
+function renderExhibitions(){
+  updateStats();
+
+  const keyword=$("search").value.trim().toLowerCase();
+  const theme=$("filter").value;
+
+  const list=exhibitions.filter(item=>
+    (item.title+" "+(item.description||"")).toLowerCase().includes(keyword) &&
+    (theme==="全部"||item.theme===theme)
+  ).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+
+  if(!list.length){
+    $("exhibitions").innerHTML=
+      '<div class="empty">🏛️ 目前还没有符合条件的展览。<br><br>创建第一个主题展览吧！</div>';
+    return;
+  }
+
+  $("exhibitions").innerHTML=list.map(item=>`
+    <article class="exhibition">
+      <div class="exhibition-head">
+        <div class="emoji">${escapeHTML(item.emoji||"🏛️")}</div>
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.description||"暂无展览介绍")}</p>
+      </div>
+      <div class="exhibition-body">
+        <div class="exhibition-meta">
+          ${escapeHTML(item.theme||"其他")} · ${escapeHTML(item.date||"未填写日期")}
+          · ${(item.workIds||[]).length} 份展品
+        </div>
+        <div class="exhibition-actions">
+          <button class="small primary" data-action="preview" data-id="${escapeHTML(item.id)}">进入展览</button>
+          <button class="small" data-action="edit" data-id="${escapeHTML(item.id)}">编辑</button>
+          <button class="small danger" data-action="delete" data-id="${escapeHTML(item.id)}">删除</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function resetExhibitionForm(){
+  $("exhibitionForm").reset();
+  $("editId").value="";
+  $("emoji").value="🏛️";
+  $("formTitle").textContent="✨ 创建主题展览";
+  $("saveBtn").textContent="创建展览";
+  $("cancelBtn").hidden=true;
+  $("formMessage").textContent="";
+  $("date").value=localToday();
+  renderSourceWorks([]);
+}
+
+function editExhibition(id){
+  const item=exhibitions.find(x=>x.id===id);
+  if(!item)return;
+
+  $("editId").value=item.id;
+  $("title").value=item.title||"";
+  $("theme").value=item.theme||"其他";
+  $("emoji").value=item.emoji||"🏛️";
+  $("date").value=item.date||"";
+  $("description").value=item.description||"";
+
+  $("formTitle").textContent="📝 编辑主题展览";
+  $("saveBtn").textContent="保存修改";
+  $("cancelBtn").hidden=false;
+
+  renderSourceWorks(item.workIds||[]);
+  $("formTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+$("exhibitionForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const title=$("title").value.trim();
+  if(!title){
+    alert("请填写展览名称。");
+    return;
+  }
+
+  const id=$("editId").value;
+  const previous=exhibitions.find(x=>x.id===id);
+
+  const item={
+    id:id||newId(),
+    title,
+    theme:$("theme").value,
+    emoji:$("emoji").value.trim()||"🏛️",
+    date:$("date").value,
+    description:$("description").value.trim(),
+    workIds:selectedIds(),
+    createdAt:previous?previous.createdAt:new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  };
+
+  if(previous){
+    exhibitions=exhibitions.map(x=>x.id===id?item:x);
+  }else{
+    exhibitions.unshift(item);
+  }
+
+  if(!saveExhibitions())return;
+
+  resetExhibitionForm();
+  renderExhibitions();
+  $("formMessage").textContent="展览保存成功！";
+});
+
+$("cancelBtn").addEventListener("click",resetExhibitionForm);
+
+function openPreview(id){
+  const item=exhibitions.find(x=>x.id===id);
+  if(!item)return;
+
+  const ids=Array.isArray(item.workIds)?item.workIds:[];
+  const selected=ids.map(id=>sourceWorks.find(x=>x.id===id)).filter(Boolean);
+
+  const worksHTML=selected.length?selected.map(work=>{
+    const image=safeUrl(work.image);
+    return `
+      <article class="preview-work">
+        <h3>${escapeHTML(work.emoji||"🌟")} ${escapeHTML(work.title)}</h3>
+        <p class="hint">${escapeHTML(work.category||"其他")} · ${escapeHTML(work.date||"未填写日期")}</p>
+        ${image?`<img src="${escapeHTML(image)}" alt="作品图片" style="max-width:100%;max-height:300px;border-radius:10px">`:""}
+        <p style="font-size:14px;line-height:1.7;white-space:pre-wrap">${escapeHTML(work.description||"暂无介绍")}</p>
+        ${safeUrl(work.link)?`<p><a href="${escapeHTML(safeUrl(work.link))}" target="_blank" rel="noopener noreferrer">查看相关作品链接</a></p>`:""}
+      </article>
+    `;
+  }).join(""):'<p class="hint">这个展览暂时没有可显示的展品。作品可能已在 V16.9 中删除。</p>';
+
+  $("previewContent").innerHTML=`
+    <p class="hint">LEARNING PARADISE · 主题展览</p>
+    <h2>${escapeHTML(item.emoji||"🏛️")} ${escapeHTML(item.title)}</h2>
+    <p class="hint">${escapeHTML(item.theme||"其他")} · ${escapeHTML(item.date||"未填写日期")}</p>
+    <p style="line-height:1.8;white-space:pre-wrap">${escapeHTML(item.description||"暂无展览介绍")}</p>
+    <hr style="border:0;border-top:1px solid #e7e8f0;margin:20px 0">
+    <h2>本次展览作品</h2>
+    ${worksHTML}
+    <p class="hint" style="margin-top:25px">Learning Paradise · 学习天堂</p>
+  `;
+
+  $("preview").classList.add("show");
+}
+
+$("exhibitions").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-action]");
+  if(!button)return;
+
+  const id=button.dataset.id;
+  const action=button.dataset.action;
+  const item=exhibitions.find(x=>x.id===id);
+  if(!item)return;
+
+  if(action==="preview")openPreview(id);
+  if(action==="edit")editExhibition(id);
+
+  if(action==="delete" && confirm("确定删除展览「"+item.title+"」吗？")){
+    exhibitions=exhibitions.filter(x=>x.id!==id);
+    if(saveExhibitions())renderExhibitions();
+  }
+});
+
+$("closePreview").addEventListener("click",()=>{
+  $("preview").classList.remove("show");
+});
+
+$("printPreview").addEventListener("click",()=>window.print());
+
+$("search").addEventListener("input",renderExhibitions);
+$("filter").addEventListener("change",renderExhibitions);
+
+$("exportBtn").addEventListener("click",()=>{
+  const data={
+    app:"Learning Paradise",
+    version:"16.10",
+    exportedAt:new Date().toISOString(),
+    exhibitions
+  };
+
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="学习天堂_V16.10_展览备份.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  $("backupMessage").textContent="展览备份已生成。";
+});
+
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+
+  try{
+    const data=JSON.parse(await file.text());
+    const list=Array.isArray(data)?data:data.exhibitions;
+
+    if(!Array.isArray(list))throw new Error("备份格式不正确");
+
+    const cleaned=list.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string")
+      .map(x=>({
+        id:x.id,
+        title:x.title.slice(0,80),
+        theme:String(x.theme||"其他"),
+        emoji:String(x.emoji||"🏛️"),
+        date:String(x.date||""),
+        description:String(x.description||"").slice(0,1200),
+        workIds:Array.isArray(x.workIds)?x.workIds.filter(id=>typeof id==="string"):[],
+        createdAt:x.createdAt||"",
+        updatedAt:x.updatedAt||""
+      }));
+
+    if(!confirm("导入 "+cleaned.length+" 个展览？这将替换当前展览资料。"))return;
+
+    const old=exhibitions;
+    exhibitions=cleaned;
+    if(!saveExhibitions()){
+      exhibitions=old;
+      return;
+    }
+
+    renderExhibitions();
+    $("backupMessage").textContent="展览备份导入成功！";
+  }catch(error){
+    alert("导入失败："+error.message);
+  }finally{
+    event.target.value="";
+  }
+});
+
+loadExhibitions();
+loadSourceWorks();
+$("date").value=localToday();
+renderExhibitions();
+</script>
+</body>
+</html>
