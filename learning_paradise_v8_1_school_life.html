@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | School Life V8.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5fc;color:#30334b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(120deg,#477f9e,#7d9fca);color:white}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #45406c0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px}
+label{display:block;color:#8589a0;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e7e5f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#30334b}
+button{border:0;border-radius:9px;padding:10px 14px;background:#638bb4;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf3fa;color:#547da7}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#eef4fa;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:24px;color:#547da7;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:13px;color:#8589a0;line-height:1.6}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3fa;color:#547da7;font-size:12px;margin:2px}
+.item{border:1px solid #e8e6f2;border-radius:12px;padding:13px;margin:10px 0}
+.empty{text-align:center;padding:20px;color:#999}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏫 School Life</h1>
+<p>校园生活中心 · Every experience is part of your growth.</p>
+<span class="tag">V8.1</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 校园生活概况</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部记录</span></div>
+<div class="stat"><strong id="activities">0</strong><span class="muted">校园活动</span></div>
+<div class="stat"><strong id="competitions">0</strong><span class="muted">比赛记录</span></div>
+<div class="stat"><strong id="tasks">0</strong><span class="muted">待完成任务</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加校园记录</h2>
+<label>记录名称</label>
+<input id="name" maxlength="100" placeholder="例如：School Sports Day">
+<div class="grid">
+<div>
+<label>记录类别</label>
+<select id="category">
+<option value="activity">校园活动</option>
+<option value="club">社团 / 学会</option>
+<option value="competition">比赛</option>
+<option value="task">校园任务</option>
+<option value="date">重要日期</option>
+<option value="experience">个人经历</option>
+</select>
+</div>
+<div>
+<label>日期</label>
+<input id="date" type="date">
+</div>
+<div>
+<label>参与状态</label>
+<select id="status">
+<option value="planned">计划中</option>
+<option value="ongoing">进行中</option>
+<option value="completed">已完成</option>
+</select>
+</div>
+<div>
+<label>所属组织 / 科目（选填）</label>
+<input id="group" maxlength="80" placeholder="例如：Science Club">
+</div>
+</div>
+<label>地点（选填）</label>
+<input id="place" maxlength="100" placeholder="活动地点">
+<label>详情 / 心得</label>
+<textarea id="description" rows="4" maxlength="1500" placeholder="记录活动内容、参与过程、收获与想法……"></textarea>
+<div class="actions">
+<button onclick="addRecord()">保存记录</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索与筛选</h2>
+<div class="grid">
+<div><label>关键词</label><input id="search" placeholder="搜索名称、组织、地点……" oninput="renderList()"></div>
+<div><label>类别</label>
+<select id="filter" onchange="renderList()">
+<option value="">全部类别</option>
+<option value="activity">校园活动</option>
+<option value="club">社团 / 学会</option>
+<option value="competition">比赛</option>
+<option value="task">校园任务</option>
+<option value="date">重要日期</option>
+<option value="experience">个人经历</option>
+</select></div>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>📖 我的校园回忆</h2>
+<p class="muted">这里可以整理参与过的活动、比赛和重要经历，保存值得记住的校园时刻。</p>
+<div id="memories"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出记录</button>
+<button class="secondary" onclick="$('file').click()">导入记录</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部记录</button>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · School Life V8.1</footer>
+
+<script>
+const KEY="lp_school_life_v81";
+const $=id=>document.getElementById(id);
+const categories={
+ activity:"校园活动",club:"社团 / 学会",competition:"比赛",
+ task:"校园任务",date:"重要日期",experience:"个人经历"
+};
+const statuses={planned:"计划中",ongoing:"进行中",completed:"已完成"};
+let records=[];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  records=Array.isArray(d)?d:[];
+ }catch(e){records=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(records))}
+function clearForm(){
+ ["name","date","group","place","description"].forEach(id=>$(id).value="");
+ $("category").value="activity";$("status").value="planned";
+}
+function addRecord(){
+ const name=$("name").value.trim();
+ if(!name){alert("请填写记录名称。");return}
+ records.push({
+  id:uid(),name,category:$("category").value,
+  date:$("date").value,status:$("status").value,
+  group:$("group").value.trim(),place:$("place").value.trim(),
+  description:$("description").value.trim(),
+  created:new Date().toISOString()
+ });
+ save();clearForm();render();
+}
+function editRecord(id){
+ const x=records.find(r=>r.id===id);if(!x)return;
+ const name=prompt("记录名称：",x.name);
+ if(name===null)return;
+ if(!name.trim()){alert("名称不能为空。");return}
+ const date=prompt("日期（YYYY-MM-DD，可留空）：",x.date||"");
+ if(date===null)return;
+ if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("日期格式不正确。");return}
+ const description=prompt("详情 / 心得：",x.description||"");
+ if(description===null)return;
+ x.name=name.trim();x.date=date;x.description=description.trim();
+ save();render();
+}
+function deleteRecord(id){
+ if(!confirm("确定删除这条校园记录吗？"))return;
+ records=records.filter(x=>x.id!==id);save();render();
+}
+function renderStats(){
+ $("total").textContent=records.length;
+ $("activities").textContent=records.filter(x=>x.category==="activity").length;
+ $("competitions").textContent=records.filter(x=>x.category==="competition").length;
+ $("tasks").textContent=records.filter(x=>x.category==="task"&&x.status!=="completed").length;
+}
+function card(x){
+ return `<div class="item">
+ <span class="tag">${categories[x.category]||"其他"}</span>
+ <span class="tag">${statuses[x.status]||"未设置"}</span>
+ <h3>${esc(x.name)}</h3>
+ <p class="muted">${esc(x.date||"未设置日期")} ${x.group?" · "+esc(x.group):""}</p>
+ ${x.place?`<p class="muted">📍 ${esc(x.place)}</p>`:""}
+ ${x.description?`<p class="muted">${esc(x.description)}</p>`:""}
+ <div class="actions">
+ <button class="secondary small" onclick="editRecord('${x.id}')">编辑</button>
+ <button class="danger small" onclick="deleteRecord('${x.id}')">删除</button>
+ </div></div>`;
+}
+function renderList(){
+ const q=$("search").value.trim().toLowerCase(),cat=$("filter").value;
+ const list=records.filter(x=>(!cat||x.category===cat)&&(!q||[x.name,x.group,x.place,x.description].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ $("list").innerHTML=list.length?list.map(card).join(""):'<div class="empty">没有找到相关记录。</div>';
+}
+function renderMemories(){
+ const list=records.filter(x=>["experience","competition","activity"].includes(x.category)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ $("memories").innerHTML=list.length?list.slice(0,10).map(x=>`
+ <div class="item">
+ <span class="tag">${categories[x.category]}</span>
+ <h3>${esc(x.name)}</h3>
+ <p class="muted">${esc(x.date||"未设置日期")}</p>
+ ${x.description?`<p class="muted">${esc(x.description)}</p>`:""}
+ </div>`).join(""):'<div class="empty">还没有校园回忆，未来可以慢慢添加。</div>';
+}
+function render(){renderStats();renderList();renderMemories()}
+function exportData(){
+ const data={app:"Learning Paradise School Life",version:"V8.1",records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_SchoolLife.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result),list=Array.isArray(d)?d:d.records;
+   if(!Array.isArray(list))throw Error();
+   const valid=list.every(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&categories[x.category]&&statuses[x.status]);
+   if(!valid)throw Error();
+   if(!confirm("导入会覆盖当前校园记录，确定继续吗？"))return;
+   records=list;save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空所有校园记录吗？此操作无法恢复。"))return;
+ records=[];save();render();
+}
+load();render();
+</script>
+</body>
+</html>
