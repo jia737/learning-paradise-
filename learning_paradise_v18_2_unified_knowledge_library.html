@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.2｜统一知识库</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--primary:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78;--red:#d66e7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#6179d8,#9686dc);color:white;padding:27px 5%}
+header h1{margin:0 0 7px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1250px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--primary);margin-top:7px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--primary);color:white}
+button.danger{background:#fff0f1;color:var(--red)}
+button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:90px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 10px}
+.muted{font-size:12px;color:var(--muted)}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}
+.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.preview{background:#fafbff;border-radius:9px;padding:12px;margin-top:9px;font-size:13px;line-height:1.7;white-space:pre-wrap}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 学习天堂 · 统一知识库</h1>
+<p>V18.2｜教材资料 · 学习笔记 · 知识卡片 · 视频资源 · 分类检索</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>全部资源</span><strong id="total">0</strong></div>
+<div class="stat"><span>学习笔记</span><strong id="notes">0</strong></div>
+<div class="stat"><span>知识卡片</span><strong id="cards">0</strong></div>
+<div class="stat"><span>已收藏</span><strong id="favs">0</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="library">全部资源</button>
+<button data-page="add">添加资源</button>
+<button data-page="notes">学习笔记</button>
+<button data-page="flashcards">知识卡片</button>
+<button data-page="categories">分类标签</button>
+<button data-page="favorites">收藏夹</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌈 我的知识空间</h2>
+<div class="notice">把自己整理的学习资料集中保存。教材内容请以学校指定的 KSSM 教材和老师资料为准；本知识库不会自动验证资料是否符合官方教材。</div>
+<div class="grid">
+<div class="item"><h3>📖 最近添加</h3><div id="recent"></div></div>
+<div class="item"><h3>⭐ 常用收藏</h3><div id="homeFav"></div></div>
+<div class="item"><h3>📘 科目分布</h3><div id="subjectStats"></div></div>
+<div class="item"><h3>📝 学习笔记</h3><div id="noteOverview"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="library">
+<div class="panel">
+<h2>🗂️ 全部学习资源</h2>
+<div class="grid">
+<div><label>搜索资源</label><input id="search" placeholder="搜索标题、内容、标签" oninput="renderLibrary()"></div>
+<div><label>资源类型</label><select id="typeFilter" onchange="renderLibrary()"><option value="">全部类型</option><option>教材资料</option><option>学习笔记</option><option>视频课程</option><option>学习网站</option><option>练习资料</option><option>其他</option></select></div>
+<div><label>年级</label><select id="gradeFilter" onchange="renderLibrary()"><option value="">全部年级</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><select id="subjectFilter" onchange="renderLibrary()"><option value="">全部科目</option><option>BM</option><option>BI</option><option>BC</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+</div>
+<div id="libraryList"></div>
+</div>
+</section>
+
+<section class="page" id="add">
+<div class="panel">
+<h2>➕ 添加学习资源</h2>
+<label>资源标题</label><input id="aTitle" placeholder="例如：F3 Science Chapter 1">
+<div class="grid">
+<div><label>资源类型</label><select id="aType"><option>教材资料</option><option>学习笔记</option><option>视频课程</option><option>学习网站</option><option>练习资料</option><option>其他</option></select></div>
+<div><label>年级</label><select id="aGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><select id="aSubject"><option>BM</option><option>BI</option><option>BC</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>章节 / 单元</label><input id="aChapter" placeholder="例如：Bab 1 / Unit 1"></div>
+</div>
+<label>资源内容 / 简介</label><textarea id="aContent" placeholder="记录资料重点、学习内容或资源说明"></textarea>
+<label>资源网址（可选）</label><input id="aUrl" placeholder="https://...">
+<label>标签（用逗号分隔）</label><input id="aTags" placeholder="重点,考试,复习">
+<button class="primary" onclick="addResource()">保存资源</button>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📝 学习笔记编辑器</h2>
+<label>笔记标题</label><input id="nTitle" placeholder="输入笔记标题">
+<div class="grid">
+<div><label>科目</label><input id="nSubject" placeholder="Science"></div>
+<div><label>章节</label><input id="nChapter" placeholder="1.1"></div>
+</div>
+<label>笔记正文</label><textarea id="nContent" style="min-height:180px" placeholder="整理重要概念、定义、例子和老师补充内容……"></textarea>
+<label>重点提醒</label><textarea id="nImportant" placeholder="容易混淆的内容、考试重点"></textarea>
+<button class="primary" onclick="addNote()">保存笔记</button>
+</div>
+<div class="panel" style="margin-top:13px"><h3>我的笔记</h3><input id="noteSearch" placeholder="搜索笔记" oninput="renderNotes()"><div id="noteList"></div></div>
+</section>
+
+<section class="page" id="flashcards">
+<div class="panel">
+<h2>🧠 知识卡片制作</h2>
+<label>卡片主题</label><input id="cTitle" placeholder="例如：Human Nervous System">
+<label>问题 / 正面</label><textarea id="cQuestion" placeholder="什么是中枢神经系统？"></textarea>
+<label>答案 / 背面</label><textarea id="cAnswer" placeholder="记录答案和解释"></textarea>
+<div class="grid">
+<div><label>科目</label><input id="cSubject" placeholder="Science"></div>
+<div><label>章节</label><input id="cChapter" placeholder="1.1"></div>
+</div>
+<button class="primary" onclick="addCard()">制作卡片</button>
+</div>
+<div class="panel" style="margin-top:13px">
+<h3>知识卡片练习</h3>
+<div id="cardStudy" class="preview">添加卡片后，可以在这里进行随机回忆练习。</div>
+<div class="actions"><button onclick="randomCard()">抽取卡片</button><button onclick="revealCard()">显示答案</button><button onclick="markCard()">标记已掌握</button></div>
+<p id="cardStatus" class="muted"></p>
+</div>
+<div class="panel" style="margin-top:13px"><h3>全部卡片</h3><div id="cardList"></div></div>
+</section>
+
+<section class="page" id="categories">
+<div class="panel">
+<h2>🏷️ 分类与标签</h2>
+<p class="muted">根据科目、章节和主题整理资料。</p>
+<div id="tagOverview"></div>
+</div>
+</section>
+
+<section class="page" id="favorites">
+<div class="panel">
+<h2>⭐ 我的收藏夹</h2>
+<div id="favoriteList"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 知识库数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="document.getElementById('importFile').click()">导入 JSON 备份</button>
+<input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">资料保存在当前浏览器的本地储存中。更换设备或浏览器前，请先导出备份。</div>
+<button class="danger" onclick="clearData()">清空全部知识库资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.2 Unified Knowledge Library</footer>
+</main>
+
+<script>
+const KEY="lp_unified_knowledge_library_v182";
+const empty={resources:[],notes:[],cards:[],favoriteIds:[],masteredIds:[]};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x&&typeof x==="object"?{...clone(empty),...x}:clone(empty)}catch(e){return clone(empty)}}
+let db=load(),currentCard=null,answerVisible=false;
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function el(id){return document.getElementById(id)}
+function v(id){return el(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));el(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function addResource(){
+ if(!v("aTitle"))return alert("请填写资源标题");
+ const url=v("aUrl");if(url&&!/^https?:\/\//i.test(url))return alert("网址必须以 http:// 或 https:// 开头");
+ db.resources.unshift({id:Date.now(),title:v("aTitle"),type:v("aType"),grade:v("aGrade"),subject:v("aSubject"),chapter:v("aChapter"),content:v("aContent"),url,tags:v("aTags").split(",").map(x=>x.trim()).filter(Boolean),created:Date.now()});
+ ["aTitle","aChapter","aContent","aUrl","aTags"].forEach(x=>el(x).value="");save();go("library");
+}
+function renderLibrary(){
+ const q=v("search").toLowerCase(),type=el("typeFilter").value,grade=el("gradeFilter").value,subject=el("subjectFilter").value;
+ const arr=db.resources.filter(x=>(!type||x.type===type)&&(!grade||x.grade===grade)&&(!subject||x.subject===subject)&&(x.title+" "+x.content+" "+x.chapter+" "+x.tags.join(" ")).toLowerCase().includes(q));
+ el("libraryList").innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.chapter)}</span>
+ <p>${esc(x.content)}</p><p>${x.tags.map(t=>`#${esc(t)}`).join(" ")}</p>
+ ${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener">打开资源</a></p>`:""}
+ <div class="actions"><button class="small" onclick="toggleFavorite(${x.id})">${db.favoriteIds.includes(x.id)?"取消收藏":"加入收藏"}</button><button class="small danger" onclick="removeItem('resources',${x.id})">删除</button></div></div>`).join(""):'<div class="empty">没有找到资源</div>';
+}
+function addNote(){
+ if(!v("nTitle")||!v("nContent"))return alert("请填写笔记标题和正文");
+ db.notes.unshift({id:Date.now(),title:v("nTitle"),subject:v("nSubject"),chapter:v("nChapter"),content:v("nContent"),important:v("nImportant"),created:Date.now()});
+ ["nTitle","nSubject","nChapter","nContent","nImportant"].forEach(x=>el(x).value="");save();
+}
+function renderNotes(){
+ const q=v("noteSearch").toLowerCase(),arr=db.notes.filter(x=>(x.title+" "+x.subject+" "+x.chapter+" "+x.content).toLowerCase().includes(q));
+ el("noteList").innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.chapter)}</span>
+ <p>${esc(x.content)}</p><p><b>重点：</b>${esc(x.important)}</p>
+ <button class="small danger" onclick="removeItem('notes',${x.id})">删除笔记</button></div>`).join(""):'<div class="empty">还没有笔记</div>';
+}
+function addCard(){
+ if(!v("cTitle")||!v("cQuestion")||!v("cAnswer"))return alert("请填写主题、问题和答案");
+ db.cards.unshift({id:Date.now(),title:v("cTitle"),question:v("cQuestion"),answer:v("cAnswer"),subject:v("cSubject"),chapter:v("cChapter"),created:Date.now()});
+ ["cTitle","cQuestion","cAnswer","cSubject","cChapter"].forEach(x=>el(x).value="");save();
+}
+function randomCard(){
+ if(!db.cards.length)return alert("请先制作知识卡片");
+ currentCard=db.cards[Math.floor(Math.random()*db.cards.length)];answerVisible=false;
+ el("cardStudy").textContent=currentCard.title+"\n\n问题：\n"+currentCard.question;
+ el("cardStatus").textContent="请先尝试回忆，再显示答案。";
+}
+function revealCard(){
+ if(!currentCard)return alert("请先抽取卡片");
+ answerVisible=true;el("cardStudy").textContent=currentCard.title+"\n\n问题：\n"+currentCard.question+"\n\n答案：\n"+currentCard.answer;
+}
+function markCard(){
+ if(!currentCard||!answerVisible)return alert("请先抽取卡片并显示答案");
+ if(!db.masteredIds.includes(currentCard.id))db.masteredIds.push(currentCard.id);
+ save();el("cardStatus").textContent="已记录为掌握。可以继续抽取下一张。";
+}
+function renderCards(){
+ el("cardList").innerHTML=db.cards.length?db.cards.map(x=>`
+ <div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.chapter)}</span>
+ <p><b>问题：</b>${esc(x.question)}</p><p><b>答案：</b>${esc(x.answer)}</p>
+ <span class="tag">${db.masteredIds.includes(x.id)?"已掌握":"待复习"}</span>
+ <button class="small danger" onclick="removeCard(${x.id})">删除卡片</button></div>`).join(""):'<div class="empty">还没有知识卡片</div>';
+}
+function removeCard(id){if(!confirm("删除这张卡片？"))return;db.cards=db.cards.filter(x=>x.id!==id);db.masteredIds=db.masteredIds.filter(x=>x!==id);if(currentCard&&currentCard.id===id){currentCard=null;el("cardStudy").textContent="卡片已删除。"}save()}
+function toggleFavorite(id){db.favoriteIds.includes(id)?db.favoriteIds=db.favoriteIds.filter(x=>x!==id):db.favoriteIds.push(id);save()}
+function renderFavorites(){
+ const arr=db.resources.filter(x=>db.favoriteIds.includes(x.id));
+ el("favoriteList").innerHTML=arr.length?arr.map(x=>`<div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.subject)}</span><p>${esc(x.content)}</p><button class="small" onclick="go('library');el('search').value='${esc(x.title)}';renderLibrary()">查看资源</button><button class="small danger" onclick="toggleFavorite(${x.id})">取消收藏</button></div>`).join(""):'<div class="empty">收藏夹还是空的</div>';
+}
+function renderTags(){
+ const counts={};db.resources.forEach(x=>{const k=x.subject||"未分类";counts[k]=(counts[k]||0)+1;(x.tags||[]).forEach(t=>counts["#"+t]=(counts["#"+t]||0)+1)});
+ el("tagOverview").innerHTML=Object.keys(counts).length?Object.entries(counts).map(([k,n])=>`<span class="tag">${esc(k)} · ${n}</span>`).join(""):'<div class="empty">添加资源后会自动整理标签</div>';
+}
+function renderHome(){
+ el("recent").innerHTML=db.resources.slice(0,5).map(x=>`<p>• ${esc(x.title)} <span class="tag">${esc(x.subject)}</span></p>`).join("")||'<p class="muted">暂无资源</p>';
+ el("homeFav").innerHTML=db.resources.filter(x=>db.favoriteIds.includes(x.id)).slice(0,5).map(x=>`<p>⭐ ${esc(x.title)}</p>`).join("")||'<p class="muted">暂无收藏</p>';
+ const counts={};db.resources.forEach(x=>counts[x.subject]=(counts[x.subject]||0)+1);
+ el("subjectStats").innerHTML=Object.entries(counts).map(([k,n])=>`<p>${esc(k)}：${n} 项</p>`).join("")||'<p class="muted">暂无资料</p>';
+ el("noteOverview").innerHTML=`<p>笔记数量：${db.notes.length}</p><p>知识卡片：${db.cards.length}</p><p>已掌握卡片：${db.masteredIds.length}</p>`;
+}
+function renderStats(){
+ el("total").textContent=db.resources.length;
+ el("notes").textContent=db.notes.length;
+ el("cards").textContent=db.cards.length;
+ el("favs").textContent=db.favoriteIds.length;
+}
+function renderAll(){renderLibrary();renderNotes();renderCards();renderFavorites();renderTags();renderHome();renderStats()}
+function removeItem(type,id){if(!confirm("确定删除？"))return;db[type]=db[type].filter(x=>x.id!==id);if(type==="resources")db.favoriteIds=db.favoriteIds.filter(x=>x!==id);save()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise V18.2",data:db},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lp_v18_2_knowledge_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+ try{
+ const obj=JSON.parse(r.result),d=obj.data||obj;
+ if(!Array.isArray(d.resources)||!Array.isArray(d.notes)||!Array.isArray(d.cards)||!Array.isArray(d.favoriteIds)||!Array.isArray(d.masteredIds))throw Error();
+ if(!confirm("导入会覆盖现有知识库，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("文件格式不正确")}
+ e.target.value="";
+ };
+ r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空全部知识库资料？请先备份。"))return;db=clone(empty);save()}
+renderAll();
+</script>
+</body>
+</html>
