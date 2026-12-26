@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Geography Explorer V9.2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f2;color:#344b43;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#367b69,#8bb99c);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #294c380c}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#82938a;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce8df;border-radius:9px;background:white;color:#344b43;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#478b73;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf5ef;color:#39745f}
+button.danger{background:#fff0ed;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf5ef;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#39745f;display:block}
+.muted{font-size:13px;color:#89978f;line-height:1.6}
+.item{border:1px solid #e2ebe4;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf5ef;color:#39745f;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9aa79f}
+.hidden{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f4;padding:10px;border-radius:8px}
+.bar{height:8px;background:#edf0f0;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#78ad91}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌍 Geography Explorer</h1>
+<p>地理探索馆 · Explore the world, understand the Earth.</p>
+<span class="tag">V9.2</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌱 我的地理学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="knowledgeCount">0</strong><span class="muted">知识记录</span></div>
+<div class="stat"><strong id="placeCount">0</strong><span class="muted">地点资料</span></div>
+<div class="stat"><strong id="termCount">0</strong><span class="muted">地理术语</span></div>
+<div class="stat"><strong id="fieldCount">0</strong><span class="muted">考察记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📚 地理知识库</h2>
+<label>知识点标题</label>
+<input id="kTitle" maxlength="150" placeholder="输入知识点标题">
+<div class="grid">
+<div><label>年级</label><select id="kForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="kChapter" maxlength="100" placeholder="Chapter / Subtopic"></div>
+</div>
+<label>重点内容</label>
+<textarea id="kContent" rows="5" maxlength="5000" placeholder="记录课本重点、定义、原因、影响及解决方法……"></textarea>
+<label>华文解释 / 自己的理解</label>
+<textarea id="kChinese" rows="3" maxlength="3000"></textarea>
+<label>课本页数或资料来源</label>
+<input id="kSource" maxlength="300">
+<div class="actions"><button onclick="add('knowledge')">保存知识点</button></div>
+<div id="knowledgeList"></div>
+</section>
+
+<section class="panel">
+<h2>📍 地图与地点资料库</h2>
+<label>地点名称</label>
+<input id="pName" maxlength="150" placeholder="例如：某个城市、河流或山脉">
+<div class="grid">
+<div><label>地点类型</label><select id="pType"><option>城市</option><option>国家</option><option>河流</option><option>山脉</option><option>海洋</option><option>平原</option><option>岛屿</option><option>其他</option></select></div>
+<div><label>所属地区</label><input id="pRegion" maxlength="150" placeholder="国家 / 州属 / 地区"></div>
+</div>
+<label>地理特征</label>
+<textarea id="pFeature" rows="3" maxlength="3000"></textarea>
+<label>位置与地图资料</label>
+<textarea id="pMap" rows="3" maxlength="2000" placeholder="方位、邻近地点、地图编号或地图链接……"></textarea>
+<label>资料来源</label>
+<input id="pSource" maxlength="300">
+<div class="actions"><button onclick="add('places')">保存地点</button></div>
+<div id="placesList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 地理术语词典</h2>
+<label>术语 / Term</label>
+<input id="tName" maxlength="150">
+<label>英文解释</label>
+<textarea id="tEnglish" rows="2" maxlength="2000"></textarea>
+<label>华文意思</label>
+<textarea id="tChinese" rows="2" maxlength="2000"></textarea>
+<label>例子 / 补充说明</label>
+<textarea id="tExample" rows="2" maxlength="2000"></textarea>
+<label>所属章节</label>
+<input id="tChapter" maxlength="100">
+<div class="actions"><button onclick="add('terms')">加入词典</button></div>
+<div id="termsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 实地考察记录</h2>
+<label>考察主题</label>
+<input id="fTitle" maxlength="150" placeholder="例如：校园周围的土地利用">
+<div class="grid">
+<div><label>考察日期</label><input id="fDate" type="date"></div>
+<div><label>考察地点</label><input id="fPlace" maxlength="150"></div>
+</div>
+<label>考察目的</label>
+<textarea id="fAim" rows="2" maxlength="2000"></textarea>
+<label>考察方法</label>
+<textarea id="fMethod" rows="3" maxlength="2500" placeholder="例如：观察、问卷、访谈、测量（按教师安排）"></textarea>
+<label>观察结果</label>
+<textarea id="fObservation" rows="4" maxlength="4000"></textarea>
+<label>分析与结论</label>
+<textarea id="fConclusion" rows="4" maxlength="4000"></textarea>
+<label>照片或资料链接（选填）</label>
+<input id="fPhoto" maxlength="1000" placeholder="可填写自己保存的图片链接">
+<div class="actions"><button onclick="add('fieldwork')">保存考察记录</button></div>
+<div id="fieldworkList"></div>
+</section>
+
+<section class="panel">
+<h2>📊 地理数据与图表记录</h2>
+<label>数据标题</label>
+<input id="dTitle" maxlength="150" placeholder="例如：某地区年度降雨量">
+<div class="grid">
+<div><label>数据类型</label><select id="dType"><option>气候数据</option><option>人口数据</option><option>经济数据</option><option>土地利用</option><option>环境数据</option><option>其他</option></select></div>
+<div><label>单位</label><input id="dUnit" maxlength="50" placeholder="例如：mm、%、人"></div>
+</div>
+<label>数据来源</label>
+<input id="dSource" maxlength="300">
+<label>数据内容</label>
+<textarea id="dValues" rows="5" maxlength="5000" placeholder="例如：&#10;2021：1200&#10;2022：1350&#10;2023：1280"></textarea>
+<label>数据分析</label>
+<textarea id="dAnalysis" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('datasets')">保存数据</button></div>
+<div id="datasetsList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 地理练习记录</h2>
+<label>练习名称</label>
+<input id="qTitle" maxlength="150">
+<div class="grid">
+<div><label>章节</label><input id="qChapter" maxlength="100"></div>
+<div><label>练习类型</label><select id="qType"><option>选择题</option><option>结构题</option><option>主观题</option><option>地图题</option><option>图表题</option></select></div>
+</div>
+<label>题目与作答</label>
+<textarea id="qQuestion" rows="4" maxlength="4000"></textarea>
+<label>参考答案 / 正确答案</label>
+<textarea id="qAnswer" rows="3" maxlength="3000"></textarea>
+<label>我的错误与改进</label>
+<textarea id="qReflection" rows="3" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('questions')">保存练习记录</button></div>
+<div id="questionsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔬 地理专题研究</h2>
+<label>研究主题</label>
+<input id="rTitle" maxlength="150">
+<label>研究问题</label>
+<textarea id="rQuestion" rows="2" maxlength="2000"></textarea>
+<label>研究目的</label>
+<textarea id="rAim" rows="2" maxlength="2000"></textarea>
+<label>研究资料与来源</label>
+<textarea id="rSource" rows="3" maxlength="3000"></textarea>
+<label>研究发现</label>
+<textarea id="rFindings" rows="4" maxlength="4000"></textarea>
+<label>结论与反思</label>
+<textarea id="rConclusion" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('research')">保存专题研究</button></div>
+<div id="researchList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索地理资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索标题、章节、地点或关键词……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">所有记录保存在当前浏览器。请定期导出备份。地理知识内容请以马来西亚 KSSM 课本及教师指定资料为准。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:22px;color:#89978f;font-size:12px">Learning Paradise · Geography Explorer V9.2</footer>
+
+<script>
+const KEY="lp_geography_explorer_v92";
+const $=id=>document.getElementById(id);
+let data={knowledge:[],places:[],terms:[],fieldwork:[],datasets:[],questions:[],research:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+const fields={
+ knowledge:["kTitle","kForm","kChapter","kContent","kChinese","kSource"],
+ places:["pName","pType","pRegion","pFeature","pMap","pSource"],
+ terms:["tName","tEnglish","tChinese","tExample","tChapter"],
+ fieldwork:["fTitle","fDate","fPlace","fAim","fMethod","fObservation","fConclusion","fPhoto"],
+ datasets:["dTitle","dType","dUnit","dSource","dValues","dAnalysis"],
+ questions:["qTitle","qChapter","qType","qQuestion","qAnswer","qReflection"],
+ research:["rTitle","rQuestion","rAim","rSource","rFindings","rConclusion"]
+};
+const titles={knowledge:"知识点",places:"地点",terms:"术语",fieldwork:"考察记录",datasets:"数据记录",questions:"练习",research:"专题研究"};
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写标题或名称。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function card(type,x){
+ const title=x.kTitle||x.pName||x.tName||x.fTitle||x.dTitle||x.qTitle||x.rTitle||"未命名";
+ const detail=Object.entries(x).filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!=="kTitle"&&k!=="pName"&&k!=="tName"&&k!=="fTitle"&&k!=="dTitle"&&k!=="qTitle"&&k!=="rTitle")
+ .map(([k,v])=>`<p><b>${esc(k.replace(/^[a-z]/,""))}：</b>${esc(v)}</p>`).join("");
+ return `<div class="item"><span class="tag">${titles[type]}</span><h3>${esc(title)}</h3>
+ <details><summary>查看完整记录</summary>${detail}</details>
+ <div class="actions">${del(type,x.id)}</div></div>`;
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function renderList(type){
+ const el=$(type+"List");
+ el.innerHTML=data[type].length?[...data[type]].reverse().map(x=>card(type,x)).join(""):'<div class="empty">还没有记录。</div>';
+}
+function renderStats(){
+ $("knowledgeCount").textContent=data.knowledge.length;
+ $("placeCount").textContent=data.places.length;
+ $("termCount").textContent=data.terms.length;
+ $("fieldCount").textContent=data.fieldwork.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?found.map(({type,x})=>card(type,x)).join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();Object.keys(data).forEach(renderList);searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Geography Explorer",version:"V9.2",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_GeographyExplorer.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前地理资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部地理资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+load();render();
+</script>
+</body>
+</html>
