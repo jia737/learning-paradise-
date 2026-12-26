@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V19.9｜听力与口语训练中心</title>
+<style>
+:root{--bg:#f4f6fc;--ink:#29344e;--muted:#7b8499;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#617bd9,#9a86dc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.audio{width:100%;margin:10px 0}.muted{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎧 学习天堂 · 听力与口语训练中心</h1>
+<p>V19.9｜听力材料 · 听力理解 · 口语训练 · 录音自评 · 学习记录</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>训练材料</span><strong id="total">0</strong></div>
+<div class="stat"><span>完成训练</span><strong id="done">0</strong></div>
+<div class="stat"><span>听力练习</span><strong id="listens">0</strong></div>
+<div class="stat"><span>口语练习</span><strong id="speaks">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">训练总览</button>
+<button data-page="add">新增材料</button>
+<button data-page="library">材料库</button>
+<button data-page="listening">听力训练</button>
+<button data-page="speaking">口语训练</button>
+<button data-page="records">训练记录</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🎯 我的语言训练空间</h2>
+<div class="notice">你可以添加自己的音频链接或录音材料。浏览器录音功能需要设备授权；本模块不提供自动语音识别或发音评分。</div>
+<div class="grid">
+<div class="item"><h3>📚 最近材料</h3><div id="recent"></div></div>
+<div class="item"><h3>🌱 训练进度</h3><div id="progress"></div></div>
+<div class="item"><h3>🎧 听力训练建议</h3><p>第一遍听整体意思，第二遍记录关键词，第三遍对照题目检查理解。</p></div>
+<div class="item"><h3>🗣️ 口语训练建议</h3><p>先慢慢读清楚，再尝试自然表达。可以录音回听，观察语速、清晰度和内容完整性。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="add">
+<div class="panel">
+<h2 id="formTitle">➕ 新增训练材料</h2>
+<input type="hidden" id="editId">
+<label>材料名称</label><input id="name" placeholder="例如：Daily Conversation">
+<div class="grid">
+<div><label>语言</label><select id="language"><option>English</option><option>Bahasa Melayu</option><option>中文</option><option>其他</option></select></div>
+<div><label>训练类型</label><select id="type"><option value="listening">听力</option><option value="speaking">口语</option><option value="both">听力 + 口语</option></select></div>
+<div><label>难度</label><select id="level"><option>基础</option><option>中等</option><option>进阶</option></select></div>
+<div><label>主题</label><input id="topic" placeholder="例如：School / Family"></div>
+</div>
+<label>材料文字 / 对话内容</label><textarea id="content" placeholder="输入听力稿、对话或口语范文"></textarea>
+<label>音频链接（可选）</label><input id="audioUrl" placeholder="https://...">
+<label>参考答案 / 重点</label><textarea id="answer" placeholder="填写重点、参考答案或表达方式"></textarea>
+<label>训练目标</label><textarea id="goal" placeholder="例如：听懂主要内容、完整表达观点"></textarea>
+<div class="actions"><button class="primary" onclick="saveMaterial()">保存材料</button><button onclick="resetForm()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="library">
+<div class="panel">
+<h2>📂 训练材料库</h2>
+<div class="grid">
+<div><label>语言</label><select id="filterLanguage" onchange="renderLibrary()"><option value="">全部语言</option><option>English</option><option>Bahasa Melayu</option><option>中文</option><option>其他</option></select></div>
+<div><label>训练类型</label><select id="filterType" onchange="renderLibrary()"><option value="">全部类型</option><option value="listening">听力</option><option value="speaking">口语</option><option value="both">两者</option></select></div>
+</div>
+<label>搜索材料</label><input id="search" oninput="renderLibrary()" placeholder="输入材料名称或主题">
+<div id="materialList"></div>
+</div>
+</section>
+
+<section class="page" id="listening">
+<div class="panel">
+<h2>🎧 听力训练室</h2>
+<label>选择材料</label><select id="listenSelect" onchange="openListening()"></select>
+<div id="listenArea"><div class="empty">请先选择听力材料</div></div>
+</div>
+</section>
+
+<section class="page" id="speaking">
+<div class="panel">
+<h2>🗣️ 口语训练室</h2>
+<label>选择材料</label><select id="speakSelect" onchange="openSpeaking()"></select>
+<div id="speakArea"><div class="empty">请先选择口语材料</div></div>
+</div>
+</section>
+
+<section class="page" id="records">
+<div class="panel">
+<h2>📊 训练记录</h2>
+<div id="recordList"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据保存在当前浏览器。建议定期备份。</div>
+<button class="danger" onclick="clearData()">清空本模块资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V19.9 Listening & Speaking Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v199_listening_speaking";
+const EMPTY={materials:[],records:[]};
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+let db=load(),mediaRecorder=null,recordedChunks=[],recordedUrl=null;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return String(Date.now())+Math.random().toString(16).slice(2,7)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function validURL(s){if(!s)return true;try{let u=new URL(s);return u.protocol==="https:"||u.protocol==="http:"}catch(e){return false}}
+function resetForm(){["editId","name","topic","content","audioUrl","answer","goal"].forEach(id=>$(id).value="");$("formTitle").textContent="➕ 新增训练材料"}
+function saveMaterial(){
+ if(!val("name"))return alert("请填写材料名称");
+ if(!validURL(val("audioUrl")))return alert("音频链接格式不正确");
+ let id=val("editId"),old=db.materials.find(x=>x.id===id);
+ let x={id:id||uid(),name:val("name"),language:val("language"),type:val("type"),level:val("level"),topic:val("topic"),content:val("content"),audioUrl:val("audioUrl"),answer:val("answer"),goal:val("goal"),created:old?.created||new Date().toISOString()};
+ let i=db.materials.findIndex(x=>x.id===id);if(i>=0)db.materials[i]=x;else db.materials.unshift(x);
+ resetForm();save();go("library");
+}
+function editMaterial(id){
+ let x=db.materials.find(x=>x.id===id);if(!x)return;go("add");$("formTitle").textContent="✏️ 编辑训练材料";
+ ["name","language","type","level","topic","content","audioUrl","answer","goal"].forEach(k=>$(k).value=x[k]??"");
+ $("editId").value=id;
+}
+function deleteMaterial(id){
+ if(!confirm("确定删除这份训练材料？相关训练记录会保留。"))return;
+ db.materials=db.materials.filter(x=>x.id!==id);save();
+}
+function typeText(t){return t==="listening"?"听力":t==="speaking"?"口语":"听力 + 口语"}
+function card(x){
+ return `<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${typeText(x.type)}</span><span class="tag">${esc(x.level)}</span><p>主题：${esc(x.topic||"未分类")}</p><p>${esc(x.goal)}</p><div class="actions"><button class="small primary" onclick="openMaterial('${x.id}')">开始训练</button><button class="small" onclick="editMaterial('${x.id}')">编辑</button><button class="small danger" onclick="deleteMaterial('${x.id}')">删除</button></div></div>`;
+}
+function renderLibrary(){
+ let l=val("filterLanguage"),t=val("filterType"),q=val("search").toLowerCase();
+ let a=db.materials.filter(x=>(!l||x.language===l)&&(!t||x.type===t)&&(`${x.name} ${x.topic} ${x.content}`).toLowerCase().includes(q));
+ $("materialList").innerHTML=a.map(card).join("")||'<div class="empty">暂无训练材料</div>';
+}
+function updateSelectors(){
+ let listen=db.materials.filter(x=>x.type!=="speaking"),speak=db.materials.filter(x=>x.type!=="listening");
+ let make=a=>a.map(x=>`<option value="${esc(x.id)}">${esc(x.language)}｜${esc(x.name)}</option>`).join("")||'<option value="">暂无材料</option>';
+ let oldL=$("listenSelect").value,oldS=$("speakSelect").value;
+ $("listenSelect").innerHTML=make(listen);$("speakSelect").innerHTML=make(speak);
+ if(listen.some(x=>x.id===oldL))$("listenSelect").value=oldL;
+ if(speak.some(x=>x.id===oldS))$("speakSelect").value=oldS;
+}
+function openMaterial(id){
+ let x=db.materials.find(x=>x.id===id);if(!x)return;
+ if(x.type==="speaking"){go("speaking");$("speakSelect").value=id;openSpeaking()}
+ else{go("listening");$("listenSelect").value=id;openListening()}
+}
+function record(type,id,detail){
+ db.records.unshift({id:uid(),type,materialId:id,detail,date:new Date().toISOString()});
+ db.records=db.records.slice(0,1000);save();
+}
+function openListening(){
+ let x=db.materials.find(x=>x.id===val("listenSelect"));
+ if(!x){$("listenArea").innerHTML='<div class="empty">暂无听力材料</div>';return}
+ $("listenArea").innerHTML=`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.level)}</span><h4>训练目标</h4><p>${esc(x.goal||"自主练习")}</p><h4>音频材料</h4>${x.audioUrl?`<audio class="audio" controls preload="none" src="${esc(x.audioUrl)}"></audio><p><a href="${esc(x.audioUrl)}" target="_blank" rel="noopener noreferrer">单独打开音频</a></p>`:"<p>尚未添加音频链接，请使用下方文字材料练习。</p>"}<h4>听力文字材料</h4><p>${esc(x.content||"暂无文字材料")}</p><details><summary>完成练习后查看参考重点</summary><p>${esc(x.answer||"暂无参考答案")}</p></details><label>听力自我评价</label><select id="listenRating"><option>需要继续练习</option><option>基本听懂</option><option>大部分听懂</option><option>完全听懂</option></select><label>本次练习心得</label><textarea id="listenNote" placeholder="记录听不懂的词语或句子"></textarea><button class="primary" onclick="saveListening('${x.id}')">保存听力记录</button></div>`;
+}
+function saveListening(id){
+ record("listening",id,val("listenRating")+"；"+val("listenNote"));
+ alert("听力训练记录已保存");
+}
+function openSpeaking(){
+ let x=db.materials.find(x=>x.id===val("speakSelect"));
+ if(!x){$("speakArea").innerHTML='<div class="empty">暂无口语材料</div>';return}
+ $("speakArea").innerHTML=`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.level)}</span><h4>训练目标</h4><p>${esc(x.goal||"练习自然表达")}</p><h4>口语题目 / 参考内容</h4><p>${esc(x.content||"暂无内容")}</p><details><summary>查看参考表达</summary><p>${esc(x.answer||"暂无参考表达")}</p></details><label>我的口语练习内容 / 自我评价</label><textarea id="speakNote" placeholder="写下你表达的内容，以及需要改进的地方"></textarea><label>自评项目</label><div class="grid"><div><label>表达清晰度</label><select id="clarity"><option>需要练习</option><option>一般</option><option>良好</option><option>很好</option></select></div><div><label>流畅程度</label><select id="fluency"><option>需要练习</option><option>一般</option><option>良好</option><option>很好</option></select></div></div><div class="actions"><button class="primary" onclick="saveSpeaking('${x.id}')">保存口语记录</button><button onclick="startRecording()">开始录音</button><button class="danger" onclick="stopRecording()">停止录音</button></div><div id="recordingArea"></div></div>`;
+}
+function saveSpeaking(id){
+ record("speaking",id,"清晰度："+val("clarity")+"；流畅度："+val("fluency")+"；"+val("speakNote"));
+ alert("口语训练记录已保存");
+}
+async function startRecording(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("recordingArea").textContent="当前浏览器不支持录音功能。";return}
+ try{
+ let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ recordedChunks=[];mediaRecorder=new MediaRecorder(stream);
+ mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};
+ mediaRecorder.onstop=()=>{
+ let blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+ if(recordedUrl)URL.revokeObjectURL(recordedUrl);
+ recordedUrl=URL.createObjectURL(blob);
+ $("recordingArea").innerHTML='<p class="muted">录音完成，可在此回听：</p><audio controls class="audio" src="'+recordedUrl+'"></audio><a download="speaking-practice.webm" href="'+recordedUrl+'">下载本次录音</a>';
+ stream.getTracks().forEach(t=>t.stop());
+ };
+ mediaRecorder.start();
+ $("recordingArea").textContent="正在录音……完成后点击停止录音。";
+ }catch(e){$("recordingArea").textContent="无法开始录音，请检查麦克风权限。"}
+}
+function stopRecording(){
+ if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();
+}
+function renderHome(){
+ $("recent").innerHTML=db.materials.slice(0,5).map(x=>`<p>• ${esc(x.name)}｜${typeText(x.type)}</p>`).join("")||"<p>暂无材料</p>";
+ let total=db.materials.length,done=new Set(db.records.map(x=>x.materialId)).size;
+ $("progress").innerHTML=`<p>${done} / ${total} 份材料有训练记录</p><div class="progress"><div style="width:${total?Math.min(100,done/total*100):0}%"></div></div>`;
+}
+function renderStats(){
+ $("total").textContent=db.materials.length;
+ $("done").textContent=new Set(db.records.map(x=>x.materialId)).size;
+ $("listens").textContent=db.records.filter(x=>x.type==="listening").length;
+ $("speaks").textContent=db.records.filter(x=>x.type==="speaking").length;
+}
+function renderRecords(){
+ $("recordList").innerHTML=db.records.map(x=>{
+ let m=db.materials.find(m=>m.id===x.materialId);
+ return `<div class="item"><h3>${esc(m?.name||"已删除材料")}</h3><span class="tag">${x.type==="listening"?"听力":"口语"}</span><p>${esc(x.detail)}</p><p>${new Date(x.date).toLocaleString()}</p></div>`;
+ }).join("")||'<div class="empty">暂无训练记录</div>';
+}
+function renderAll(){renderStats();renderHome();renderLibrary();updateSelectors();renderRecords()}
+function exportData(){
+ let a=document.createElement("a"),blob=new Blob([JSON.stringify({app:"LP V19.9",data:db},null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);a.download="learning_paradise_v19_9_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.materials)||!Array.isArray(d.records))throw Error();
+ if(!confirm("导入会覆盖本模块资料，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}
+ e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空本模块全部材料和训练记录？建议先备份。"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
