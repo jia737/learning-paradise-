@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Mathematics Lab V10.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fb;color:#34435c;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#385c8d,#789bc4);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #314b7010}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#8290a5;font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe6f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";color:#34435c;background:white}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5278a8;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf2f8;color:#45658e}
+button.danger{background:#fff0ef;color:#b45e5e}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#eef3fa;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;color:#456b9b;font-size:23px}
+.muted{font-size:13px;color:#8a97a9;line-height:1.6}
+.item{border:1px solid #e4eaf2;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf2f8;color:#45658e;border-radius:20px;padding:4px 9px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9aa6b5}
+.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#789bc4}
+details{margin-top:9px}
+summary{cursor:pointer;color:#5278a8;font-size:13px}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>➗ Mathematics Problem-Solving Lab</h1>
+<p>数学解题实验室 · Understand the method, not just the answer.</p>
+<span class="tag">V10.1</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 数学学习总览</h2>
+<div class="stats">
+<div class="stat"><strong id="formulaCount">0</strong><span class="muted">公式</span></div>
+<div class="stat"><strong id="solutionCount">0</strong><span class="muted">解题记录</span></div>
+<div class="stat"><strong id="mistakeCount">0</strong><span class="muted">错题</span></div>
+<div class="stat"><strong id="reviewCount">0</strong><span class="muted">复习次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📐 公式与概念库</h2>
+<div class="grid">
+<div><label>年级</label><select id="fForm">
+<option>Form 1</option><option>Form 2</option><option selected>Form 3</option><option>Form 4</option><option>Form 5</option>
+</select></div>
+<div><label>章节</label><input id="fChapter" placeholder="例如：Chapter 1"></div>
+</div>
+<label>公式 / 概念名称</label>
+<input id="fName" placeholder="填写课本中的公式或概念">
+<label>公式内容</label>
+<textarea id="fFormula" rows="2" placeholder="例如：公式表达式"></textarea>
+<label>符号解释与使用条件</label>
+<textarea id="fMeaning" rows="3"></textarea>
+<label>例题 / 使用示范</label>
+<textarea id="fExample" rows="3"></textarea>
+<label>课本来源 / 页数</label>
+<input id="fSource" placeholder="课本名称、页数等">
+<div class="actions"><button onclick="addFormula()">保存公式</button></div>
+<div id="formulaList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ 解题步骤记录</h2>
+<div class="grid">
+<div><label>年级</label><select id="sForm"><option>Form 1</option><option>Form 2</option><option selected>Form 3</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="sChapter" placeholder="例如：Chapter 2"></div>
+</div>
+<div class="grid">
+<div><label>题型</label><input id="sType" placeholder="例如：代数、几何"></div>
+<div><label>难度</label><select id="sDifficulty"><option>基础</option><option>中等</option><option>挑战</option></select></div>
+</div>
+<label>题目</label>
+<textarea id="sQuestion" rows="3"></textarea>
+<label>解题思路</label>
+<textarea id="sIdea" rows="3"></textarea>
+<label>完整解题步骤</label>
+<textarea id="sSteps" rows="5" placeholder="Step 1：&#10;Step 2：&#10;Step 3："></textarea>
+<label>最终答案</label>
+<input id="sAnswer">
+<label>验证方法 / 检查过程</label>
+<textarea id="sCheck" rows="2"></textarea>
+<div class="actions"><button onclick="addSolution()">保存解题记录</button></div>
+<div id="solutionList"></div>
+</section>
+
+<section class="panel">
+<h2>❌ 错题分析中心</h2>
+<label>选择错误类型</label>
+<select id="mType">
+<option>概念不理解</option><option>公式记错</option><option>计算错误</option>
+<option>看错题目</option><option>解题步骤不完整</option><option>不会应用</option><option>其他</option>
+</select>
+<div class="grid">
+<div><label>章节</label><input id="mChapter"></div>
+<div><label>题型</label><input id="mQuestionType"></div>
+</div>
+<label>原题</label>
+<textarea id="mQuestion" rows="3"></textarea>
+<label>我原本的答案 / 错误步骤</label>
+<textarea id="mWrong" rows="3"></textarea>
+<label>正确答案与正确步骤</label>
+<textarea id="mCorrect" rows="4"></textarea>
+<label>错误原因分析</label>
+<textarea id="mReason" rows="3"></textarea>
+<label>下次要注意什么</label>
+<textarea id="mLesson" rows="2"></textarea>
+<div class="actions"><button onclick="addMistake()">加入错题本</button></div>
+<div id="mistakeList"></div>
+</section>
+
+<section class="panel">
+<h2>🔁 数学复习记录</h2>
+<div class="grid">
+<div><label>复习日期</label><input type="date" id="rDate"></div>
+<div><label>复习章节</label><input id="rChapter"></div>
+</div>
+<label>复习内容</label>
+<textarea id="rContent" rows="3"></textarea>
+<label>掌握程度</label>
+<select id="rLevel"><option>还不熟悉</option><option>正在理解</option><option>基本掌握</option><option>能够独立应用</option></select>
+<label>下次需要加强的地方</label>
+<textarea id="rNext" rows="2"></textarea>
+<div class="actions"><button onclick="addReview()">保存复习记录</button></div>
+<div id="reviewList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 数学资料总搜索</h2>
+<input id="search" placeholder="搜索公式、题目、章节、错题……" oninput="searchAll()">
+<div id="searchList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据备份</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出 JSON</button>
+<button class="secondary" onclick="$('file').click()">导入 JSON</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearData()">清空全部数据</button>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。公式、题目和解题方法请以实际 KSSM 数学课本及老师教材为准。</p>
+</section>
+</main>
+
+<script>
+const KEY="lp_mathematics_lab_v101";
+const $=id=>document.getElementById(id);
+let data={formulas:[],solutions:[],mistakes:[],reviews:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&["formulas","solutions","mistakes","reviews"].every(k=>Array.isArray(d[k])))data=d;
+ }catch(e){}
+}
+function addFormula(){
+ const name=$("fName").value.trim();
+ if(!name||!$("fFormula").value.trim()){alert("请填写公式名称和公式内容。");return}
+ data.formulas.push({id:uid(),form:$("fForm").value,chapter:$("fChapter").value.trim(),name,formula:$("fFormula").value.trim(),meaning:$("fMeaning").value.trim(),example:$("fExample").value.trim(),source:$("fSource").value.trim(),date:new Date().toISOString().slice(0,10)});
+ ["fChapter","fName","fFormula","fMeaning","fExample","fSource"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addSolution(){
+ const question=$("sQuestion").value.trim(),steps=$("sSteps").value.trim();
+ if(!question||!steps){alert("请填写题目和解题步骤。");return}
+ data.solutions.push({id:uid(),form:$("sForm").value,chapter:$("sChapter").value.trim(),type:$("sType").value.trim(),difficulty:$("sDifficulty").value,question,idea:$("sIdea").value.trim(),steps,answer:$("sAnswer").value.trim(),check:$("sCheck").value.trim(),date:new Date().toISOString().slice(0,10)});
+ ["sChapter","sType","sQuestion","sIdea","sSteps","sAnswer","sCheck"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addMistake(){
+ const question=$("mQuestion").value.trim();
+ if(!question){alert("请填写错题原题。");return}
+ data.mistakes.push({id:uid(),type:$("mType").value,chapter:$("mChapter").value.trim(),questionType:$("mQuestionType").value.trim(),question,wrong:$("mWrong").value.trim(),correct:$("mCorrect").value.trim(),reason:$("mReason").value.trim(),lesson:$("mLesson").value.trim(),status:"待复习",date:new Date().toISOString().slice(0,10)});
+ ["mChapter","mQuestionType","mQuestion","mWrong","mCorrect","mReason","mLesson"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addReview(){
+ if(!$("rChapter").value.trim()){alert("请填写复习章节。");return}
+ data.reviews.push({id:uid(),date:$("rDate").value||new Date().toISOString().slice(0,10),chapter:$("rChapter").value.trim(),content:$("rContent").value.trim(),level:$("rLevel").value,next:$("rNext").value.trim()});
+ ["rDate","rChapter","rContent","rNext"].forEach(id=>$(id).value="");
+ save();render();
+}
+function removeItem(group,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function updateMistake(id,status){
+ const m=data.mistakes.find(x=>x.id===id);if(!m)return;
+ m.status=status;save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b>${body}
+ <div class="actions"><button class="danger small" onclick="removeItem('${group}','${id}')">删除</button></div></div>`;
+}
+function renderFormulas(){
+ $("formulaList").innerHTML=data.formulas.length?[...data.formulas].reverse().map(f=>card(f.name,f.form+" · "+f.chapter,
+ `<details><summary>查看公式详情</summary><p><b>公式：</b><br>${esc(f.formula)}</p><p><b>符号解释：</b><br>${esc(f.meaning)}</p><p><b>例题：</b><br>${esc(f.example)}</p><p><b>来源：</b>${esc(f.source)}</p></details>`,f.id,"formulas")).join(""):'<div class="empty">还没有公式。</div>';
+}
+function renderSolutions(){
+ $("solutionList").innerHTML=data.solutions.length?[...data.solutions].reverse().map(s=>card(s.question,s.form+" · "+s.chapter+" · "+s.difficulty,
+ `<details><summary>查看解题步骤</summary><p><b>题型：</b>${esc(s.type)}</p><p><b>思路：</b><br>${esc(s.idea)}</p><p><b>步骤：</b><br>${esc(s.steps)}</p><p><b>答案：</b><br>${esc(s.answer)}</p><p><b>检查：</b><br>${esc(s.check)}</p></details>`,s.id,"solutions")).join(""):'<div class="empty">还没有解题记录。</div>';
+}
+function renderMistakes(){
+ $("mistakeList").innerHTML=data.mistakes.length?[...data.mistakes].reverse().map(m=>`
+ <div class="item"><span class="tag">${esc(m.type)}</span><span class="tag">${esc(m.status)}</span><b>${esc(m.question)}</b>
+ <p class="muted">${esc(m.chapter)} · ${esc(m.questionType)} · ${esc(m.date)}</p>
+ <details><summary>查看错题分析</summary>
+ <p><b>错误步骤：</b><br>${esc(m.wrong)}</p>
+ <p><b>正确方法：</b><br>${esc(m.correct)}</p>
+ <p><b>错误原因：</b><br>${esc(m.reason)}</p>
+ <p><b>下次注意：</b><br>${esc(m.lesson)}</p></details>
+ <div class="actions"><select style="max-width:180px" onchange="updateMistake('${m.id}',this.value)">
+ ${["待复习","复习中","已掌握"].map(x=>`<option ${m.status===x?"selected":""}>${x}</option>`).join("")}
+ </select><button class="danger small" onclick="removeItem('mistakes','${m.id}')">删除</button></div></div>`).join(""):'<div class="empty">错题本还是空的。</div>';
+}
+function renderReviews(){
+ $("reviewList").innerHTML=data.reviews.length?[...data.reviews].reverse().map(r=>card(r.chapter,r.date+" · "+r.level,
+ `<p>${esc(r.content)}</p><p class="muted">下次加强：${esc(r.next)}</p>`,r.id,"reviews")).join(""):'<div class="empty">还没有复习记录。</div>';
+}
+function renderStats(){
+ $("formulaCount").textContent=data.formulas.length;
+ $("solutionCount").textContent=data.solutions.length;
+ $("mistakeCount").textContent=data.mistakes.length;
+ $("reviewCount").textContent=data.reviews.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchList").innerHTML="";return}
+ const results=[];
+ data.formulas.forEach(x=>{if((x.name+x.formula+x.meaning+x.chapter).toLowerCase().includes(q))results.push(`<div class="item"><span class="tag">公式</span><b>${esc(x.name)}</b><p>${esc(x.formula)}</p></div>`)});
+ data.solutions.forEach(x=>{if((x.question+x.steps+x.chapter+x.answer).toLowerCase().includes(q))results.push(`<div class="item"><span class="tag">解题</span><b>${esc(x.question)}</b><p>${esc(x.steps)}</p></div>`)});
+ data.mistakes.forEach(x=>{if((x.question+x.reason+x.correct+x.chapter).toLowerCase().includes(q))results.push(`<div class="item"><span class="tag">错题</span><b>${esc(x.question)}</b><p>${esc(x.reason)}</p></div>`)});
+ data.reviews.forEach(x=>{if((x.chapter+x.content+x.next).toLowerCase().includes(q))results.push(`<div class="item"><span class="tag">复习</span><b>${esc(x.chapter)}</b><p>${esc(x.content)}</p></div>`)});
+ $("searchList").innerHTML=results.length?results.join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){renderStats();renderFormulas();renderSolutions();renderMistakes();renderReviews();searchAll()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Mathematics Lab",version:"V10.1",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_MathematicsLab.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!["formulas","solutions","mistakes","reviews"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入将覆盖现有数学资料，确定继续吗？"))return;
+   data={formulas:d.formulas,solutions:d.solutions,mistakes:d.mistakes,reviews:d.reviews};
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空全部数学资料？此操作无法恢复。"))return;
+ data={formulas:[],solutions:[],mistakes:[],reviews:[]};save();render();
+}
+load();render();
+</script>
+</body>
+</html>
