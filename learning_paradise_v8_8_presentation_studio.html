@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Presentation Studio V8.8</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#39445b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#655b91,#9b83b9);color:white;padding:28px 20px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #30304d0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#858ba0;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e4e5ee;border-radius:9px;background:white;color:#39445b;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#7767a6;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f0edf7;color:#655b91}
+button.danger{background:#fff0f0;color:#bd5b65}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f1eff8;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#7767a6;display:block}
+.muted{font-size:13px;color:#898fa1;line-height:1.6}
+.item{border:1px solid #e7e6ef;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f0edf7;color:#655b91;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9da1ad}
+.timer{text-align:center;background:#f4f1fa;border-radius:14px;padding:20px}
+.timer strong{font-size:42px;color:#655b91;display:block;margin:12px}
+.hidden{display:none}
+.bar{height:8px;background:#eeeaf4;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#9986bf}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🎤 Presentation Studio</h1>
+<p>演讲与表达中心 · Speak clearly, express confidently.</p>
+<span class="tag">V8.8</span>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel">
+<h2>🌟 我的表达成长</h2>
+<div class="stats">
+<div class="stat"><strong id="speechCount">0</strong><span class="muted">演讲稿</span></div>
+<div class="stat"><strong id="presentationCount">0</strong><span class="muted">汇报项目</span></div>
+<div class="stat"><strong id="practiceCount">0</strong><span class="muted">练习次数</span></div>
+<div class="stat"><strong id="debateCount">0</strong><span class="muted">辩论主题</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📝 演讲稿工作室</h2>
+<label>演讲标题</label>
+<input id="speechTitle" maxlength="150" placeholder="例如：The Importance of Education">
+<div class="grid">
+<div><label>演讲语言</label>
+<select id="speechLanguage">
+<option>华文</option><option>Bahasa Melayu</option><option>English</option><option>其他</option>
+</select></div>
+<div><label>演讲类型</label>
+<select id="speechType">
+<option>课堂演讲</option><option>比赛演讲</option><option>即兴演讲</option><option>故事分享</option><option>其他</option>
+</select></div>
+</div>
+<label>开场白</label>
+<textarea id="speechOpening" rows="3" maxlength="3000" placeholder="如何吸引听众注意？"></textarea>
+<label>主要内容</label>
+<textarea id="speechBody" rows="7" maxlength="12000" placeholder="写下你的主要论点、例子和解释……"></textarea>
+<label>结尾</label>
+<textarea id="speechEnding" rows="3" maxlength="3000" placeholder="总结重点，留下印象深刻的结尾。"></textarea>
+<div class="actions"><button onclick="addSpeech()">保存演讲稿</button></div>
+<div id="speechList"></div>
+</section>
+
+<section class="panel">
+<h2>📊 课堂汇报项目</h2>
+<label>汇报主题</label>
+<input id="presentationTitle" maxlength="150" placeholder="例如：Environmental Protection">
+<div class="grid">
+<div><label>科目</label>
+<select id="presentationSubject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+<div><label>汇报日期</label><input id="presentationDate" type="date"></div>
+</div>
+<label>汇报目标</label>
+<textarea id="presentationGoal" rows="2" maxlength="1500" placeholder="这次汇报希望让听众了解什么？"></textarea>
+<label>准备清单</label>
+<textarea id="presentationChecklist" rows="3" maxlength="2000" placeholder="例如：资料搜集、制作幻灯片、练习开场白……"></textarea>
+<div class="actions"><button onclick="addPresentation()">创建汇报项目</button></div>
+<div id="presentationList"></div>
+</section>
+
+<section class="panel">
+<h2>⚖️ 辩论训练室</h2>
+<label>辩论主题</label>
+<input id="debateTopic" maxlength="200" placeholder="例如：学生是否应该使用 AI 学习？">
+<label>正方观点</label>
+<textarea id="debatePro" rows="4" maxlength="4000" placeholder="支持这个观点的理由和证据……"></textarea>
+<label>反方观点</label>
+<textarea id="debateCon" rows="4" maxlength="4000" placeholder="反对这个观点的理由和证据……"></textarea>
+<label>我的立场</label>
+<select id="debateSide"><option>正方</option><option>反方</option><option>尚未决定</option></select>
+<label>总结与反驳</label>
+<textarea id="debateReply" rows="3" maxlength="3000" placeholder="可以如何回应另一方的论点？"></textarea>
+<div class="actions"><button onclick="addDebate()">保存辩论主题</button></div>
+<div id="debateList"></div>
+</section>
+
+<section class="panel">
+<h2>⏱️ 演讲计时器</h2>
+<div class="timer">
+<div class="muted">选择练习时间</div>
+<div class="grid">
+<div><label>分钟</label><input id="timerMinutes" type="number" min="0" max="180" value="3"></div>
+<div><label>秒数</label><input id="timerSeconds" type="number" min="0" max="59" value="0"></div>
+</div>
+<strong id="timerDisplay">03:00</strong>
+<div class="actions" style="justify-content:center">
+<button onclick="startTimer()">开始</button>
+<button class="secondary" onclick="pauseTimer()">暂停</button>
+<button class="secondary" onclick="resetTimer()">重置</button>
+</div>
+<p class="muted" id="timerStatus">准备好后开始练习。</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>🎯 演讲练习记录</h2>
+<label>练习主题</label>
+<input id="practiceTopic" maxlength="150" placeholder="今天练习了什么？">
+<div class="grid">
+<div><label>练习日期</label><input id="practiceDate" type="date"></div>
+<div><label>练习时长（分钟）</label><input id="practiceDuration" type="number" min="1" max="600" value="5"></div>
+</div>
+<label>表达清晰度（1–5）</label>
+<select id="clarity"><option value="1">1 - 还需要练习</option><option value="2">2 - 正在进步</option><option value="3" selected>3 - 基本清楚</option><option value="4">4 - 表达良好</option><option value="5">5 - 很清晰</option></select>
+<label>内容组织（1–5）</label>
+<select id="organization"><option value="1">1 - 还需要练习</option><option value="2">2 - 正在进步</option><option value="3" selected>3 - 基本完整</option><option value="4">4 - 组织良好</option><option value="5">5 - 结构清晰</option></select>
+<label>自信程度（1–5）</label>
+<select id="confidence"><option value="1">1 - 还需要练习</option><option value="2">2 - 正在进步</option><option value="3" selected>3 - 普通</option><option value="4">4 - 感觉不错</option><option value="5">5 - 很有信心</option></select>
+<label>本次做得好的地方</label>
+<textarea id="practiceGood" rows="2" maxlength="1500"></textarea>
+<label>下次想改进的地方</label>
+<textarea id="practiceImprove" rows="2" maxlength="1500"></textarea>
+<div class="actions"><button onclick="addPractice()">保存练习记录</button></div>
+<div id="practiceList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 表达素材收藏</h2>
+<label>素材标题</label>
+<input id="materialTitle" maxlength="150" placeholder="例如：有趣的演讲开场方式">
+<div class="grid">
+<div><label>素材类型</label>
+<select id="materialType"><option>开场白</option><option>名言佳句</option><option>例子与故事</option><option>论点</option><option>结尾方式</option><option>其他</option></select></div>
+<div><label>适用语言</label>
+<select id="materialLanguage"><option>华文</option><option>BM</option><option>English</option><option>多语言</option></select></div>
+</div>
+<label>素材内容</label>
+<textarea id="materialContent" rows="4" maxlength="4000"></textarea>
+<label>来源或备注</label>
+<input id="materialSource" maxlength="300" placeholder="记录来源，避免忘记出处">
+<div class="actions"><button onclick="addMaterial()">收藏素材</button></div>
+<div id="materialList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索中心</h2>
+<input id="search" oninput="renderSearch()" placeholder="搜索演讲稿、汇报、辩论或素材……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。建议定期导出备份。</p>
+</section>
+
+</main>
+
+<footer style="text-align:center;padding:22px;color:#9296a5;font-size:12px">
+Learning Paradise · Presentation Studio V8.8
+</footer>
+
+<script>
+const KEY="lp_presentation_studio_v88";
+const $=id=>document.getElementById(id);
+let data={speeches:[],presentations:[],debates:[],practices:[],materials:[]};
+let timerRemaining=180,timerInterval=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function addSpeech(){
+ const title=$("speechTitle").value.trim();
+ if(!title){alert("请填写演讲标题。");return}
+ data.speeches.push({
+  id:uid(),title,language:$("speechLanguage").value,type:$("speechType").value,
+  opening:$("speechOpening").value.trim(),body:$("speechBody").value.trim(),
+  ending:$("speechEnding").value.trim(),date:new Date().toISOString().slice(0,10)
+ });
+ ["speechTitle","speechOpening","speechBody","speechEnding"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addPresentation(){
+ const title=$("presentationTitle").value.trim();
+ if(!title){alert("请填写汇报主题。");return}
+ data.presentations.push({
+  id:uid(),title,subject:$("presentationSubject").value,
+  date:$("presentationDate").value,goal:$("presentationGoal").value.trim(),
+  checklist:$("presentationChecklist").value.trim(),done:false
+ });
+ ["presentationTitle","presentationDate","presentationGoal","presentationChecklist"].forEach(id=>$(id).value="");
+ save();render();
+}
+function togglePresentation(id){
+ const x=data.presentations.find(v=>v.id===id);if(!x)return;
+ x.done=!x.done;save();render();
+}
+function addDebate(){
+ const topic=$("debateTopic").value.trim();
+ if(!topic){alert("请填写辩论主题。");return}
+ data.debates.push({
+  id:uid(),topic,pro:$("debatePro").value.trim(),
+  con:$("debateCon").value.trim(),side:$("debateSide").value,
+  reply:$("debateReply").value.trim()
+ });
+ ["debateTopic","debatePro","debateCon","debateReply"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addPractice(){
+ const topic=$("practiceTopic").value.trim(),duration=Number($("practiceDuration").value);
+ if(!topic||!Number.isFinite(duration)||duration<1||duration>600){
+  alert("请填写主题，并输入 1–600 分钟的有效时长。");return
+ }
+ data.practices.push({
+  id:uid(),topic,date:$("practiceDate").value||new Date().toISOString().slice(0,10),
+  duration,clarity:Number($("clarity").value),
+  organization:Number($("organization").value),
+  confidence:Number($("confidence").value),
+  good:$("practiceGood").value.trim(),improve:$("practiceImprove").value.trim()
+ });
+ ["practiceTopic","practiceGood","practiceImprove"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addMaterial(){
+ const title=$("materialTitle").value.trim(),content=$("materialContent").value.trim();
+ if(!title||!content){alert("请填写素材标题和内容。");return}
+ data.materials.push({
+  id:uid(),title,type:$("materialType").value,
+  language:$("materialLanguage").value,content,
+  source:$("materialSource").value.trim()
+ });
+ ["materialTitle","materialContent","materialSource"].forEach(id=>$(id).value="");
+ save();render();
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function renderStats(){
+ $("speechCount").textContent=data.speeches.length;
+ $("presentationCount").textContent=data.presentations.length;
+ $("practiceCount").textContent=data.practices.length;
+ $("debateCount").textContent=data.debates.length;
+}
+function renderSpeeches(){
+ $("speechList").innerHTML=data.speeches.length?[...data.speeches].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.type)}</span>
+ <h3>${esc(x.title)}</h3><p class="muted">${esc(x.date)}</p>
+ <details><summary>查看完整演讲稿</summary>
+ <h4>开场白</h4><p style="white-space:pre-wrap">${esc(x.opening)}</p>
+ <h4>主要内容</h4><p style="white-space:pre-wrap">${esc(x.body)}</p>
+ <h4>结尾</h4><p style="white-space:pre-wrap">${esc(x.ending)}</p></details>
+ <div class="actions">${del("speeches",x.id)}</div></div>`).join(""):'<div class="empty">还没有演讲稿。</div>';
+}
+function renderPresentations(){
+ $("presentationList").innerHTML=data.presentations.length?[...data.presentations].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.subject)}</span><span class="tag">${x.done?"已完成":"准备中"}</span>
+ <h3>${esc(x.title)}</h3><p class="muted">汇报日期：${esc(x.date||"未设定")}</p>
+ <p>${esc(x.goal)}</p><p class="muted" style="white-space:pre-wrap">${esc(x.checklist)}</p>
+ <div class="actions"><button class="secondary small" onclick="togglePresentation('${x.id}')">${x.done?"标记未完成":"标记完成"}</button>${del("presentations",x.id)}</div></div>`).join(""):'<div class="empty">还没有汇报项目。</div>';
+}
+function renderDebates(){
+ $("debateList").innerHTML=data.debates.length?[...data.debates].reverse().map(x=>`
+ <div class="item"><h3>${esc(x.topic)}</h3><span class="tag">我的立场：${esc(x.side)}</span>
+ <h4>正方观点</h4><p style="white-space:pre-wrap">${esc(x.pro)}</p>
+ <h4>反方观点</h4><p style="white-space:pre-wrap">${esc(x.con)}</p>
+ <h4>总结与反驳</h4><p style="white-space:pre-wrap">${esc(x.reply)}</p>
+ ${del("debates",x.id)}</div>`).join(""):'<div class="empty">还没有辩论主题。</div>';
+}
+function renderPractices(){
+ $("practiceList").innerHTML=data.practices.length?[...data.practices].reverse().map(x=>{
+  const avg=((x.clarity+x.organization+x.confidence)/3).toFixed(1);
+  return `<div class="item"><h3>${esc(x.topic)}</h3><span class="tag">${esc(x.date)}</span><span class="tag">${x.duration} 分钟</span>
+  <p class="muted">清晰度 ${x.clarity}/5 · 组织能力 ${x.organization}/5 · 自信程度 ${x.confidence}/5</p>
+  <p><b>自我评估平均：${avg}/5</b></p>
+  <p class="muted">做得好的地方：${esc(x.good)}</p><p class="muted">下次改进：${esc(x.improve)}</p>
+  ${del("practices",x.id)}</div>`;
+ }).join(""):'<div class="empty">还没有练习记录。</div>';
+}
+function renderMaterials(){
+ $("materialList").innerHTML=data.materials.length?[...data.materials].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.language)}</span>
+ <h3>${esc(x.title)}</h3><p style="white-space:pre-wrap">${esc(x.content)}</p>
+ <p class="muted">来源：${esc(x.source)}</p>${del("materials",x.id)}</div>`).join(""):'<div class="empty">还没有收藏素材。</div>';
+}
+function renderSearch(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const groups={演讲稿:data.speeches,汇报:data.presentations,辩论:data.debates,练习:data.practices,素材:data.materials};
+ const results=[];
+ Object.entries(groups).forEach(([type,arr])=>arr.forEach(x=>{
+  const str=Object.values(x).filter(v=>typeof v==="string").join(" ");
+  if(str.toLowerCase().includes(q))results.push({type,title:x.title||x.topic,text:str.slice(0,250)});
+ }));
+ $("searchResults").innerHTML=results.length?results.map(x=>`
+ <div class="item"><span class="tag">${x.type}</span><h3>${esc(x.title)}</h3><p class="muted">${esc(x.text)}</p></div>`).join(""):'<div class="empty">没有找到相关记录。</div>';
+}
+function render(){
+ renderStats();renderSpeeches();renderPresentations();
+ renderDebates();renderPractices();renderMaterials();renderSearch();
+}
+function formatTime(s){
+ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+function updateTimer(){$("timerDisplay").textContent=formatTime(timerRemaining)}
+function startTimer(){
+ if(timerInterval)return;
+ if(timerRemaining<=0){
+  const m=Number($("timerMinutes").value),s=Number($("timerSeconds").value);
+  if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>180||s<0||s>59||m*60+s<=0){
+   alert("请输入有效的时间。");return
+  }
+  timerRemaining=m*60+s;
+ }
+ $("timerStatus").textContent="练习进行中……";
+ timerInterval=setInterval(()=>{
+  timerRemaining--;updateTimer();
+  if(timerRemaining<=0){
+   clearInterval(timerInterval);timerInterval=null;
+   $("timerStatus").textContent="时间到了！你完成了一次练习。";
+   alert("演讲练习时间结束！");
+  }
+ },1000);
+}
+function pauseTimer(){
+ if(timerInterval){clearInterval(timerInterval);timerInterval=null}
+ $("timerStatus").textContent="计时已暂停。";
+}
+function resetTimer(){
+ pauseTimer();
+ const m=Number($("timerMinutes").value),s=Number($("timerSeconds").value);
+ if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>180||s<0||s>59){
+  alert("请输入有效的时间。");return
+ }
+ timerRemaining=m*60+s;updateTimer();
+ $("timerStatus").textContent="计时器已重置。";
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Presentation Studio",version:"V8.8",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Presentation.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入将覆盖当前资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部演讲与表达资料吗？此操作无法恢复。"))return;
+ data={speeches:[],presentations:[],debates:[],practices:[],materials:[]};
+ save();render();
+}
+load();render();updateTimer();
+</script>
+</body>
+</html>
