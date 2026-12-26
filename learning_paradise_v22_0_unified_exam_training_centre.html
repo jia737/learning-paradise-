@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V22.0｜全科考试训练中心</title>
+<style>
+:root{--p:#7065d8;--bg:#f4f4fc;--card:#fff;--ink:#252943;--muted:#7b8098;--line:#e8e8f1;--soft:#eeecff;--green:#3ca681;--red:#d96778}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+header{background:linear-gradient(130deg,#655bd0,#a08de8);color:white;padding:25px 18px}
+header h1{font-size:23px;margin:0}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1050px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{border:0;border-radius:20px;padding:10px 14px;background:white;color:var(--muted);white-space:nowrap}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:75px}
+label{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--p);color:white;font-size:13px;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:#fff0f1;color:var(--red)}.btn.green{background:#e7f7f0;color:#248766}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:white}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);padding:13px;border-radius:13px}
+.stat strong{display:block;color:var(--p);font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}
+.question{font-size:16px;line-height:1.7;margin:12px 0}
+.choice{display:block;border:1px solid var(--line);padding:12px;border-radius:10px;margin:8px 0;cursor:pointer;font-size:14px}
+.choice:has(input:checked){border-color:var(--p);background:var(--soft)}
+.choice input{width:auto;margin:0 8px 0 0}
+.feedback{padding:12px;border-radius:10px;margin-top:10px;font-size:13px}
+.good{background:#eaf8f1;color:#287d60}.bad{background:#fff0f1;color:#b34c5e}
+.progress{height:8px;background:#eeeef6;border-radius:10px;overflow:hidden;margin:9px 0}
+.progress i{display:block;height:100%;background:var(--p)}
+.timer{font-size:22px;font-weight:700;color:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ V22.0 全科考试训练中心</h1>
+<p>Question Bank · Practice · Mock Exam · Mistake Book · Performance</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="qCount">0</strong><span>题库题目</span></div>
+<div class="stat"><strong id="attemptCount">0</strong><span>练习次数</span></div>
+<div class="stat"><strong id="accuracy">0%</strong><span>累计正确率</span></div>
+<div class="stat"><strong id="wrongCount">0</strong><span>错题数量</span></div>
+</div>
+<nav>
+<button class="active" data-tab="home">总览</button>
+<button data-tab="bank">题库管理</button>
+<button data-tab="practice">随机练习</button>
+<button data-tab="exam">模拟考试</button>
+<button data-tab="mistakes">错题本</button>
+<button data-tab="results">成绩报告</button>
+<button data-tab="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌟 训练中心</h2>
+<p class="muted">把自己的课本题目、老师练习和考试题目整理进题库，再进行随机练习和模拟考试。</p>
+<div class="grid">
+<div><h3>题库规模</h3><strong id="homeQuestions">0 道</strong></div>
+<div><h3>历史练习</h3><strong id="homeAttempts">0 次</strong></div>
+</div>
+</div>
+<div class="panel"><h2>📚 科目题量</h2><div id="subjectStats"></div></div>
+<div class="panel"><h2>🎯 最近成绩</h2><div id="recentResults"></div></div>
+<div class="panel"><h2>💡 今日建议</h2><div id="advice" class="muted"></div></div>
+</section>
+
+<section class="page" id="bank">
+<div class="panel">
+<h2>➕ 添加题目</h2>
+<input type="hidden" id="editId">
+<div class="grid">
+<div><label>科目</label><select id="subject"><option>Science</option><option>Mathematics</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>BM</option><option>BI</option><option>BC</option><option>PJPK</option><option>PSV</option><option>PM</option><option>Other</option></select></div>
+<div><label>年级</label><select id="form"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>章节</label><input id="chapter" placeholder="例如：Bab 1"></div>
+<div><label>难度</label><select id="difficulty"><option>基础</option><option>中等</option><option>挑战</option></select></div>
+<div><label>题型</label><select id="type" onchange="toggleOptions()"><option value="mcq">选择题</option><option value="short">简答题</option></select></div>
+<div><label>分值</label><input id="marks" type="number" min="1" value="1"></div>
+</div>
+<label>题目内容</label><textarea id="question" placeholder="输入题目……"></textarea>
+<div id="optionArea">
+<label>选项 A</label><input id="a" placeholder="A">
+<label>选项 B</label><input id="b" placeholder="B">
+<label>选项 C</label><input id="c" placeholder="C">
+<label>选项 D</label><input id="d" placeholder="D">
+<label>正确答案</label><select id="answer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+</div>
+<div id="shortArea" style="display:none">
+<label>标准答案（多个答案用 | 分隔）</label><input id="shortAnswer" placeholder="答案1|答案2">
+</div>
+<label>答案解释</label><textarea id="explanation" placeholder="为什么这个答案正确？"></textarea>
+<div class="actions"><button class="btn" onclick="saveQuestion()">保存题目</button><button class="btn alt" onclick="clearForm()">清空</button></div>
+</div>
+<div class="panel">
+<h2>题库列表</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="filterSubject" onchange="renderBank()"><option value="">全部科目</option></select></div>
+<div><label>搜索题目</label><input id="search" placeholder="输入关键词" oninput="renderBank()"></div>
+</div>
+<div id="bankList"></div>
+</div>
+</section>
+
+<section class="page" id="practice">
+<div class="panel">
+<h2>🎲 随机练习设置</h2>
+<div class="grid">
+<div><label>科目</label><select id="practiceSubject"><option value="">全部科目</option></select></div>
+<div><label>题目数量</label><select id="practiceCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+<div><label>难度</label><select id="practiceDifficulty"><option value="">全部难度</option><option>基础</option><option>中等</option><option>挑战</option></select></div>
+<div><label>练习范围</label><select id="practiceScope"><option value="all">全部题目</option><option value="wrong">错题优先</option></select></div>
+</div>
+<button class="btn" onclick="startPractice()">开始练习</button>
+</div>
+<div class="panel" id="practiceArea"><div class="empty">选择条件后开始练习。</div></div>
+</section>
+
+<section class="page" id="exam">
+<div class="panel">
+<h2>📝 模拟考试设置</h2>
+<div class="grid">
+<div><label>考试科目</label><select id="examSubject"><option value="">全部科目</option></select></div>
+<div><label>题目数量</label><select id="examCount"><option>10</option><option selected>20</option><option>30</option><option>40</option><option>50</option></select></div>
+<div><label>考试时间（分钟）</label><select id="examMinutes"><option>15</option><option>30</option><option selected>45</option><option>60</option><option>90</option></select></div>
+<div><label>难度</label><select id="examDifficulty"><option value="">混合难度</option><option>基础</option><option>中等</option><option>挑战</option></select></div>
+</div>
+<div class="notice muted">考试开始后会计时。选择题自动评分；简答题使用标准答案文字匹配，复杂答案请自行核对。</div>
+<button class="btn" onclick="startExam()">开始模拟考试</button>
+</div>
+<div class="panel" id="examArea"><div class="empty">模拟考试尚未开始。</div></div>
+</section>
+
+<section class="page" id="mistakes">
+<div class="panel">
+<h2>❌ 我的错题本</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="wrongFilter" onchange="renderMistakes()"><option value="">全部科目</option></select></div>
+<div><label>错题状态</label><select id="wrongStatus" onchange="renderMistakes()"><option value="">全部</option><option value="open">待复习</option><option value="fixed">已掌握</option></select></div>
+</div>
+<div id="mistakeList"></div>
+</div>
+</section>
+
+<section class="page" id="results">
+<div class="panel">
+<h2>📈 成绩统计</h2>
+<div id="resultSummary"></div>
+</div>
+<div class="panel"><h2>所有考试与练习记录</h2><div id="resultList"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 题库备份</h2>
+<p class="muted">导出题目、错题状态和练习成绩。资料只保存在当前浏览器。</p>
+<div class="actions"><button class="btn" onclick="exportData()">导出 JSON</button><button class="btn alt" onclick="document.getElementById('file').click()">导入 JSON</button><input hidden type="file" id="file" accept=".json,application/json" onchange="importData(event)"></div>
+</div>
+<div class="panel"><h2>数据统计</h2><div id="dataInfo" class="muted"></div></div>
+</section>
+<footer>Learning Paradise V22.0 · Examination Training Centre</footer>
+</main>
+<script>
+const KEY="lp_v220_exam_training";
+const empty=()=>({questions:[],mistakes:[],results:[]});
+let db=load(),session=null,clock=null;
+function load(){try{return {...empty(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return empty()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存空间不足，请导出备份。")}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function go(tab){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function toggleOptions(){const mcq=$("type").value==="mcq";$("optionArea").style.display=mcq?"block":"none";$("shortArea").style.display=mcq?"none":"block"}
+function clearForm(){["editId","chapter","question","a","b","c","d","shortAnswer","explanation"].forEach(id=>$(id).value="");$("marks").value=1;$("type").value="mcq";toggleOptions()}
+function saveQuestion(){const question=$("question").value.trim();if(!question)return alert("请填写题目。");const type=$("type").value;let obj={id:$("editId").value||uid(),subject:$("subject").value,form:$("form").value,chapter:$("chapter").value.trim(),difficulty:$("difficulty").value,type,marks:Math.max(1,Number($("marks").value)||1),question,options:type==="mcq"?{A:$("a").value.trim(),B:$("b").value.trim(),C:$("c").value.trim(),D:$("d").value.trim()}:null,answer:type==="mcq"?$("answer").value:$("shortAnswer").value.trim(),explanation:$("explanation").value.trim(),createdAt:new Date().toISOString()};if(type==="mcq"&&Object.values(obj.options).some(v=>!v))return alert("请填写全部四个选项。");if(type==="short"&&!obj.answer)return alert("请填写标准答案。");const idx=db.questions.findIndex(q=>q.id===obj.id);if(idx>=0)db.questions[idx]=obj;else db.questions.push(obj);clearForm();save()}
+function editQuestion(id){const q=db.questions.find(x=>x.id===id);if(!q)return;$("editId").value=q.id;$("subject").value=q.subject;$("form").value=q.form;$("chapter").value=q.chapter;$("difficulty").value=q.difficulty;$("type").value=q.type;$("marks").value=q.marks;$("question").value=q.question;$("explanation").value=q.explanation;if(q.type==="mcq"){["a","b","c","d"].forEach((x,i)=>$(x).value=q.options[["A","B","C","D"][i]]);$("answer").value=q.answer}else $("shortAnswer").value=q.answer;toggleOptions();go("bank");window.scrollTo(0,0)}
+function deleteQuestion(id){if(!confirm("删除这道题？"))return;db.questions=db.questions.filter(q=>q.id!==id);db.mistakes=db.mistakes.filter(m=>m.qid!==id);save()}
+function renderBank(){const f=$("filterSubject").value,s=$("search").value.toLowerCase();let arr=db.questions.filter(q=>(!f||q.subject===f)&&q.question.toLowerCase().includes(s));$("bankList").innerHTML=arr.length?arr.map(q=>`<div class="item"><strong>${esc(q.question)}</strong><div class="muted">${esc(q.subject)} · ${q.form} · ${esc(q.chapter)} · ${q.difficulty} · ${q.marks} 分 · ${q.type==="mcq"?"选择题":"简答题"}</div><div class="actions"><button class="btn alt small" onclick="editQuestion('${q.id}')">编辑</button><button class="btn red small" onclick="deleteQuestion('${q.id}')">删除</button></div></div>`).join(""):'<div class="empty">没有找到题目。</div>'}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function getQuestions(subject,count,diff,scope){let arr=db.questions.filter(q=>(!subject||q.subject===subject)&&(!diff||q.difficulty===diff));if(scope==="wrong"){const ids=db.mistakes.filter(m=>!m.fixed).map(m=>m.qid);arr=arr.filter(q=>ids.includes(q.id))}return shuffle(arr).slice(0,count)}
+function startPractice(){const qs=getQuestions($("practiceSubject").value,Number($("practiceCount").value),$("practiceDifficulty").value,$("practiceScope").value);if(!qs.length)return alert("没有符合条件的题目，请先添加题目。");beginSession(qs,"practice",0);renderSession()}
+function startExam(){const qs=getQuestions($("examSubject").value,Number($("examCount").value),$("examDifficulty").value,"all");if(!qs.length)return alert("题库没有符合条件的题目。");const mins=Number($("examMinutes").value);beginSession(qs,"exam",mins*60);renderSession();startClock()}
+function beginSession(qs,mode,seconds){if(clock)clearInterval(clock);session={qs,index:0,answers:{},mode,seconds,started:Date.now(),submitted:false};}
+function startClock(){if(clock)clearInterval(clock);clock=setInterval(()=>{if(!session||session.submitted){clearInterval(clock);return}session.seconds--;const el=$("clock");if(el)el.textContent=formatTime(session.seconds);if(session.seconds<=0){clearInterval(clock);submitSession(true)}},1000)}
+function formatTime(s){return Math.floor(Math.max(0,s)/60)+":"+String(Math.max(0,s)%60).padStart(2,"0")}
+function renderSession(){if(!session)return;const q=session.qs[session.index],total=session.qs.length,answered=Object.keys(session.answers).length;let html=`<div class="item-top"><span class="tag">${session.mode==="exam"?"模拟考试":"随机练习"}</span>${session.mode==="exam"?`<span class="timer" id="clock">${formatTime(session.seconds)}</span>`:""}</div><div class="muted">第 ${session.index+1} / ${total} 题 · 已作答 ${answered} 题</div><div class="progress"><i style="width:${(session.index+1)/total*100}%"></i></div><div class="question">${esc(q.question)}</div>`;
+if(q.type==="mcq"){html+=Object.entries(q.options).map(([k,v])=>`<label class="choice"><input type="radio" name="answer" value="${k}" ${session.answers[q.id]===k?"checked":""} onchange="setAnswer('${q.id}',this.value)"><b>${k}.</b> ${esc(v)}</label>`).join("")}else html+=`<textarea id="shortResponse" placeholder="输入你的答案……">${esc(session.answers[q.id]||"")}</textarea><button class="btn alt small" onclick="setShortAnswer('${q.id}')">保存答案</button>`;
+html+=`<div class="actions">${session.index>0?'<button class="btn alt" onclick="moveQuestion(-1)">上一题</button>':""}${session.index<total-1?'<button class="btn" onclick="moveQuestion(1)">下一题</button>':""}<button class="btn green" onclick="submitSession(false)">提交${session.mode==="exam"?"考试":"练习"}</button></div>`;
+$("practiceArea").innerHTML=html;$("examArea").innerHTML=html}
+function setAnswer(id,v){session.answers[id]=v}
+function setShortAnswer(id){session.answers[id]=$("shortResponse").value.trim();alert("答案已暂存。")}
+function moveQuestion(n){if(session.qs[session.index].type==="short")setShortAnswer(session.qs[session.index].id);session.index=Math.max(0,Math.min(session.qs.length-1,session.index+n));renderSession()}
+function isCorrect(q,a){if(a===undefined||a===null||String(a).trim()==="")return false;if(q.type==="mcq")return String(a).trim().toUpperCase()===q.answer.toUpperCase();return q.answer.split("|").some(x=>x.trim().toLowerCase()===String(a).trim().toLowerCase())}
+function submitSession(timeout){if(!session||session.submitted)return;if(session.qs[session.index].type==="short"&&$("shortResponse"))session.answers[session.qs[session.index].id]=$("shortResponse").value.trim();if(!timeout&&!confirm("确定提交并查看成绩吗？"))return;session.submitted=true;if(clock)clearInterval(clock);let score=0,total=0,correct=0,wrong=[];session.qs.forEach(q=>{total+=q.marks;const ok=isCorrect(q,session.answers[q.id]);if(ok){score+=q.marks;correct++}else{wrong.push(q);let m=db.mistakes.find(x=>x.qid===q.id);if(m){m.count++;m.fixed=false;m.lastWrong=new Date().toISOString()}else db.mistakes.push({id:uid(),qid:q.id,count:1,fixed:false,lastWrong:new Date().toISOString()})}});const result={id:uid(),mode:session.mode,date:new Date().toISOString(),score,total,correct,questionCount:session.qs.length,percentage:total?Math.round(score/total*100):0,subject:session.qs.length===1?session.qs[0].subject:"Mixed",wrongIds:wrong.map(q=>q.id)};db.results.unshift(result);save();showResult(result,wrong)}
+function showResult(r,wrong){let html=`<div class="panel"><h2>🎉 ${r.mode==="exam"?"模拟考试":"练习"}完成</h2><div class="stats"><div class="stat"><strong>${r.percentage}%</strong><span>得分率</span></div><div class="stat"><strong>${r.score}/${r.total}</strong><span>所得分数</span></div><div class="stat"><strong>${r.correct}</strong><span>正确题目</span></div><div class="stat"><strong>${wrong.length}</strong><span>错题数量</span></div></div><h3>错题回顾</h3>${wrong.length?wrong.map(q=>`<div class="item"><strong>${esc(q.question)}</strong><div class="muted">正确答案：${esc(q.answer)}</div><div class="muted">${esc(q.explanation)}</div></div>`).join(""):'<div class="empty">全部答对！继续保持。</div>'}<button class="btn" onclick="session=null;go('home')">返回总览</button></div>`;if(r.mode==="exam")$("examArea").innerHTML=html;else $("practiceArea").innerHTML=html;session=null}
+function renderMistakes(){let f=$("wrongFilter").value,status=$("wrongStatus").value;let arr=db.mistakes.filter(m=>{const q=db.questions.find(x=>x.id===m.qid);return q&&(!f||q.subject===f)&&(!status||(status==="fixed"?m.fixed:!m.fixed))});$("mistakeList").innerHTML=arr.length?arr.map(m=>{const q=db.questions.find(x=>x.id===m.qid);return `<div class="item"><div class="item-top"><strong>${esc(q.question)}</strong><span class="tag">${m.fixed?"已掌握":"待复习"}</span></div><div class="muted">${esc(q.subject)} · 错误记录 ${m.count} 次</div><div class="muted">正确答案：${esc(q.answer)}</div><div class="muted">${esc(q.explanation)}</div><div class="actions"><button class="btn green small" onclick="markFixed('${m.id}')">${m.fixed?"重新列为待复习":"标记已掌握"}</button><button class="btn red small" onclick="removeMistake('${m.id}')">移除</button></div></div>`}).join(""):'<div class="empty">目前没有符合条件的错题。</div>'}
+function markFixed(id){const m=db.mistakes.find(x=>x.id===id);if(m)m.fixed=!m.fixed;save()}
+function removeMistake(id){if(confirm("从错题本移除？题库原题不会删除。")){db.mistakes=db.mistakes.filter(x=>x.id!==id);save()}}
+function renderResults(){const rs=db.results;$("resultSummary").innerHTML=rs.length?`<div class="stats"><div class="stat"><strong>${rs.length}</strong><span>总训练次数</span></div><div class="stat"><strong>${Math.round(rs.reduce((a,r)=>a+r.percentage,0)/rs.length)}%</strong><span>平均得分率</span></div><div class="stat"><strong>${Math.max(...rs.map(r=>r.percentage))}%</strong><span>最高得分率</span></div><div class="stat"><strong>${rs.reduce((a,r)=>a+r.questionCount,0)}</strong><span>累计作答题数</span></div></div>`:'<div class="empty">完成练习后会出现统计。</div>';$("resultList").innerHTML=rs.length?rs.map(r=>`<div class="item"><div class="item-top"><strong>${r.mode==="exam"?"模拟考试":"随机练习"} · ${esc(r.subject)}</strong><strong>${r.percentage}%</strong></div><div class="muted">${new Date(r.date).toLocaleString()} · ${r.score}/${r.total} 分 · ${r.correct}/${r.questionCount} 题正确</div></div>`).join(""):'<div class="empty">暂无成绩记录。</div>'}
+function renderHome(){const subjects=[...new Set(db.questions.map(q=>q.subject))];$("subjectStats").innerHTML=subjects.length?subjects.map(s=>`<div class="item"><strong>${esc(s)}</strong><div class="muted">${db.questions.filter(q=>q.subject===s).length} 道题目</div></div>`).join(""):'<div class="empty">先到题库添加题目。</div>';$("recentResults").innerHTML=db.results.slice(0,5).map(r=>`<div class="item"><strong>${r.percentage}% · ${r.mode==="exam"?"模拟考试":"练习"}</strong><div class="muted">${new Date(r.date).toLocaleString()} · ${r.correct}/${r.questionCount} 题正确</div></div>`).join("")||'<div class="empty">暂无成绩。</div>';$("advice").textContent=db.questions.length===0?"先添加课本和老师提供的题目，建立自己的专属题库。":db.mistakes.some(m=>!m.fixed)?"建议先复习错题，再进行新一轮练习。":"题库已经建立，可以进行随机练习或模拟考试。"}
+function renderAll(){const q=db.questions.length,attempt=db.results.length,correct=db.results.reduce((a,r)=>a+r.correct,0),total=db.results.reduce((a,r)=>a+r.questionCount,0);$("qCount").textContent=q;$("attemptCount").textContent=attempt;$("accuracy").textContent=(total?Math.round(correct/total*100):0)+"%";$("wrongCount").textContent=db.mistakes.filter(m=>!m.fixed).length;$("homeQuestions").textContent=q+" 道";$("homeAttempts").textContent=attempt+" 次";const subjects=[...new Set(db.questions.map(q=>q.subject))];["filterSubject","practiceSubject","examSubject","wrongFilter"].forEach(id=>{const el=$(id),old=el.value;el.innerHTML=(id==="filterSubject"||id==="wrongFilter"||id==="practiceSubject"||id==="examSubject"?'<option value="">全部科目</option>':"")+subjects.map(s=>`<option>${esc(s)}</option>`).join("");el.value=old});renderBank();renderMistakes();renderResults();renderHome();$("dataInfo").textContent=`题目 ${q} 道 · 错题 ${db.mistakes.length} 道 · 成绩记录 ${attempt} 条`}
+function exportData(){const blob=new Blob([JSON.stringify({version:"22.0",data:db},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v22_backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result),d=x.data||x;if(!Array.isArray(d.questions)||!Array.isArray(d.mistakes)||!Array.isArray(d.results))throw Error();if(!confirm("导入会覆盖当前题库和成绩。确定继续吗？"))return;db=d;save();alert("导入成功。")}catch(err){alert("文件格式不正确。")}e.target.value=""};reader.readAsText(file)}
+renderAll();
+</script>
+</body>
+</html>
