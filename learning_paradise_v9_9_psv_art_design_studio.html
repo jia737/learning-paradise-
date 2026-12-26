@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | PSV Art & Design Studio V9.9</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ef;color:#51443e;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#a65f50,#d69b79);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #704c3510}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#a08e82;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #eadfd8;border-radius:9px;background:white;color:#51443e;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#a65f50;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f5eee9;color:#985847}
+button.danger{background:#fff0ed;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f7eee8;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#a65f50;display:block}
+.muted{font-size:13px;color:#9b8e86;line-height:1.6}
+.item{border:1px solid #eee3dc;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f7eee8;color:#985847;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#a99b92}
+.hidden{display:none}
+details{margin-top:10px}
+summary{cursor:pointer;color:#a65f50;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🎨 Art & Design Studio</h1>
+<p>视觉艺术与设计工作室 · Observe, create and express.</p>
+<span class="tag">V9.9</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌷 我的艺术学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="knowledgeCount">0</strong><span class="muted">艺术知识</span></div>
+<div class="stat"><strong id="workCount">0</strong><span class="muted">创作作品</span></div>
+<div class="stat"><strong id="artistCount">0</strong><span class="muted">艺术家资料</span></div>
+<div class="stat"><strong id="analysisCount">0</strong><span class="muted">作品赏析</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 艺术知识笔记</h2>
+<label>知识点标题</label>
+<input id="kTitle" maxlength="150" placeholder="输入艺术知识点">
+<div class="grid">
+<div><label>年级</label><select id="kForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>课本章节</label><input id="kChapter" maxlength="100"></div>
+</div>
+<div class="grid">
+<div><label>知识类别</label><select id="kCategory"><option>艺术元素</option><option>设计原则</option><option>艺术媒介</option><option>艺术技巧</option><option>艺术史</option><option>其他</option></select></div>
+<div><label>重要程度</label><select id="kImportance"><option>重点</option><option>普通</option><option>补充</option></select></div>
+</div>
+<label>Bahasa Melayu 笔记</label>
+<textarea id="kMalay" rows="4" maxlength="4000"></textarea>
+<label>华文解释</label>
+<textarea id="kChinese" rows="4" maxlength="4000"></textarea>
+<label>关键词 / 举例</label>
+<textarea id="kKeywords" rows="3" maxlength="2500"></textarea>
+<label>课本页数 / 资料来源</label>
+<input id="kSource" maxlength="300">
+<div class="actions"><button onclick="add('knowledge')">保存知识笔记</button></div>
+<div id="knowledgeList"></div>
+</section>
+
+<section class="panel">
+<h2>🖌️ 我的创作档案</h2>
+<label>作品名称</label>
+<input id="wTitle" maxlength="150">
+<div class="grid">
+<div><label>创作类别</label><select id="wCategory"><option>绘画</option><option>素描</option><option>水彩</option><option>海报设计</option><option>平面设计</option><option>立体艺术</option><option>手工艺</option><option>摄影</option><option>其他</option></select></div>
+<div><label>创作状态</label><select id="wStatus"><option>构思中</option><option>准备中</option><option>创作中</option><option>已完成</option><option>待改进</option></select></div>
+</div>
+<div class="grid">
+<div><label>开始日期</label><input id="wStart" type="date"></div>
+<div><label>完成日期</label><input id="wEnd" type="date"></div>
+</div>
+<label>创作主题与目的</label>
+<textarea id="wTheme" rows="3" maxlength="2500"></textarea>
+<label>使用材料 / 工具</label>
+<textarea id="wMaterials" rows="2" maxlength="2000"></textarea>
+<label>设计构思与制作过程</label>
+<textarea id="wProcess" rows="4" maxlength="3500"></textarea>
+<label>作品特色</label>
+<textarea id="wFeatures" rows="3" maxlength="2500"></textarea>
+<label>作品图片链接（选填）</label>
+<input id="wImage" maxlength="1000" placeholder="https://...">
+<label>自我评价与改进方向</label>
+<textarea id="wReflection" rows="3" maxlength="2500"></textarea>
+<div class="actions"><button onclick="add('works')">保存作品</button></div>
+<div id="worksList"></div>
+</section>
+
+<section class="panel">
+<h2>📐 艺术元素与设计原则</h2>
+<label>记录主题</label>
+<input id="eTitle" maxlength="150">
+<div class="grid">
+<div><label>类型</label><select id="eType"><option>艺术元素</option><option>设计原则</option></select></div>
+<div><label>元素 / 原则名称</label><input id="eName" maxlength="150"></div>
+</div>
+<label>定义（Bahasa Melayu）</label>
+<textarea id="eDefinition" rows="3" maxlength="3000"></textarea>
+<label>华文解释</label>
+<textarea id="eChinese" rows="3" maxlength="3000"></textarea>
+<label>视觉表现方式</label>
+<textarea id="eVisual" rows="3" maxlength="2500"></textarea>
+<label>在作品中的应用</label>
+<textarea id="eApplication" rows="3" maxlength="2500"></textarea>
+<label>课本来源</label>
+<input id="eSource" maxlength="300">
+<div class="actions"><button onclick="add('elements')">保存设计知识</button></div>
+<div id="elementsList"></div>
+</section>
+
+<section class="panel">
+<h2>👩‍🎨 艺术家资料库</h2>
+<label>艺术家姓名</label>
+<input id="aName" maxlength="150">
+<div class="grid">
+<div><label>国家 / 地区</label><input id="aCountry" maxlength="120"></div>
+<div><label>艺术时期 / 流派</label><input id="aPeriod" maxlength="150"></div>
+</div>
+<label>个人简介</label>
+<textarea id="aBio" rows="3" maxlength="3000"></textarea>
+<label>艺术风格与特色</label>
+<textarea id="aStyle" rows="3" maxlength="3000"></textarea>
+<label>代表作品</label>
+<textarea id="aWorks" rows="3" maxlength="3000"></textarea>
+<label>个人启发 / 学习心得</label>
+<textarea id="aReflection" rows="3" maxlength="2500"></textarea>
+<label>资料来源</label>
+<input id="aSource" maxlength="300">
+<div class="actions"><button onclick="add('artists')">保存艺术家</button></div>
+<div id="artistsList"></div>
+</section>
+
+<section class="panel">
+<h2>🖼️ 艺术作品赏析</h2>
+<label>作品名称</label>
+<input id="pTitle" maxlength="150">
+<div class="grid">
+<div><label>艺术家</label><input id="pArtist" maxlength="150"></div>
+<div><label>作品年份 / 时期</label><input id="pYear" maxlength="100"></div>
+</div>
+<label>作品媒介与类型</label>
+<input id="pMedium" maxlength="150">
+<label>作品内容与主题</label>
+<textarea id="pContent" rows="3" maxlength="3000"></textarea>
+<label>艺术元素分析</label>
+<textarea id="pElements" rows="3" maxlength="3000"></textarea>
+<label>设计原则分析</label>
+<textarea id="pPrinciples" rows="3" maxlength="3000"></textarea>
+<label>个人感受与评价</label>
+<textarea id="pOpinion" rows="3" maxlength="3000"></textarea>
+<label>作品图片 / 资料链接（选填）</label>
+<input id="pUrl" maxlength="1000">
+<div class="actions"><button onclick="add('analysis')">保存作品赏析</button></div>
+<div id="analysisList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 创作灵感收集箱</h2>
+<label>灵感标题</label>
+<input id="iTitle" maxlength="150">
+<div class="grid">
+<div><label>灵感类别</label><select id="iCategory"><option>绘画</option><option>设计</option><option>摄影</option><option>手工艺</option><option>其他</option></select></div>
+<div><label>灵感来源</label><input id="iSource" maxlength="150"></div>
+</div>
+<label>灵感内容</label>
+<textarea id="iContent" rows="4" maxlength="3000"></textarea>
+<label>未来可以怎样发展？</label>
+<textarea id="iDevelop" rows="3" maxlength="2500"></textarea>
+<div class="actions"><button onclick="add('ideas')">保存灵感</button></div>
+<div id="ideasList"></div>
+</section>
+
+<section class="panel">
+<h2>🏛️ 个人作品集与展览</h2>
+<label>作品集 / 展览名称</label>
+<input id="exTitle" maxlength="150">
+<div class="grid">
+<div><label>日期</label><input id="exDate" type="date"></div>
+<div><label>展示类型</label><select id="exType"><option>个人作品集</option><option>学校展览</option><option>班级展示</option><option>线上作品集</option><option>其他</option></select></div>
+</div>
+<label>展示作品名称</label>
+<textarea id="exWorks" rows="3" maxlength="3000"></textarea>
+<label>展示主题与介绍</label>
+<textarea id="exDescription" rows="3" maxlength="3000"></textarea>
+<label>观众反馈 / 收获</label>
+<textarea id="exFeedback" rows="3" maxlength="2500"></textarea>
+<label>相关链接（选填）</label>
+<input id="exUrl" maxlength="1000">
+<div class="actions"><button onclick="add('exhibitions')">保存作品集</button></div>
+<div id="exhibitionsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索艺术资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索艺术知识、作品、艺术家、灵感……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器，请定期导出备份。PSV 课本知识与作品要求须以马来西亚 KSSM 课本和教师指定资料为准。作品图片链接仅供记录，不会自动上传图片文件。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#9b8e86;font-size:12px">Learning Paradise · Art & Design Studio V9.9</footer>
+
+<script>
+const KEY="lp_psv_art_design_studio_v99";
+const $=id=>document.getElementById(id);
+let data={
+ knowledge:[],works:[],elements:[],artists:[],
+ analysis:[],ideas:[],exhibitions:[]
+};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+
+const fields={
+ knowledge:["kTitle","kForm","kChapter","kCategory","kImportance","kMalay","kChinese","kKeywords","kSource"],
+ works:["wTitle","wCategory","wStatus","wStart","wEnd","wTheme","wMaterials","wProcess","wFeatures","wImage","wReflection"],
+ elements:["eTitle","eType","eName","eDefinition","eChinese","eVisual","eApplication","eSource"],
+ artists:["aName","aCountry","aPeriod","aBio","aStyle","aWorks","aReflection","aSource"],
+ analysis:["pTitle","pArtist","pYear","pMedium","pContent","pElements","pPrinciples","pOpinion","pUrl"],
+ ideas:["iTitle","iCategory","iSource","iContent","iDevelop"],
+ exhibitions:["exTitle","exDate","exType","exWorks","exDescription","exFeedback","exUrl"]
+};
+
+const names={
+ knowledge:"艺术知识",works:"创作作品",elements:"艺术元素与设计原则",
+ artists:"艺术家资料",analysis:"作品赏析",ideas:"创作灵感",exhibitions:"作品集与展览"
+};
+
+const titleKeys={
+ knowledge:"kTitle",works:"wTitle",elements:"eTitle",
+ artists:"aName",analysis:"pTitle",ideas:"iTitle",exhibitions:"exTitle"
+};
+
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写标题或名称。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();render();
+}
+
+function safeLink(url){
+ if(!/^https?:\/\//i.test(url||""))return "";
+ return `<p><a href="${esc(url)}" target="_blank" rel="noopener">打开相关图片 / 资料</a></p>`;
+}
+
+function card(type,x){
+ const title=x[titleKeys[type]]||"创作记录";
+ const detail=Object.entries(x)
+ .filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==titleKeys[type])
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+ const url=x.wImage||x.pUrl||x.exUrl||"";
+ return `<div class="item"><span class="tag">${names[type]}</span>
+ <div style="font-weight:bold;margin:8px 0">${esc(title)}</div>
+ ${safeLink(url)}
+ <details><summary>查看完整内容</summary>${detail}</details>
+ <div class="actions"><button class="danger small" onclick="removeItem('${type}','${x.id}')">删除</button></div></div>`;
+}
+
+function renderList(type){
+ $(type+"List").innerHTML=data[type].length?
+ [...data[type]].reverse().map(x=>card(type,x)).join("") :
+ '<div class="empty">还没有记录。</div>';
+}
+
+function renderStats(){
+ $("knowledgeCount").textContent=data.knowledge.length+data.elements.length;
+ $("workCount").textContent=data.works.length+data.ideas.length+data.exhibitions.length;
+ $("artistCount").textContent=data.artists.length;
+ $("analysisCount").textContent=data.analysis.length;
+}
+
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?
+ found.map(({type,x})=>card(type,x)).join("") :
+ '<div class="empty">没有找到相关资料。</div>';
+}
+
+function render(){
+ renderStats();
+ Object.keys(data).forEach(renderList);
+ searchAll();
+}
+
+function exportData(){
+ const blob=new Blob([
+  JSON.stringify({app:"Learning Paradise PSV Art & Design Studio",version:"V9.9",data},null,2)
+ ],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_PSV_ArtDesignStudio.json";
+ a.click();URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖现有 PSV 资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+
+function clearAll(){
+ if(!confirm("确定清空全部 PSV 资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+
+load();render();
+</script>
+</body>
+</html>
