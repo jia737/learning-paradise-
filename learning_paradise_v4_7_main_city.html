@@ -1,55 +1,271 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learning Paradise · V4.7 梦幻主城</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise · V11.2 梦幻主城</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#594b68;background:linear-gradient(145deg,#fdf1f6,#eeeaff 55%,#e8f5f0);min-height:100vh}
-header{padding:24px 18px 10px;text-align:center}h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{color:#927f9a;margin:8px 0}
-main{max-width:1080px;margin:auto;padding:14px 16px 35px}.welcome{background:#ffffffc9;border:1px solid white;border-radius:23px;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px #907b9a12}.welcome strong{font-size:18px}.welcome small{display:block;color:#927f9a;margin-top:5px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#f8eff8;border-radius:14px;padding:9px 12px;font-size:13px}
-h2{font-size:19px;margin:24px 4px 12px}.city{position:relative;overflow:hidden;border:8px solid white;border-radius:28px;min-height:380px;padding:22px;background:linear-gradient(#d9eef8 0 45%,#d9efdc 45% 100%);box-shadow:0 14px 34px #907b9a1c}
-.cloud{position:absolute;top:25px;font-size:35px;opacity:.8}.c1{left:12%}.c2{right:14%;top:60px}.sun{position:absolute;right:8%;top:18px;font-size:40px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#594b68;background:linear-gradient(145deg,#fdf1f6,#eeeaff 55%,#e8f5f0);min-height:100vh}
+header{padding:25px 18px 12px;text-align:center}
+h1{margin:0;font-size:clamp(25px,5vw,38px)}
+header p{color:#927f9a;margin:8px 0}
+main{max-width:1150px;margin:auto;padding:14px 16px 40px}
+.welcome{background:#ffffffd9;border:1px solid white;border-radius:23px;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px #907b9a12}
+.welcome strong{font-size:18px}
+.welcome small{display:block;color:#927f9a;margin-top:5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#f8eff8;border-radius:14px;padding:9px 12px;font-size:13px}
+h2{font-size:19px;margin:24px 4px 12px}
+.city{position:relative;overflow:hidden;border:8px solid white;border-radius:28px;min-height:380px;padding:22px;background:linear-gradient(#d9eef8 0 45%,#d9efdc 45% 100%);box-shadow:0 14px 34px #907b9a1c}
+.cloud{position:absolute;top:25px;font-size:35px;opacity:.8}
+.c1{left:12%}.c2{right:14%;top:60px}
+.sun{position:absolute;right:8%;top:18px;font-size:40px}
 .path{position:absolute;left:0;right:0;bottom:0;height:34%;background:#eadcc9;clip-path:polygon(0 45%,18% 25%,38% 50%,60% 18%,82% 42%,100% 20%,100% 100%,0 100%);opacity:.9}
-.buildings{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:790px;margin:40px auto 20px}
-.building{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:120px;border:2px solid #fff;border-radius:22px;background:#ffffffd9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px;text-align:center;box-shadow:0 7px 18px #76617f18;cursor:pointer;color:#594b68;transition:.16s}
-.building:hover{transform:translateY(-4px);background:#fff}.building .emoji{font-size:39px}.building b{font-size:14px}.building small{font-size:11px;color:#9a879e}
-.building.ready{background:#fff8fc}.building.soon{opacity:.84}
+.buildings{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:850px;margin:40px auto 20px}
+.building{min-height:120px;border:2px solid #fff;border-radius:22px;background:#ffffffdf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px;text-align:center;box-shadow:0 7px 18px #76617f18;cursor:pointer;color:#594b68;transition:.16s}
+.building:hover,.module:hover{transform:translateY(-3px);background:#fff}
+.building .emoji{font-size:39px}
+.building b{font-size:14px}
+.building small{font-size:11px;color:#9a879e}
+.building.ready{background:#fff8fc}
 .note{font-size:12px;color:#8f7d96;text-align:center;margin:8px}
-.bottom{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}.panel{background:#ffffffc9;border:1px solid white;border-radius:21px;padding:16px}.panel h3{margin:0 0 8px;font-size:16px}.panel p{margin:0;color:#8f7d96;font-size:13px;line-height:1.6}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}
+.panel{background:#ffffffd9;border:1px solid white;border-radius:21px;padding:16px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.panel p{margin:0;color:#8f7d96;font-size:13px;line-height:1.6}
 button{border:0;border-radius:13px;padding:10px 14px;background:#e9ddf3;color:#594b68;font-weight:700;cursor:pointer;margin-top:10px}
-@media(max-width:650px){.welcome{display:block}.stats{margin-top:12px}.buildings{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:35px}.building{min-height:110px}.bottom{grid-template-columns:1fr}.city{padding:12px;min-height:470px}}
-</style></head>
+.directory{margin-top:30px}
+.directory-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.directory-head p{font-size:13px;color:#8f7d96}
+.search{width:100%;padding:13px 15px;border:1px solid #e7ddec;border-radius:13px;background:white;font-size:14px;margin:10px 0 15px;outline:none}
+.category{background:#ffffffc9;border:1px solid white;border-radius:20px;padding:15px;margin:13px 0}
+.category h3{font-size:16px;margin:0 0 12px}
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.module{display:block;text-decoration:none;color:#594b68;background:#fff;border:1px solid #eee6f2;border-radius:14px;padding:13px;transition:.15s;min-width:0}
+.module .version{font-size:10px;color:#a18eaa}
+.module b{display:block;font-size:13px;margin:5px 0}
+.module small{font-size:11px;color:#97899d;line-height:1.5;display:block}
+.module .go{display:inline-block;color:#8b70a4;font-size:11px;margin-top:8px}
+.empty{color:#9a879e;text-align:center;padding:25px}
+footer{text-align:center;padding:20px;color:#a18eaa;font-size:12px}
+@media(max-width:700px){
+ .welcome{display:block}.stats{margin-top:12px}
+ .buildings{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:35px}
+ .building{min-height:110px}
+ .bottom{grid-template-columns:1fr}
+ .city{padding:12px;min-height:470px}
+ .module-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:390px){.module-grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
-<header><h1>✨ Learning Paradise</h1><p>A little world where learning feels like playing.</p></header>
+<header>
+<h1>✨ Learning Paradise</h1>
+<p>A little world where learning feels like playing.</p>
+</header>
+
 <main>
- <section class="welcome">
-  <div><strong>欢迎回来，冒险家！🌷</strong><small>今天也为自己完成一点点进步吧。</small></div>
-  <div class="stats"><span class="pill">⭐ 星星 <b id="stars">0</b></span><span class="pill">🏅 奖牌 <b id="medals">0</b></span><span class="pill">🏆 奖杯 <b id="trophies">0</b></span></div>
- </section>
- <h2>🌈 梦幻主城 · 选择你想去的地方</h2>
- <section class="city">
-  <div class="cloud c1">☁️</div><div class="cloud c2">☁️</div><div class="sun">☀️</div><div class="path"></div>
-  <div class="buildings">
-   <button class="building ready" onclick="go('learning_paradise_v3_1_academy.html')"><span class="emoji">🏰</span><b>魔法学院</b><small>学习 · 练习 · 闯关</small></button>
-   <button class="building ready" onclick="go('learning_paradise_v4_6_complete_room.html')"><span class="emoji">🏡</span><b>个人房间</b><small>伙伴 · 家具 · 装饰</small></button>
-   <button class="building ready" onclick="go('learning_paradise_v4_8_library.html')"><span class="emoji">📚</span><b>图书馆</b><small>笔记 · 资料收藏</small></button>
-   <button type="button" class="building ready" onclick="go('learning_paradise_v4_9_reward_center.html')"><span class="emoji">🎁</span><b>奖励中心</b><small>任务奖励 · 成就</small></button>
-   <button type="button" class="building ready" onclick="go('learning_paradise_v5_0_gift_shop.html')"><span class="emoji">🛍️</span><b>礼物商店</b><small>伙伴物品 · 装扮</small></button>
-   <button class="building soon" onclick="coming('活动广场')"><span class="emoji">🎡</span><b>活动广场</b><small>节日 · 特别活动</small></button>
-   <button class="building soon" onclick="coming('成就馆')"><span class="emoji">🏆</span><b>成就馆</b><small>奖牌 · 奖杯 · 记录</small></button>
-   <button class="building soon" onclick="coming('世界地图')"><span class="emoji">🗺️</span><b>世界地图</b><small>探索学习区域</small></button>
-   <button class="building soon" onclick="coming('中央广场')"><span class="emoji">⛲</span><b>中央广场</b><small>主城中心 · 公告</small></button>
-  </div>
-  <div class="note">✨ 魔法学院、个人房间、图书馆、奖励中心和礼物商店现已开放！其他建筑将陆续开放。</div>
- </section>
- <section class="bottom">
-  <div class="panel"><h3>🎯 今日小目标</h3><p>不需要一次完成很多。选择一科、完成一个小关卡，也算今天的进步。</p><button onclick="go('learning_paradise_v3_1_academy.html')">前往魔法学院 →</button></div>
-  <div class="panel"><h3>🐾 回到自己的小窝</h3><p>看看伙伴、调整房间布置，给自己一点轻松的休息时间。</p><button onclick="go('learning_paradise_v4_6_complete_room.html')">进入个人房间 →</button></div>
- </section>
+<section class="welcome">
+<div>
+<strong>欢迎回来，冒险家！🌷</strong>
+<small>今天也为自己完成一点点进步吧。</small>
+</div>
+<div class="stats">
+<span class="pill">⭐ 星星 <b id="stars">0</b></span>
+<span class="pill">🏅 奖牌 <b id="medals">0</b></span>
+<span class="pill">🏆 奖杯 <b id="trophies">0</b></span>
+</div>
+</section>
+
+<h2>🌈 梦幻主城 · 选择你想去的地方</h2>
+<section class="city">
+<div class="cloud c1">☁️</div>
+<div class="cloud c2">☁️</div>
+<div class="sun">☀️</div>
+<div class="path"></div>
+
+<div class="buildings">
+<button class="building ready" onclick="go('learning_paradise_v3_1_academy.html')">
+<span class="emoji">🏰</span><b>魔法学院</b><small>学习 · 练习 · 闯关</small>
+</button>
+<button class="building ready" onclick="go('learning_paradise_v4_6_complete_room.html')">
+<span class="emoji">🏡</span><b>个人房间</b><small>伙伴 · 家具 · 装饰</small>
+</button>
+<button class="building ready" onclick="go('learning_paradise_v4_8_library.html')">
+<span class="emoji">📚</span><b>图书馆</b><small>笔记 · 资料收藏</small>
+</button>
+<button class="building ready" onclick="go('learning_paradise_v5_3_reward_center.html')">
+<span class="emoji">🎁</span><b>奖励中心</b><small>任务奖励 · 星星</small>
+</button>
+<button class="building" onclick="coming('礼物商店')">
+<span class="emoji">🛍️</span><b>礼物商店</b><small>伙伴物品 · 装扮</small>
+</button>
+<button class="building ready" onclick="go('learning_paradise_v5_1_activity_plaza.html')">
+<span class="emoji">🎡</span><b>活动广场</b><small>活动 · 特别任务</small>
+</button>
+<button class="building ready" onclick="go('learning_paradise_v5_2_achievement_hall.html')">
+<span class="emoji">🏆</span><b>成就馆</b><small>奖牌 · 奖杯 · 记录</small>
+</button>
+<button class="building ready" onclick="scrollToDirectory()">
+<span class="emoji">🗺️</span><b>世界地图</b><small>探索全部学习建筑</small>
+</button>
+<button class="building" onclick="coming('中央广场')">
+<span class="emoji">⛲</span><b>中央广场</b><small>主城中心 · 公告</small>
+</button>
+</div>
+<div class="note">✨ 选择建筑即可进入，或打开世界地图探索全部建筑。</div>
+</section>
+
+<section class="bottom">
+<div class="panel">
+<h3>🎯 今日小目标</h3>
+<p>不需要一次完成很多。选择一科、完成一个小关卡，也算今天的进步。</p>
+<button onclick="go('learning_paradise_v3_1_academy.html')">前往魔法学院 →</button>
+</div>
+<div class="panel">
+<h3>🐾 回到自己的小窝</h3>
+<p>看看伙伴、调整房间布置，给自己一点轻松的休息时间。</p>
+<button onclick="go('learning_paradise_v4_6_complete_room.html')">进入个人房间 →</button>
+</div>
+</section>
+
+<section class="directory" id="directory">
+<div class="directory-head">
+<div>
+<h2>🗺️ 世界地图 · 全部建筑目录</h2>
+<p>所有已制作的独立学习模块集中在这里。</p>
+</div>
+<span class="pill" id="moduleCount">0 个建筑</span>
+</div>
+<input class="search" id="search" placeholder="🔍 搜索建筑名称、科目或功能..." oninput="renderDirectory()">
+<div id="directoryContent"></div>
+</section>
 </main>
+
+<footer>Learning Paradise · V11.2 Main City · Keep learning at your own pace 🌷</footer>
+
 <script>
 function go(file){location.href=file}
-function coming(name){alert('✨ '+name+' 正在规划中！我们会把它加入后续开发。')}
-try{let a=JSON.parse(localStorage.getItem('lpAcademyV31')||'null')||{},r=JSON.parse(localStorage.getItem('lpRewardCenterV49')||'null')||{};let s=Number(a.stars)||0,m=(Number(a.medals)||0)+(Array.isArray(r.examMedals)?r.examMedals.length:0);document.getElementById('stars').textContent=s;document.getElementById('medals').textContent=m;document.getElementById('trophies').textContent=Math.floor(m/5)}catch(e){}
-</script></body></html>
+function coming(name){alert('✨ '+name+' 正在规划中！')}
+function scrollToDirectory(){
+ document.getElementById("directory").scrollIntoView({behavior:"smooth"});
+}
+try{
+ let s=Number(localStorage.getItem('lp_stars')||0);
+ let m=Number(localStorage.getItem('lp_medals')||0);
+ document.getElementById('stars').textContent=s;
+ document.getElementById('medals').textContent=m;
+ document.getElementById('trophies').textContent=Math.floor(m/5);
+}catch(e){}
+
+const groups=[
+{
+title:"📖 学习基础与核心工具",
+items:[
+["V5.4","Study Planner","学习计划、每日任务","learning_paradise_v5_4_study_planner.html"],
+["V5.5","Notes Studio","学习笔记管理","learning_paradise_v5_5_notes_studio.html"],
+["V5.6","Mind Map Studio","思维导图制作","learning_paradise_v5_6_mind_map_studio.html"],
+["V5.7","Question Bank","题库、练习、错题","learning_paradise_v5_7_question_bank.html"],
+["V5.8","Exam Hall","限时考试、自动评分","learning_paradise_v5_8_exam_hall.html"],
+["V5.9","Memory Trainer","记忆卡片训练","learning_paradise_v5_9_memory_trainer.html"],
+["V6.4","Focus Room","专注计时与休息记录","learning_paradise_v6_4_focus_room.html"],
+["V6.5","Study Analytics","学习数据分析","learning_paradise_v6_5_study_analytics.html"],
+["V6.6","Study Journal","每日学习日记","learning_paradise_v6_6_study_journal.html"],
+["V7.7","Study Dashboard","学习数据总览","learning_paradise_v7_7_study_dashboard.html"],
+["V7.9","Study Report","学习报告","learning_paradise_v7_9_study_report.html"],
+["V8.0","Study Timetable","每周时间表","learning_paradise_v8_0_study_timetable.html"],
+["V10.9","Mock Exam Centre","模拟考试与成绩分析","learning_paradise_v10_9_mock_exam_centre.html"],
+["V11.0","Interactive Learning Room","互动课程与学习单元","learning_paradise_v11_0_interactive_learning_room.html"],
+["V11.1","Revision & Recall Centre","主动回忆与间隔复习","learning_paradise_v11_1_revision_recall_centre.html"]
+]
+},
+{
+title:"🧪 科目学习工作室",
+items:[
+["V9.0","Science Lab","科学实验记录","learning_paradise_v9_0_science_lab.html"],
+["V9.3","History Time Machine","Sejarah 时间线与人物","learning_paradise_v9_3_history_time_machine.html"],
+["V9.4","Language & Literature","文学、诗歌与写作","learning_paradise_v9_4_language_literature.html"],
+["V9.5","RBT Innovation Lab","RBT 设计与创新","learning_paradise_v9_5_rbt_innovation_lab.html"],
+["V9.7","Moral Values Lab","道德价值与情境分析","learning_paradise_v9_7_moral_values_lab.html"],
+["V9.8","PJPK Learning Hub","体育与健康教育","learning_paradise_v9_8_pjpk_learning_hub.html"],
+["V9.9","PSV Art & Design Studio","美术知识与作品管理","learning_paradise_v9_9_psv_art_design_studio.html"],
+["V10.3","Bahasa Melayu Studio","BM 语法、作文与文学","learning_paradise_v10_3_bahasa_melayu_studio.html"],
+["V10.4","Chinese Language Studio","华文阅读、文言文与写作","learning_paradise_v10_4_chinese_language_studio.html"],
+["V10.5","English Excellence Studio","英文语法、阅读与写作","learning_paradise_v10_5_english_excellence_studio.html"],
+["V10.6","Mathematics Centre","数学公式与解题记录","learning_paradise_v10_6_mathematics_centre.html"],
+["V10.7","Geography Data Studio","地理数据、考察与 KBAT","learning_paradise_v10_7_geography_data_studio.html"]
+]
+},
+{
+title:"🌐 语言、阅读与知识探索",
+items:[
+["V6.0","Dictionary","多语言词典","learning_paradise_v6_0_dictionary.html"],
+["V6.1","Language Lab","阅读、听力与语言练习","learning_paradise_v6_1_language_lab.html"],
+["V8.3","Knowledge Explorer","知识收藏与研究问题","learning_paradise_v8_3_knowledge_explorer.html"],
+["V8.5","Writing Studio","创意写作与故事管理","learning_paradise_v8_5_writing_studio.html"],
+["V8.8","Presentation Studio","演讲与辩论训练","learning_paradise_v8_8_presentation_studio.html"],
+["V8.9","Reading Paradise","阅读书架与阅读记录","learning_paradise_v8_9_reading_paradise.html"]
+]
+},
+{
+title:"📝 作业、考试与复习管理",
+items:[
+["V6.2","Homework Hub","作业清单与截止日期","learning_paradise_v6_2_homework_hub.html"],
+["V7.0","Exam Calendar","考试日期与倒数","learning_paradise_v7_0_exam_calendar.html"],
+["V7.1","Revision Tracker","章节复习追踪","learning_paradise_v7_1_revision_tracker.html"],
+["V7.2","Grade Tracker","成绩与科目表现","learning_paradise_v7_2_grade_tracker.html"],
+["V7.8","Study Calendar","学习日历与活动","learning_paradise_v7_8_study_calendar.html"],
+["V10.8","Homework Assistant","作业思考步骤与解析记录","learning_paradise_v10_8_homework_assistant.html"]
+]
+},
+{
+title:"🌱 目标、成长与个人发展",
+items:[
+["V6.3","Project Studio","项目与任务管理","learning_paradise_v6_3_project_studio.html"],
+["V6.7","Goal Garden","目标与里程碑","learning_paradise_v6_7_goal_garden.html"],
+["V6.8","Creative Studio","创意作品管理","learning_paradise_v6_8_creative_studio.html"],
+["V6.9","Personal Portfolio","个人作品集","learning_paradise_v6_9_portfolio.html"],
+["V7.3","Study Challenge","学习挑战","learning_paradise_v7_3_study_challenge.html"],
+["V7.5","Study Group","学习小组记录","learning_paradise_v7_5_study_group.html"],
+["V7.6","Habit Tracker","习惯追踪","learning_paradise_v7_6_habit_tracker.html"],
+["V8.1","School Life","校园生活记录","learning_paradise_v8_1_school_life.html"],
+["V8.2","Personal Growth","个人成长记录","learning_paradise_v8_2_personal_growth.html"],
+["V8.6","Future Career","未来职业与升学探索","learning_paradise_v8_6_future_career.html"],
+["V8.7","Digital Skills Lab","编程与数码技能","learning_paradise_v8_7_digital_skills.html"]
+]
+},
+{
+title:"🎁 资源、活动与其他工具",
+items:[
+["V5.1","Activity Plaza","活动与特别任务","learning_paradise_v5_1_activity_plaza.html"],
+["V5.2","Achievement Hall","成就、奖牌与记录","learning_paradise_v5_2_achievement_hall.html"],
+["V5.3","Reward Center","星星与奖励兑换","learning_paradise_v5_3_reward_center.html"],
+["V7.4","Resource Library","学习资源收藏","learning_paradise_v7_4_resource_library.html"],
+["V8.4","Personal Finance","个人理财知识学习","learning_paradise_v8_4_finance_center.html"]
+]
+}
+];
+
+function renderDirectory(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ let total=0,html="";
+ groups.forEach(group=>{
+  const items=group.items.filter(item=>item.join(" ").toLowerCase().includes(q));
+  if(!items.length)return;
+  total+=items.length;
+  html+=`<section class="category"><h3>${group.title}</h3><div class="module-grid">`;
+  items.forEach(item=>{
+   html+=`<a class="module" href="${item[3]}"><span class="version">${item[0]}</span><b>${item[1]}</b><small>${item[2]}</small><span class="go">进入建筑 →</span></a>`;
+  });
+  html+="</div></section>";
+ });
+ document.getElementById("moduleCount").textContent=total+" 个建筑";
+ document.getElementById("directoryContent").innerHTML=html||'<div class="empty">没有找到相关建筑。</div>';
+}
+renderDirectory();
+</script>
+</body>
+</html>
