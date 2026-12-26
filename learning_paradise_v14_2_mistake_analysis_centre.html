@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Mistake Analysis Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--border:#e1e8f1;--green:#64a58a;--red:#c87575;--gold:#d4a45c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:28px 18px 35px;border-radius:0 0 25px 25px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:18px 0 4px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{padding:20px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 5px 22px #344c7010}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.item{border:1px solid var(--border);border-radius:13px;padding:14px;margin:10px 0}
+.item h3{font-size:14px;margin:0 0 7px}
+.item p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.tag{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--primary);border-radius:20px;font-size:10px;margin:3px}
+.empty{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:20px;overflow:hidden;margin:7px 0 12px}
+.bar span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.notice{background:var(--soft);padding:13px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>📝 错题分析中心</h1>
+<p>Mistake Analysis Centre · Understand mistakes, improve step by step.</p>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>📊 我的错题数据</h2>
+<p class="desc">通过错题记录，观察自己的学习进步。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>错题总数</span></div>
+<div class="stat"><strong id="pending">0</strong><span>待重做</span></div>
+<div class="stat"><strong id="mastered">0</strong><span>已掌握</span></div>
+<div class="stat"><strong id="attempts">0</strong><span>重做次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 记录一道错题</h2>
+<p class="desc">不只记录答案，也记录自己为什么会做错。</p>
+<label for="question">题目内容</label>
+<textarea id="question" maxlength="5000" placeholder="输入题目或题目重点……"></textarea>
+<div class="grid">
+<div>
+<label for="subject">科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="chapter">章节 / 单元</label>
+<input id="chapter" maxlength="100" placeholder="例如：Chapter 1.1">
+</div>
+<div>
+<label for="type">题目类型</label>
+<select id="type">
+<option>选择题</option><option>填空题</option><option>结构题</option>
+<option>主观题</option><option>计算题</option><option>作文 / 写作</option>
+<option>其他</option>
+</select>
+</div>
+<div>
+<label for="reason">错误原因</label>
+<select id="reason">
+<option>知识点不理解</option><option>记忆不牢固</option>
+<option>看错题目</option><option>粗心大意</option>
+<option>不会应用知识</option><option>计算错误</option>
+<option>表达不清楚</option><option>时间管理</option>
+<option>其他</option>
+</select>
+</div>
+</div>
+<label for="wrongAnswer">我的错误答案</label>
+<textarea id="wrongAnswer" maxlength="3000" placeholder="写下自己当时的答案……"></textarea>
+<label for="correctAnswer">正确答案</label>
+<textarea id="correctAnswer" maxlength="3000" placeholder="写下正确答案……"></textarea>
+<label for="explanation">解析 / 华文理解</label>
+<textarea id="explanation" maxlength="5000" placeholder="解释为什么正确答案是这样，以及自己需要记住什么……"></textarea>
+<label for="difficulty">掌握程度</label>
+<select id="difficulty">
+<option value="1">1 - 完全不熟悉</option>
+<option value="2">2 - 需要帮助</option>
+<option value="3" selected>3 - 基本理解</option>
+<option value="4">4 - 大致掌握</option>
+<option value="5">5 - 熟练掌握</option>
+</select>
+<div class="actions">
+<button id="add">保存错题</button>
+<button class="secondary" id="reset">清空输入</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 错题列表</h2>
+<div class="grid">
+<div><label for="search">搜索错题</label><input id="search" placeholder="搜索题目、章节、答案……"></div>
+<div><label for="filterSubject">科目筛选</label>
+<select id="filterSubject">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+<div><label for="filterStatus">复习状态</label>
+<select id="filterStatus"><option value="">全部</option><option value="pending">待重做</option><option value="mastered">已掌握</option></select></div>
+<div><label for="filterReason">错误原因</label>
+<select id="filterReason"><option value="">全部原因</option>
+<option>知识点不理解</option><option>记忆不牢固</option><option>看错题目</option>
+<option>粗心大意</option><option>不会应用知识</option><option>计算错误</option>
+<option>表达不清楚</option><option>时间管理</option><option>其他</option></select></div>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>📈 错误原因分析</h2>
+<p class="desc">看看哪些类型的错误出现得比较多。</p>
+<div id="analysis"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 随机重做挑战</h2>
+<p class="desc">从尚未掌握的错题中随机抽取一道，先自己作答，再查看解析。</p>
+<div id="challenge" class="item"><p class="empty">点击开始，抽取一道错题。</p></div>
+<div class="actions">
+<button id="startChallenge">开始挑战</button>
+<button class="secondary" id="showAnswer" disabled>查看答案与解析</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📦 数据备份</h2>
+<div class="actions">
+<button id="export">导出错题 JSON</button>
+<button class="secondary" id="importButton">导入错题 JSON</button>
+<button class="danger" id="clear">清空全部错题</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="message" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>错题复习建议</strong><br>
+① 先不看答案，重新独立作答。<br>
+② 找出错误原因，而不只是记住正确答案。<br>
+③ 用自己的话解释知识点。<br>
+④ 过一段时间再次重做，确认自己真的掌握了。
+</div>
+</main>
+<footer>Learning Paradise · Mistake Analysis Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_mistake_analysis_centre_v142";
+const $=id=>document.getElementById(id);
+let mistakes=[];
+let challenge=null;
+let answerShown=false;
+
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function load(){
+try{
+const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(data))mistakes=data;
+}catch(e){mistakes=[];}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(mistakes));
+render();
+}catch(e){$("message").textContent="保存失败，请检查浏览器储存空间。";}
+}
+function resetForm(){
+["question","chapter","wrongAnswer","correctAnswer","explanation"].forEach(id=>$(id).value="");
+$("difficulty").value="3";
+}
+function add(){
+const question=$("question").value.trim();
+const correct=$("correctAnswer").value.trim();
+if(!question||!correct){alert("请至少填写题目和正确答案。");return;}
+mistakes.push({
+id:Date.now()+"-"+Math.random(),
+question,correct,
+subject:$("subject").value,
+chapter:$("chapter").value.trim(),
+type:$("type").value,
+reason:$("reason").value,
+wrong:$("wrongAnswer").value.trim(),
+explanation:$("explanation").value.trim(),
+difficulty:Number($("difficulty").value),
+attempts:0,
+mastered:false,
+created:new Date().toISOString(),
+lastAttempt:null
+});
+resetForm();
+save();
+$("message").textContent="错题记录已保存。";
+}
+function stats(){
+$("total").textContent=mistakes.length;
+$("pending").textContent=mistakes.filter(x=>!x.mastered).length;
+$("mastered").textContent=mistakes.filter(x=>x.mastered).length;
+$("attempts").textContent=mistakes.reduce((n,x)=>n+(x.attempts||0),0);
+}
+function itemHTML(x){
+return '<article class="item">'+
+'<h3>'+esc(x.question)+'</h3>'+
+'<span class="tag">'+esc(x.subject)+'</span>'+
+'<span class="tag">'+esc(x.chapter||"未填写章节")+'</span>'+
+'<span class="tag">'+esc(x.reason)+'</span>'+
+'<span class="tag">'+(x.mastered?"已掌握":"待重做")+'</span>'+
+'<p><b>我的错误答案：</b><br>'+esc(x.wrong||"未记录")+'</p>'+
+'<p><b>正确答案：</b><br>'+esc(x.correct)+'</p>'+
+'<p><b>解析：</b><br>'+esc(x.explanation||"暂无解析")+'</p>'+
+'<p class="empty">掌握程度：'+x.difficulty+'/5 · 重做次数：'+(x.attempts||0)+'</p>'+
+'<div class="actions">'+
+'<button class="secondary" data-attempt="'+esc(x.id)+'">记录一次重做</button>'+
+'<button class="secondary" data-master="'+esc(x.id)+'">'+(x.mastered?"恢复待复习":"标记已掌握")+'</button>'+
+'<button class="secondary" data-edit="'+esc(x.id)+'">编辑</button>'+
+'<button class="danger" data-delete="'+esc(x.id)+'">删除</button>'+
+'</div></article>';
+}
+function renderList(){
+const q=$("search").value.trim().toLowerCase();
+const subject=$("filterSubject").value;
+const status=$("filterStatus").value;
+const reason=$("filterReason").value;
+const list=mistakes.filter(x=>
+(!subject||x.subject===subject)&&
+(!status||(status==="mastered"?x.mastered:!x.mastered))&&
+(!reason||x.reason===reason)&&
+(!q||(x.question+" "+x.correct+" "+x.wrong+" "+x.chapter+" "+x.explanation).toLowerCase().includes(q))
+);
+$("list").innerHTML=list.length?list.map(itemHTML).join(""):'<p class="empty">没有符合条件的错题记录。</p>';
+}
+function renderAnalysis(){
+const counts={};
+mistakes.forEach(x=>counts[x.reason]=(counts[x.reason]||0)+1);
+const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+if(!entries.length){$("analysis").innerHTML='<p class="empty">记录错题后，这里会显示分析。</p>';return;}
+$("analysis").innerHTML=entries.map(([name,count])=>{
+const pct=Math.round(count/mistakes.length*100);
+return '<div><b style="font-size:12px">'+esc(name)+'</b><span class="empty"> · '+count+'题（'+pct+'%）</span>'+
+'<div class="bar"><span style="width:'+pct+'%"></span></div></div>';
+}).join("");
+}
+function render(){
+stats();renderList();renderAnalysis();
+}
+function handleAction(e){
+const id=e.target.dataset.attempt||e.target.dataset.master||e.target.dataset.edit||e.target.dataset.delete;
+if(!id)return;
+const x=mistakes.find(v=>String(v.id)===id);
+if(!x)return;
+if(e.target.dataset.attempt!==undefined){
+x.attempts=(x.attempts||0)+1;
+x.lastAttempt=new Date().toISOString();
+const d=prompt("这次重做后的掌握程度（1至5）：",String(x.difficulty));
+if(d===null)return;
+const n=Number(d);
+if(!Number.isInteger(n)||n<1||n>5){alert("请输入1至5之间的整数。");return;}
+x.difficulty=n;
+if(n===5&&confirm("是否将这道错题标记为已掌握？"))x.mastered=true;
+save();
+}
+if(e.target.dataset.master!==undefined){x.mastered=!x.mastered;save();}
+if(e.target.dataset.delete!==undefined){
+if(!confirm("确定删除这道错题？"))return;
+mistakes=mistakes.filter(v=>String(v.id)!==id);save();
+}
+if(e.target.dataset.edit!==undefined){
+const q=prompt("修改题目：",x.question);
+if(q===null)return;
+const a=prompt("修改正确答案：",x.correct);
+if(a===null)return;
+const ex=prompt("修改解析：",x.explanation);
+if(ex===null)return;
+x.question=q.trim()||x.question;
+x.correct=a.trim()||x.correct;
+x.explanation=ex.trim();
+save();
+}
+}
+$("add").addEventListener("click",add);
+$("reset").addEventListener("click",resetForm);
+$("list").addEventListener("click",handleAction);
+["search","filterSubject","filterStatus","filterReason"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",renderList);
+});
+$("startChallenge").addEventListener("click",()=>{
+const available=mistakes.filter(x=>!x.mastered);
+if(!available.length){
+challenge=null;
+$("challenge").innerHTML='<p class="empty">目前没有待重做的错题。可以继续保持，也可以新增错题。</p>';
+$("showAnswer").disabled=true;
+return;
+}
+challenge=available[Math.floor(Math.random()*available.length)];
+answerShown=false;
+$("challenge").innerHTML='<h3>🎯 '+esc(challenge.subject)+' · '+esc(challenge.chapter||"未分类")+'</h3>'+
+'<p>'+esc(challenge.question)+'</p>'+
+'<p class="empty">请先在纸上或心中独立作答，再查看答案。</p>';
+$("showAnswer").disabled=false;
+});
+$("showAnswer").addEventListener("click",()=>{
+if(!challenge||answerShown)return;
+answerShown=true;
+$("challenge").innerHTML='<h3>'+esc(challenge.question)+'</h3>'+
+'<p><b>正确答案：</b><br>'+esc(challenge.correct)+'</p>'+
+'<p><b>解析：</b><br>'+esc(challenge.explanation||"暂无解析")+'</p>'+
+'<p><b>原错误原因：</b>'+esc(challenge.reason)+'</p>';
+challenge.attempts=(challenge.attempts||0)+1;
+challenge.lastAttempt=new Date().toISOString();
+save();
+$("showAnswer").disabled=true;
+});
+function download(name,data){
+const blob=new Blob([data],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-mistakes-v142.json",JSON.stringify({
+version:"14.2",mistakes,exportedAt:new Date().toISOString()
+},null,2));
+$("message").textContent="错题备份已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const data=JSON.parse(await file.text());
+if(!Array.isArray(data.mistakes))throw new Error("Invalid data");
+if(!confirm("导入将替换当前错题库，确定继续吗？"))return;
+mistakes=data.mistakes;
+save();
+$("message").textContent="错题库导入成功。";
+}catch(err){$("message").textContent="导入失败，请检查 JSON 文件。";}
+e.target.value="";
+});
+$("clear").addEventListener("click",()=>{
+if(!confirm("确定删除全部错题记录？此操作无法自动恢复。"))return;
+mistakes=[];challenge=null;save();
+$("message").textContent="错题库已清空。";
+});
+load();
+render();
+</script>
+</body>
+</html>
