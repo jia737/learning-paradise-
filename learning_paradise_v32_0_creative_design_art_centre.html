@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V32.0｜创意设计与艺术创作中心</title>
+<style>
+:root{--bg:#171522;--panel:#242135;--panel2:#322d48;--text:#f6f0ff;--muted:#b9afca;--accent:#d5a8ff;--line:#49415f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif;line-height:1.6}
+header{text-align:center;padding:28px 14px;background:linear-gradient(135deg,#694b86,#b66d9e,#d18e87)}
+header h1{margin:0;font-size:24px}
+header p{margin:7px 0 0}
+nav{display:flex;overflow-x:auto;gap:7px;padding:10px;background:#201c2d;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 13px;background:var(--panel2);color:var(--text)}
+nav button.active{background:var(--accent);color:#241a31;font-weight:bold}
+main{max-width:1050px;margin:auto;padding:14px}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px;margin:8px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--panel2);border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:24px;color:var(--accent)}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#191625;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+button{cursor:pointer}
+.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--accent);color:#241a31;font-weight:bold;margin:5px 4px 3px 0}
+.btn.secondary{background:#48415d;color:white}
+.btn.red{background:#81445b;color:white}
+.item{background:#302b43;border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}
+.item p{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+.muted,small{color:var(--muted)}
+canvas{display:block;width:100%;height:360px;background:#fff;border-radius:10px;touch-action:none;cursor:crosshair}
+.palette{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid white;cursor:pointer}
+.colorrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.colorrow input[type=color]{width:55px;height:40px;padding:2px}
+.tag{display:inline-block;background:#514665;padding:3px 8px;border-radius:20px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎨 V32.0 创意设计与艺术创作中心</h1>
+<p>Create · Imagine · Design · Express</p>
+</header>
+
+<nav id="nav">
+<button class="active" data-tab="home">🏠 首页</button>
+<button data-tab="canvas">🖌️ 绘画画板</button>
+<button data-tab="portfolio">🖼️ 作品集</button>
+<button data-tab="ideas">💡 灵感库</button>
+<button data-tab="projects">📐 设计项目</button>
+<button data-tab="colors">🌈 色彩实验室</button>
+<button data-tab="characters">🧑 角色设计</button>
+<button data-tab="notes">📚 艺术笔记</button>
+<button data-tab="backup">⚙️ 数据管理</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<h2>✨ 创意工作室</h2>
+<div class="card">
+<h3>今日创作灵感</h3>
+<p id="dailyPrompt">如果可以设计一个属于自己的梦幻房间，它会是什么样子？</p>
+<button class="btn" onclick="newPrompt()">换一个灵感</button>
+</div>
+<div class="grid">
+<div class="stat"><strong id="statWorks">0</strong><small>收藏作品</small></div>
+<div class="stat"><strong id="statIdeas">0</strong><small>创意灵感</small></div>
+<div class="stat"><strong id="statProjects">0</strong><small>设计项目</small></div>
+<div class="stat"><strong id="statNotes">0</strong><small>艺术笔记</small></div>
+</div>
+<div class="card">
+<h3>🎯 创作挑战</h3>
+<div class="item">01｜用三种颜色设计一张海报。</div>
+<div class="item">02｜画一个原创角色。</div>
+<div class="item">03｜设计一个实用又美观的小物品。</div>
+<div class="item">04｜为一本书设计封面。</div>
+<div class="item">05｜尝试一种从未使用过的配色。</div>
+</div>
+<div class="card">
+<h3>创作小原则</h3>
+<p>先完成，再慢慢修改。草稿不需要完美，每一次尝试都可以成为下一次创作的起点。</p>
+</div>
+</section>
+
+<section id="canvas">
+<h2>🖌️ 绘画画板</h2>
+<div class="card">
+<h3>我的画布</h3>
+<div class="colorrow">
+<label>画笔颜色</label>
+<input id="brushColor" type="color" value="#28243a">
+<label>背景颜色</label>
+<input id="bgColor" type="color" value="#ffffff">
+</div>
+<label>笔刷大小：<span id="brushValue">5</span> px</label>
+<input id="brushSize" type="range" min="1" max="45" value="5">
+<div class="palette" id="palette"></div>
+<div style="display:flex;flex-wrap:wrap;gap:5px;margin:10px 0">
+<button class="btn" onclick="setTool('pen')">✏️ 画笔</button>
+<button class="btn secondary" onclick="setTool('eraser')">🧽 橡皮擦</button>
+<button class="btn secondary" onclick="undo()">↩️ 撤销</button>
+<button class="btn secondary" onclick="clearCanvas()">清空画布</button>
+<button class="btn" onclick="downloadCanvas()">下载 PNG</button>
+</div>
+<canvas id="drawing" width="1200" height="720"></canvas>
+<p class="muted">支持鼠标与触控绘画。作品下载为 PNG；画板内容不会自动保存，完成后请下载。</p>
+</div>
+</section>
+
+<section id="portfolio">
+<h2>🖼️ 我的作品集</h2>
+<div class="card">
+<h3>收藏一件作品</h3>
+<label>作品名称</label>
+<input id="workName" placeholder="例如：星空下的花园">
+<label>作品类别</label>
+<select id="workCategory">
+<option>绘画</option><option>平面设计</option><option>封面设计</option><option>角色设计</option><option>手工设计</option><option>其他</option>
+</select>
+<label>作品图片链接（可选）</label>
+<input id="workImage" placeholder="https://...">
+<label>作品介绍</label>
+<textarea id="workDesc"></textarea>
+<label>创作日期</label>
+<input id="workDate" type="date">
+<button class="btn" onclick="addWork()">收藏作品</button>
+</div>
+<div class="card">
+<h3>作品展示</h3>
+<div id="workList"></div>
+</div>
+</section>
+
+<section id="ideas">
+<h2>💡 创意灵感库</h2>
+<div class="card">
+<h3>收集一个新想法</h3>
+<label>灵感标题</label>
+<input id="ideaTitle" placeholder="例如：会发光的图书馆">
+<label>灵感分类</label>
+<select id="ideaCategory">
+<option>绘画</option><option>故事</option><option>角色</option><option>建筑</option><option>服装</option><option>产品</option><option>平面设计</option><option>其他</option>
+</select>
+<label>想法内容</label>
+<textarea id="ideaDesc"></textarea>
+<label>未来可以怎样实现？</label>
+<textarea id="ideaPlan"></textarea>
+<button class="btn" onclick="addIdea()">保存灵感</button>
+</div>
+<div class="card">
+<h3>灵感收藏</h3>
+<div id="ideaList"></div>
+</div>
+</section>
+
+<section id="projects">
+<h2>📐 设计项目管理</h2>
+<div class="card">
+<h3>建立设计项目</h3>
+<label>项目名称</label>
+<input id="projectName" placeholder="例如：个人小说封面">
+<label>设计类别</label>
+<select id="projectCategory">
+<option>封面</option><option>海报</option><option>角色</option><option>产品</option><option>室内空间</option><option>品牌</option><option>其他</option>
+</select>
+<label>项目目标</label>
+<textarea id="projectGoal"></textarea>
+<label>计划完成日期</label>
+<input id="projectDate" type="date">
+<button class="btn" onclick="addProject()">建立项目</button>
+</div>
+<div class="card">
+<h3>项目进度</h3>
+<div id="projectList"></div>
+</div>
+</section>
+
+<section id="colors">
+<h2>🌈 色彩实验室</h2>
+<div class="card">
+<h3>自定义配色</h3>
+<div class="grid">
+<div><label>颜色 A</label><input type="color" id="colorA" value="#d5a8ff"></div>
+<div><label>颜色 B</label><input type="color" id="colorB" value="#f3a8bb"></div>
+<div><label>颜色 C</label><input type="color" id="colorC" value="#92c9bd"></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div id="previewA" style="height:95px;border-radius:12px"></div>
+<div id="previewB" style="height:95px;border-radius:12px"></div>
+<div id="previewC" style="height:95px;border-radius:12px"></div>
+</div>
+<button class="btn" onclick="updateColors()">更新配色</button>
+<button class="btn secondary" onclick="randomColors()">随机配色</button>
+</div>
+<div class="card">
+<h3>保存配色方案</h3>
+<label>方案名称</label>
+<input id="schemeName" placeholder="例如：春日花园">
+<button class="btn" onclick="saveScheme()">保存当前配色</button>
+<div id="schemeList"></div>
+</div>
+</section>
+
+<section id="characters">
+<h2>🧑 角色设计档案</h2>
+<div class="card">
+<h3>创造一个原创角色</h3>
+<label>角色名字</label>
+<input id="charName">
+<label>角色身份或职业</label>
+<input id="charRole">
+<label>性格特点</label>
+<textarea id="charPersonality"></textarea>
+<label>背景故事</label>
+<textarea id="charBackground"></textarea>
+<label>外观与服装设计概念</label>
+<textarea id="charAppearance"></textarea>
+<label>代表色</label>
+<input id="charColor" type="color" value="#b99be8">
+<button class="btn" onclick="addCharacter()">保存角色</button>
+</div>
+<div class="card">
+<h3>角色档案</h3>
+<div id="characterList"></div>
+</div>
+</section>
+
+<section id="notes">
+<h2>📚 艺术学习笔记</h2>
+<div class="card">
+<h3>记录新知识</h3>
+<label>笔记标题</label>
+<input id="noteTitle">
+<label>学习领域</label>
+<select id="noteCategory">
+<option>素描</option><option>色彩</option><option>构图</option><option>平面设计</option><option>数字绘画</option><option>字体设计</option><option>艺术史</option><option>其他</option>
+</select>
+<label>知识重点</label>
+<textarea id="noteContent"></textarea>
+<label>自己的理解或例子</label>
+<textarea id="noteExample"></textarea>
+<button class="btn" onclick="addNote()">保存笔记</button>
+</div>
+<div class="card">
+<h3>我的笔记</h3>
+<div id="noteList"></div>
+</div>
+</section>
+
+<section id="backup">
+<h2>⚙️ 数据管理</h2>
+<div class="card">
+<h3>导出备份</h3>
+<p>导出作品档案、灵感、项目、配色、角色和笔记。</p>
+<button class="btn" onclick="exportData()">下载 JSON 备份</button>
+<hr>
+<h3>导入备份</h3>
+<input type="file" id="importFile" accept=".json,application/json">
+<button class="btn" onclick="importData()">导入数据</button>
+</div>
+<div class="card">
+<h3>重置数据</h3>
+<p>重置会删除本模块的所有记录。请先备份。</p>
+<button class="btn red" onclick="resetData()">重置全部数据</button>
+</div>
+<div class="card">
+<h3>隐私与储存</h3>
+<p>数据保存在当前浏览器的 localStorage 中，不会自动跨设备同步。</p>
+<p>作品图片仅保存链接，不会把图片文件上传到云端。请不要输入私人资料。</p>
+</div>
+</section>
+</main>
+<footer>Learning Paradise V32.0 · Creative Design & Art Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_v320_creative_art";
+const blank=()=>({works:[],ideas:[],projects:[],schemes:[],characters:[],notes:[]});
+let db=blank();
+
+function $(id){return document.getElementById(id)}
+function val(id){return $(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}
+ catch(e){alert("储存失败，请先导出备份。")}
+}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(x)Object.keys(blank()).forEach(k=>db[k]=Array.isArray(x[k])?x[k]:[]);
+ }catch(e){db=blank();alert("读取旧数据失败，已打开空白工作区。")}
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这条记录？"))return;
+ db[type]=db[type].filter(x=>x.id!==id);save();renderAll();
+}
+$("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tab]");if(!b)return;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll("main section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));
+ if(b.dataset.tab==="canvas")resizeCanvas();
+});
+const prompts=[
+"设计一间漂浮在云朵上的图书馆。",
+"如果四季变成四种颜色，你会怎样搭配？",
+"设计一个属于未来世界的校园。",
+"创造一个拥有特别能力的原创角色。",
+"为一本不存在的书设计封面。",
+"设计一个方便学生使用的创意小物。",
+"用几何图形创作一幅抽象作品。",
+"设计一个神秘森林里的小屋。"
+];
+function newPrompt(){$("dailyPrompt").textContent=prompts[Math.floor(Math.random()*prompts.length)]}
+
+function addWork(){
+ const name=val("workName");if(!name)return alert("请填写作品名称。");
+ const image=val("workImage");
+ if(image&&!/^https?:\/\//i.test(image))return alert("图片链接必须以 http:// 或 https:// 开头。");
+ db.works.unshift({id:uid(),name,category:val("workCategory"),image,desc:val("workDesc"),date:val("workDate")});
+ ["workName","workImage","workDesc","workDate"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderWorks(){
+ $("workList").innerHTML=db.works.length?db.works.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b> <span class="tag">${esc(x.category)}</span>
+ ${x.image?`<p><a href="${esc(x.image)}" target="_blank" rel="noopener" style="color:#d5a8ff">打开作品图片</a></p>`:""}
+ <p>${esc(x.desc||"暂无介绍")}</p><p>${esc(x.date||"日期未设置")}</p>
+ <button class="btn red" onclick="removeItem('works','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>作品集还是空的。</p>";
+}
+function addIdea(){
+ if(!val("ideaTitle")||!val("ideaDesc"))return alert("请填写灵感标题和内容。");
+ db.ideas.unshift({id:uid(),title:val("ideaTitle"),category:val("ideaCategory"),desc:val("ideaDesc"),plan:val("ideaPlan")});
+ ["ideaTitle","ideaDesc","ideaPlan"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderIdeas(){
+ $("ideaList").innerHTML=db.ideas.length?db.ideas.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b> <span class="tag">${esc(x.category)}</span>
+ <p>${esc(x.desc)}</p><p>实现方向：${esc(x.plan||"尚未规划")}</p>
+ <button class="btn red" onclick="removeItem('ideas','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有灵感。</p>";
+}
+function addProject(){
+ if(!val("projectName"))return alert("请填写项目名称。");
+ db.projects.unshift({id:uid(),name:val("projectName"),category:val("projectCategory"),goal:val("projectGoal"),date:val("projectDate"),progress:0,status:"计划中"});
+ ["projectName","projectGoal","projectDate"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function setProgress(id){
+ const p=db.projects.find(x=>x.id===id);if(!p)return;
+ const n=prompt("输入项目进度（0–100）：",p.progress);
+ if(n===null)return;
+ const amount=Number(n);
+ if(!Number.isFinite(amount)||amount<0||amount>100)return alert("请输入 0 至 100 的数字。");
+ p.progress=amount;p.status=amount===100?"已完成":amount>0?"进行中":"计划中";
+ save();renderAll();
+}
+function renderProjects(){
+ $("projectList").innerHTML=db.projects.length?db.projects.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b> <span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.status)}</span>
+ <p>${esc(x.goal||"没有填写项目目标")}</p><p>截止日期：${esc(x.date||"未设置")} · ${x.progress}%</p>
+ <div style="height:9px;background:#514665;border-radius:20px;overflow:hidden"><div style="height:100%;width:${x.progress}%;background:#a9e4c9"></div></div>
+ <button class="btn secondary" onclick="setProgress('${x.id}')">更新进度</button>
+ <button class="btn red" onclick="removeItem('projects','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有项目。</p>";
+}
+function getColors(){return ["colorA","colorB","colorC"].map(id=>$(id).value)}
+function updateColors(){
+ ["previewA","previewB","previewC"].forEach((id,i)=>$(id).style.background=getColors()[i]);
+}
+function randomColors(){
+ ["colorA","colorB","colorC"].forEach(id=>{
+  $(id).value="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0");
+ });updateColors();
+}
+function saveScheme(){
+ const name=val("schemeName");if(!name)return alert("请填写配色名称。");
+ db.schemes.unshift({id:uid(),name,colors:getColors()});
+ $("schemeName").value="";save();renderAll();
+}
+function renderSchemes(){
+ $("schemeList").innerHTML=db.schemes.length?db.schemes.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b><div class="palette">${x.colors.map(c=>`<span class="swatch" style="background:${esc(c)}" title="${esc(c)}"></span>`).join("")}</div>
+ <button class="btn secondary" onclick="applyScheme('${x.id}')">应用配色</button>
+ <button class="btn red" onclick="removeItem('schemes','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有配色方案。</p>";
+}
+function applyScheme(id){
+ const x=db.schemes.find(s=>s.id===id);if(!x)return;
+ ["colorA","colorB","colorC"].forEach((k,i)=>$(k).value=x.colors[i]);updateColors();
+}
+function addCharacter(){
+ if(!val("charName"))return alert("请填写角色名字。");
+ db.characters.unshift({id:uid(),name:val("charName"),role:val("charRole"),personality:val("charPersonality"),background:val("charBackground"),appearance:val("charAppearance"),color:val("charColor")});
+ ["charName","charRole","charPersonality","charBackground","charAppearance"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderCharacters(){
+ $("characterList").innerHTML=db.characters.length?db.characters.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b> <span class="tag">${esc(x.role||"身份未设定")}</span>
+ <div style="width:35px;height:35px;border-radius:50%;background:${esc(x.color)}"></div>
+ <p>性格：${esc(x.personality||"未填写")}</p><p>背景：${esc(x.background||"未填写")}</p><p>外观：${esc(x.appearance||"未填写")}</p>
+ <button class="btn red" onclick="removeItem('characters','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有角色。</p>";
+}
+function addNote(){
+ if(!val("noteTitle")||!val("noteContent"))return alert("请填写标题和知识重点。");
+ db.notes.unshift({id:uid(),title:val("noteTitle"),category:val("noteCategory"),content:val("noteContent"),example:val("noteExample")});
+ ["noteTitle","noteContent","noteExample"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderNotes(){
+ $("noteList").innerHTML=db.notes.length?db.notes.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b> <span class="tag">${esc(x.category)}</span>
+ <p>${esc(x.content)}</p><p>理解例子：${esc(x.example||"未填写")}</p>
+ <button class="btn red" onclick="removeItem('notes','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有笔记。</p>";
+}
+function renderStats(){
+ $("statWorks").textContent=db.works.length;
+ $("statIdeas").textContent=db.ideas.length;
+ $("statProjects").textContent=db.projects.length;
+ $("statNotes").textContent=db.notes.length;
+}
+function renderAll(){
+ renderWorks();renderIdeas();renderProjects();renderSchemes();renderCharacters();renderNotes();renderStats();
+}
+
+/* 绘画画板 */
+const canvas=$("drawing"),ctx=canvas.getContext("2d");
+let drawing=false,tool="pen",last=null,history=[];
+function snapshot(){
+ try{history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>20)history.shift()}catch(e){}
+}
+function resizeCanvas(){
+ // 画布使用固定内部尺寸，CSS 只改变显示大小。
+}
+function setTool(t){tool=t}
+function point(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
+}
+function startDraw(e){
+ e.preventDefault();drawing=true;last=point(e);snapshot();
+ canvas.setPointerCapture?.(e.pointerId);
+ ctx.beginPath();ctx.arc(last.x,last.y,Number($("brushSize").value)/2,0,Math.PI*2);
+ ctx.fillStyle=tool==="eraser"?$("bgColor").value:$("brushColor").value;ctx.fill();
+}
+function moveDraw(e){
+ if(!drawing)return;e.preventDefault();
+ const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);
+ ctx.lineWidth=Number($("brushSize").value);ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.strokeStyle=tool==="eraser"?$("bgColor").value:$("brushColor").value;ctx.stroke();last=p;
+}
+function stopDraw(){drawing=false;last=null}
+canvas.addEventListener("pointerdown",startDraw);
+canvas.addEventListener("pointermove",moveDraw);
+canvas.addEventListener("pointerup",stopDraw);
+canvas.addEventListener("pointercancel",stopDraw);
+canvas.addEventListener("pointerleave",stopDraw);
+function undo(){
+ const x=history.pop();if(x)ctx.putImageData(x,0,0);
+}
+function clearCanvas(){
+ if(!confirm("确定清空画布？"))return;
+ snapshot();ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle=$("bgColor").value;ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+function downloadCanvas(){
+ const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;
+ const c=out.getContext("2d");c.fillStyle=$("bgColor").value;c.fillRect(0,0,out.width,out.height);c.drawImage(canvas,0,0);
+ const a=document.createElement("a");a.download="learning_paradise_artwork.png";a.href=out.toDataURL("image/png");a.click();
+}
+$("brushSize").addEventListener("input",()=>$("brushValue").textContent=$("brushSize").value);
+$("bgColor").addEventListener("change",()=>{
+ const old=ctx.getImageData(0,0,canvas.width,canvas.height);ctx.fillStyle=$("bgColor").value;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.putImageData(old,0,0);
+});
+const preset=["#28243a","#e58a9b","#f2bd75","#e9dc9a","#8cc6b4","#80a9df","#b99be8","#ffffff"];
+$("palette").innerHTML=preset.map(c=>`<button class="swatch" style="background:${c}" title="${c}" onclick="document.getElementById('brushColor').value='${c}'"></button>`).join("");
+ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"32.0",data:db},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v32_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(){
+ const f=$("importFile").files[0];if(!f)return alert("请先选择 JSON 文件。");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),incoming=obj.data||obj,base=blank();
+   for(const k of Object.keys(base)){if(!Array.isArray(incoming[k]))throw Error("invalid");base[k]=incoming[k]}
+   if(!confirm("导入会替换当前 V32.0 数据，确定继续吗？"))return;
+   db=base;save();renderAll();alert("导入成功！");
+  }catch(e){alert("文件格式不正确，导入失败。")}
+ };
+ reader.readAsText(f);
+}
+function resetData(){
+ if(!confirm("确定重置全部 V32.0 数据？"))return;
+ if(!confirm("再次确认：建议先备份。"))return;
+ db=blank();save();renderAll();alert("已重置。");
+}
+load();renderAll();updateColors();
+$("workDate").value=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
