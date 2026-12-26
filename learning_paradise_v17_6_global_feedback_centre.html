@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球反馈中心 V17.6</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#4269bd,#9878d8);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#687add;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#dc6578}
+.card{background:white;border:1px solid #e7eaf3;border-radius:15px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:#687add;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:14px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small{color:#81899e}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#edf0ff}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+.vote{font-size:13px;color:#5368bd}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>💬 全球反馈与用户建议中心</h1>
+<p>Learning Paradise · Global Feedback Centre · V17.6</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">反馈总览</button>
+<button class="secondary" onclick="show('submit')">提交反馈</button>
+<button class="secondary" onclick="show('list')">反馈列表</button>
+<button class="secondary" onclick="show('votes')">功能投票</button>
+<button class="secondary" onclick="show('analysis')">统计分析</button>
+<button class="secondary" onclick="show('settings')">数据管理</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>用户反馈管理</h2>
+<p>收集学习天堂的使用建议、功能想法和问题报告。</p>
+<div class="notice">目前所有反馈只保存在当前浏览器，不会自动传送给开发者或其他用户。公开收集反馈需要后端服务和隐私保护措施。</div>
+</div>
+<div class="grid">
+<div class="card">反馈总数<div class="stat" id="total">0</div></div>
+<div class="card">待处理<div class="stat" id="pending">0</div></div>
+<div class="card">处理中<div class="stat" id="processing">0</div></div>
+<div class="card">已完成<div class="stat" id="done">0</div></div>
+</div>
+<div class="card">
+<h3>最近反馈</h3>
+<div id="recent"></div>
+</div>
+<div class="card">
+<h3>快捷操作</h3>
+<div class="actions">
+<button onclick="show('submit')">＋ 提交反馈</button>
+<button onclick="show('list')">管理反馈</button>
+<button onclick="show('votes')">功能投票</button>
+</div>
+</div>
+</section>
+
+<section id="submit" class="page">
+<div class="card">
+<h2>📝 提交反馈</h2>
+<label>反馈标题</label>
+<input id="title" placeholder="简短描述你的想法或问题">
+<label>反馈类别</label>
+<select id="category">
+<option>功能建议</option><option>错误报告</option><option>界面设计</option><option>学习内容</option><option>使用体验</option><option>其他</option>
+</select>
+<label>重要程度</label>
+<select id="priority"><option>普通</option><option>重要</option><option>紧急</option></select>
+<label>详细说明</label>
+<textarea id="description" rows="5" placeholder="请描述具体情况、希望改善的地方"></textarea>
+<label>提交者昵称（可选）</label>
+<input id="nickname" placeholder="可以留空，不要填写真实姓名或私人资料">
+<button onclick="submitFeedback()">提交反馈</button>
+</div>
+</section>
+
+<section id="list" class="page">
+<div class="card">
+<h2>📋 反馈管理列表</h2>
+<input id="search" placeholder="搜索反馈..." oninput="render()">
+<div class="grid">
+<select id="filterCategory" onchange="render()">
+<option value="">全部类别</option>
+<option>功能建议</option><option>错误报告</option><option>界面设计</option><option>学习内容</option><option>使用体验</option><option>其他</option>
+</select>
+<select id="filterStatus" onchange="render()">
+<option value="">全部状态</option><option>待处理</option><option>处理中</option><option>已完成</option><option>暂不处理</option>
+</select>
+</div>
+<div id="feedbackList"></div>
+</div>
+</section>
+
+<section id="votes" class="page">
+<div class="card">
+<h2>🗳️ 功能投票</h2>
+<p>登记你希望学习天堂未来开发的功能。</p>
+<label>新功能名称</label>
+<input id="ideaName" placeholder="例如：互动式科学实验室">
+<label>功能说明</label>
+<textarea id="ideaDescription" placeholder="描述这个功能能做什么"></textarea>
+<button onclick="addIdea()">提交功能想法</button>
+</div>
+<div class="card">
+<h3>功能建议排行榜</h3>
+<div id="ideaList"></div>
+</div>
+<div class="notice">投票数据仅限当前浏览器使用，不代表所有用户的真实投票结果。</div>
+</section>
+
+<section id="analysis" class="page">
+<div class="card">
+<h2>📊 反馈统计分析</h2>
+<div id="analysisContent"></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙️ 数据管理</h2>
+<div class="actions">
+<button onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入资料</button>
+<button class="danger" onclick="clearData()">清空全部资料</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<div class="notice">导出文件包含本模块的反馈、回复和功能建议。请妥善保管，避免分享含有私人信息的资料。</div>
+</div>
+</section>
+<footer>Learning Paradise · Global Feedback Centre · V17.6</footer>
+</main>
+
+<script>
+const KEY='lp_global_feedback_centre_v176';
+const fresh=()=>({feedback:[],ideas:[]});
+function load(){
+try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}
+}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function submitFeedback(){
+const title=val('title'),description=val('description');
+if(!title||!description)return alert('请填写标题和详细说明');
+db.feedback.unshift({
+id:uid(),title,description,category:val('category'),
+priority:val('priority'),nickname:val('nickname')||'匿名',
+status:'待处理',reply:'',created:new Date().toISOString(),
+updated:new Date().toISOString()
+});
+save();
+['title','description','nickname'].forEach(x=>document.getElementById(x).value='');
+alert('反馈已保存到本地');
+show('list');
+}
+function updateStatus(id){
+const x=db.feedback.find(x=>x.id===id);if(!x)return;
+const s=prompt('输入状态：待处理、处理中、已完成、暂不处理',x.status);
+if(!['待处理','处理中','已完成','暂不处理'].includes(s))return alert('状态无效');
+x.status=s;x.updated=new Date().toISOString();save();
+}
+function addReply(id){
+const x=db.feedback.find(x=>x.id===id);if(!x)return;
+const reply=prompt('输入处理备注或回复：',x.reply||'');
+if(reply===null)return;
+x.reply=reply;x.updated=new Date().toISOString();save();
+}
+function deleteFeedback(id){
+if(!confirm('确定删除这条反馈？'))return;
+db.feedback=db.feedback.filter(x=>x.id!==id);save();
+}
+function addIdea(){
+const name=val('ideaName'),description=val('ideaDescription');
+if(!name)return alert('请填写功能名称');
+db.ideas.unshift({id:uid(),name,description,votes:0,created:new Date().toISOString()});
+document.getElementById('ideaName').value='';
+document.getElementById('ideaDescription').value='';
+save();
+}
+function vote(id){
+const x=db.ideas.find(x=>x.id===id);if(!x)return;
+x.votes++;save();
+}
+function deleteIdea(id){
+if(!confirm('确定删除这项功能建议？'))return;
+db.ideas=db.ideas.filter(x=>x.id!==id);save();
+}
+function render(){
+const f=db.feedback;
+document.getElementById('total').textContent=f.length;
+document.getElementById('pending').textContent=f.filter(x=>x.status==='待处理').length;
+document.getElementById('processing').textContent=f.filter(x=>x.status==='处理中').length;
+document.getElementById('done').textContent=f.filter(x=>x.status==='已完成').length;
+document.getElementById('recent').innerHTML=f.slice(0,5).map(x=>`<div class="item"><b>${esc(x.title)}</b><span class="badge">${esc(x.status)}</span><p>${esc(x.category)} · ${esc(x.nickname)}</p></div>`).join('')||'<div class="empty">暂无反馈</div>';
+const q=(document.getElementById('search')?.value||'').toLowerCase();
+const cat=document.getElementById('filterCategory')?.value||'';
+const status=document.getElementById('filterStatus')?.value||'';
+const filtered=f.filter(x=>(x.title+' '+x.description+' '+x.category).toLowerCase().includes(q)&&(!cat||x.category===cat)&&(!status||x.status===status));
+document.getElementById('feedbackList').innerHTML=filtered.map(x=>`
+<div class="item">
+<b>${esc(x.title)}</b> <span class="badge">${esc(x.category)}</span> <span class="badge">${esc(x.status)}</span>
+<p>${esc(x.description).replace(/\n/g,'<br>')}</p>
+<small>提交者：${esc(x.nickname)} · ${esc(x.priority)} · ${new Date(x.created).toLocaleString()}</small>
+${x.reply?`<div class="notice">处理备注：${esc(x.reply)}</div>`:''}
+<div class="actions">
+<button class="secondary" onclick="updateStatus('${x.id}')">更新状态</button>
+<button class="secondary" onclick="addReply('${x.id}')">添加备注</button>
+<button class="danger" onclick="deleteFeedback('${x.id}')">删除</button>
+</div></div>`).join('')||'<div class="empty">没有符合条件的反馈</div>';
+const ideas=[...db.ideas].sort((a,b)=>b.votes-a.votes);
+document.getElementById('ideaList').innerHTML=ideas.map((x,i)=>`
+<div class="item">
+<b>#${i+1} ${esc(x.name)}</b>
+<p>${esc(x.description)}</p>
+<div class="vote">目前本地投票：${x.votes}</div>
+<div class="actions"><button onclick="vote('${x.id}')">👍 投一票</button><button class="danger" onclick="deleteIdea('${x.id}')">删除</button></div>
+</div>`).join('')||'<div class="empty">暂无功能建议</div>';
+const categories=[...new Set(f.map(x=>x.category))];
+document.getElementById('analysisContent').innerHTML=`
+<p>反馈总数：<b>${f.length}</b></p>
+<p>功能建议：<b>${f.filter(x=>x.category==='功能建议').length}</b></p>
+<p>错误报告：<b>${f.filter(x=>x.category==='错误报告').length}</b></p>
+<p>已完成：<b>${f.filter(x=>x.status==='已完成').length}</b></p>
+<h3>类别分布</h3>
+${categories.map(c=>`<div class="item">${esc(c)}：${f.filter(x=>x.category===c).length} 条</div>`).join('')||'<div class="empty">暂无统计资料</div>'}`;
+}
+function exportData(){
+const blob=new Blob([JSON.stringify({version:'17.6',created:new Date().toISOString(),data:db},null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='learning-paradise-v176-feedback.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+const file=e.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result),d=obj.data||obj;
+if(!Array.isArray(d.feedback)||!Array.isArray(d.ideas))throw Error('文件格式不正确');
+if(!confirm('导入将替换现有反馈资料，确定继续？'))return;
+db={...fresh(),...d};save();alert('导入成功');
+}catch(err){alert('导入失败：'+err.message)}
+};
+reader.readAsText(file);e.target.value='';
+}
+function clearData(){
+if(!confirm('确定清空全部反馈和功能建议？请先备份重要资料。'))return;
+db=fresh();save();
+}
+render();
+</script>
+</body>
+</html>
