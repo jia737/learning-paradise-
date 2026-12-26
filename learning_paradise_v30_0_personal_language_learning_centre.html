@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V30.0｜多语言学习中心</title>
+<style>
+:root{--bg:#101522;--panel:#1b2435;--panel2:#26334a;--text:#edf2ff;--muted:#aab6ca;--accent:#91adff;--green:#72dfb0;--line:#38465e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{padding:27px 16px;text-align:center;background:linear-gradient(135deg,#244b68,#554078)}
+header h1{margin:0;font-size:24px}
+header p{margin:7px 0;color:#dce8ff}
+nav{display:flex;overflow-x:auto;gap:7px;padding:10px;background:#151e2e;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:9px 14px;background:var(--panel2);color:var(--text)}
+nav button.active{background:var(--accent);color:#111a2b;font-weight:bold}
+main{max-width:1050px;margin:auto;padding:15px}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px;margin:8px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--panel2);padding:13px;border-radius:12px}
+.stat strong{display:block;font-size:25px;color:var(--accent)}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#111a29;color:var(--text);font:inherit}
+textarea{min-height:95px;resize:vertical}
+button{cursor:pointer}
+.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--accent);color:#101522;font-weight:bold;margin:5px 4px 3px 0}
+.btn.secondary{background:#35445e;color:var(--text)}
+.btn.green{background:#286c58;color:white}
+.btn.red{background:#713d4b;color:white}
+.item{background:#222f44;border:1px solid var(--line);padding:12px;border-radius:11px;margin:9px 0}
+.item p{margin:5px 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#3b4b68;padding:3px 8px;border-radius:20px;font-size:12px;margin:2px}
+.muted,small{color:var(--muted)}
+.progress{height:9px;background:#35435c;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--green)}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.hidden{display:none!important}
+.bigcard{text-align:center;padding:25px;background:#263754;border-radius:14px;min-height:170px}
+.bigcard strong{font-size:27px;display:block;margin:15px 0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 V30.0 多语言学习中心</h1>
+<p>Learn languages. Build confidence. Explore the world.</p>
+</header>
+
+<nav id="nav">
+<button class="active" data-tab="home">🏠 首页</button>
+<button data-tab="languages">🌍 语言档案</button>
+<button data-tab="vocab">📖 词汇库</button>
+<button data-tab="flash">🧠 闪卡复习</button>
+<button data-tab="grammar">✍️ 语法中心</button>
+<button data-tab="practice">🎧 四项训练</button>
+<button data-tab="writing">📝 写作室</button>
+<button data-tab="resources">🔖 资源库</button>
+<button data-tab="review">📊 学习报告</button>
+<button data-tab="backup">⚙️ 数据管理</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<h2>✨ 我的语言学习空间</h2>
+<div class="card">
+<h3>今日语言学习提醒</h3>
+<p id="dailyMessage">每天一点点积累，也是一种进步。</p>
+<button class="btn" onclick="changeMessage()">换一句提醒</button>
+</div>
+<div class="grid">
+<div class="stat"><strong id="languageTotal">0</strong><small>学习语言</small></div>
+<div class="stat"><strong id="wordTotal">0</strong><small>词汇数量</small></div>
+<div class="stat"><strong id="grammarTotal">0</strong><small>语法笔记</small></div>
+<div class="stat"><strong id="practiceTotal">0</strong><small>训练次数</small></div>
+<div class="stat"><strong id="writingTotal">0</strong><small>写作作品</small></div>
+<div class="stat"><strong id="minutesTotal">0</strong><small>累计学习分钟</small></div>
+</div>
+<div class="card">
+<h3>🎯 今日学习建议</h3>
+<div class="item">01｜复习一些旧词汇</div>
+<div class="item">02｜学习一个语法知识点</div>
+<div class="item">03｜进行一次听、说、读或写训练</div>
+<div class="item">04｜记录今天学会的内容</div>
+<p class="muted">建议只是参考，可以根据自己的时间自由调整。</p>
+</div>
+<div class="card">
+<h3>🌱 语言学习小目标</h3>
+<p>不要只追求认识更多单词，也要尝试在句子、文章和日常表达中使用它们。</p>
+</div>
+</section>
+
+<section id="languages">
+<h2>🌍 我的语言档案</h2>
+<div class="card">
+<h3>添加学习语言</h3>
+<label>语言名称</label>
+<input id="lName" placeholder="例如：English / Español / 中文">
+<label>目前水平</label>
+<select id="lLevel">
+<option>零基础</option><option>初级</option><option>初中级</option><option>中级</option><option>中高级</option><option>高级</option>
+</select>
+<label>学习目标</label>
+<textarea id="lGoal" placeholder="例如：能够进行简单日常对话"></textarea>
+<label>学习原因</label>
+<input id="lReason" placeholder="例如：兴趣、学校、旅行">
+<label>每周目标分钟数</label>
+<input id="lMinutes" type="number" min="0" placeholder="例如：90">
+<button class="btn" onclick="addLanguage()">＋ 添加语言</button>
+</div>
+<div class="card">
+<h3>我的语言</h3>
+<div id="languageList"></div>
+</div>
+</section>
+
+<section id="vocab">
+<h2>📖 个人词汇库</h2>
+<div class="card">
+<h3>添加新词汇</h3>
+<label>选择语言</label>
+<select id="vLanguage"></select>
+<label>单词 / 词语</label>
+<input id="vWord" placeholder="输入单词">
+<label>词性</label>
+<select id="vType">
+<option>名词</option><option>动词</option><option>形容词</option><option>副词</option><option>介词</option><option>连词</option><option>短语</option><option>其他</option>
+</select>
+<label>中文释义</label>
+<input id="vMeaning" placeholder="输入释义">
+<label>例句</label>
+<textarea id="vExample" placeholder="用这个词造句"></textarea>
+<label>发音或学习链接（可选）</label>
+<input id="vLink" placeholder="https://...">
+<label>熟练程度</label>
+<select id="vMastery">
+<option value="0">未学习</option>
+<option value="1">刚认识</option>
+<option value="2">基本记得</option>
+<option value="3">已经掌握</option>
+</select>
+<button class="btn" onclick="addWord()">保存词汇</button>
+</div>
+<div class="card">
+<h3>词汇搜索</h3>
+<input id="wordSearch" placeholder="搜索单词或释义" oninput="renderWords()">
+<label>语言筛选</label>
+<select id="wordFilter" onchange="renderWords()"><option value="">全部语言</option></select>
+<div id="wordList"></div>
+</div>
+</section>
+
+<section id="flash">
+<h2>🧠 主动回忆闪卡</h2>
+<div class="card">
+<p class="muted">先看单词，尝试回忆释义，再揭晓答案。</p>
+<label>选择语言</label>
+<select id="flashLanguage" onchange="startFlash()"></select>
+<div class="bigcard">
+<small id="flashCount">准备开始</small>
+<strong id="flashWord">点击开始复习</strong>
+<p id="flashHint">尝试回忆这个词的意思。</p>
+</div>
+<div style="text-align:center;margin-top:12px">
+<button class="btn" onclick="startFlash()">开始 / 换一张</button>
+<button class="btn secondary" onclick="revealFlash()">揭晓答案</button>
+</div>
+<div id="flashAnswer" class="item hidden"></div>
+<div style="text-align:center">
+<button class="btn red" onclick="rateFlash(0)">还不认识</button>
+<button class="btn secondary" onclick="rateFlash(1)">有点印象</button>
+<button class="btn green" onclick="rateFlash(2)">已经掌握</button>
+</div>
+<div class="card">
+<h3>📌 复习说明</h3>
+<p>每次评价都会更新词汇熟练程度。熟练度较低的词汇可以优先复习。</p>
+<p class="muted">这是本地练习系统，不会自动判断你是否真正记住了单词。</p>
+</div>
+</div>
+</section>
+
+<section id="grammar">
+<h2>✍️ 语法知识中心</h2>
+<div class="card">
+<h3>记录语法知识</h3>
+<label>语言</label><select id="gLanguage"></select>
+<label>语法主题</label><input id="gTitle" placeholder="例如：Present Simple">
+<label>知识分类</label>
+<select id="gCategory"><option>时态</option><option>句型</option><option>词性</option><option>语序</option><option>标点</option><option>从句</option><option>其他</option></select>
+<label>规则与解释</label><textarea id="gRule" placeholder="记录语法规则"></textarea>
+<label>正确例句</label><textarea id="gCorrect" placeholder="写出正确例句"></textarea>
+<label>常见错误</label><textarea id="gMistake" placeholder="记录容易犯的错误"></textarea>
+<label>自己的理解</label><textarea id="gUnderstanding"></textarea>
+<button class="btn" onclick="addGrammar()">保存语法笔记</button>
+</div>
+<div class="card">
+<h3>语法笔记库</h3>
+<input id="grammarSearch" placeholder="搜索语法主题" oninput="renderGrammar()">
+<div id="grammarList"></div>
+</div>
+</section>
+
+<section id="practice">
+<h2>🎧 听说读写训练中心</h2>
+<div class="card">
+<h3>记录一次训练</h3>
+<label>训练语言</label><select id="pLanguage"></select>
+<label>训练项目</label>
+<select id="pSkill"><option>Listening 听力</option><option>Speaking 口语</option><option>Reading 阅读</option><option>Writing 写作</option></select>
+<label>训练内容</label><input id="pTitle" placeholder="例如：听一段英语短文">
+<label>学习时长（分钟）</label><input id="pDuration" type="number" min="1" placeholder="例如：20">
+<label>完成情况</label><select id="pResult"><option>顺利完成</option><option>有些困难</option><option>需要再次练习</option></select>
+<label>今天学到什么</label><textarea id="pLearned"></textarea>
+<label>下次需要加强的地方</label><textarea id="pImprove"></textarea>
+<button class="btn" onclick="addPractice()">保存训练记录</button>
+</div>
+<div class="card">
+<h3>训练历史</h3>
+<label>筛选语言</label><select id="practiceFilter" onchange="renderPractice()"><option value="">全部语言</option></select>
+<div id="practiceList"></div>
+</div>
+</section>
+
+<section id="writing">
+<h2>📝 多语言写作练习室</h2>
+<div class="card">
+<h3>建立一篇写作</h3>
+<label>语言</label><select id="wLanguage"></select>
+<label>写作类型</label>
+<select id="wType"><option>日记</option><option>短文</option><option>故事</option><option>邮件</option><option>议论文</option><option>描述文</option><option>自由写作</option></select>
+<label>写作题目</label><input id="wTitle" placeholder="例如：My Daily Routine">
+<label>提纲</label><textarea id="wOutline"></textarea>
+<label>正文</label><textarea id="wContent" style="min-height:230px" placeholder="开始写作……"></textarea>
+<label>自我评价</label>
+<select id="wRating"><option>还需要修改</option><option>基本完成</option><option>比较满意</option><option>非常满意</option></select>
+<label>修改重点</label><textarea id="wImprove"></textarea>
+<button class="btn" onclick="addWriting()">保存作品</button>
+</div>
+<div class="card">
+<h3>我的写作作品</h3>
+<div id="writingList"></div>
+</div>
+</section>
+
+<section id="resources">
+<h2>🔖 语言学习资源库</h2>
+<div class="card">
+<h3>收藏学习资源</h3>
+<label>资源名称</label><input id="rName" placeholder="资源名称">
+<label>适用语言</label><select id="rLanguage"></select>
+<label>资源类型</label>
+<select id="rType"><option>网站</option><option>视频</option><option>音频</option><option>文章</option><option>电子书</option><option>课程</option><option>其他</option></select>
+<label>网址</label><input id="rUrl" placeholder="https://...">
+<label>用途与备注</label><textarea id="rNote"></textarea>
+<button class="btn" onclick="addResource()">保存资源</button>
+</div>
+<div class="card">
+<h3>收藏列表</h3>
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section id="review">
+<h2>📊 我的语言学习报告</h2>
+<div class="grid">
+<div class="stat"><strong id="rWords">0</strong><small>词汇总数</small></div>
+<div class="stat"><strong id="rMastered">0</strong><small>标记已掌握</small></div>
+<div class="stat"><strong id="rGrammar">0</strong><small>语法知识</small></div>
+<div class="stat"><strong id="rPractice">0</strong><small>训练记录</small></div>
+</div>
+<div class="card">
+<h3>📅 每周学习总结</h3>
+<p class="muted">记录过去一周的表现和下一周的计划。</p>
+<label>本周日期</label><input id="weeklyDate" type="date">
+<label>本周完成了什么</label><textarea id="weeklyDone"></textarea>
+<label>本周遇到的困难</label><textarea id="weeklyProblem"></textarea>
+<label>下周目标</label><textarea id="weeklyGoal"></textarea>
+<label>自我评价</label><select id="weeklyRating"><option>需要继续努力</option><option>有一些进步</option><option>表现不错</option><option>非常满意</option></select>
+<button class="btn" onclick="saveWeekly()">保存周总结</button>
+</div>
+<div class="card">
+<h3>历史周总结</h3>
+<div id="weeklyList"></div>
+</div>
+<div class="card">
+<h3>📈 学习时间分析</h3>
+<div id="skillStats"></div>
+</div>
+</section>
+
+<section id="backup">
+<h2>⚙️ 数据管理</h2>
+<div class="card">
+<h3>📦 导出数据</h3>
+<p>将语言档案、词汇、语法、训练、写作和资源保存为 JSON 文件。</p>
+<button class="btn green" onclick="exportData()">导出全部数据</button>
+<hr>
+<h3>📥 导入数据</h3>
+<input type="file" id="importFile" accept=".json,application/json">
+<button class="btn" onclick="importData()">导入备份</button>
+</div>
+<div class="card">
+<h3>🗑️ 重置数据</h3>
+<p class="muted">重置会删除本模块的全部记录，请先备份。</p>
+<button class="btn red" onclick="resetData()">重置整个模块</button>
+</div>
+<div class="card">
+<h3>隐私与数据说明</h3>
+<p>所有记录保存在当前浏览器的 localStorage。不会自动上传云端，也不会自动同步到其他设备或模块。</p>
+<p>本模块不提供自动翻译、发音评分或 AI 作文批改。请使用可靠的词典和语言资料核对内容。</p>
+</div>
+</section>
+
+</main>
+<footer>Learning Paradise V30.0 · Personal Language Learning Centre</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_v300_language_centre";
+
+function blank(){
+ return {languages:[],words:[],grammar:[],practice:[],writing:[],resources:[],weekly:[]};
+}
+let db=blank();
+let currentFlash=null;
+let flashRevealed=false;
+
+function uid(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+function $(id){return document.getElementById(id);}
+function v(id){return $(id).value.trim();}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));}
+ catch(e){alert("保存失败，请导出备份并检查浏览器储存空间。");}
+}
+function load(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+   const x=JSON.parse(raw);
+   const base=blank();
+   Object.keys(base).forEach(k=>{base[k]=Array.isArray(x[k])?x[k]:[];});
+   db=base;
+  }
+ }catch(e){alert("读取旧数据失败，当前使用空白数据。");}
+}
+function langName(id){
+ return db.languages.find(x=>x.id===id)?.name||"未指定语言";
+}
+function date(s){
+ return s?new Date(s).toLocaleDateString():"";
+}
+function dateNow(){return new Date().toISOString();}
+function langOptions(id,includeAll=false){
+ const el=$(id);
+ if(!el)return;
+ const old=el.value;
+ el.innerHTML=(includeAll?'<option value="">全部语言</option>':"")+
+ db.languages.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ if([...el.options].some(o=>o.value===old))el.value=old;
+}
+function refreshLanguageOptions(){
+ ["vLanguage","gLanguage","pLanguage","wLanguage","rLanguage","flashLanguage"].forEach(id=>langOptions(id));
+ langOptions("wordFilter",true);
+ langOptions("practiceFilter",true);
+}
+$("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tab]");
+ if(!b)return;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll("main section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));
+});
+function changeMessage(){
+ const arr=["每天进步一点点，就已经很好了。","学会表达，比单纯背诵更重要。","犯错是学习语言的一部分。","今天学到的新词，明天试着用出来。","慢慢来，持续练习最重要。"];
+ $("dailyMessage").textContent=arr[Math.floor(Math.random()*arr.length)];
+}
+function addLanguage(){
+ const name=v("lName");
+ if(!name)return alert("请填写语言名称。");
+ if(db.languages.some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert("这个语言已经建立档案。");
+ db.languages.push({id:uid(),name,level:v("lLevel"),goal:v("lGoal"),reason:v("lReason"),minutes:Number(v("lMinutes"))||0,created:dateNow()});
+ ["lName","lGoal","lReason","lMinutes"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function deleteItem(type,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ db[type]=db[type].filter(x=>x.id!==id);
+ save();renderAll();
+}
+function renderLanguages(){
+ $("languageList").innerHTML=db.languages.length?db.languages.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b><span class="tag">${esc(x.level)}</span>
+ <p>学习目标：${esc(x.goal||"未填写")}</p><p>学习原因：${esc(x.reason||"未填写")}</p>
+ <p>每周目标：${x.minutes} 分钟</p>
+ <button class="btn red" onclick="deleteItem('languages','${x.id}')">删除档案</button></div>`).join(""):"<p class='muted'>还没有语言档案。</p>";
+}
+function addWord(){
+ const word=v("vWord"),meaning=v("vMeaning"),language=$("vLanguage").value;
+ if(!language)return alert("请先建立语言档案。");
+ if(!word||!meaning)return alert("请填写单词和释义。");
+ db.words.unshift({id:uid(),language,word,type:v("vType"),meaning,example:v("vExample"),link:v("vLink"),mastery:Number(v("vMastery")),created:dateNow(),reviewed:""});
+ ["vWord","vMeaning","vExample","vLink"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderWords(){
+ const q=v("wordSearch").toLowerCase(),filter=$("wordFilter").value;
+ const arr=db.words.filter(x=>(!filter||x.language===filter)&&(x.word+" "+x.meaning+" "+x.example).toLowerCase().includes(q));
+ const levels=["未学习","刚认识","基本记得","已经掌握"];
+ $("wordList").innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><b>${esc(x.word)}</b><span class="tag">${esc(langName(x.language))}</span><span class="tag">${esc(x.type)}</span>
+ <p>释义：${esc(x.meaning)}</p><p>例句：${esc(x.example||"未填写")}</p>
+ <p>熟练度：${levels[x.mastery]||"未学习"}</p>
+ ${x.link?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--accent)">打开发音 / 学习链接 ↗</a></p>`:""}
+ <select id="mastery_${x.id}" onchange="changeMastery('${x.id}',this.value)">${levels.map((l,i)=>`<option value="${i}" ${i===x.mastery?"selected":""}>${l}</option>`).join("")}</select>
+ <button class="btn red" onclick="deleteItem('words','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>没有符合条件的词汇。</p>";
+}
+function changeMastery(id,value){
+ const x=db.words.find(w=>w.id===id);if(!x)return;
+ x.mastery=Number(value);save();updateStats();
+}
+function startFlash(){
+ const language=$("flashLanguage").value;
+ let arr=db.words.filter(x=>!language||x.language===language);
+ if(!arr.length){
+  currentFlash=null;$("flashWord").textContent="还没有词汇";
+  $("flashHint").textContent="先到词汇库添加一些单词。";
+  $("flashAnswer").classList.add("hidden");return;
+ }
+ arr.sort((a,b)=>a.mastery-b.mastery);
+ const pool=arr.filter(x=>x.mastery<3);
+ currentFlash=(pool.length?pool:arr)[Math.floor(Math.random()*Math.min(pool.length||arr.length,Math.max(1,Math.min(5,pool.length||arr.length))))];
+ if(!pool.length)currentFlash=arr[Math.floor(Math.random()*arr.length)];
+ flashRevealed=false;
+ $("flashWord").textContent=currentFlash.word;
+ $("flashCount").textContent=langName(currentFlash.language);
+ $("flashHint").textContent="想一想：这个词是什么意思？";
+ $("flashAnswer").classList.add("hidden");
+}
+function revealFlash(){
+ if(!currentFlash)return alert("请先选择或添加词汇。");
+ flashRevealed=true;
+ $("flashAnswer").classList.remove("hidden");
+ $("flashAnswer").innerHTML=`<b>${esc(currentFlash.meaning)}</b><p>词性：${esc(currentFlash.type)}</p><p>例句：${esc(currentFlash.example||"暂无例句")}</p>`;
+}
+function rateFlash(score){
+ if(!currentFlash)return alert("请先开始复习。");
+ if(!flashRevealed)return alert("请先揭晓答案，再评价掌握程度。");
+ currentFlash.mastery=score===0?0:score===1?Math.min(2,currentFlash.mastery+1):3;
+ currentFlash.reviewed=dateNow();
+ save();updateStats();startFlash();
+}
+function addGrammar(){
+ const title=v("gTitle"),rule=v("gRule"),language=$("gLanguage").value;
+ if(!language)return alert("请先建立语言档案。");
+ if(!title||!rule)return alert("请填写语法主题和规则。");
+ db.grammar.unshift({id:uid(),language,title,category:v("gCategory"),rule,correct:v("gCorrect"),mistake:v("gMistake"),understanding:v("gUnderstanding"),created:dateNow()});
+ ["gTitle","gRule","gCorrect","gMistake","gUnderstanding"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderGrammar(){
+ const q=v("grammarSearch").toLowerCase();
+ const arr=db.grammar.filter(x=>(x.title+" "+x.rule+" "+x.category).toLowerCase().includes(q));
+ $("grammarList").innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b><span class="tag">${esc(langName(x.language))}</span><span class="tag">${esc(x.category)}</span>
+ <p>规则：${esc(x.rule)}</p><p>正确例句：${esc(x.correct||"未填写")}</p>
+ <p>常见错误：${esc(x.mistake||"未填写")}</p><p>我的理解：${esc(x.understanding||"未填写")}</p>
+ <button class="btn red" onclick="deleteItem('grammar','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有语法笔记。</p>";
+}
+function addPractice(){
+ const language=$("pLanguage").value,duration=Number(v("pDuration"));
+ if(!language)return alert("请先建立语言档案。");
+ if(!v("pTitle")||!duration||duration<1)return alert("请填写训练内容和有效时长。");
+ db.practice.unshift({id:uid(),language,skill:v("pSkill"),title:v("pTitle"),duration,result:v("pResult"),learned:v("pLearned"),improve:v("pImprove"),date:dateNow()});
+ ["pTitle","pDuration","pLearned","pImprove"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderPractice(){
+ const filter=$("practiceFilter").value;
+ const arr=db.practice.filter(x=>!filter||x.language===filter);
+ $("practiceList").innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b><span class="tag">${esc(langName(x.language))}</span><span class="tag">${esc(x.skill)}</span>
+ <p>${date(x.date)} · ${x.duration} 分钟 · ${esc(x.result)}</p>
+ <p>学到的内容：${esc(x.learned||"未填写")}</p><p>下次加强：${esc(x.improve||"未填写")}</p>
+ <button class="btn red" onclick="deleteItem('practice','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>没有训练记录。</p>";
+}
+function addWriting(){
+ const language=$("wLanguage").value,title=v("wTitle"),content=v("wContent");
+ if(!language)return alert("请先建立语言档案。");
+ if(!title||!content)return alert("请填写写作题目和正文。");
+ db.writing.unshift({id:uid(),language,type:v("wType"),title,outline:v("wOutline"),content,rating:v("wRating"),improve:v("wImprove"),date:dateNow()});
+ ["wTitle","wOutline","wContent","wImprove"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderWriting(){
+ $("writingList").innerHTML=db.writing.length?db.writing.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b><span class="tag">${esc(langName(x.language))}</span><span class="tag">${esc(x.type)}</span>
+ <p>${date(x.date)} · ${esc(x.rating)}</p><p>提纲：${esc(x.outline||"未填写")}</p>
+ <details><summary>查看正文</summary><p>${esc(x.content)}</p></details>
+ <p>修改重点：${esc(x.improve||"未填写")}</p>
+ <button class="btn secondary" onclick="copyWriting('${x.id}')">复制正文</button>
+ <button class="btn red" onclick="deleteItem('writing','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有写作作品。</p>";
+}
+function copyWriting(id){
+ const x=db.writing.find(w=>w.id===id);if(!x)return;
+ copyText(x.content);
+}
+function copyText(text){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(()=>alert("已复制。")).catch(()=>fallbackCopy(text));
+ }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+ const a=document.createElement("textarea");a.value=text;document.body.appendChild(a);a.select();
+ try{document.execCommand("copy");alert("已尝试复制，请检查剪贴板。");}catch(e){alert("复制失败，请手动复制。");}
+ a.remove();
+}
+function addResource(){
+ const name=v("rName"),url=v("rUrl"),language=$("rLanguage").value;
+ if(!name||!url)return alert("请填写资源名称和网址。");
+ if(!/^https?:\/\//i.test(url))return alert("网址必须以 http:// 或 https:// 开头。");
+ db.resources.unshift({id:uid(),name,url,language,type:v("rType"),note:v("rNote"),date:dateNow()});
+ ["rName","rUrl","rNote"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderResources(){
+ $("resourceList").innerHTML=db.resources.length?db.resources.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b><span class="tag">${esc(langName(x.language))}</span><span class="tag">${esc(x.type)}</span>
+ <p>${esc(x.note||"没有备注")}</p><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--accent);overflow-wrap:anywhere">打开学习资源 ↗</a>
+ <br><button class="btn red" onclick="deleteItem('resources','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有收藏资源。</p>";
+}
+function saveWeekly(){
+ const d=v("weeklyDate");
+ if(!d)return alert("请先选择总结日期。");
+ db.weekly.unshift({id:uid(),date:d,done:v("weeklyDone"),problem:v("weeklyProblem"),goal:v("weeklyGoal"),rating:v("weeklyRating")});
+ ["weeklyDone","weeklyProblem","weeklyGoal"].forEach(x=>$(x).value="");
+ save();renderAll();
+}
+function renderWeekly(){
+ $("weeklyList").innerHTML=db.weekly.length?db.weekly.map(x=>`
+ <div class="item"><b>${esc(x.date)}</b><span class="tag">${esc(x.rating)}</span>
+ <p>完成：${esc(x.done||"未填写")}</p><p>困难：${esc(x.problem||"未填写")}</p><p>下周目标：${esc(x.goal||"未填写")}</p>
+ <button class="btn red" onclick="deleteItem('weekly','${x.id}')">删除</button></div>`).join(""):"<p class='muted'>还没有周总结。</p>";
+}
+function renderStats(){
+ const total=db.practice.reduce((a,x)=>a+(Number(x.duration)||0),0);
+ $("rWords").textContent=db.words.length;
+ $("rMastered").textContent=db.words.filter(x=>x.mastery===3).length;
+ $("rGrammar").textContent=db.grammar.length;
+ $("rPractice").textContent=db.practice.length;
+ const skills=["Listening 听力","Speaking 口语","Reading 阅读","Writing 写作"];
+ $("skillStats").innerHTML=skills.map(s=>{
+  const list=db.practice.filter(x=>x.skill===s);
+  const mins=list.reduce((a,x)=>a+(Number(x.duration)||0),0);
+  return `<div class="item"><b>${s}</b><p>${list.length} 次训练 · ${mins} 分钟</p></div>`;
+ }).join("")+`<p>累计训练时间：${total} 分钟</p>`;
+}
+function updateStats(){
+ $("languageTotal").textContent=db.languages.length;
+ $("wordTotal").textContent=db.words.length;
+ $("grammarTotal").textContent=db.grammar.length;
+ $("practiceTotal").textContent=db.practice.length;
+ $("writingTotal").textContent=db.writing.length;
+ $("minutesTotal").textContent=db.practice.reduce((a,x)=>a+(Number(x.duration)||0),0);
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"30.0",exportedAt:dateNow(),data:db},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v30_language_backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ const file=$("importFile").files[0];
+ if(!file)return alert("请先选择 JSON 文件。");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),incoming=obj.data||obj,base=blank();
+   for(const k of Object.keys(base)){
+    if(!Array.isArray(incoming[k]))throw new Error("数据格式不完整");
+    base[k]=incoming[k];
+   }
+   if(!confirm("导入会替换当前 V30.0 的数据。确定继续吗？"))return;
+   db=base;save();renderAll();alert("导入成功！");
+  }catch(e){alert("导入失败：JSON 文件格式不正确或数据不完整。");}
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("确定删除 V30.0 的所有数据吗？"))return;
+ if(!confirm("再次确认：建议先备份。继续重置？"))return;
+ db=blank();save();renderAll();alert("数据已重置。");
+}
+function renderAll(){
+ refreshLanguageOptions();
+ renderLanguages();renderWords();renderGrammar();renderPractice();
+ renderWriting();renderResources();renderWeekly();renderStats();updateStats();
+}
+load();
+renderAll();
+</script>
+</body>
+</html>
