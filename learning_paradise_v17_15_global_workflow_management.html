@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.15 全球平台任务与工作流程管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 20px;background:linear-gradient(125deg,#5369c7,#8996e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:var(--primary);width:0}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.task{padding:15px;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+.task h3{font-size:15px;margin:0 0 7px}
+.task p{font-size:13px;white-space:pre-wrap;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🗂️ V17.15 全球平台任务与工作流程管理中心</h1>
+<p>Global Task & Workflow Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">工作总览</button>
+<button data-tab="tasks">任务中心</button>
+<button data-tab="workflow">工作流程</button>
+<button data-tab="stages">阶段追踪</button>
+<button data-tab="calendar">截止日期</button>
+<button data-tab="analytics">数据分析</button>
+<button data-tab="history">完成记录</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">全部任务</div><div class="stat" id="allCount">0</div></div>
+<div class="card"><div class="muted">待处理</div><div class="stat" id="pendingCount">0</div></div>
+<div class="card"><div class="muted">进行中</div><div class="stat" id="doingCount">0</div></div>
+<div class="card"><div class="muted">已完成</div><div class="stat" id="doneCount">0</div></div>
+</div>
+<div class="card">
+<h2>整体工作进度</h2>
+<div class="progress"><span id="overallProgress"></span></div>
+<p class="muted" id="overallText">0% 完成</p>
+</div>
+<div class="card">
+<h2>近期任务</h2><div id="recentTasks"></div>
+</div>
+<div class="card">
+<h2>即将到期</h2><div id="upcomingTasks"></div>
+</div>
+</section>
+
+<section class="panel" id="tasks">
+<div class="card">
+<h2>➕ 创建新任务</h2>
+<div class="grid">
+<div class="field"><label>任务名称</label><input id="tTitle" placeholder="输入任务名称"></div>
+<div class="field"><label>所属项目</label><input id="tProject" placeholder="例如：学习天堂 V17"></div>
+<div class="field"><label>负责人</label><input id="tOwner" placeholder="负责人名称或角色"></div>
+<div class="field"><label>优先级</label><select id="tPriority"><option>普通</option><option>重要</option><option>紧急</option></select></div>
+<div class="field"><label>任务状态</label><select id="tStatus"><option>待处理</option><option>进行中</option><option>等待检查</option><option>已完成</option><option>已暂停</option></select></div>
+<div class="field"><label>截止日期</label><input id="tDue" type="date"></div>
+</div>
+<div class="field"><label>任务说明</label><textarea id="tDetail" placeholder="任务内容、目标和注意事项……"></textarea></div>
+<button class="btn primary" onclick="addTask()">创建任务</button>
+</div>
+<div class="card">
+<h2>任务列表</h2>
+<div class="grid">
+<div class="field"><label>关键词</label><input id="taskSearch" placeholder="搜索任务名称或项目" oninput="renderTasks()"></div>
+<div class="field"><label>状态筛选</label><select id="taskFilter" onchange="renderTasks()"><option value="">全部状态</option><option>待处理</option><option>进行中</option><option>等待检查</option><option>已完成</option><option>已暂停</option></select></div>
+</div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="panel" id="workflow">
+<div class="card">
+<h2>🔄 创建工作流程</h2>
+<div class="grid">
+<div class="field"><label>流程名称</label><input id="wTitle" placeholder="例如：新模块开发流程"></div>
+<div class="field"><label>所属项目</label><input id="wProject" placeholder="项目名称"></div>
+<div class="field"><label>流程负责人</label><input id="wOwner" placeholder="负责人"></div>
+</div>
+<div class="field"><label>流程说明</label><textarea id="wDetail"></textarea></div>
+<button class="btn primary" onclick="addWorkflow()">创建流程</button>
+</div>
+<div class="card">
+<h2>流程列表</h2><div id="workflowList"></div>
+</div>
+</section>
+
+<section class="panel" id="stages">
+<div class="card">
+<h2>📍 阶段追踪</h2>
+<div class="field"><label>选择工作流程</label><select id="stageWorkflow" onchange="renderStages()"></select></div>
+<div class="grid">
+<div class="field"><label>阶段名称</label><input id="stageTitle" placeholder="例如：需求整理"></div>
+<div class="field"><label>阶段负责人</label><input id="stageOwner" placeholder="负责人"></div>
+<div class="field"><label>阶段状态</label><select id="stageStatus"><option>待开始</option><option>进行中</option><option>已完成</option><option>已暂停</option></select></div>
+</div>
+<div class="field"><label>阶段说明</label><textarea id="stageDetail"></textarea></div>
+<button class="btn primary" onclick="addStage()">添加阶段</button>
+<div id="stageList"></div>
+</div>
+</section>
+
+<section class="panel" id="calendar">
+<div class="card">
+<h2>📅 截止日期与任务安排</h2>
+<div class="field"><label>选择日期</label><input id="calendarDate" type="date" onchange="renderCalendar()"></div>
+<div id="calendarList"></div>
+</div>
+<div class="card">
+<h2>尚未安排截止日期的任务</h2><div id="noDueList"></div>
+</div>
+</section>
+
+<section class="panel" id="analytics">
+<div class="grid">
+<div class="card"><div class="muted">任务完成率</div><div class="stat" id="completionRate">0%</div></div>
+<div class="card"><div class="muted">紧急任务</div><div class="stat" id="urgentCount">0</div></div>
+<div class="card"><div class="muted">逾期任务</div><div class="stat" id="overdueCount">0</div></div>
+<div class="card"><div class="muted">工作流程</div><div class="stat" id="workflowCount">0</div></div>
+</div>
+<div class="card"><h2>任务状态分布</h2><div id="statusAnalysis"></div></div>
+<div class="card"><h2>优先级分布</h2><div id="priorityAnalysis"></div></div>
+<div class="card"><h2>项目任务统计</h2><div id="projectAnalysis"></div></div>
+</section>
+
+<section class="panel" id="history">
+<div class="card">
+<h2>完成任务记录</h2><div id="historyList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清除本模块数据</h2>
+<p class="muted">只会清除 V17.15 的任务、流程和阶段记录。</p>
+<button class="btn danger" onclick="resetData()">恢复初始状态</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.15 Global Task & Workflow Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_workflow_management_v1715";
+let data=load();
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ return x?{tasks:x.tasks||[],workflows:x.workflows||[],stages:x.stages||[],history:x.history||[]}:{tasks:[],workflows:[],stages:[],history:[]}
+ }catch(e){return {tasks:[],workflows:[],stages:[],history:[]}}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(s){let n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function tag(s){
+ let c=s==="已完成"?"tag":s==="紧急"||s==="逾期"?"tag red":"tag orange";
+ return `<span class="${c}">${esc(s)}</span>`
+}
+function addTask(){
+ let title=val("tTitle").trim();
+ if(!title){notify("请填写任务名称");return}
+ data.tasks.unshift({id:Date.now(),title,project:val("tProject"),owner:val("tOwner"),priority:val("tPriority"),status:val("tStatus"),due:val("tDue"),detail:val("tDetail"),created:new Date().toLocaleString(),completedAt:""});
+ ["tTitle","tProject","tOwner","tDue","tDetail"].forEach(id=>document.getElementById(id).value="");
+ save();notify("任务已创建")
+}
+function updateTask(id,status){
+ let x=data.tasks.find(x=>x.id===id);if(!x)return;
+ x.status=status;
+ if(status==="已完成"){x.completedAt=new Date().toLocaleString();data.history.unshift({id:Date.now(),taskId:id,title:x.title,project:x.project,time:x.completedAt})}
+ else x.completedAt="";
+ save()
+}
+function deleteTask(id){
+ if(!confirm("确定删除这个任务？"))return;
+ data.tasks=data.tasks.filter(x=>x.id!==id);save()
+}
+function renderTasks(){
+ let q=val("taskSearch").toLowerCase(),f=val("taskFilter");
+ let arr=data.tasks.filter(x=>(!q||(x.title+" "+x.project+" "+x.detail).toLowerCase().includes(q))&&(!f||x.status===f));
+ document.getElementById("taskList").innerHTML=arr.map(taskCard).join("")||'<div class="empty">没有符合条件的任务</div>'
+}
+function taskCard(x){
+ let overdue=x.due&&x.due<new Date().toISOString().slice(0,10)&&x.status!=="已完成";
+ return `<div class="task">
+ <h3>${esc(x.title)} ${overdue?tag("逾期"):""}</h3>
+ <small>${esc(x.project||"未分类")} · 负责人：${esc(x.owner||"未指定")} · 截止：${esc(x.due||"未设置")}</small>
+ <p>${esc(x.detail)}</p>
+ <div class="row"><span>${tag(x.priority)} ${tag(x.status)}</span><span class="muted">${esc(x.created)}</span></div>
+ <div class="actions">
+ <button class="btn neutral" onclick="updateTask(${x.id},'待处理')">待处理</button>
+ <button class="btn orange" onclick="updateTask(${x.id},'进行中')">进行中</button>
+ <button class="btn orange" onclick="updateTask(${x.id},'等待检查')">等待检查</button>
+ <button class="btn primary" onclick="updateTask(${x.id},'已完成')">完成</button>
+ <button class="btn danger" onclick="deleteTask(${x.id})">删除</button>
+ </div></div>`
+}
+function addWorkflow(){
+ let title=val("wTitle").trim();
+ if(!title){notify("请填写流程名称");return}
+ data.workflows.unshift({id:Date.now(),title,project:val("wProject"),owner:val("wOwner"),detail:val("wDetail"),created:new Date().toLocaleString()});
+ ["wTitle","wProject","wOwner","wDetail"].forEach(id=>document.getElementById(id).value="");
+ save();notify("工作流程已创建")
+}
+function deleteWorkflow(id){
+ if(data.stages.some(x=>x.workflowId===id)&&!confirm("此流程已有阶段记录，删除流程也会删除这些阶段。确定继续？"))return;
+ if(!data.stages.some(x=>x.workflowId===id)&&!confirm("确定删除此流程？"))return;
+ data.workflows=data.workflows.filter(x=>x.id!==id);
+ data.stages=data.stages.filter(x=>x.workflowId!==id);save()
+}
+function addStage(){
+ let workflowId=Number(val("stageWorkflow")),title=val("stageTitle").trim();
+ if(!workflowId||!title){notify("请选择流程并填写阶段名称");return}
+ data.stages.push({id:Date.now(),workflowId,title,owner:val("stageOwner"),status:val("stageStatus"),detail:val("stageDetail"),created:new Date().toLocaleString()});
+ ["stageTitle","stageOwner","stageDetail"].forEach(id=>document.getElementById(id).value="");
+ save();notify("阶段已添加")
+}
+function updateStage(id,status){
+ let x=data.stages.find(x=>x.id===id);if(!x)return;
+ x.status=status;save()
+}
+function deleteStage(id){
+ if(!confirm("确定删除此阶段？"))return;
+ data.stages=data.stages.filter(x=>x.id!==id);save()
+}
+function renderStages(){
+ let id=Number(val("stageWorkflow"));
+ let arr=data.stages.filter(x=>x.workflowId===id);
+ document.getElementById("stageList").innerHTML=arr.map(x=>`<div class="task"><h3>${esc(x.title)}</h3><small>负责人：${esc(x.owner||"未指定")}</small><p>${esc(x.detail)}</p>${tag(x.status)}<div class="actions"><button class="btn orange" onclick="updateStage(${x.id},'进行中')">进行中</button><button class="btn primary" onclick="updateStage(${x.id},'已完成')">完成</button><button class="btn neutral" onclick="updateStage(${x.id},'待开始')">待开始</button><button class="btn danger" onclick="deleteStage(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">此流程还没有阶段</div>'
+}
+function renderCalendar(){
+ let date=val("calendarDate");
+ let arr=data.tasks.filter(x=>x.due===date);
+ document.getElementById("calendarList").innerHTML=arr.map(taskCard).join("")||'<div class="empty">这一天没有安排任务</div>'
+}
+function analysisRows(items,total){
+ return items.map(([name,count])=>`<div class="row"><span>${esc(name)}</span><b>${count} <small>(${total?Math.round(count/total*100):0}%)</small></b></div>`).join("")||'<div class="empty">暂无数据</div>'
+}
+function render(){
+ let tasks=data.tasks,total=tasks.length,done=tasks.filter(x=>x.status==="已完成").length;
+ let pending=tasks.filter(x=>x.status==="待处理").length,doing=tasks.filter(x=>x.status==="进行中").length;
+ let rate=total?Math.round(done/total*100):0;
+ document.getElementById("allCount").textContent=total;
+ document.getElementById("pendingCount").textContent=pending;
+ document.getElementById("doingCount").textContent=doing;
+ document.getElementById("doneCount").textContent=done;
+ document.getElementById("overallProgress").style.width=rate+"%";
+ document.getElementById("overallText").textContent=rate+"% 完成 · "+done+"/"+total+" 项任务";
+ document.getElementById("recentTasks").innerHTML=tasks.slice(0,5).map(x=>`<div class="row"><b>${esc(x.title)}</b>${tag(x.status)}</div>`).join("")||'<div class="empty">暂无任务</div>';
+ let today=new Date().toISOString().slice(0,10);
+ let upcoming=tasks.filter(x=>x.due&&x.status!=="已完成"&&x.due>=today).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6);
+ document.getElementById("upcomingTasks").innerHTML=upcoming.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.due)}</small></div>${tag(x.priority)}</div>`).join("")||'<div class="empty">没有即将到期的任务</div>';
+ renderTasks();
+ document.getElementById("workflowList").innerHTML=data.workflows.map(x=>`<div class="task"><h3>${esc(x.title)}</h3><small>${esc(x.project)} · 负责人：${esc(x.owner)}</small><p>${esc(x.detail)}</p><div class="row"><span class="muted">${data.stages.filter(s=>s.workflowId===x.id&&s.status==="已完成").length}/${data.stages.filter(s=>s.workflowId===x.id).length} 阶段完成</span><button class="btn danger" onclick="deleteWorkflow(${x.id})">删除流程</button></div></div>`).join("")||'<div class="empty">暂无工作流程</div>';
+ let select=document.getElementById("stageWorkflow"),old=select.value;
+ select.innerHTML=data.workflows.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+ if(data.workflows.some(x=>String(x.id)===old))select.value=old;
+ renderStages();
+ let date=val("calendarDate");if(!date){document.getElementById("calendarDate").value=today}
+ renderCalendar();
+ document.getElementById("noDueList").innerHTML=tasks.filter(x=>!x.due&&x.status!=="已完成").map(x=>`<div class="row"><b>${esc(x.title)}</b>${tag(x.status)}</div>`).join("")||'<div class="empty">所有未完成任务都已设置日期</div>';
+ document.getElementById("completionRate").textContent=rate+"%";
+ document.getElementById("urgentCount").textContent=tasks.filter(x=>x.priority==="紧急"&&x.status!=="已完成").length;
+ document.getElementById("overdueCount").textContent=tasks.filter(x=>x.due&&x.due<today&&x.status!=="已完成").length;
+ document.getElementById("workflowCount").textContent=data.workflows.length;
+ let statuses=["待处理","进行中","等待检查","已完成","已暂停"];
+ document.getElementById("statusAnalysis").innerHTML=analysisRows(statuses.map(s=>[s,tasks.filter(x=>x.status===s).length]),total);
+ let priorities=["普通","重要","紧急"];
+ document.getElementById("priorityAnalysis").innerHTML=analysisRows(priorities.map(s=>[s,tasks.filter(x=>x.priority===s).length]),total);
+ let projects=[...new Set(tasks.map(x=>x.project||"未分类"))];
+ document.getElementById("projectAnalysis").innerHTML=analysisRows(projects.map(s=>[s,tasks.filter(x=>(x.project||"未分类")===s).length]),total);
+ document.getElementById("historyList").innerHTML=data.history.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.project)} · ${esc(x.time)}</small></div><span class="tag">已完成</span></div>`).join("")||'<div class="empty">暂无完成记录</div>'
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1715_workflow_backup.json";a.click();URL.revokeObjectURL(a.href);notify("数据已导出")
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ for(let k of ["tasks","workflows","stages","history"])if(!Array.isArray(x[k]))throw Error();
+ data=x;save();notify("数据恢复成功")
+ }catch(err){alert("导入失败：JSON 格式不正确")}
+ e.target.value=""
+ };r.readAsText(f)
+}
+function resetData(){
+ if(!confirm("确定清除本模块全部任务和流程记录？建议先导出备份。"))return;
+ data={tasks:[],workflows:[],stages:[],history:[]};save();notify("已清除本模块数据")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();
+</script>
+</body>
+</html>
