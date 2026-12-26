@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - 个人消息中心</title>
+<style>
+:root{
+--bg:#f5f4fb;--card:#fff;--text:#29283a;--muted:#858296;
+--primary:#7567d8;--soft:#eeebff;--border:#e9e6f2;
+--shadow:0 5px 22px rgba(50,40,100,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#7567d8,#a18eea);color:white;padding:27px 20px 32px;border-radius:0 0 26px 26px}
+.head{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px;display:inline-block;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 8px}
+header p{font-size:13px;line-height:1.7;opacity:.9;margin:0}
+main{max-width:1000px;margin:24px auto;padding:0 16px 45px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.stat,.panel,.message{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:15px}
+.stat strong{font-size:23px;display:block;color:var(--primary)}
+.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin-top:17px}
+h2{font-size:17px;margin:0 0 14px}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:#faf9ff;font:inherit;font-size:13px;outline:none;color:var(--text)}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fff0f0;color:#c45a68}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:150px}
+.toolbar select{width:auto;min-width:120px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.tab{border:1px solid var(--border);background:white;color:var(--muted);padding:8px 12px;border-radius:20px;font-size:12px}
+.tab.active{background:var(--primary);border-color:var(--primary);color:white}
+.message-list{display:grid;gap:11px;margin-top:13px}
+.message{padding:15px}
+.message.unread{border-left:4px solid var(--primary)}
+.message-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.message h3{font-size:15px;margin:0 0 7px}
+.message p{font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#5e5b70}
+.meta{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:5px 9px;font-size:10px;margin-right:5px}
+.message-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.message-actions button{border:0;background:#f3f1fa;color:#625a8d;border-radius:8px;padding:7px 10px;font-size:11px}
+.message-actions .delete{background:#fff0f0;color:#c45a68}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:13px;background:white;border-radius:14px}
+.notice{background:#f4f1ff;color:#625b8a;border-radius:12px;padding:13px;font-size:12px;line-height:1.8;margin-top:15px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:600px){
+.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}
+.form-grid{grid-template-columns:1fr}
+.toolbar{display:grid;grid-template-columns:1fr 1fr}
+.toolbar input{grid-column:1/-1}
+.toolbar select{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>💌 个人消息中心</h1>
+<p>把重要提醒、学习想法和个人消息集中整理，不再轻易遗漏。</p>
+</div>
+</header>
+
+<main>
+
+<section class="stats">
+<div class="stat"><strong id="totalCount">0</strong><span>全部消息</span></div>
+<div class="stat"><strong id="unreadCount">0</strong><span>未读消息</span></div>
+<div class="stat"><strong id="starCount">0</strong><span>收藏消息</span></div>
+</section>
+
+<section class="panel">
+<h2>✉️ 写一则新消息</h2>
+<form id="messageForm">
+<label for="title">消息标题</label>
+<input id="title" maxlength="80" placeholder="例如：记得完成科学复习" required>
+
+<div class="form-grid">
+<div>
+<label for="category">消息分类</label>
+<select id="category">
+<option value="学习提醒">📚 学习提醒</option>
+<option value="平台通知">📢 平台通知</option>
+<option value="个人备忘">📝 个人备忘</option>
+<option value="灵感记录">💡 灵感记录</option>
+<option value="其他">📌 其他</option>
+</select>
+</div>
+<div>
+<label for="priority">重要程度</label>
+<select id="priority">
+<option value="普通">普通</option>
+<option value="重要">重要</option>
+<option value="特别重要">特别重要</option>
+</select>
+</div>
+</div>
+
+<label for="content">消息内容</label>
+<textarea id="content" maxlength="3000" placeholder="写下消息内容……" required></textarea>
+
+<div class="actions">
+<button class="btn" type="submit" id="submitBtn">保存消息</button>
+<button class="btn secondary" type="reset" id="resetBtn">清空表单</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>📬 消息收件箱</h2>
+<div class="toolbar">
+<input id="search" placeholder="搜索标题或内容……">
+<select id="sort">
+<option value="newest">最新优先</option>
+<option value="oldest">最早优先</option>
+<option value="important">重要优先</option>
+</select>
+<select id="status">
+<option value="all">全部状态</option>
+<option value="unread">未读</option>
+<option value="read">已读</option>
+<option value="starred">已收藏</option>
+</select>
+</div>
+
+<div class="tabs" id="categoryTabs">
+<button class="tab active" data-category="全部">全部</button>
+<button class="tab" data-category="学习提醒">学习提醒</button>
+<button class="tab" data-category="平台通知">平台通知</button>
+<button class="tab" data-category="个人备忘">个人备忘</button>
+<button class="tab" data-category="灵感记录">灵感记录</button>
+<button class="tab" data-category="其他">其他</button>
+</div>
+
+<div class="actions">
+<button class="btn secondary" id="markAll">全部标记已读</button>
+<button class="btn secondary" id="exportBtn">导出备份</button>
+<button class="btn secondary" id="importBtn">导入备份</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+
+<div class="message-list" id="messageList"></div>
+</section>
+
+<div class="notice">
+<strong>资料保存说明</strong><br>
+消息保存在当前浏览器的本地存储中，不会自动同步到其他设备，也不会自动发送给其他用户。建议定期导出备份。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Personal Message Centre</footer>
+
+<script>
+"use strict";
+
+const STORAGE_KEY="lp_personal_message_centre_v129";
+let messages=[];
+let activeCategory="全部";
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function loadData(){
+try{
+const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+messages=Array.isArray(parsed)?parsed.filter(item=>
+item&&typeof item==="object"&&typeof item.id==="string"
+):[];
+}catch(error){messages=[]}
+}
+
+function saveData(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(messages));
+return true;
+}catch(error){
+alert("保存失败：浏览器储存空间可能不足。请先导出备份。");
+return false;
+}
+}
+
+function updateStats(){
+$("totalCount").textContent=messages.length;
+$("unreadCount").textContent=messages.filter(m=>!m.read).length;
+$("starCount").textContent=messages.filter(m=>m.starred).length;
+}
+
+function resetForm(){
+editingId=null;
+$("messageForm").reset();
+$("submitBtn").textContent="保存消息";
+}
+
+function render(){
+updateStats();
+
+const keyword=$("search").value.trim().toLowerCase();
+const status=$("status").value;
+const sort=$("sort").value;
+
+let list=messages.filter(m=>{
+const matchCategory=activeCategory==="全部"||m.category===activeCategory;
+const matchText=(m.title+" "+m.content+" "+m.category).toLowerCase().includes(keyword);
+const matchStatus=
+status==="all"||
+(status==="unread"&&!m.read)||
+(status==="read"&&m.read)||
+(status==="starred"&&m.starred);
+return matchCategory&&matchText&&matchStatus;
+});
+
+list.sort((a,b)=>{
+if(sort==="oldest")return a.createdAt-b.createdAt;
+if(sort==="important")return priorityValue(b.priority)-priorityValue(a.priority)||b.createdAt-a.createdAt;
+return b.createdAt-a.createdAt;
+});
+
+$("messageList").innerHTML=list.length?list.map(m=>`
+<article class="message ${m.read?"":"unread"}">
+<div class="message-top">
+<div>
+<h3>${escapeHTML(m.title)}</h3>
+<div class="meta">${escapeHTML(new Date(m.createdAt).toLocaleString())}</div>
+</div>
+<span class="tag">${escapeHTML(m.category)}</span>
+</div>
+<p>${escapeHTML(m.content)}</p>
+<div>
+<span class="tag">${escapeHTML(m.priority)}</span>
+<span class="meta">${m.read?"已读":"未读"} · ${m.starred?"已收藏":"未收藏"}</span>
+</div>
+<div class="message-actions">
+<button data-action="read" data-id="${escapeHTML(m.id)}">${m.read?"标记未读":"标记已读"}</button>
+<button data-action="star" data-id="${escapeHTML(m.id)}">${m.starred?"取消收藏":"☆ 收藏"}</button>
+<button data-action="edit" data-id="${escapeHTML(m.id)}">编辑</button>
+<button class="delete" data-action="delete" data-id="${escapeHTML(m.id)}">删除</button>
+</div>
+</article>
+`).join(""):'<div class="empty">没有符合条件的消息。<br>试试其他关键词或分类。</div>';
+}
+
+function priorityValue(value){
+return value==="特别重要"?3:value==="重要"?2:1;
+}
+
+$("messageForm").addEventListener("submit",event=>{
+event.preventDefault();
+
+const title=$("title").value.trim();
+const content=$("content").value.trim();
+
+if(!title||!content){
+alert("请填写标题和消息内容。");
+return;
+}
+
+if(editingId){
+const item=messages.find(m=>m.id===editingId);
+if(!item)return;
+item.title=title;
+item.content=content;
+item.category=$("category").value;
+item.priority=$("priority").value;
+item.updatedAt=Date.now();
+}else{
+messages.push({
+id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+title,
+content,
+category:$("category").value,
+priority:$("priority").value,
+createdAt:Date.now(),
+updatedAt:Date.now(),
+read:false,
+starred:false
+});
+}
+
+if(saveData()){
+resetForm();
+render();
+}
+});
+
+$("resetBtn").addEventListener("click",()=>{
+setTimeout(resetForm,0);
+});
+
+$("messageList").addEventListener("click",event=>{
+const button=event.target.closest("[data-action]");
+if(!button)return;
+
+const item=messages.find(m=>m.id===button.dataset.id);
+if(!item)return;
+
+const action=button.dataset.action;
+
+if(action==="read"){
+item.read=!item.read;
+}else if(action==="star"){
+item.starred=!item.starred;
+}else if(action==="edit"){
+editingId=item.id;
+$("title").value=item.title;
+$("content").value=item.content;
+$("category").value=item.category;
+$("priority").value=item.priority;
+$("submitBtn").textContent="保存修改";
+$("title").focus();
+window.scrollTo({top:0,behavior:"smooth"});
+return;
+}else if(action==="delete"){
+if(!confirm("确定删除这则消息吗？"))return;
+messages=messages.filter(m=>m.id!==item.id);
+}
+
+saveData();
+render();
+});
+
+$("categoryTabs").addEventListener("click",event=>{
+const button=event.target.closest("[data-category]");
+if(!button)return;
+
+activeCategory=button.dataset.category;
+
+document.querySelectorAll(".tab").forEach(tab=>
+tab.classList.toggle("active",tab===button)
+);
+render();
+});
+
+["search","sort","status"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",render);
+});
+
+$("markAll").addEventListener("click",()=>{
+messages.forEach(m=>m.read=true);
+saveData();
+render();
+});
+
+$("exportBtn").addEventListener("click",()=>{
+const data={
+app:"Learning Paradise",
+module:"Personal Message Centre",
+version:"12.9",
+exportedAt:new Date().toISOString(),
+messages
+};
+
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning_paradise_messages_backup.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+
+try{
+const text=await file.text();
+const data=JSON.parse(text);
+const imported=Array.isArray(data)?data:data.messages;
+
+if(!Array.isArray(imported))throw new Error("格式不正确");
+
+const valid=imported.filter(m=>
+m&&typeof m.title==="string"&&typeof m.content==="string"
+);
+
+if(!confirm("找到 "+valid.length+" 则有效消息。导入后将与现有消息合并，是否继续？"))return;
+
+const existing=new Set(messages.map(m=>m.id));
+valid.forEach(m=>{
+let id=typeof m.id==="string"?m.id:"";
+if(!id||existing.has(id)){
+id=Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+}
+existing.add(id);
+
+messages.push({
+id,
+title:m.title.slice(0,80),
+content:m.content.slice(0,3000),
+category:["学习提醒","平台通知","个人备忘","灵感记录","其他"].includes(m.category)?m.category:"其他",
+priority:["普通","重要","特别重要"].includes(m.priority)?m.priority:"普通",
+createdAt:Number(m.createdAt)||Date.now(),
+updatedAt:Number(m.updatedAt)||Date.now(),
+read:Boolean(m.read),
+starred:Boolean(m.starred)
+});
+});
+
+saveData();
+render();
+alert("导入完成。");
+}catch(error){
+alert("无法导入：文件格式不正确。");
+}finally{
+event.target.value="";
+}
+});
+
+loadData();
+render();
+</script>
+</body>
+</html>
