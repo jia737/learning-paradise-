@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.3｜科学探索中心</title>
+<style>
+:root{--bg:#f4f6fc;--ink:#29344e;--muted:#7b8499;--p:#5685c9;--soft:#eaf2ff;--line:#e5eaf2;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 5%;background:linear-gradient(120deg,#438eae,#718bdc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#486ca8;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:80px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:10px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#486ca8;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;background:#eef5ff;border-radius:10px;color:#4b6d9e;font-size:12px;line-height:1.8;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.option{display:block;padding:10px;border:1px solid var(--line);border-radius:9px;margin:7px 0;font-size:13px;cursor:pointer}
+.option input{width:auto;margin-right:8px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p)}
+.muted{font-size:12px;color:var(--muted)}
+.check{display:flex;gap:9px;align-items:flex-start;padding:9px;border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:auto;margin-top:2px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔬 学习天堂 · 科学探索中心</h1>
+<p>V20.3｜科学知识库 · 实验记录 · 科学术语 · 知识测验 · 错题复习</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>科学知识</span><strong id="knowledgeCount">0</strong></div>
+<div class="stat"><span>实验记录</span><strong id="experimentCount">0</strong></div>
+<div class="stat"><span>练习次数</span><strong id="attemptCount">0</strong></div>
+<div class="stat"><span>累计正确率</span><strong id="accuracy">0%</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">探索总览</button>
+<button data-page="knowledge">知识库</button>
+<button data-page="addKnowledge">新增知识</button>
+<button data-page="experiments">实验记录</button>
+<button data-page="addExperiment">新增实验</button>
+<button data-page="quiz">科学测验</button>
+<button data-page="wrong">错题本</button>
+<button data-page="safety">安全检查</button>
+<button data-page="report">学习报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌍 科学探索空间</h2>
+<div class="notice">建立自己的科学知识库，把课本内容、老师补充和实验观察整理起来。实验记录以安全、观察和分析为主，不进行危险的化学、生物或电气实验。</div>
+<div class="grid">
+<div class="item"><h3>🧠 知识探索</h3><p>记录科学概念、定义、原理、例子和容易混淆的知识。</p><button class="primary" onclick="go('knowledge')">进入知识库</button></div>
+<div class="item"><h3>🧪 实验记录</h3><p>记录实验目的、变量、观察、结果和结论。</p><button class="primary" onclick="go('experiments')">查看实验</button></div>
+<div class="item"><h3>🎯 学习进度</h3><div id="homeProgress"></div></div>
+<div class="item"><h3>📚 最近学习</h3><div id="recent"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="knowledge">
+<div class="panel">
+<h2>📚 科学知识库</h2>
+<div class="grid">
+<div><label>年级</label><select id="filterGrade" onchange="renderKnowledge()"><option value="">全部</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>章节</label><input id="filterChapter" oninput="renderKnowledge()" placeholder="搜索章节"></div>
+</div>
+<label>搜索知识点</label><input id="knowledgeSearch" oninput="renderKnowledge()" placeholder="搜索名称、定义或关键词">
+<div id="knowledgeList"></div>
+</div>
+</section>
+
+<section class="page" id="addKnowledge">
+<div class="panel">
+<h2>➕ 新增科学知识</h2>
+<input type="hidden" id="knowledgeId">
+<label>知识点名称</label><input id="kTitle" placeholder="例如：Human Nervous System">
+<div class="grid">
+<div><label>年级</label><select id="kGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>章节</label><input id="kChapter" placeholder="例如：Chapter 1"></div>
+</div>
+<label>科学术语（可选）</label><input id="kTerms" placeholder="例如：Stimulus, Response, Receptor">
+<label>定义 / 重点</label><textarea id="kDefinition" placeholder="用自己的话解释这个知识点"></textarea>
+<label>例子 / 应用</label><textarea id="kExample" placeholder="生活中的例子或应用"></textarea>
+<label>容易混淆的地方</label><textarea id="kMistakes" placeholder="记录常见错误和注意事项"></textarea>
+<div class="actions"><button class="primary" onclick="saveKnowledge()">保存知识</button><button onclick="resetKnowledge()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="experiments">
+<div class="panel">
+<h2>🧪 实验记录库</h2>
+<div id="experimentList"></div>
+</div>
+</section>
+
+<section class="page" id="addExperiment">
+<div class="panel">
+<h2>➕ 新增实验记录</h2>
+<input type="hidden" id="experimentId">
+<label>实验名称</label><input id="eTitle" placeholder="输入实验名称">
+<div class="grid">
+<div><label>年级</label><select id="eGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>所属章节</label><input id="eChapter" placeholder="输入章节"></div>
+</div>
+<label>实验目的</label><textarea id="eAim"></textarea>
+<label>实验涉及的变量（根据课本实验填写）</label><textarea id="eVariables" placeholder="操纵性变量：&#10;反应性变量：&#10;固定性变量："></textarea>
+<label>实验观察 / 数据</label><textarea id="eObservation"></textarea>
+<label>结果与结论</label><textarea id="eConclusion"></textarea>
+<label>实验误差 / 改进方向</label><textarea id="eImprovement"></textarea>
+<div class="actions"><button class="primary" onclick="saveExperiment()">保存实验</button><button onclick="resetExperiment()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="quiz">
+<div class="panel">
+<h2>🧠 科学知识测验</h2>
+<div class="grid">
+<div><label>年级</label><select id="quizGrade"><option value="">全部</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>题目数量</label><select id="quizCount"><option value="5">5题</option><option value="10">10题</option><option value="15">15题</option><option value="all">全部</option></select></div>
+</div>
+<div class="actions"><button class="primary" onclick="startQuiz()">开始测验</button></div>
+<div id="quizArea"></div>
+</div>
+</section>
+
+<section class="page" id="wrong">
+<div class="panel">
+<h2>📕 科学错题本</h2>
+<div id="wrongList"></div>
+</div>
+</section>
+
+<section class="page" id="safety">
+<div class="panel">
+<h2>🛡️ 实验安全检查</h2>
+<div class="notice">此清单用于检查学校老师安排的实验活动。不要独自进行化学、生物、火源、电气或其他有风险的实验。</div>
+<div id="safetyList"></div>
+<label>本次安全检查备注</label><textarea id="safetyNote" placeholder="记录老师提醒或需要确认的安全事项"></textarea>
+<button class="primary" onclick="saveSafety()">保存安全检查</button>
+<div id="safetyResult"></div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="panel">
+<h2>📊 科学学习报告</h2>
+<div id="reportArea"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">所有数据保存在当前浏览器。建议定期备份。</div>
+<button class="danger" onclick="clearData()">清空本模块数据</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V20.3 Science Exploration Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v203_science_exploration";
+const EMPTY={knowledge:[],experiments:[],attempts:[],wrong:[],safety:[]};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load(),quiz=[];
+let quizAnswers={};
+const SAFETY=[
+"我已阅读老师提供的实验步骤和安全说明。",
+"我知道实验需要使用的材料及其注意事项。",
+"我会在老师或合资格人员指导下进行实验。",
+"我会使用老师要求的防护用品。",
+"我不会随意混合未知物质或接触未知样本。",
+"我不会擅自触碰火源、电气设备或危险器材。",
+"实验结束后会按老师要求清理并洗手。",
+"如果出现异常情况，会立即停止并通知老师。"
+];
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function resetKnowledge(){["knowledgeId","kTitle","kChapter","kTerms","kDefinition","kExample","kMistakes"].forEach(id=>$(id).value="")}
+function saveKnowledge(){
+ if(!v("kTitle")||!v("kDefinition"))return alert("请填写知识点名称和定义");
+ let id=v("knowledgeId"),old=db.knowledge.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("kTitle"),grade:v("kGrade"),chapter:v("kChapter"),terms:v("kTerms"),definition:v("kDefinition"),example:v("kExample"),mistakes:v("kMistakes"),updated:new Date().toISOString(),created:old?.created||new Date().toISOString()};
+ let i=db.knowledge.findIndex(z=>z.id===id);if(i>=0)db.knowledge[i]=x;else db.knowledge.unshift(x);
+ resetKnowledge();save();go("knowledge");
+}
+function editKnowledge(id){
+ let x=db.knowledge.find(z=>z.id===id);if(!x)return;go("addKnowledge");
+ $("knowledgeId").value=id;
+ ["title","grade","chapter","terms","definition","example","mistakes"].forEach(k=>{let target={title:"kTitle",grade:"kGrade",chapter:"kChapter",terms:"kTerms",definition:"kDefinition",example:"kExample",mistakes:"kMistakes"}[k];$(target).value=x[k]||""});
+}
+function deleteKnowledge(id){if(!confirm("确定删除这个知识点？"))return;db.knowledge=db.knowledge.filter(x=>x.id!==id);save()}
+function renderKnowledge(){
+ let g=v("filterGrade"),c=v("filterChapter").toLowerCase(),q=v("knowledgeSearch").toLowerCase();
+ let a=db.knowledge.filter(x=>(!g||x.grade===g)&&(!c||x.chapter.toLowerCase().includes(c))&&(`${x.title} ${x.terms} ${x.definition} ${x.example}`).toLowerCase().includes(q));
+ $("knowledgeList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.chapter)}</span><p><b>术语：</b>${esc(x.terms)}</p><p><b>定义：</b>${esc(x.definition)}</p><p><b>例子：</b>${esc(x.example)}</p><p><b>易错点：</b>${esc(x.mistakes)}</p><div class="actions"><button class="small" onclick="editKnowledge('${x.id}')">编辑</button><button class="small danger" onclick="deleteKnowledge('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无科学知识，请先新增。</div>';
+}
+
+function resetExperiment(){["experimentId","eTitle","eChapter","eAim","eVariables","eObservation","eConclusion","eImprovement"].forEach(id=>$(id).value="")}
+function saveExperiment(){
+ if(!v("eTitle"))return alert("请填写实验名称");
+ let id=v("experimentId"),old=db.experiments.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("eTitle"),grade:v("eGrade"),chapter:v("eChapter"),aim:v("eAim"),variables:v("eVariables"),observation:v("eObservation"),conclusion:v("eConclusion"),improvement:v("eImprovement"),date:new Date().toISOString(),created:old?.created||new Date().toISOString()};
+ let i=db.experiments.findIndex(z=>z.id===id);if(i>=0)db.experiments[i]=x;else db.experiments.unshift(x);
+ resetExperiment();save();go("experiments");
+}
+function editExperiment(id){
+ let x=db.experiments.find(z=>z.id===id);if(!x)return;go("addExperiment");
+ $("experimentId").value=id;
+ ["title","grade","chapter","aim","variables","observation","conclusion","improvement"].forEach(k=>{let target={title:"eTitle",grade:"eGrade",chapter:"eChapter",aim:"eAim",variables:"eVariables",observation:"eObservation",conclusion:"eConclusion",improvement:"eImprovement"}[k];$(target).value=x[k]||""});
+}
+function deleteExperiment(id){if(!confirm("确定删除这份实验记录？"))return;db.experiments=db.experiments.filter(x=>x.id!==id);save()}
+function renderExperiments(){
+ $("experimentList").innerHTML=db.experiments.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.chapter)}</span><p><b>目的：</b>${esc(x.aim)}</p><p><b>变量：</b>${esc(x.variables)}</p><p><b>观察：</b>${esc(x.observation)}</p><p><b>结论：</b>${esc(x.conclusion)}</p><p><b>改进：</b>${esc(x.improvement)}</p><div class="actions"><button class="small" onclick="editExperiment('${x.id}')">编辑</button><button class="small danger" onclick="deleteExperiment('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无实验记录。</div>';
+}
+
+function startQuiz(){
+ let a=db.knowledge.filter(x=>!v("quizGrade")||x.grade===v("quizGrade"));
+ if(!a.length){$("quizArea").innerHTML='<div class="empty">当前年级没有知识点，请先新增科学知识。</div>';return}
+ a.sort(()=>Math.random()-.5);
+ let n=v("quizCount");quiz=(n==="all"?a:a.slice(0,Number(n))).map(x=>({...x,answer:x.title}));
+ quizAnswers={};renderQuiz();
+}
+function renderQuiz(){
+ $("quizArea").innerHTML=quiz.map((x,i)=>`<div class="item"><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.chapter)}</span><h3>${i+1}. 请根据定义，写出对应的科学知识点名称。</h3><p>${esc(x.definition)}</p><input id="qa${i}" placeholder="输入知识点名称" oninput="quizAnswers[${i}]=this.value"><div id="qr${i}"></div></div>`).join("")+`<button class="primary" onclick="submitQuiz()">提交测验</button>`;
+}
+function norm(s){return String(s||"").toLowerCase().trim().replace(/[\s\-_.,!?，。！？]/g,"")}
+function submitQuiz(){
+ if(!quiz.length)return;
+ let correct=0,wrong=[];
+ quiz.forEach((x,i)=>{
+ let given=quizAnswers[i]??$("qa"+i).value;
+ let ok=norm(given)===norm(x.title);if(ok)correct++;
+ if(!ok)wrong.push({knowledgeId:x.id,given,date:new Date().toISOString()});
+ $("qr"+i).innerHTML=`<div class="notice">${ok?"✅ 正确":"❌ 需要复习"}<br>参考答案：${esc(x.title)}<br>定义：${esc(x.definition)}</div>`;
+ });
+ db.attempts.unshift({id:uid(),date:new Date().toISOString(),total:quiz.length,correct,percentage:Math.round(correct/quiz.length*100)});
+ wrong.forEach(w=>db.wrong.unshift(w));
+ db.wrong=db.wrong.filter((x,i,a)=>a.findIndex(y=>y.knowledgeId===x.knowledgeId)===i);
+ save();$("quizArea").insertAdjacentHTML("afterbegin",`<div class="notice"><b>本次成绩：${correct}/${quiz.length}（${Math.round(correct/quiz.length*100)}%）</b></div>`);
+}
+function retryWrong(id){
+ let x=db.knowledge.find(k=>k.id===id);if(!x)return alert("原知识点已删除");
+ quiz=[{...x}];quizAnswers={};go("quiz");renderQuiz();
+}
+function removeWrong(id){db.wrong=db.wrong.filter(x=>x.knowledgeId!==id);save()}
+function renderWrong(){
+ $("wrongList").innerHTML=db.wrong.map(w=>{
+ let x=db.knowledge.find(k=>k.id===w.knowledgeId);if(!x)return "";
+ return `<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.grade)}</span><p>我的答案：${esc(w.given||"未作答")}</p><p>定义：${esc(x.definition)}</p><p>易错点：${esc(x.mistakes)}</p><div class="actions"><button class="small primary" onclick="retryWrong('${x.id}')">重新练习</button><button class="small good" onclick="removeWrong('${x.id}')">移出错题本</button></div></div>`;
+ }).join("")||'<div class="empty">目前没有科学错题。</div>';
+}
+function renderSafety(){
+ $("safetyList").innerHTML=SAFETY.map((x,i)=>`<label class="check"><input type="checkbox" id="safe${i}"><span>${x}</span></label>`).join("");
+}
+function saveSafety(){
+ let count=SAFETY.filter((x,i)=>$("safe"+i).checked).length;
+ db.safety.unshift({id:uid(),date:new Date().toISOString(),checked:count,total:SAFETY.length,note:v("safetyNote")});
+ save();
+ $("safetyResult").innerHTML=`<div class="notice">已记录 ${count}/${SAFETY.length} 项。${count===SAFETY.length?"清单已全部勾选；仍须遵循老师现场指导。":"尚有项目未确认，请先向老师确认安全要求。"}</div>`;
+ $("safetyNote").value="";
+}
+function renderStats(){
+ $("knowledgeCount").textContent=db.knowledge.length;
+ $("experimentCount").textContent=db.experiments.length;
+ $("attemptCount").textContent=db.attempts.length;
+ let t=db.attempts.reduce((s,x)=>s+x.total,0),c=db.attempts.reduce((s,x)=>s+x.correct,0);
+ $("accuracy").textContent=t?Math.round(c/t*100)+"%":"0%";
+}
+function renderHome(){
+ let t=db.attempts.reduce((s,x)=>s+x.total,0),c=db.attempts.reduce((s,x)=>s+x.correct,0),r=t?Math.round(c/t*100):0;
+ $("homeProgress").innerHTML=`<p>知识点：${db.knowledge.length}</p><p>实验记录：${db.experiments.length}</p><p>测验正确率：${r}%</p><div class="progress"><div style="width:${r}%"></div></div>`;
+ $("recent").innerHTML=db.attempts.slice(0,5).map(x=>`<p>• ${new Date(x.date).toLocaleDateString()}｜${x.correct}/${x.total}（${x.percentage}%）</p>`).join("")||"<p>暂无记录</p>";
+}
+function renderReport(){
+ let t=db.attempts.reduce((s,x)=>s+x.total,0),c=db.attempts.reduce((s,x)=>s+x.correct,0),r=t?Math.round(c/t*100):0;
+ $("reportArea").innerHTML=`<div class="grid"><div class="item"><h3>知识点</h3><strong>${db.knowledge.length}</strong></div><div class="item"><h3>实验记录</h3><strong>${db.experiments.length}</strong></div><div class="item"><h3>测验次数</h3><strong>${db.attempts.length}</strong></div><div class="item"><h3>累计正确率</h3><strong>${r}%</strong></div></div><h3>最近测验</h3>${db.attempts.slice(0,20).map(x=>`<div class="item"><p>${new Date(x.date).toLocaleString()}</p><b>${x.correct}/${x.total}｜${x.percentage}%</b><div class="progress"><div style="width:${x.percentage}%"></div></div></div>`).join("")||'<div class="empty">暂无测验记录</div>'}<h3>安全检查记录</h3>${db.safety.slice(0,10).map(x=>`<div class="item"><p>${new Date(x.date).toLocaleString()}</p><b>${x.checked}/${x.total} 项已勾选</b></div>`).join("")||'<div class="empty">暂无记录</div>'}`;
+}
+function renderAll(){renderStats();renderHome();renderKnowledge();renderExperiments();renderWrong();renderReport()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.3",data:db},null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v20_3_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.knowledge)||!Array.isArray(d.experiments)||!Array.isArray(d.attempts)||!Array.isArray(d.wrong)||!Array.isArray(d.safety))throw Error();
+ if(!confirm("导入将覆盖本模块现有资料，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}
+ e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空所有科学知识、实验和测验记录？"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderSafety();renderAll();
+</script>
+</body>
+</html>
