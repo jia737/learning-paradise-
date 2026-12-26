@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜中央广场活动中心 V16.7</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#29304b;--muted:#858ba4;--line:#e7e9f4;--main:#7569dc;--soft:#eeecff;--green:#e8f8ef;--yellow:#fff5df;--pink:#fff0f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+header{padding:28px 5%;color:white;background:linear-gradient(120deg,#665bd1,#9a8ce7,#e7afd0)}
+header h1{font-size:clamp(26px,5vw,38px);margin:12px 0 5px}
+header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:auto;padding:20px 16px 50px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:17px}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 7px}
+small,.muted{color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);padding:11px;border:1px solid var(--line);border-radius:11px}
+textarea{resize:vertical}
+button{font:inherit;border:0;border-radius:11px;padding:10px 14px;background:var(--soft);color:#5549b6;font-weight:650;cursor:pointer}
+button.primary{background:var(--main);color:white}
+button.danger{background:#fff0f0;color:#b74e4e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field.full{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f7f6ff;padding:14px;border-radius:13px}
+.stat strong{font-size:24px;color:var(--main);display:block}
+.stat span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.toolbar input{flex:1;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.event{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.event .emoji{font-size:28px}
+.event h3{margin-top:8px}
+.event p{font-size:12px;line-height:1.6;color:var(--muted)}
+.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:var(--soft);color:#5b50b7;font-size:11px}
+.event-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.event-actions button{font-size:12px;padding:8px 10px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dayname{text-align:center;font-size:11px;color:var(--muted);padding:6px}
+.day{min-height:68px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);font-size:12px}
+.day.today{border:2px solid var(--main);background:#f4f1ff}
+.day.has{background:#fff5df}
+.day button{padding:0;background:none;color:inherit;font-size:12px}
+.day small{display:block;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}.day{min-height:55px;padding:4px}}
+</style>
+</head>
+<body>
+<header>
+ <div>LEARNING PARADISE · V16.7</div>
+ <h1>🎪 中央广场活动中心</h1>
+ <p>让学习、探索、分享和成长变成有趣的活动。</p>
+</header>
+<main>
+<section class="panel">
+ <h2>🌟 活动概况</h2>
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>活动总数</span></div>
+  <div class="stat"><strong id="upcoming">0</strong><span>尚未开始</span></div>
+  <div class="stat"><strong id="joined">0</strong><span>我的报名</span></div>
+  <div class="stat"><strong id="completed">0</strong><span>已完成活动</span></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>🗓️ 活动日历</h2>
+ <div class="calendar-head">
+  <button onclick="moveMonth(-1)">← 上个月</button>
+  <strong id="monthLabel"></strong>
+  <button onclick="moveMonth(1)">下个月 →</button>
+ </div>
+ <div class="calendar" id="calendar"></div>
+ <p class="muted" style="font-size:12px">带有浅黄色背景的日期代表有活动；点击日期可筛选当天活动。</p>
+ <button onclick="clearDateFilter()">显示全部活动</button>
+</section>
+
+<section class="panel">
+ <h2>➕ 创建活动</h2>
+ <div class="formgrid">
+  <div class="field"><label>活动名称</label><input id="name" placeholder="例如：每周知识挑战"></div>
+  <div class="field"><label>活动分类</label>
+   <select id="category">
+    <option>学习挑战</option><option>知识探索</option><option>语言活动</option>
+    <option>创意活动</option><option>校园活动</option><option>节日活动</option><option>其他</option>
+   </select>
+  </div>
+  <div class="field"><label>活动日期</label><input type="date" id="date"></div>
+  <div class="field"><label>活动时间</label><input type="time" id="time"></div>
+  <div class="field"><label>活动图标</label>
+   <select id="emoji"><option>🎯</option><option>📚</option><option>🧩</option><option>🎨</option><option>🔬</option><option>🎤</option><option>🌱</option><option>🎉</option><option>🏆</option></select>
+  </div>
+  <div class="field"><label>活动地点（可选）</label><input id="place" placeholder="例如：线上 / 学习天堂"></div>
+  <div class="field full"><label>活动介绍</label><textarea id="desc" rows="3" placeholder="写下活动内容、目标或参与方式……"></textarea></div>
+ </div>
+ <button class="primary" style="margin-top:13px" onclick="createEvent()">＋ 发布活动</button>
+</section>
+
+<section class="panel">
+ <h2>🔎 活动探索</h2>
+ <div class="toolbar">
+  <input id="search" placeholder="搜索活动名称或介绍……">
+  <select id="filter">
+   <option value="全部">全部活动</option><option value="学习挑战">学习挑战</option>
+   <option value="知识探索">知识探索</option><option value="语言活动">语言活动</option>
+   <option value="创意活动">创意活动</option><option value="校园活动">校园活动</option>
+   <option value="节日活动">节日活动</option><option value="其他">其他</option>
+  </select>
+  <select id="status">
+   <option value="全部">全部状态</option><option value="upcoming">尚未开始</option>
+   <option value="today">今天</option><option value="past">已结束</option>
+  </select>
+ </div>
+ <div id="eventList" class="grid"></div>
+</section>
+
+<section class="panel">
+ <h2>🙋 我的报名记录</h2>
+ <div id="myEvents" class="grid"></div>
+</section>
+
+<section class="panel">
+ <h2>📖 活动回顾</h2>
+ <div id="history"></div>
+</section>
+
+<section class="panel">
+ <h2>💾 数据管理</h2>
+ <div class="toolbar">
+  <button class="primary" onclick="exportData()">导出活动数据</button>
+  <button onclick="document.getElementById('file').click()">导入活动数据</button>
+  <button class="danger" onclick="clearAll()">清除全部活动</button>
+  <input type="file" id="file" accept=".json,application/json" hidden onchange="importData(event)">
+ </div>
+ <p class="muted" style="font-size:12px">活动及报名记录只保存在当前浏览器，不会自动发布给其他用户。</p>
+</section>
+<footer>LEARNING PARADISE · ACTIVITY & EVENTS CENTRE · V16.7</footer>
+</main>
+
+<script>
+const KEY="lp_central_plaza_events_v167";
+let events=[];
+let calendarDate=new Date();
+let dateFilter="";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("en-CA");
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  events=Array.isArray(d)?d.filter(validEvent):[];
+ }catch(e){events=[]}
+ render();
+}
+function validEvent(e){
+ return e&&typeof e.id==="string"&&typeof e.name==="string"
+ &&typeof e.date==="string"&&typeof e.category==="string"
+ &&Array.isArray(e.participants);
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(events))}
+function eventState(e){
+ if(e.date>today())return"upcoming";
+ if(e.date===today())return"today";
+ return"past";
+}
+function createEvent(){
+ const name=$("name").value.trim(),date=$("date").value;
+ if(!name||!date){alert("请填写活动名称和日期。");return}
+ events.push({
+  id:"event-"+Date.now(),name,category:$("category").value,
+  date,time:$("time").value,emoji:$("emoji").value,
+  place:$("place").value.trim(),desc:$("desc").value.trim(),
+  participants:[],review:"",created:new Date().toISOString()
+ });
+ save();
+ ["name","date","time","place","desc"].forEach(x=>$(x).value="");
+ render();alert("活动已添加！");
+}
+function join(id){
+ const e=events.find(x=>x.id===id);if(!e)return;
+ if(e.participants.includes("我")){
+  alert("你已经报名了这个活动。");return;
+ }
+ e.participants.push("我");save();render();
+}
+function leave(id){
+ const e=events.find(x=>x.id===id);if(!e)return;
+ e.participants=e.participants.filter(x=>x!=="我");
+ save();render();
+}
+function removeEvent(id){
+ if(!confirm("确定删除这项活动吗？"))return;
+ events=events.filter(x=>x.id!==id);save();render();
+}
+function editReview(id){
+ const e=events.find(x=>x.id===id);if(!e)return;
+ const text=prompt("写下活动回顾：",e.review||"");
+ if(text===null)return;
+ e.review=text.trim();save();render();
+}
+function card(e){
+ const box=document.createElement("article");box.className="event";
+ const emoji=document.createElement("div");emoji.className="emoji";emoji.textContent=e.emoji||"🎪";
+ const title=document.createElement("h3");title.textContent=e.name;
+ const tag=document.createElement("span");tag.className="tag";tag.textContent=e.category;
+ const details=document.createElement("p");
+ details.textContent="📅 "+e.date+(e.time?" · "+e.time:"")+
+  (e.place?"\n📍 "+e.place:"")+"\n"+(e.desc||"暂无活动介绍");
+ const count=document.createElement("p");count.textContent="🙋 报名人数："+e.participants.length;
+ const actions=document.createElement("div");actions.className="event-actions";
+ const joined=e.participants.includes("我");
+ const joinBtn=document.createElement("button");
+ joinBtn.className=joined?"":"primary";joinBtn.textContent=joined?"已报名":"我要报名";
+ joinBtn.onclick=()=>joined?leave(e.id):join(e.id);
+ const review=document.createElement("button");review.textContent="活动回顾";
+ review.onclick=()=>editReview(e.id);
+ const del=document.createElement("button");del.className="danger";del.textContent="删除";
+ del.onclick=()=>removeEvent(e.id);
+ actions.append(joinBtn,review,del);
+ box.append(emoji,title,tag,details,count,actions);
+ if(e.review){
+  const r=document.createElement("p");r.textContent="📝 回顾："+e.review;box.append(r);
+ }
+ return box;
+}
+function renderEvents(){
+ const q=$("search").value.trim().toLowerCase();
+ const cat=$("filter").value,status=$("status").value;
+ const list=events.filter(e=>
+  (!q||(e.name+" "+e.desc+" "+e.category+" "+e.place).toLowerCase().includes(q))&&
+  (cat==="全部"||e.category===cat)&&
+  (status==="全部"||eventState(e)===status)&&
+  (!dateFilter||e.date===dateFilter)
+ ).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+ const box=$("eventList");box.innerHTML="";
+ if(!list.length){box.innerHTML='<div class="empty">没有找到符合条件的活动。</div>';return}
+ list.forEach(e=>box.append(card(e)));
+}
+function renderMyEvents(){
+ const box=$("myEvents");box.innerHTML="";
+ const list=events.filter(e=>e.participants.includes("我"));
+ if(!list.length){box.innerHTML='<div class="empty">你还没有报名活动。</div>';return}
+ list.forEach(e=>box.append(card(e)));
+}
+function renderHistory(){
+ const box=$("history");box.innerHTML="";
+ const list=events.filter(e=>eventState(e)==="past");
+ if(!list.length){box.innerHTML='<div class="empty">暂时没有已结束的活动。</div>';return}
+ list.forEach(e=>{
+  const div=document.createElement("div");div.className="event";div.style.marginBottom="9px";
+  const h=document.createElement("strong");h.textContent=e.emoji+" "+e.name+" · "+e.date;
+  const p=document.createElement("p");p.textContent=e.review||"尚未填写活动回顾。";
+  const b=document.createElement("button");b.textContent="填写回顾";b.onclick=()=>editReview(e.id);
+  div.append(h,p,b);box.append(div);
+ });
+}
+function renderCalendar(){
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+ $("monthLabel").textContent=y+"年"+(m+1)+"月";
+ const box=$("calendar");box.innerHTML="";
+ ["日","一","二","三","四","五","六"].forEach(d=>{
+  const el=document.createElement("div");el.className="dayname";el.textContent=d;box.append(el);
+ });
+ const first=new Date(y,m,1).getDay();
+ const count=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++){const blank=document.createElement("div");box.append(blank)}
+ for(let day=1;day<=count;day++){
+  const date=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const matches=events.filter(e=>e.date===date);
+  const el=document.createElement("div");el.className="day";
+  if(date===today())el.classList.add("today");
+  if(matches.length)el.classList.add("has");
+  const b=document.createElement("button");b.textContent=day;
+  b.onclick=()=>{dateFilter=date;$("search").value="";renderEvents();$("eventList").scrollIntoView({behavior:"smooth"})};
+  el.append(b);
+  matches.slice(0,2).forEach(e=>{
+   const s=document.createElement("small");s.textContent=e.emoji+" "+e.name;el.append(s);
+  });
+  box.append(el);
+ }
+}
+function moveMonth(n){calendarDate.setMonth(calendarDate.getMonth()+n);renderCalendar()}
+function clearDateFilter(){dateFilter="";renderEvents()}
+function render(){
+ $("total").textContent=events.length;
+ $("upcoming").textContent=events.filter(e=>eventState(e)==="upcoming").length;
+ $("joined").textContent=events.filter(e=>e.participants.includes("我")).length;
+ $("completed").textContent=events.filter(e=>eventState(e)==="past").length;
+ renderCalendar();renderEvents();renderMyEvents();renderHistory();
+}
+["search","filter","status"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderEvents));
+function exportData(){
+ const blob=new Blob([JSON.stringify(events,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="lp_central_plaza_events_v167.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d)||!d.every(validEvent))throw Error();
+   events=d;save();render();alert("活动数据导入成功！");
+  }catch(e){alert("导入失败：文件格式不正确。")}
+  event.target.value="";
+ };
+ r.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清除本页面的全部活动与报名记录吗？"))return;
+ events=[];save();render();
+}
+$("date").value=today();
+load();
+</script>
+</body>
+</html>
