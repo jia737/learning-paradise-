@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜Project Studio V6.3</title>
+<style>
+:root{--bg:#f5f4ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#38a780;--red:#df7181;--yellow:#e6ad4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7768d6,#a18de9);color:white;padding:26px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{margin:8px 0 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+h3{margin:7px 0;font-size:17px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white;color:var(--ink)}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f1;color:#c65365}
+button.green{background:#e4f6ee;color:#23845f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#f7f5ff;padding:12px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--main)}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.project{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff}
+.project-head{height:9px;border-radius:10px;margin:-15px -15px 13px}
+.progress{height:9px;background:#eceaf5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--main)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:650px){.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>🎨 Project Studio</h1>
+<p>项目创作中心 · Ideas become reality.</p>
+<span class="tag">V6.3</span><span class="tag">Creative Projects</span><span class="tag">Progress Tracker</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 项目总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部项目</span></div>
+<div class="stat"><strong id="active">0</strong><span class="muted">进行中</span></div>
+<div class="stat"><strong id="finished">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="ideas">0</strong><span class="muted">灵感收藏</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 创建新项目</h2>
+<div class="grid">
+<div><label>项目名称</label><input id="name" placeholder="例如：My Science Notes"></div>
+<div><label>项目类别</label>
+<select id="category">
+<option>学习项目</option><option>个人成长</option><option>创意设计</option>
+<option>写作创作</option><option>编程开发</option><option>语言学习</option><option>其他</option>
+</select></div>
+<div><label>开始日期</label><input id="startDate" type="date"></div>
+<div><label>目标完成日期</label><input id="endDate" type="date"></div>
+<div><label>项目状态</label>
+<select id="status"><option value="planning">计划中</option><option value="active">进行中</option><option value="paused">暂时暂停</option><option value="done">已完成</option></select></div>
+<div><label>项目颜色</label><select id="color">
+<option value="#7968d8">紫色</option><option value="#48a98a">绿色</option>
+<option value="#e5a64f">橙色</option><option value="#e47791">粉色</option>
+<option value="#5498ce">蓝色</option><option value="#8c8c9e">灰色</option>
+</select></div>
+</div>
+<label>项目简介</label><textarea id="description" rows="3" placeholder="这个项目想完成什么？"></textarea>
+<label>最终目标</label><textarea id="goal" rows="2" placeholder="写下你希望达成的成果……"></textarea>
+<div class="actions"><button onclick="addProject()">创建项目</button><button class="secondary" onclick="clearForm()">清空</button></div>
+</section>
+
+<section class="panel">
+<h2>🔎 项目筛选</h2>
+<div class="grid">
+<div><label>类别</label><select id="filterCategory" onchange="renderProjects()">
+<option value="">全部类别</option><option>学习项目</option><option>个人成长</option><option>创意设计</option><option>写作创作</option><option>编程开发</option><option>语言学习</option><option>其他</option>
+</select></div>
+<div><label>状态</label><select id="filterStatus" onchange="renderProjects()">
+<option value="">全部状态</option><option value="planning">计划中</option><option value="active">进行中</option><option value="paused">暂时暂停</option><option value="done">已完成</option>
+</select></div>
+</div>
+<label>搜索项目</label><input id="search" oninput="renderProjects()" placeholder="输入项目名称或关键词">
+</section>
+
+<section class="panel">
+<h2>🗂️ 我的项目</h2>
+<div id="projectList" class="cards"></div>
+</section>
+
+<section id="detail" class="panel hidden">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+<h2 id="detailName">项目详情</h2>
+<button class="secondary" onclick="closeDetail()">返回项目列表</button>
+</div>
+<div id="detailInfo"></div>
+<div class="grid">
+<div>
+<label>新增任务</label>
+<input id="taskName" placeholder="例如：完成第一章">
+</div>
+<div>
+<label>任务截止日期（可选）</label>
+<input id="taskDue" type="date">
+</div>
+</div>
+<div class="actions"><button onclick="addTask()">添加任务</button></div>
+<h3>📌 项目任务</h3>
+<div id="taskList"></div>
+<div class="divider"></div>
+<h3>💡 灵感收集箱</h3>
+<textarea id="ideaText" rows="3" placeholder="随时记录灵感、想法和待研究内容……"></textarea>
+<div class="actions"><button onclick="addIdea()">保存灵感</button></div>
+<div id="ideaList"></div>
+<div class="actions">
+<button class="secondary" onclick="editProject()">编辑项目资料</button>
+<button class="danger" onclick="deleteProject()">删除项目</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出项目数据</button>
+<button class="secondary" onclick="$('importFile').click()">导入项目数据</button>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="resetData()">清空全部项目</button>
+</div>
+<p class="muted">项目资料保存在当前浏览器中，建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Project Studio V6.3</footer>
+
+<script>
+const KEY="lp_project_studio_v63";
+let projects=[],selectedId=null;
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const statusNames={planning:"计划中",active:"进行中",paused:"暂时暂停",done:"已完成"};
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");projects=Array.isArray(d)?d:[]}
+ catch(e){projects=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(projects))}
+function clearForm(){["name","startDate","endDate","description","goal"].forEach(id=>$(id).value="")}
+function addProject(){
+ const name=$("name").value.trim();if(!name){alert("请填写项目名称。");return}
+ projects.unshift({
+ id:uid(),name,category:$("category").value,
+ startDate:$("startDate").value,endDate:$("endDate").value,
+ status:$("status").value,color:$("color").value,
+ description:$("description").value.trim(),goal:$("goal").value.trim(),
+ tasks:[],ideas:[],created:Date.now()
+ });
+ save();clearForm();renderAll();alert("项目创建成功！");
+}
+function projectProgress(p){
+ const total=(p.tasks||[]).length,done=(p.tasks||[]).filter(t=>t.done).length;
+ return total?Math.round(done/total*100):0;
+}
+function renderStats(){
+ $("total").textContent=projects.length;
+ $("active").textContent=projects.filter(p=>p.status==="active").length;
+ $("finished").textContent=projects.filter(p=>p.status==="done").length;
+ $("ideas").textContent=projects.reduce((n,p)=>n+(p.ideas||[]).length,0);
+}
+function renderProjects(){
+ const q=$("search").value.toLowerCase(),cat=$("filterCategory").value,st=$("filterStatus").value;
+ const arr=projects.filter(p=>(!cat||p.category===cat)&&(!st||p.status===st)&&(!q||(p.name+" "+p.description+" "+p.goal).toLowerCase().includes(q)));
+ $("projectList").innerHTML=arr.length?arr.map(p=>{
+ const rate=projectProgress(p);
+ return `<div class="project">
+ <div class="project-head" style="background:${esc(p.color)}"></div>
+ <span class="tag">${esc(p.category)}</span><span class="tag">${statusNames[p.status]||"计划中"}</span>
+ <h3>${esc(p.name)}</h3>
+ <p class="muted">${esc(p.description||"暂无项目简介")}</p>
+ <div class="muted">任务完成率：${rate}%</div>
+ <div class="progress"><div style="width:${rate}%;background:${esc(p.color)}"></div></div>
+ <div class="muted">目标日期：${esc(p.endDate||"未设置")}</div>
+ <div class="actions"><button onclick="openProject('${p.id}')">进入项目 →</button></div>
+ </div>`;
+ }).join(""):'<p class="muted">还没有项目，创建第一个属于你的项目吧！</p>';
+}
+function renderAll(){renderStats();renderProjects()}
+function getSelected(){return projects.find(p=>p.id===selectedId)}
+function openProject(id){
+ selectedId=id;renderDetail();$("detail").classList.remove("hidden");$("detail").scrollIntoView({behavior:"smooth"});
+}
+function closeDetail(){selectedId=null;$("detail").classList.add("hidden")}
+function renderDetail(){
+ const p=getSelected();if(!p)return;
+ $("detailName").textContent=p.name;
+ $("detailInfo").innerHTML=`
+ <span class="tag">${esc(p.category)}</span><span class="tag">${statusNames[p.status]}</span>
+ <p>${esc(p.description||"暂无简介")}</p>
+ <p class="muted">目标：${esc(p.goal||"未设置")}</p>
+ <p class="muted">开始：${esc(p.startDate||"未设置")} · 截止：${esc(p.endDate||"未设置")}</p>
+ <p class="muted">任务进度：${projectProgress(p)}%</p>`;
+ $("taskList").innerHTML=(p.tasks||[]).length?p.tasks.map(t=>`
+ <div class="item">
+ <label style="display:flex;gap:9px;align-items:center;color:var(--ink)">
+ <input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
+ <span style="${t.done?"text-decoration:line-through;opacity:.6":""}">${esc(t.name)}</span>
+ </label>
+ <div class="muted">截止日期：${esc(t.due||"未设置")}</div>
+ <button class="danger" style="margin-top:7px" onclick="deleteTask('${t.id}')">删除任务</button>
+ </div>`).join(""):'<p class="muted">还没有任务，添加第一项吧。</p>';
+ $("ideaList").innerHTML=(p.ideas||[]).length?p.ideas.map(i=>`
+ <div class="item">${esc(i.text)}<div class="muted">${esc(i.date)}</div>
+ <button class="danger" onclick="deleteIdea('${i.id}')">删除灵感</button></div>`).join(""):'<p class="muted">灵感收集箱还是空的。</p>';
+}
+function addTask(){
+ const p=getSelected(),name=$("taskName").value.trim();if(!p)return;
+ if(!name){alert("请输入任务名称。");return}
+ p.tasks=p.tasks||[];p.tasks.push({id:uid(),name,due:$("taskDue").value,done:false});
+ $("taskName").value="";$("taskDue").value="";
+ save();renderDetail();renderAll();
+}
+function toggleTask(id,checked){
+ const p=getSelected();if(!p)return;
+ const t=p.tasks.find(x=>x.id===id);if(t)t.done=checked;
+ save();renderDetail();renderAll();
+}
+function deleteTask(id){
+ const p=getSelected();if(!p||!confirm("删除这项任务？"))return;
+ p.tasks=p.tasks.filter(t=>t.id!==id);save();renderDetail();renderAll();
+}
+function addIdea(){
+ const p=getSelected(),text=$("ideaText").value.trim();if(!p)return;
+ if(!text){alert("先写下你的灵感。");return}
+ p.ideas=p.ideas||[];p.ideas.unshift({id:uid(),text,date:new Date().toLocaleString()});
+ $("ideaText").value="";save();renderDetail();renderAll();
+}
+function deleteIdea(id){
+ const p=getSelected();if(!p||!confirm("删除这条灵感？"))return;
+ p.ideas=p.ideas.filter(i=>i.id!==id);save();renderDetail();renderAll();
+}
+function editProject(){
+ const p=getSelected();if(!p)return;
+ const name=prompt("项目名称：",p.name);if(name===null)return;
+ const desc=prompt("项目简介：",p.description||"");if(desc===null)return;
+ const goal=prompt("最终目标：",p.goal||"");if(goal===null)return;
+ const end=prompt("目标完成日期（YYYY-MM-DD）：",p.endDate||"");if(end===null)return;
+ const statuses=["planning","active","paused","done"];
+ const status=prompt("状态：planning / active / paused / done",p.status);if(status===null)return;
+ if(!statuses.includes(status)){alert("状态输入不正确。");return}
+ p.name=name.trim();p.description=desc.trim();p.goal=goal.trim();p.endDate=end.trim();p.status=status;
+ save();renderDetail();renderAll();
+}
+function deleteProject(){
+ if(!selectedId||!confirm("确定删除整个项目及其任务、灵感吗？"))return;
+ projects=projects.filter(p=>p.id!==selectedId);save();closeDetail();renderAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(projects,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Projects.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const arr=JSON.parse(reader.result);if(!Array.isArray(arr))throw Error();
+   const ids=new Set(projects.map(p=>p.id));
+   arr.forEach(p=>{if(p.name&&!ids.has(p.id))projects.push({...p,id:p.id||uid(),tasks:Array.isArray(p.tasks)?p.tasks:[],ideas:Array.isArray(p.ideas)?p.ideas:[]})});
+   save();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function resetData(){
+ if(!confirm("确定清空全部项目吗？此操作无法恢复。"))return;
+ projects=[];save();closeDetail();renderAll();
+}
+load();renderAll();
+</script>
+</body>
+</html>
