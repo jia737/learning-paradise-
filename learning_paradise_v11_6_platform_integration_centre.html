@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.6 - Platform Integration Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5977a8;--border:#e2e8f1;--green:#32866a;--red:#bd6570;--orange:#bd8b48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--card);padding:17px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.hero{background:linear-gradient(120deg,#526d9c,#91a4c9);color:white;padding:24px;border-radius:19px;margin-bottom:16px}
+.hero h2{margin:0 0 8px}
+.hero p{margin:0;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:6px}
+.panel{margin-top:14px}
+.panel h3{margin:0 0 12px}
+.toolbar{display:grid;grid-template-columns:1fr 190px;gap:10px}
+input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;background:white;color:var(--text);font:inherit}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--primary);color:white;font-weight:700;cursor:pointer;min-height:42px}
+button.secondary{background:#edf1f7;color:var(--text)}
+button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.group{margin-top:20px}
+.group h4{margin:0 0 10px;color:var(--primary)}
+.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.module{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px;min-width:0}
+.module b{display:block;margin-bottom:6px}
+.module small{display:block;color:var(--muted);word-break:break-word;line-height:1.5}
+.module a{display:inline-block;margin-top:10px;color:var(--primary);font-weight:700;text-decoration:none}
+.status{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px;background:#edf1f7;color:var(--muted);margin-top:8px}
+.status.ok{background:#e4f4ec;color:var(--green)}
+.status.bad{background:#f9e8e9;color:var(--red)}
+.status.checking{background:#fff1dc;color:var(--orange)}
+.progress{height:9px;background:#e9edf4;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;width:0;background:var(--green);transition:width .2s}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.hero{padding:19px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏡 Learning Paradise</h1>
+<p>V11.6 · Platform Integration Centre</p>
+</header>
+
+<main>
+<section class="hero">
+<h2>所有学习建筑，一站式连接。</h2>
+<p>统一浏览、搜索和检查平台页面。让每一个模块都能找到自己的位置。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>登记建筑</small><strong id="total">0</strong></div>
+<div class="stat"><small>检查成功</small><strong id="success">0</strong></div>
+<div class="stat"><small>无法确认</small><strong id="failed">0</strong></div>
+<div class="stat"><small>尚未检查</small><strong id="unchecked">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>🔎 建筑搜索与检查</h3>
+<div class="toolbar">
+<input id="search" placeholder="输入建筑名称或文件名..." oninput="render()">
+<select id="category" onchange="render()">
+<option value="全部">全部分类</option>
+<option>主城与管理</option>
+<option>学习工具</option>
+<option>学习管理</option>
+<option>个人成长</option>
+<option>学科教室</option>
+<option>进阶学习</option>
+<option>系统中心</option>
+</select>
+</div>
+<div class="actions" style="margin-top:12px">
+<button id="checkButton" onclick="checkAll()">检查所有页面</button>
+<button class="secondary" onclick="resetChecks()">重置检查结果</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<p class="note" id="checkText">尚未开始检查。</p>
+<p class="note">检查结果取决于浏览器是否允许跨页面请求。GitHub Pages 页面通常可以检查；网络错误不一定代表文件不存在。</p>
+</section>
+
+<section class="panel">
+<h3>🏙️ 建筑目录</h3>
+<div id="directory"></div>
+</section>
+
+<section class="panel">
+<h3>🔗 整合说明</h3>
+<p class="note">
+本中心提供统一目录和页面连通性检查。它不会自动修改其他页面，也不会自动合并各模块的数据。跨模块星星、积分、用户账户和云端同步，需要后续统一接口及后端支持。
+</p>
+<div class="actions">
+<button onclick="openMain()">返回主城</button>
+<button class="secondary" onclick="openDataCentre()">打开数据同步中心</button>
+</div>
+</section>
+</main>
+
+<footer>Learning Paradise · V11.6 · Platform Integration Centre</footer>
+
+<script>
+const modules=[
+["主城与管理","Main City","learning_paradise_v4_7_main_city.html"],
+["主城与管理","Academy","learning_paradise_v3_1_academy.html"],
+["主城与管理","Personal Room","learning_paradise_v4_6_complete_room.html"],
+["主城与管理","Library","learning_paradise_v4_8_library.html"],
+
+["学习工具","Activity Plaza","learning_paradise_v5_1_activity_plaza.html"],
+["学习工具","Achievement Hall","learning_paradise_v5_2_achievement_hall.html"],
+["学习工具","Reward Center","learning_paradise_v5_3_reward_center.html"],
+["学习工具","Study Planner","learning_paradise_v5_4_study_planner.html"],
+["学习工具","Notes Studio","learning_paradise_v5_5_notes_studio.html"],
+["学习工具","Mind Map Studio","learning_paradise_v5_6_mind_map_studio.html"],
+["学习工具","Question Bank","learning_paradise_v5_7_question_bank.html"],
+["学习工具","Exam Hall","learning_paradise_v5_8_exam_hall.html"],
+["学习工具","Memory Trainer","learning_paradise_v5_9_memory_trainer.html"],
+["学习工具","Dictionary","learning_paradise_v6_0_dictionary.html"],
+["学习工具","Language Lab","learning_paradise_v6_1_language_lab.html"],
+["学习工具","Homework Hub","learning_paradise_v6_2_homework_hub.html"],
+["学习工具","Project Studio","learning_paradise_v6_3_project_studio.html"],
+["学习工具","Focus Room","learning_paradise_v6_4_focus_room.html"],
+
+["学习管理","Study Analytics","learning_paradise_v6_5_study_analytics.html"],
+["学习管理","Study Journal","learning_paradise_v6_6_study_journal.html"],
+["学习管理","Goal Garden","learning_paradise_v6_7_goal_garden.html"],
+["学习管理","Creative Studio","learning_paradise_v6_8_creative_studio.html"],
+["学习管理","Portfolio","learning_paradise_v6_9_portfolio.html"],
+["学习管理","Exam Calendar","learning_paradise_v7_0_exam_calendar.html"],
+["学习管理","Revision Tracker","learning_paradise_v7_1_revision_tracker.html"],
+["学习管理","Grade Tracker","learning_paradise_v7_2_grade_tracker.html"],
+["学习管理","Study Challenge","learning_paradise_v7_3_study_challenge.html"],
+["学习管理","Resource Library","learning_paradise_v7_4_resource_library.html"],
+["学习管理","Study Group","learning_paradise_v7_5_study_group.html"],
+["学习管理","Habit Tracker","learning_paradise_v7_6_habit_tracker.html"],
+["学习管理","Study Dashboard","learning_paradise_v7_7_study_dashboard.html"],
+["学习管理","Study Calendar","learning_paradise_v7_8_study_calendar.html"],
+["学习管理","Study Report","learning_paradise_v7_9_study_report.html"],
+["学习管理","Study Timetable","learning_paradise_v8_0_study_timetable.html"],
+
+["个人成长","School Life","learning_paradise_v8_1_school_life.html"],
+["个人成长","Personal Growth","learning_paradise_v8_2_personal_growth.html"],
+["个人成长","Knowledge Explorer","learning_paradise_v8_3_knowledge_explorer.html"],
+["个人成长","Finance Center","learning_paradise_v8_4_finance_center.html"],
+["个人成长","Writing Studio","learning_paradise_v8_5_writing_studio.html"],
+["个人成长","Future Career","learning_paradise_v8_6_future_career.html"],
+["个人成长","Digital Skills","learning_paradise_v8_7_digital_skills.html"],
+["个人成长","Presentation Studio","learning_paradise_v8_8_presentation_studio.html"],
+["个人成长","Reading Paradise","learning_paradise_v8_9_reading_paradise.html"],
+
+["学科教室","Science Lab","learning_paradise_v9_0_science_lab.html"],
+["学科教室","History Time Machine","learning_paradise_v9_3_history_time_machine.html"],
+["学科教室","Language Literature","learning_paradise_v9_4_language_literature.html"],
+["学科教室","RBT Innovation Lab","learning_paradise_v9_5_rbt_innovation_lab.html"],
+["学科教室","Moral Values Lab","learning_paradise_v9_7_moral_values_lab.html"],
+["学科教室","PJPK Learning Hub","learning_paradise_v9_8_pjpk_learning_hub.html"],
+["学科教室","PSV Art Design Studio","learning_paradise_v9_9_psv_art_design_studio.html"],
+["学科教室","Bahasa Melayu Studio","learning_paradise_v10_3_bahasa_melayu_studio.html"],
+["学科教室","Chinese Language Studio","learning_paradise_v10_4_chinese_language_studio.html"],
+["学科教室","English Excellence Studio","learning_paradise_v10_5_english_excellence_studio.html"],
+["学科教室","Mathematics Centre","learning_paradise_v10_6_mathematics_centre.html"],
+["学科教室","Geography Data Studio","learning_paradise_v10_7_geography_data_studio.html"],
+
+["进阶学习","Homework Assistant","learning_paradise_v10_8_homework_assistant.html"],
+["进阶学习","Mock Exam Centre","learning_paradise_v10_9_mock_exam_centre.html"],
+["进阶学习","Interactive Learning Room","learning_paradise_v11_0_interactive_learning_room.html"],
+["进阶学习","Revision Recall Centre","learning_paradise_v11_1_revision_recall_centre.html"],
+
+["系统中心","Data Sync Centre","learning_paradise_v11_3_data_sync_centre.html"],
+["系统中心","Responsive Design Centre","learning_paradise_v11_4_responsive_design_centre.html"],
+["系统中心","System Check Centre","learning_paradise_v11_5_system_check_centre.html"],
+["系统中心","Platform Integration Centre","learning_paradise_v11_6_platform_integration_centre.html"]
+];
+
+let results={};
+let checking=false;
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("category").value;
+ const filtered=modules.filter(m=>(cat==="全部"||m[0]===cat)&&(m[1]+" "+m[2]).toLowerCase().includes(q));
+ const groups=[...new Set(filtered.map(m=>m[0]))];
+ document.getElementById("directory").innerHTML=groups.map(g=>{
+  const cards=filtered.filter(m=>m[0]===g).map(m=>{
+   const key=m[2],r=results[key];
+   const label=r==="ok"?"可访问":r==="bad"?"请求失败":r==="checking"?"检查中":"尚未检查";
+   const cls=r==="ok"?"ok":r==="bad"?"bad":r==="checking"?"checking":"";
+   return `<article class="module">
+    <b>${esc(m[1])}</b>
+    <small>${esc(m[2])}</small>
+    <span class="status ${cls}">${label}</span><br>
+    <a href="${esc(m[2])}" target="_blank" rel="noopener">打开建筑 ↗</a>
+   </article>`;
+  }).join("");
+  return `<div class="group"><h4>${esc(g)}</h4><div class="modules">${cards}</div></div>`;
+ }).join("")||'<div class="empty">没有找到相关建筑。</div>';
+ updateStats();
+}
+function updateStats(){
+ const vals=modules.map(m=>results[m[2]]);
+ const ok=vals.filter(x=>x==="ok").length;
+ const bad=vals.filter(x=>x==="bad").length;
+ const checked=ok+bad;
+ document.getElementById("total").textContent=modules.length;
+ document.getElementById("success").textContent=ok;
+ document.getElementById("failed").textContent=bad;
+ document.getElementById("unchecked").textContent=modules.length-checked;
+}
+async function checkAll(){
+ if(checking)return;
+ checking=true;
+ const btn=document.getElementById("checkButton");
+ btn.disabled=true;btn.textContent="正在检查...";
+ let done=0;
+ for(const m of modules){
+  const file=m[2];
+  results[file]="checking";render();
+  try{
+   const response=await fetch(file,{method:"HEAD",cache:"no-store"});
+   results[file]=response.ok?"ok":"bad";
+  }catch(e){
+   results[file]="bad";
+  }
+  done++;
+  document.getElementById("bar").style.width=(done/modules.length*100)+"%";
+  document.getElementById("checkText").textContent=`检查进度：${done}/${modules.length}`;
+  render();
+ }
+ checking=false;btn.disabled=false;btn.textContent="重新检查所有页面";
+ document.getElementById("checkText").textContent="检查完成。若请求失败，请手动点击链接确认页面是否存在。";
+}
+function resetChecks(){
+ results={};
+ document.getElementById("bar").style.width="0%";
+ document.getElementById("checkText").textContent="检查结果已重置。";
+ render();
+}
+function openMain(){location.href="learning_paradise_v4_7_main_city.html"}
+function openDataCentre(){location.href="learning_paradise_v11_3_data_sync_centre.html"}
+render();
+</script>
+</body>
+</html>
