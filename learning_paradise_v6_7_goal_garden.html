@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Goal Garden V6.7</title>
+<style>
+:root{--bg:#f4f3ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#e4f5ec;--pink:#fff0f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#6e9c83,#86bda1);color:white;padding:26px 20px}
+.wrap{max-width:950px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{margin:8px 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white;color:var(--ink);font-family:inherit}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.green{background:var(--green);color:#27845f}
+button.danger{background:var(--pink);color:#c65365}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f7f5ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;color:var(--main);font-size:24px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.goal{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff}
+.goal-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:5px 9px;border-radius:20px;font-size:12px}
+.track{height:10px;background:#eeecf6;border-radius:20px;overflow:hidden;margin:10px 0}
+.fill{height:100%;background:#78b798;border-radius:20px}
+.milestone{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.milestone input{width:auto}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:650px){.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>🌱 Goal Garden</h1>
+<p>目标花园 · Small steps, meaningful growth.</p>
+<span class="tag">V6.7</span>
+<span class="tag">Goal Tracker</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>🌼 我的目标概览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部目标</span></div>
+<div class="stat"><strong id="active">0</strong><span class="muted">进行中</span></div>
+<div class="stat"><strong id="done">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="steps">0</strong><span class="muted">完成里程碑</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">➕ 种下一个目标</h2>
+<label>目标名称</label>
+<input id="name" maxlength="100" placeholder="例如：掌握 Form 3 Science Chapter 1">
+<div class="grid">
+<div><label>目标类别</label>
+<select id="category">
+<option>学业</option><option>个人成长</option><option>兴趣爱好</option>
+<option>语言学习</option><option>创意创作</option><option>生活习惯</option><option>其他</option>
+</select></div>
+<div><label>目标周期</label>
+<select id="period"><option>短期目标</option><option>中期目标</option><option>长期目标</option></select></div>
+<div><label>开始日期</label><input id="start" type="date"></div>
+<div><label>目标日期</label><input id="deadline" type="date"></div>
+</div>
+<label>目标说明</label>
+<textarea id="description" rows="3" placeholder="为什么想完成这个目标？"></textarea>
+<label>完成标准</label>
+<textarea id="criteria" rows="2" placeholder="怎样才算真正完成？"></textarea>
+<div class="actions">
+<button onclick="saveGoal()">保存目标</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+<button class="secondary hidden" id="cancel" onclick="cancelEdit()">取消编辑</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 查找目标</h2>
+<div class="grid">
+<div><label>类别</label><select id="filterCategory" onchange="renderGoals()">
+<option value="">全部类别</option><option>学业</option><option>个人成长</option><option>兴趣爱好</option><option>语言学习</option><option>创意创作</option><option>生活习惯</option><option>其他</option>
+</select></div>
+<div><label>状态</label><select id="filterStatus" onchange="renderGoals()">
+<option value="">全部状态</option><option value="active">进行中</option><option value="done">已完成</option>
+</select></div>
+</div>
+<label>关键词</label><input id="search" placeholder="搜索目标……" oninput="renderGoals()">
+</section>
+
+<section class="panel">
+<h2>🌳 正在成长的目标</h2>
+<div id="goalList" class="cards"></div>
+</section>
+
+<section id="detail" class="panel hidden">
+<div class="goal-top">
+<h2 id="detailName">目标详情</h2>
+<button class="secondary" onclick="closeDetail()">返回</button>
+</div>
+<div id="detailInfo"></div>
+<h3>🌿 目标里程碑</h3>
+<div class="grid">
+<div><label>新增一个小步骤</label><input id="stepName" placeholder="例如：完成 1.1 笔记"></div>
+<div><label>预计完成日期（可选）</label><input id="stepDate" type="date"></div>
+</div>
+<div class="actions"><button onclick="addStep()">添加里程碑</button></div>
+<div id="stepList"></div>
+<div class="actions">
+<button class="green" onclick="toggleDone()">标记目标完成 / 重新开启</button>
+<button class="secondary" onclick="editGoal()">编辑目标</button>
+<button class="danger" onclick="deleteGoal()">删除目标</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出目标</button>
+<button class="secondary" onclick="$('file').click()">导入目标</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部目标</button>
+</div>
+<p class="muted">目标数据保存在当前浏览器中，建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Goal Garden V6.7</footer>
+
+<script>
+const KEY="lp_goal_garden_v67";
+const $=id=>document.getElementById(id);
+let goals=[],editingId=null,selectedId=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");goals=Array.isArray(d)?d:[]}
+ catch(e){goals=[]}
+}
+function saveData(){localStorage.setItem(KEY,JSON.stringify(goals))}
+function progress(g){
+ const a=g.steps||[];
+ return a.length?Math.round(a.filter(s=>s.done).length/a.length*100):0;
+}
+function clearForm(){
+ ["name","description","criteria"].forEach(id=>$(id).value="");
+ $("start").value=today();$("deadline").value="";
+ $("category").value="学业";$("period").value="短期目标";
+}
+function saveGoal(){
+ const name=$("name").value.trim();
+ if(!name){alert("请填写目标名称。");return}
+ const data={
+ id:editingId||uid(),name,category:$("category").value,
+ period:$("period").value,start:$("start").value,
+ deadline:$("deadline").value,description:$("description").value.trim(),
+ criteria:$("criteria").value.trim(),
+ status:editingId?(goals.find(g=>g.id===editingId)?.status||"active"):"active",
+ steps:editingId?(goals.find(g=>g.id===editingId)?.steps||[]):[],
+ created:editingId?(goals.find(g=>g.id===editingId)?.created||Date.now()):Date.now()
+ };
+ if(editingId){
+  const i=goals.findIndex(g=>g.id===editingId);
+  if(i>=0)goals[i]=data;
+ }else goals.unshift(data);
+ saveData();cancelEdit();clearForm();renderAll();
+}
+function renderStats(){
+ $("total").textContent=goals.length;
+ $("active").textContent=goals.filter(g=>g.status!=="done").length;
+ $("done").textContent=goals.filter(g=>g.status==="done").length;
+ $("steps").textContent=goals.reduce((n,g)=>n+(g.steps||[]).filter(s=>s.done).length,0);
+}
+function renderGoals(){
+ const cat=$("filterCategory").value,st=$("filterStatus").value,q=$("search").value.trim().toLowerCase();
+ const arr=goals.filter(g=>
+ (!cat||g.category===cat)&&(!st||g.status===st)&&
+ (!q||(g.name+" "+g.description+" "+g.criteria).toLowerCase().includes(q))
+ );
+ $("goalList").innerHTML=arr.length?arr.map(g=>{
+ const pct=progress(g);
+ return `<article class="goal">
+ <div class="goal-top"><span class="tag">${esc(g.category)}</span><span class="muted">${esc(g.period)}</span></div>
+ <h3>${esc(g.name)}</h3>
+ <p class="muted">${esc(g.description||"暂无说明")}</p>
+ <div class="muted">${g.status==="done"?"🌼 已完成":"🌱 "+pct+"% 里程碑进度"}</div>
+ <div class="track"><div class="fill" style="width:${g.status==="done"?100:pct}%"></div></div>
+ <p class="muted">目标日期：${esc(g.deadline||"未设置")}</p>
+ <button onclick="openGoal('${g.id}')">查看目标 →</button>
+ </article>`;
+ }).join(""):'<div class="empty">还没有符合条件的目标。种下第一个目标吧！</div>';
+}
+function renderAll(){renderStats();renderGoals()}
+function getSelected(){return goals.find(g=>g.id===selectedId)}
+function openGoal(id){
+ selectedId=id;renderDetail();$("detail").classList.remove("hidden");
+ $("detail").scrollIntoView({behavior:"smooth"});
+}
+function closeDetail(){selectedId=null;$("detail").classList.add("hidden")}
+function renderDetail(){
+ const g=getSelected();if(!g)return;
+ $("detailName").textContent=g.name;
+ $("detailInfo").innerHTML=`
+ <span class="tag">${esc(g.category)}</span><span class="tag">${esc(g.period)}</span>
+ <p>${esc(g.description||"暂无说明")}</p>
+ <p class="muted">完成标准：${esc(g.criteria||"未设置")}</p>
+ <p class="muted">开始日期：${esc(g.start||"未设置")} · 目标日期：${esc(g.deadline||"未设置")}</p>
+ <p class="muted">状态：${g.status==="done"?"已完成":"进行中"} · 里程碑进度：${progress(g)}%</p>`;
+ $("stepList").innerHTML=(g.steps||[]).length?g.steps.map(s=>`
+ <div class="milestone">
+ <label style="display:flex;align-items:center;gap:9px;color:var(--ink)">
+ <input type="checkbox" ${s.done?"checked":""} onchange="toggleStep('${s.id}',this.checked)">
+ <span style="${s.done?"text-decoration:line-through;opacity:.6":""}">${esc(s.name)}</span>
+ </label>
+ <div class="muted">预计日期：${esc(s.date||"未设置")}</div>
+ <button class="danger" style="margin-top:6px" onclick="deleteStep('${s.id}')">删除步骤</button>
+ </div>`).join(""):'<div class="empty">还没有里程碑。把目标拆成容易开始的小步骤吧。</div>';
+}
+function addStep(){
+ const g=getSelected(),name=$("stepName").value.trim();if(!g)return;
+ if(!name){alert("请输入步骤名称。");return}
+ g.steps=g.steps||[];
+ g.steps.push({id:uid(),name,date:$("stepDate").value,done:false});
+ $("stepName").value="";$("stepDate").value="";
+ saveData();renderDetail();renderAll();
+}
+function toggleStep(id,done){
+ const g=getSelected();if(!g)return;
+ const s=g.steps.find(x=>x.id===id);if(s)s.done=done;
+ saveData();renderDetail();renderAll();
+}
+function deleteStep(id){
+ const g=getSelected();if(!g||!confirm("删除这个里程碑？"))return;
+ g.steps=g.steps.filter(s=>s.id!==id);
+ saveData();renderDetail();renderAll();
+}
+function toggleDone(){
+ const g=getSelected();if(!g)return;
+ g.status=g.status==="done"?"active":"done";
+ saveData();renderDetail();renderAll();
+}
+function editGoal(){
+ const g=getSelected();if(!g)return;
+ editingId=g.id;
+ $("name").value=g.name||"";
+ $("category").value=g.category||"学业";
+ $("period").value=g.period||"短期目标";
+ $("start").value=g.start||"";
+ $("deadline").value=g.deadline||"";
+ $("description").value=g.description||"";
+ $("criteria").value=g.criteria||"";
+ $("formTitle").textContent="📝 编辑目标";
+ $("cancel").classList.remove("hidden");
+ $("formTitle").scrollIntoView({behavior:"smooth"});
+}
+function cancelEdit(){
+ editingId=null;
+ $("formTitle").textContent="➕ 种下一个目标";
+ $("cancel").classList.add("hidden");
+}
+function deleteGoal(){
+ if(!selectedId||!confirm("确定删除这个目标及其全部里程碑吗？"))return;
+ goals=goals.filter(g=>g.id!==selectedId);
+ saveData();closeDetail();renderAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Goal Garden",version:"V6.7",goals},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Goals.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result),arr=Array.isArray(d)?d:d.goals;
+   if(!Array.isArray(arr))throw Error();
+   const ids=new Set(goals.map(g=>g.id));let count=0;
+   arr.forEach(g=>{
+    if(g&&g.name){
+     const id=g.id||uid();
+     if(!ids.has(id)){
+      goals.push({...g,id,steps:Array.isArray(g.steps)?g.steps:[]});
+      ids.add(id);count++;
+     }
+    }
+   });
+   saveData();renderAll();alert("导入成功！新增 "+count+" 个目标。");
+  }catch(err){alert("文件格式不正确。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空全部目标吗？此操作无法恢复。"))return;
+ goals=[];saveData();closeDetail();cancelEdit();clearForm();renderAll();
+}
+load();clearForm();renderAll();
+</script>
+</body>
+</html>
