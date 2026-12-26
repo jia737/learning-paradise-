@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V10.8 - Homework Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#35445b;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#536caa,#8a9bc7);color:white;padding:27px 18px}
+.wrap{max-width:1000px;margin:auto;padding:16px}h1{font-size:24px;margin:0}
+.panel{background:white;border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #243c590c}
+h2{font-size:18px;margin:0 0 13px}label{display:block;font-size:13px;color:#8995a8;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;font:14px Arial;color:#35445b}
+textarea{line-height:1.6}button{border:0;border-radius:9px;padding:10px 14px;background:#6079ae;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#536da5}button.danger{background:#fff0f0;color:#b45d65}button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{font-size:12px;color:#96a1af;line-height:1.6}
+.empty{text-align:center;padding:18px;color:#9ba6b4}details{margin-top:9px}summary{cursor:pointer;color:#6079ae;font-size:13px}
+.steps{background:#f5f7fb;padding:12px;border-radius:10px;margin:8px 0;white-space:pre-wrap;line-height:1.7}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🤖 AI Homework Assistant</h1>
+<p>Understand · Get Hints · Solve Step by Step · Reflect</p>
+<span class="tag">V10.8</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 Homework Learning Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">题目记录</span></div>
+<div class="stat"><strong id="done">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="review">0</strong><span class="muted">需要复习</span></div>
+<div class="stat"><strong id="subjects">0</strong><span class="muted">涉及科目</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📥 Create Homework Question</h2>
+<div class="grid">
+<div><label>科目</label><select id="subject">
+<option>Mathematics</option><option>Science</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>Other</option>
+</select></div>
+<div><label>章节 / 主题</label><input id="chapter"></div>
+<div><label>题目类型</label><select id="type"><option>Objective</option><option>Structured Question</option><option>Calculation</option><option>Essay</option><option>KBAT</option><option>Other</option></select></div>
+<div><label>难度（自我判断）</label><select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+</div>
+<label>题目内容</label><textarea id="question" rows="4" placeholder="输入题目文字……"></textarea>
+<label>我的答案 / 当前思路</label><textarea id="myAnswer" rows="3"></textarea>
+<label>参考资料来源（课本页数 / 老师讲义）</label><input id="source">
+<div class="actions"><button onclick="addQuestion()">保存题目</button></div>
+</section>
+
+<section class="panel">
+<h2>🪜 Step-by-Step Thinking</h2>
+<label>选择题目</label><select id="stepSelect" onchange="loadStep()"><option value="">选择已保存的题目</option></select>
+<div id="stepInfo" class="muted">选择题目后开始整理解题思路。</div>
+<label>Step 1 — Understand the Question 理解题目</label>
+<textarea id="s1" rows="2" placeholder="题目要我找什么？已知条件是什么？"></textarea>
+<label>Step 2 — Identify Knowledge 确认知识点</label>
+<textarea id="s2" rows="2" placeholder="这道题涉及哪个概念或章节？"></textarea>
+<label>Step 3 — Choose a Method 选择方法</label>
+<textarea id="s3" rows="2" placeholder="可以使用什么公式、规则或答题结构？"></textarea>
+<label>Step 4 — Working / Explanation 解题过程</label>
+<textarea id="s4" rows="4"></textarea>
+<label>Step 5 — Final Answer 最终答案</label>
+<textarea id="s5" rows="2"></textarea>
+<div class="actions"><button onclick="saveSteps()">保存解题步骤</button></div>
+</section>
+
+<section class="panel">
+<h2>💡 Hint & Explanation Notebook</h2>
+<label>选择题目</label><select id="hintSelect" onchange="loadHint()"><option value="">选择题目</option></select>
+<label>Hint 1 — 轻微提示</label><textarea id="h1" rows="2"></textarea>
+<label>Hint 2 — 进一步提示</label><textarea id="h2" rows="2"></textarea>
+<label>Hint 3 — 解题方向</label><textarea id="h3" rows="2"></textarea>
+<label>完整解释 / 中文解析</label><textarea id="hExplanation" rows="4"></textarea>
+<label>参考答案（自行核对课本或老师资料）</label><textarea id="hAnswer" rows="3"></textarea>
+<div class="actions"><button onclick="saveHints()">保存提示与解析</button></div>
+<p class="muted">此模块是学习记录工具。当前版本不会自动调用 AI，也不会自动判断答案正确与否。</p>
+</section>
+
+<section class="panel">
+<h2>✅ Self-check & Progress</h2>
+<label>选择题目</label><select id="checkSelect"><option value="">选择题目</option></select>
+<label>完成状态</label><select id="status"><option>Not Started</option><option>Trying</option><option>Completed</option><option>Need Review</option></select>
+<label>我对答案的信心</label><select id="confidence"><option>Not Sure</option><option>Somewhat Sure</option><option>Very Sure</option></select>
+<label>我学会了什么？</label><textarea id="reflection" rows="3"></textarea>
+<div class="actions"><button onclick="saveCheck()">保存学习状态</button></div>
+</section>
+
+<section class="panel">
+<h2>📚 My Homework Records</h2>
+<input id="search" placeholder="搜索科目、章节或题目..." oninput="renderList()">
+<div id="questionList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Clear All</button>
+</div>
+<p class="muted">资料储存在当前浏览器。定期导出备份。教材答案及知识点请以 KSSM 课本和老师讲解为准。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#98a3b1;font-size:12px">Learning Paradise · AI Homework Assistant V10.8</footer>
+<script>
+const KEY="lp_homework_assistant_v108";
+const $=id=>document.getElementById(id);
+let data={questions:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function get(id){return data.questions.find(x=>x.id===$(id).value)}
+function addQuestion(){
+ if(!$("question").value.trim())return alert("请先输入题目内容。");
+ data.questions.push({id:uid(),subject:$("subject").value,chapter:$("chapter").value,type:$("type").value,difficulty:$("difficulty").value,question:$("question").value,myAnswer:$("myAnswer").value,source:$("source").value,status:"Not Started",confidence:"Not Sure",reflection:"",steps:["","","","",""],hints:["","",""],explanation:"",referenceAnswer:"",created:new Date().toISOString().slice(0,10)});
+ save();["chapter","question","myAnswer","source"].forEach(id=>$(id).value="");render();
+}
+function loadStep(){
+ const x=get("stepSelect");if(!x){$("stepInfo").textContent="选择题目后开始整理解题思路。";return}
+ $("stepInfo").textContent=x.subject+" · "+x.chapter+" · "+x.question;
+ ["s1","s2","s3","s4","s5"].forEach((id,i)=>$(id).value=x.steps[i]||"");
+}
+function saveSteps(){
+ const x=get("stepSelect");if(!x)return alert("请先选择题目。");
+ x.steps=["s1","s2","s3","s4","s5"].map(id=>$(id).value);save();render();
+}
+function loadHint(){
+ const x=get("hintSelect");if(!x)return;
+ ["h1","h2","h3"].forEach((id,i)=>$(id).value=x.hints[i]||"");
+ $("hExplanation").value=x.explanation||"";$("hAnswer").value=x.referenceAnswer||"";
+}
+function saveHints(){
+ const x=get("hintSelect");if(!x)return alert("请先选择题目。");
+ x.hints=["h1","h2","h3"].map(id=>$(id).value);
+ x.explanation=$("hExplanation").value;x.referenceAnswer=$("hAnswer").value;
+ save();render();
+}
+function saveCheck(){
+ const x=get("checkSelect");if(!x)return alert("请先选择题目。");
+ x.status=$("status").value;x.confidence=$("confidence").value;x.reflection=$("reflection").value;
+ save();render();
+}
+function removeQuestion(id){
+ if(!confirm("确定删除这道题目？"))return;
+ data.questions=data.questions.filter(x=>x.id!==id);render();
+}
+function renderSelects(){
+ ["stepSelect","hintSelect","checkSelect"].forEach(id=>{
+  const old=$(id).value;
+  $(id).innerHTML='<option value="">选择题目</option>'+data.questions.map(x=>`<option value="${x.id}">${esc(x.subject+" · "+x.question.slice(0,45))}</option>`).join("");
+  if(data.questions.some(x=>x.id===old))$(id).value=old;
+ });
+}
+function renderList(){
+ const q=$("search").value.toLowerCase();
+ const arr=data.questions.filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+ $("questionList").innerHTML=arr.length?[...arr].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.status)}</span><b>${esc(x.chapter||x.type)}</b>
+ <p>${esc(x.question)}</p><details><summary>查看完整学习记录</summary>
+ <p><b>我的答案：</b>${esc(x.myAnswer)}</p><p><b>参考来源：</b>${esc(x.source)}</p>
+ <p><b>解题步骤：</b><br>${x.steps.map((v,i)=>"Step "+(i+1)+": "+esc(v)).join("<br>")}</p>
+ <p><b>提示：</b><br>${x.hints.map((v,i)=>"Hint "+(i+1)+": "+esc(v)).join("<br>")}</p>
+ <p><b>解析：</b>${esc(x.explanation)}</p><p><b>参考答案：</b>${esc(x.referenceAnswer)}</p>
+ <p><b>反思：</b>${esc(x.reflection)}</p><p><b>信心：</b>${esc(x.confidence)}</p>
+ </details><div class="actions"><button class="danger small" onclick="removeQuestion('${x.id}')">删除</button></div></div>`).join(""):'<div class="empty">暂无题目记录。</div>';
+}
+function renderStats(){
+ const a=data.questions;
+ $("total").textContent=a.length;
+ $("done").textContent=a.filter(x=>x.status==="Completed").length;
+ $("review").textContent=a.filter(x=>x.status==="Need Review").length;
+ $("subjects").textContent=new Set(a.map(x=>x.subject)).size;
+}
+function render(){
+ renderStats();renderSelects();renderList();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Homework Assistant",version:"V10.8",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="LearningParadise_HomeworkAssistant.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const o=JSON.parse(r.result),d=o.data||o;
+   if(!Array.isArray(d.questions))throw Error();
+   if(!confirm("导入将替换当前作业记录，继续吗？"))return;
+   data={questions:d.questions};save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清除所有作业记录？"))return;
+ data={questions:[]};save();render();
+}
+try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&Array.isArray(old.questions))data=old}catch(e){}
+render();
+</script>
+</body>
+</html>
