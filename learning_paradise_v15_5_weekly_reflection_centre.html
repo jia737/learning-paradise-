@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Weekly Reflection Centre</title>
+<style>
+:root{
+--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;
+--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;
+--green:#65a783;--orange:#d69b54;--red:#c87575
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.entry h3{font-size:14px;margin:0 0 5px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+.rating{display:flex;gap:7px;flex-wrap:wrap}
+.rating label{margin:0;flex:1;min-width:65px}
+.rating input{width:auto}
+.answer{background:var(--soft);border-radius:9px;padding:10px;margin:8px 0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🌷 每周学习复盘与反思中心</h1>
+<p>Weekly Learning Reflection Centre · Reflect, learn and grow.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 我的复盘统计</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>复盘次数</span></div>
+<div class="stat"><strong id="average">0</strong><span>平均自评分</span></div>
+<div class="stat"><strong id="streak">0</strong><span>连续复盘周数</span></div>
+<div class="stat"><strong id="latest">—</strong><span>最近复盘</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>✍️ 创建每周复盘</h2>
+<p class="muted">不需要追求完美。诚实记录自己的进步和困难就好。</p>
+
+<div class="grid">
+<div>
+<label>复盘周开始日期</label>
+<input id="weekStart" type="date">
+</div>
+<div>
+<label>复盘周结束日期</label>
+<input id="weekEnd" type="date">
+</div>
+<div>
+<label>本周整体感受</label>
+<select id="mood">
+<option>非常充实</option>
+<option>还不错</option>
+<option>普通</option>
+<option>有些困难</option>
+<option>需要调整节奏</option>
+</select>
+</div>
+<div>
+<label>本周自我评分</label>
+<select id="score">
+<option value="5">5 - 非常满意</option>
+<option value="4" selected>4 - 表现不错</option>
+<option value="3">3 - 普通</option>
+<option value="2">2 - 还有进步空间</option>
+<option value="1">1 - 需要重新调整</option>
+</select>
+</div>
+</div>
+
+<label>🏆 本周完成了什么？</label>
+<textarea id="achievements" placeholder="例如：完成了 Science Chapter 1 的学习……"></textarea>
+
+<label>💡 本周学会了什么？</label>
+<textarea id="learned" placeholder="记录新知识、新技能或新的理解。"></textarea>
+
+<label>🧩 本周遇到了什么困难？</label>
+<textarea id="difficulties" placeholder="哪些科目或任务比较困难？"></textarea>
+
+<label>🔍 我认为困难的原因</label>
+<textarea id="reasons" placeholder="例如：概念不理解、时间安排不合理、复习次数不足……"></textarea>
+
+<label>🌱 下周想改善什么？</label>
+<textarea id="improvements" placeholder="写下你希望改善的事情。"></textarea>
+
+<label>🎯 下周最重要的三个重点</label>
+<textarea id="nextGoals" placeholder="1. ……&#10;2. ……&#10;3. ……"></textarea>
+
+<label>💬 写给下一周的自己</label>
+<textarea id="message" placeholder="给未来的自己留下一句话。"></textarea>
+
+<div class="actions">
+<button id="save">保存本周复盘</button>
+<button class="secondary" id="clearForm">清空表格</button>
+</div>
+<p class="muted" id="formMessage" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h2>📚 历史复盘记录</h2>
+<div class="grid">
+<div>
+<label>搜索复盘</label>
+<input id="search" placeholder="搜索关键词">
+</div>
+<div>
+<label>筛选感受</label>
+<select id="filterMood">
+<option value="">全部</option>
+<option>非常充实</option>
+<option>还不错</option>
+<option>普通</option>
+<option>有些困难</option>
+<option>需要调整节奏</option>
+</select>
+</div>
+</div>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>📈 自我成长趋势</h2>
+<div id="trend"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="deleteAll">删除全部复盘</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">复盘记录保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">
+Learning Paradise · V15.5
+</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_weekly_reflection_centre_v155";
+const $=id=>document.getElementById(id);
+let entries=[];
+let editingId=null;
+
+function uid(){
+return Date.now()+"-"+Math.random().toString(36).slice(2,8);
+}
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function dateString(d){
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function getWeekStart(){
+const d=new Date();
+const day=d.getDay();
+d.setDate(d.getDate()-(day===0?6:day-1));
+return dateString(d);
+}
+function getWeekEnd(start){
+const d=new Date(start+"T12:00:00");
+d.setDate(d.getDate()+6);
+return dateString(d);
+}
+function load(){
+try{
+const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+entries=Array.isArray(data)?data:[];
+}catch(e){entries=[]}
+}
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(entries));
+render();
+}catch(e){
+$("formMessage").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+function average(){
+if(!entries.length)return 0;
+return (entries.reduce((n,e)=>n+Number(e.score||0),0)/entries.length).toFixed(1);
+}
+function renderStats(){
+$("total").textContent=entries.length;
+$("average").textContent=average();
+const sorted=entries.slice().sort((a,b)=>b.weekStart.localeCompare(a.weekStart));
+$("latest").textContent=sorted.length?sorted[0].weekStart:"—";
+
+let streak=0;
+const weeks=new Set(entries.map(e=>e.weekStart));
+let cursor=new Date(getWeekStart()+"T12:00:00");
+
+while(weeks.has(dateString(cursor))){
+streak++;
+cursor.setDate(cursor.getDate()-7);
+}
+$("streak").textContent=streak;
+}
+function formValues(){
+return {
+weekStart:$("weekStart").value,
+weekEnd:$("weekEnd").value,
+mood:$("mood").value,
+score:Number($("score").value),
+achievements:$("achievements").value.trim(),
+learned:$("learned").value.trim(),
+difficulties:$("difficulties").value.trim(),
+reasons:$("reasons").value.trim(),
+improvements:$("improvements").value.trim(),
+nextGoals:$("nextGoals").value.trim(),
+message:$("message").value.trim()
+};
+}
+function clearForm(){
+editingId=null;
+["achievements","learned","difficulties","reasons","improvements","nextGoals","message"].forEach(id=>$(id).value="");
+$("weekStart").value=getWeekStart();
+$("weekEnd").value=getWeekEnd(getWeekStart());
+$("mood").value="还不错";
+$("score").value="4";
+$("save").textContent="保存本周复盘";
+}
+function fillForm(e){
+editingId=e.id;
+Object.keys(e).forEach(k=>{
+if($(k))$(k).value=e[k]??"";
+});
+$("save").textContent="更新复盘记录";
+$("formMessage").textContent="正在编辑历史记录。";
+$("weekStart").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function saveEntry(){
+const v=formValues();
+if(!v.weekStart||!v.weekEnd){
+alert("请填写复盘日期。");return;
+}
+if(v.weekEnd<v.weekStart){
+alert("结束日期不能早于开始日期。");return;
+}
+if(!v.achievements&&!v.learned&&!v.difficulties&&!v.improvements&&!v.nextGoals){
+alert("请至少填写一项复盘内容。");return;
+}
+const duplicate=entries.find(e=>e.weekStart===v.weekStart&&e.id!==editingId);
+if(duplicate&&!editingId){
+if(!confirm("这个星期已经有一份复盘记录，仍然要新增吗？"))return;
+}
+if(editingId){
+const index=entries.findIndex(e=>e.id===editingId);
+if(index<0)return;
+entries[index]={...entries[index],...v,updated:new Date().toISOString()};
+}else{
+entries.push({...v,id:uid(),created:new Date().toISOString()});
+}
+persist();
+clearForm();
+$("formMessage").textContent="复盘记录已保存！";
+}
+function renderHistory(){
+const term=$("search").value.toLowerCase();
+const mood=$("filterMood").value;
+const list=entries.filter(e=>
+(!mood||e.mood===mood)&&
+(e.weekStart+" "+e.achievements+" "+e.learned+" "+e.difficulties+" "+e.improvements+" "+e.nextGoals).toLowerCase().includes(term)
+).slice().sort((a,b)=>b.weekStart.localeCompare(a.weekStart));
+
+$("history").innerHTML=list.length?list.map(e=>
+'<article class="entry">'+
+'<h3>'+esc(e.weekStart)+' 至 '+esc(e.weekEnd)+'</h3>'+
+'<span class="tag">'+esc(e.mood)+'</span>'+
+'<span class="tag">评分 '+e.score+'/5</span>'+
+'<div class="answer"><b>本周成果</b><br>'+esc(e.achievements||"未填写")+'</div>'+
+'<div class="answer"><b>本周学到的东西</b><br>'+esc(e.learned||"未填写")+'</div>'+
+'<div class="answer"><b>遇到的困难</b><br>'+esc(e.difficulties||"未填写")+'</div>'+
+'<div class="answer"><b>困难原因</b><br>'+esc(e.reasons||"未填写")+'</div>'+
+'<div class="answer"><b>下周改善方向</b><br>'+esc(e.improvements||"未填写")+'</div>'+
+'<div class="answer"><b>下周重点</b><br>'+esc(e.nextGoals||"未填写")+'</div>'+
+'<div class="answer"><b>给自己的话</b><br>'+esc(e.message||"未填写")+'</div>'+
+'<div class="actions">'+
+'<button class="secondary" data-edit="'+e.id+'">编辑</button>'+
+'<button class="danger" data-delete="'+e.id+'">删除</button>'+
+'</div></article>'
+).join(""):'<p class="empty">还没有复盘记录。</p>';
+}
+function renderTrend(){
+const list=entries.slice().sort((a,b)=>a.weekStart.localeCompare(b.weekStart));
+if(!list.length){
+$("trend").innerHTML='<p class="empty">完成几次每周复盘后，就能看到成长趋势。</p>';
+return;
+}
+$("trend").innerHTML=list.map(e=>
+'<div style="margin:12px 0">'+
+'<div style="display:flex;justify-content:space-between;font-size:12px">'+
+'<b>'+esc(e.weekStart)+'</b><span>'+e.score+'/5</span></div>'+
+'<div style="height:9px;background:#eaf0fa;border-radius:20px;overflow:hidden;margin-top:6px">'+
+'<div style="height:100%;width:'+(e.score*20)+'%;background:#657eb0;border-radius:20px"></div></div></div>'
+).join("");
+}
+function render(){
+renderStats();
+renderHistory();
+renderTrend();
+}
+$("save").onclick=saveEntry;
+$("clearForm").onclick=()=>{
+if(confirm("确定清空当前表格？"))clearForm();
+};
+$("weekStart").onchange=()=>{
+$("weekEnd").value=getWeekEnd($("weekStart").value);
+};
+$("history").addEventListener("click",e=>{
+const id=e.target.dataset.edit;
+const del=e.target.dataset.delete;
+if(id){
+const entry=entries.find(x=>x.id===id);
+if(entry)fillForm(entry);
+}
+if(del){
+if(!confirm("确定删除这份复盘记录？"))return;
+entries=entries.filter(x=>x.id!==del);
+if(editingId===del)clearForm();
+persist();
+}
+});
+$("search").oninput=renderHistory;
+$("filterMood").onchange=renderHistory;
+
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({
+version:"15.5",
+entries,
+exportedAt:new Date().toISOString()
+},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning-paradise-weekly-reflection-v155.json";
+a.click();
+URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const data=JSON.parse(await file.text());
+if(!Array.isArray(data.entries))throw Error();
+if(!confirm("导入会替换现有复盘记录，确定继续吗？"))return;
+entries=data.entries;
+persist();
+clearForm();
+alert("复盘记录导入成功！");
+}catch(err){
+alert("文件格式不正确，无法导入。");
+}
+e.target.value="";
+};
+$("deleteAll").onclick=()=>{
+if(!confirm("确定删除全部复盘记录？建议先导出备份。"))return;
+entries=[];
+persist();
+clearForm();
+};
+
+const start=getWeekStart();
+$("weekStart").value=start;
+$("weekEnd").value=getWeekEnd(start);
+load();
+render();
+</script>
+</body>
+</html>
