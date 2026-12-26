@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V27.0</title>
+<style>
+:root{--p:#6559ca;--bg:#f5f5fc;--ink:#292943;--muted:#85859b;--line:#e8e7f1;--soft:#efedff;--green:#329b76;--red:#cf6474}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#435caa,#8d9fe0);color:white}
+header h1{font-size:23px;margin:0}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 13px;border-radius:20px}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);padding:13px;border-radius:13px}
+.stat strong{display:block;color:var(--p);font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--p);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:#fff0f1;color:var(--red)}.btn.green{background:#e9f7f0;color:#278364}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:white}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.progress{height:8px;background:#eeeef6;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--p)}
+.notice{padding:11px;background:#fff8e9;color:#916b37;border-radius:10px;font-size:12px;line-height:1.7}
+.money{font-size:21px;font-weight:700;color:var(--p)}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>💰 Financial Literacy Centre</h1>
+<p>V27.0 · 个人财商学习中心｜认识金钱、管理预算、培养理性消费习惯</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="incomeTotal">RM 0</strong><span>模拟收入</span></div>
+<div class="stat"><strong id="expenseTotal">RM 0</strong><span>模拟支出</span></div>
+<div class="stat"><strong id="savingTotal">RM 0</strong><span>模拟储蓄</span></div>
+<div class="stat"><strong id="knowledgeCount">0</strong><span>财商笔记</span></div>
+</div>
+<nav>
+<button class="active" data-page="home">财务总览</button>
+<button data-page="records">收支记录</button>
+<button data-page="budget">预算规划</button>
+<button data-page="savings">储蓄目标</button>
+<button data-page="knowledge">财商知识</button>
+<button data-page="vocabulary">金融词汇</button>
+<button data-page="reflection">消费反思</button>
+<button data-page="challenge">模拟挑战</button>
+<button data-page="report">月度报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌱 我的财务学习仪表板</h2>
+<div class="notice">这是教育用途的模拟记录工具，不连接银行、电子钱包或真实账户。请勿输入银行卡号码、密码或其他敏感资料。</div>
+<div id="balanceSummary"></div>
+</div>
+<div class="panel"><h2>📊 最近收支记录</h2><div id="recentRecords"></div></div>
+<div class="panel"><h2>🎯 储蓄目标进度</h2><div id="homeSavings"></div></div>
+<div class="panel"><h2>📚 财商学习进度</h2><div id="homeKnowledge"></div></div>
+</section>
+
+<section class="page" id="records">
+<div class="panel">
+<h2>🧾 模拟收支记录</h2>
+<input type="hidden" id="recordId">
+<label>记录名称</label><input id="recordName" placeholder="例如：零用钱、文具">
+<div class="grid">
+<div><label>记录类型</label><select id="recordType"><option value="income">收入</option><option value="expense">支出</option></select></div>
+<div><label>金额（RM）</label><input type="number" id="recordAmount" min="0.01" step="0.01" placeholder="0.00"></div>
+<div><label>分类</label><select id="recordCategory"><option>零用钱</option><option>礼物</option><option>学习用品</option><option>饮食</option><option>交通</option><option>娱乐</option><option>储蓄</option><option>其他</option></select></div>
+<div><label>日期</label><input type="date" id="recordDate"></div>
+</div>
+<label>备注</label><textarea id="recordNote"></textarea>
+<div class="actions"><button class="btn" onclick="saveRecord()">保存记录</button><button class="btn alt" onclick="clearRecord()">清空</button></div>
+</div>
+<div class="panel"><h2>记录筛选</h2><div class="grid"><select id="recordFilter" onchange="renderRecords()"><option value="all">全部记录</option><option value="income">收入</option><option value="expense">支出</option></select><input type="month" id="recordMonth" onchange="renderRecords()"></div><div id="recordList"></div></div>
+</section>
+
+<section class="page" id="budget">
+<div class="panel">
+<h2>📊 模拟预算规划</h2>
+<label>预算月份</label><input type="month" id="budgetMonth">
+<label>本月可用模拟金额（RM）</label><input type="number" id="budgetAmount" min="0" step="0.01">
+<label>预算说明</label><textarea id="budgetNote"></textarea>
+<button class="btn" onclick="saveBudget()">保存预算</button>
+</div>
+<div class="panel"><h2>本月预算分析</h2><div id="budgetSummary"></div></div>
+<div class="panel"><h2>分类支出情况</h2><div id="categoryBudget"></div></div>
+</section>
+
+<section class="page" id="savings">
+<div class="panel">
+<h2>🐷 储蓄目标管理</h2>
+<input type="hidden" id="savingId">
+<label>目标名称</label><input id="savingName" placeholder="例如：学习用品基金">
+<div class="grid">
+<div><label>目标金额（RM）</label><input type="number" id="savingTarget" min="0.01" step="0.01"></div>
+<div><label>目前模拟储蓄（RM）</label><input type="number" id="savingCurrent" min="0" step="0.01" value="0"></div>
+<div><label>目标日期</label><input type="date" id="savingDate"></div>
+<div><label>目标分类</label><select id="savingCategory"><option>学习</option><option>兴趣</option><option>生活</option><option>其他</option></select></div>
+</div>
+<label>储蓄计划</label><textarea id="savingPlan"></textarea>
+<div class="actions"><button class="btn" onclick="saveSaving()">保存目标</button><button class="btn alt" onclick="clearSaving()">清空</button></div>
+</div>
+<div class="panel"><h2>我的储蓄目标</h2><div id="savingList"></div></div>
+</section>
+
+<section class="page" id="knowledge">
+<div class="panel">
+<h2>📖 财商知识库</h2>
+<input type="hidden" id="knowledgeId">
+<label>知识标题</label><input id="knowledgeTitle" placeholder="例如：什么是预算？">
+<div class="grid"><div><label>知识分类</label><select id="knowledgeCategory"><option>基础财商</option><option>预算管理</option><option>储蓄</option><option>消费观念</option><option>银行知识</option><option>经济学</option><option>风险与安全</option><option>其他</option></select></div><div><label>学习程度</label><select id="knowledgeLevel"><option>未学习</option><option>学习中</option><option>已掌握</option></select></div></div>
+<label>知识内容</label><textarea id="knowledgeContent" style="min-height:130px"></textarea>
+<label>实际例子</label><textarea id="knowledgeExample"></textarea>
+<label>资料来源</label><input id="knowledgeSource">
+<div class="actions"><button class="btn" onclick="saveKnowledge()">保存知识</button><button class="btn alt" onclick="clearKnowledge()">清空</button></div>
+</div>
+<div class="panel"><h2>知识档案</h2><div id="knowledgeList"></div></div>
+</section>
+
+<section class="page" id="vocabulary">
+<div class="panel">
+<h2>📚 金融词汇学习</h2>
+<input type="hidden" id="wordId">
+<label>英文词汇</label><input id="wordEnglish" placeholder="例如：Budget">
+<label>中文解释</label><input id="wordChinese" placeholder="预算">
+<label>英文解释</label><textarea id="wordDefinition"></textarea>
+<label>例句 / 记忆方法</label><textarea id="wordExample"></textarea>
+<div class="actions"><button class="btn" onclick="saveWord()">保存词汇</button><button class="btn alt" onclick="clearWord()">清空</button><button class="btn green" onclick="randomWord()">随机复习</button></div>
+<div id="randomWord"></div>
+</div>
+<div class="panel"><h2>词汇表</h2><div id="wordList"></div></div>
+</section>
+
+<section class="page" id="reflection">
+<div class="panel">
+<h2>🧠 消费反思日记</h2>
+<input type="hidden" id="reflectionId">
+<label>日期</label><input type="date" id="reflectionDate">
+<label>今天考虑过什么消费？</label><textarea id="reflectionPurchase"></textarea>
+<label>这是需要还是想要？</label><select id="reflectionNeed"><option>需要</option><option>想要</option><option>还不确定</option></select>
+<label>购买前我考虑了什么？</label><textarea id="reflectionReason"></textarea>
+<label>如果不购买，有什么替代方法？</label><textarea id="reflectionAlternative"></textarea>
+<label>今天学到的消费原则</label><textarea id="reflectionLesson"></textarea>
+<div class="actions"><button class="btn" onclick="saveReflection()">保存反思</button><button class="btn alt" onclick="clearReflection()">清空</button></div>
+</div>
+<div class="panel"><h2>反思历史</h2><div id="reflectionList"></div></div>
+</section>
+
+<section class="page" id="challenge">
+<div class="panel">
+<h2>🎮 财商模拟挑战</h2>
+<p class="muted">以下都是虚构情境，不涉及真实交易或投资。</p>
+<div id="challengeCard"></div>
+</div>
+<div class="panel"><h2>挑战成绩</h2><div id="challengeScore"></div><button class="btn alt" onclick="resetChallenge()">重新开始挑战</button></div>
+</section>
+
+<section class="page" id="report">
+<div class="panel"><h2>📈 月度财务学习报告</h2><label>选择月份</label><input type="month" id="reportMonth" onchange="renderReport()"><div id="reportSummary"></div></div>
+<div class="panel"><h2>财商学习统计</h2><div id="learningReport"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel"><h2>💾 数据备份</h2><div class="notice">数据仅储存在当前浏览器。建议定期导出 JSON。不要将真实银行账户、密码或身份证资料放入此工具。</div><div class="actions"><button class="btn" onclick="exportData()">导出 JSON</button><button class="btn alt" onclick="$('importFile').click()">导入 JSON</button><input hidden type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div><div id="dataInfo" class="muted"></div></div>
+<div class="panel"><h2>⚠️ 重置中心</h2><button class="btn red" onclick="resetAll()">删除全部财务学习资料</button></div>
+</section>
+</main>
+
+<script>
+const KEY="lp_v270_financial_literacy";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const monthNow=()=>today().slice(0,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"RM "+Number(n||0).toFixed(2);
+const blank=()=>({records:[],budgets:[],savings:[],knowledge:[],words:[],reflections:[],challenge:{score:0,answered:[] }});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return blank()}}
+let db=load(),wordIndex=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存失败，请先导出备份。")}}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function remove(key,id){if(!confirm("确定删除这项资料？"))return;db[key]=db[key].filter(x=>x.id!==id);save()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+
+function clearRecord(){clear(["recordId","recordName","recordAmount","recordDate","recordNote"])}
+function saveRecord(){let name=$("recordName").value.trim(),amount=Number($("recordAmount").value);if(!name||!Number.isFinite(amount)||amount<=0)return alert("请填写名称和有效金额。");let id=$("recordId").value,x={id:id||uid(),name,type:$("recordType").value,amount,category:$("recordCategory").value,date:$("recordDate").value||today(),note:$("recordNote").value};if(id)db.records=db.records.map(r=>r.id===id?x:r);else db.records.unshift(x);clearRecord();save()}
+function editRecord(id){let r=db.records.find(x=>x.id===id);if(!r)return;$("recordId").value=r.id;$("recordName").value=r.name;$("recordType").value=r.type;$("recordAmount").value=r.amount;$("recordCategory").value=r.category;$("recordDate").value=r.date;$("recordNote").value=r.note;page("records")}
+function renderRecords(){let f=$("recordFilter").value,m=$("recordMonth").value;let arr=db.records.filter(r=>(f==="all"||r.type===f)&&(!m||r.date.startsWith(m)));$("recordList").innerHTML=arr.length?arr.map(r=>`<div class="item"><strong>${esc(r.name)}</strong><span class="tag">${r.type==="income"?"收入":"支出"}</span><span class="tag">${esc(r.category)}</span><div class="money" style="color:${r.type==="income"?"var(--green)":"var(--red)"}">${r.type==="income"?"+":"−"}${money(r.amount)}</div><div class="muted">${r.date} · ${esc(r.note)}</div><div class="actions"><button class="btn alt small" onclick="editRecord('${r.id}')">编辑</button><button class="btn red small" onclick="remove('records','${r.id}')">删除</button></div></div>`).join(""):'<div class="empty">没有符合条件的记录。</div>'}
+
+function saveBudget(){let month=$("budgetMonth").value||monthNow(),amount=Number($("budgetAmount").value);if(!Number.isFinite(amount)||amount<0)return alert("请输入有效预算金额。");let x={id:uid(),month,amount,note:$("budgetNote").value},i=db.budgets.findIndex(b=>b.month===month);if(i>=0)db.budgets[i]=x;else db.budgets.push(x);save()}
+function renderBudget(){let m=$("budgetMonth").value||monthNow(),b=db.budgets.find(x=>x.month===m),spent=db.records.filter(r=>r.type==="expense"&&r.date.startsWith(m)).reduce((s,r)=>s+r.amount,0),income=db.records.filter(r=>r.type==="income"&&r.date.startsWith(m)).reduce((s,r)=>s+r.amount,0),limit=b?.amount||0,pct=limit?Math.min(100,spent/limit*100):0;$("budgetAmount").value=b?.amount??"";$("budgetNote").value=b?.note??"";$("budgetSummary").innerHTML=`<div class="grid"><div class="item"><strong>预算</strong><div class="money">${money(limit)}</div></div><div class="item"><strong>实际支出</strong><div class="money">${money(spent)}</div></div><div class="item"><strong>预算余额</strong><div class="money">${money(limit-spent)}</div></div><div class="item"><strong>模拟收入</strong><div class="money">${money(income)}</div></div></div><div class="progress"><i style="width:${pct}%"></i></div><div class="muted">${limit?pct.toFixed(1)+"% 预算已使用": "尚未设定预算"}</div>`;let cats={};db.records.filter(r=>r.type==="expense"&&r.date.startsWith(m)).forEach(r=>cats[r.category]=(cats[r.category]||0)+r.amount);$("categoryBudget").innerHTML=Object.keys(cats).length?Object.entries(cats).map(([k,v])=>`<div class="item"><strong>${esc(k)}</strong><span class="money">${money(v)}</span></div>`).join(""):'<div class="empty">本月还没有支出记录。</div>'}
+
+function clearSaving(){clear(["savingId","savingName","savingTarget","savingCurrent","savingDate","savingPlan"])}
+function saveSaving(){let name=$("savingName").value.trim(),target=Number($("savingTarget").value),current=Number($("savingCurrent").value);if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(current)||current<0)return alert("请检查目标名称和金额。");let id=$("savingId").value,x={id:id||uid(),name,target,current,date:$("savingDate").value,category:$("savingCategory").value,plan:$("savingPlan").value};if(id)db.savings=db.savings.map(s=>s.id===id?x:s);else db.savings.push(x);clearSaving();save()}
+function editSaving(id){let s=db.savings.find(x=>x.id===id);if(!s)return;$("savingId").value=s.id;$("savingName").value=s.name;$("savingTarget").value=s.target;$("savingCurrent").value=s.current;$("savingDate").value=s.date;$("savingCategory").value=s.category;$("savingPlan").value=s.plan;page("savings")}
+function renderSavings(){$("savingList").innerHTML=db.savings.length?db.savings.map(s=>{let p=Math.min(100,s.current/s.target*100);return `<div class="item"><strong>${esc(s.name)}</strong><span class="tag">${esc(s.category)}</span><div class="money">${money(s.current)} / ${money(s.target)}</div><div class="progress"><i style="width:${p}%"></i></div><div class="muted">${p.toFixed(1)}% · 目标日期：${s.date||"未设定"}</div><div class="muted">${esc(s.plan)}</div><div class="actions"><button class="btn alt small" onclick="editSaving('${s.id}')">编辑</button><button class="btn red small" onclick="remove('savings','${s.id}')">删除</button></div></div>`}).join(""):'<div class="empty">建立一个模拟储蓄目标。</div>'}
+
+function clearKnowledge(){clear(["knowledgeId","knowledgeTitle","knowledgeContent","knowledgeExample","knowledgeSource"])}
+function saveKnowledge(){let title=$("knowledgeTitle").value.trim();if(!title)return alert("请填写知识标题。");let id=$("knowledgeId").value,x={id:id||uid(),title,category:$("knowledgeCategory").value,level:$("knowledgeLevel").value,content:$("knowledgeContent").value,example:$("knowledgeExample").value,source:$("knowledgeSource").value};if(id)db.knowledge=db.knowledge.map(k=>k.id===id?x:k);else db.knowledge.unshift(x);clearKnowledge();save()}
+function editKnowledge(id){let k=db.knowledge.find(x=>x.id===id);if(!k)return;$("knowledgeId").value=k.id;$("knowledgeTitle").value=k.title;$("knowledgeCategory").value=k.category;$("knowledgeLevel").value=k.level;$("knowledgeContent").value=k.content;$("knowledgeExample").value=k.example;$("knowledgeSource").value=k.source;page("knowledge")}
+function renderKnowledge(){$("knowledgeList").innerHTML=db.knowledge.length?db.knowledge.map(k=>`<div class="item"><strong>${esc(k.title)}</strong><span class="tag">${esc(k.category)}</span><span class="tag">${esc(k.level)}</span><p class="muted">${esc(k.content)}</p><div class="muted">例子：${esc(k.example)}</div><div class="muted">来源：${esc(k.source)}</div><div class="actions"><button class="btn alt small" onclick="editKnowledge('${k.id}')">编辑</button><button class="btn red small" onclick="remove('knowledge','${k.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有财商笔记。</div>'}
+
+function clearWord(){clear(["wordId","wordEnglish","wordChinese","wordDefinition","wordExample"])}
+function saveWord(){let en=$("wordEnglish").value.trim(),cn=$("wordChinese").value.trim();if(!en||!cn)return alert("请填写英文词汇和中文解释。");let id=$("wordId").value,x={id:id||uid(),en,cn,definition:$("wordDefinition").value,example:$("wordExample").value};if(id)db.words=db.words.map(w=>w.id===id?x:w);else db.words.push(x);clearWord();save()}
+function editWord(id){let w=db.words.find(x=>x.id===id);if(!w)return;$("wordId").value=w.id;$("wordEnglish").value=w.en;$("wordChinese").value=w.cn;$("wordDefinition").value=w.definition;$("wordExample").value=w.example;page("vocabulary")}
+function renderWords(){$("wordList").innerHTML=db.words.map(w=>`<div class="item"><strong>${esc(w.en)}</strong> — ${esc(w.cn)}<p class="muted">${esc(w.definition)}</p><p class="muted">${esc(w.example)}</p><div class="actions"><button class="btn alt small" onclick="editWord('${w.id}')">编辑</button><button class="btn red small" onclick="remove('words','${w.id}')">删除</button></div></div>`).join("")||'<div class="empty">添加第一个金融词汇。</div>'}
+function randomWord(){if(!db.words.length)return alert("请先添加词汇。");wordIndex=Math.floor(Math.random()*db.words.length);let w=db.words[wordIndex];$("randomWord").innerHTML=`<div class="item"><strong>${esc(w.en)}</strong><div class="actions"><button class="btn alt small" onclick="document.getElementById('wordAnswer').hidden=false">显示答案</button></div><div id="wordAnswer" hidden><p>${esc(w.cn)}</p><p class="muted">${esc(w.definition)}</p></div></div>`}
+
+function clearReflection(){clear(["reflectionId","reflectionPurchase","reflectionReason","reflectionAlternative","reflectionLesson"]);$("reflectionDate").value=today()}
+function saveReflection(){let date=$("reflectionDate").value||today(),x={id:uid(),date,purchase:$("reflectionPurchase").value,need:$("reflectionNeed").value,reason:$("reflectionReason").value,alternative:$("reflectionAlternative").value,lesson:$("reflectionLesson").value},i=db.reflections.findIndex(r=>r.date===date);if(i>=0){if(!confirm("这个日期已有反思记录，是否覆盖？"))return;db.reflections[i]=x}else db.reflections.unshift(x);clearReflection();save()}
+function renderReflections(){$("reflectionList").innerHTML=db.reflections.map(r=>`<div class="item"><strong>${r.date}</strong><span class="tag">${esc(r.need)}</span><p class="muted">考虑的消费：${esc(r.purchase)}</p><p class="muted">购买原因：${esc(r.reason)}</p><p class="muted">替代方法：${esc(r.alternative)}</p><p class="muted">学到的原则：${esc(r.lesson)}</p><button class="btn red small" onclick="remove('reflections','${r.id}')">删除</button></div>`).join("")||'<div class="empty">还没有消费反思。</div>'}
+
+const questions=[
+{q:"预算最主要的作用是什么？",o:["保证一定赚到钱","提前规划收入和支出","让所有消费增加","完全不需要储蓄"],a:1,e:"预算帮助我们规划可用资源，并了解钱可能花在哪里。"},
+{q:"需要和想要有什么区别？",o:["两者完全一样","需要与基本生活有关，想要通常是额外选择","想要一定比较便宜","需要一定很贵"],a:1,e:"分辨需要与想要，有助于作出更理性的消费选择。"},
+{q:"储蓄的意义是什么？",o:["只能用于购物","为未来目标和意外情况预留资源","保证财富不断增加","不需要记录"],a:1,e:"储蓄是为未来目标预留资源的一种习惯。"},
+{q:"看到网络上的高回报承诺，应该怎样做？",o:["马上相信","先核实来源并了解风险","把所有钱交出去","分享个人密码"],a:1,e:"高回报承诺可能伴随风险或诈骗，应保持警惕，不泄露个人资料。"},
+{q:"比较商品时，除了价格还应考虑什么？",o:["品质、耐用程度和实际需要","包装颜色","广告次数","别人是否都买"],a:0,e:"价格、品质、用途和耐用程度都值得考虑。"},
+{q:"为什么要保留消费记录？",o:["为了增加消费","帮助了解钱的使用情况","让预算失去作用","完全没有意义"],a:1,e:"记录能帮助观察消费习惯，并改善未来预算。"}
+];
+let questionIndex=0;
+function renderChallenge(){let q=questions[questionIndex%questions.length],answered=db.challenge.answered.includes(questionIndex);$("challengeCard").innerHTML=`<span class="tag">问题 ${questionIndex+1} / ${questions.length}</span><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="btn alt" style="display:block;width:100%;text-align:left;margin:7px 0" ${answered?"disabled":""} onclick="answerChallenge(${i})">${"ABCD"[i]}. ${o}</button>`).join("")}<div id="challengeFeedback"></div><div class="actions"><button class="btn" onclick="nextChallenge()">下一题</button></div>`;$("challengeScore").textContent=`已答题：${db.challenge.answered.length} · 答对：${db.challenge.score}`}
+function answerChallenge(i){if(db.challenge.answered.includes(questionIndex))return;let q=questions[questionIndex%questions.length],correct=i===q.a;db.challenge.answered.push(questionIndex);if(correct)db.challenge.score++;save();$("challengeFeedback").innerHTML=`<div class="item"><strong>${correct?"✓ 回答正确":"再学习一下"}</strong><p class="muted">${q.e}</p><p class="muted">正确答案：${"ABCD"[q.a]}</p></div>`;renderChallenge()}
+function nextChallenge(){questionIndex=(questionIndex+1)%questions.length;renderChallenge()}
+function resetChallenge(){if(!confirm("确定重置挑战成绩？"))return;db.challenge={score:0,answered:[]};questionIndex=0;save()}
+function totals(records){return records.reduce((s,r)=>s+(r.type==="income"?r.amount:-r.amount),0)}
+function renderReport(){let m=$("reportMonth").value||monthNow(),arr=db.records.filter(r=>r.date.startsWith(m)),inc=arr.filter(r=>r.type==="income").reduce((s,r)=>s+r.amount,0),exp=arr.filter(r=>r.type==="expense").reduce((s,r)=>s+r.amount,0);$("reportSummary").innerHTML=`<div class="grid"><div class="item"><strong>收入</strong><div class="money">${money(inc)}</div></div><div class="item"><strong>支出</strong><div class="money">${money(exp)}</div></div><div class="item"><strong>收支差额</strong><div class="money">${money(inc-exp)}</div></div><div class="item"><strong>记录数量</strong><div class="money">${arr.length}</div></div></div>`;$("learningReport").innerHTML=`<div class="item">财商知识：${db.knowledge.length} 条</div><div class="item">金融词汇：${db.words.length} 个</div><div class="item">消费反思：${db.reflections.filter(r=>r.date.startsWith(m)).length} 篇</div><div class="item">储蓄目标：${db.savings.length} 个</div><div class="item">模拟挑战答对：${db.challenge.score} 题</div>`}
+function renderHome(){let inc=db.records.filter(r=>r.type==="income").reduce((s,r)=>s+r.amount,0),exp=db.records.filter(r=>r.type==="expense").reduce((s,r)=>s+r.amount,0),saved=db.savings.reduce((s,x)=>s+x.current,0);$("incomeTotal").textContent=money(inc);$("expenseTotal").textContent=money(exp);$("savingTotal").textContent=money(saved);$("knowledgeCount").textContent=db.knowledge.length;$("balanceSummary").innerHTML=`<div class="grid"><div class="item"><strong>模拟收支差额</strong><div class="money">${money(inc-exp)}</div></div><div class="item"><strong>模拟储蓄目标数量</strong><div class="money">${db.savings.length}</div></div></div>`;$("recentRecords").innerHTML=db.records.slice(0,5).map(r=>`<div class="item"><strong>${esc(r.name)}</strong><span class="tag">${r.type==="income"?"收入":"支出"}</span><span class="money">${money(r.amount)}</span><div class="muted">${r.date}</div></div>`).join("")||'<div class="empty">还没有记录。</div>';$("homeSavings").innerHTML=db.savings.slice(0,4).map(s=>`<div class="item"><strong>${esc(s.name)}</strong><div class="progress"><i style="width:${Math.min(100,s.current/s.target*100)}%"></i></div><div class="muted">${money(s.current)} / ${money(s.target)}</div></div>`).join("")||'<div class="empty">还没有储蓄目标。</div>';$("homeKnowledge").innerHTML=`已建立 ${db.knowledge.length} 条知识笔记和 ${db.words.length} 个金融词汇。`}
+function renderAll(){renderHome();renderRecords();renderBudget();renderSavings();renderKnowledge();renderWords();renderReflections();renderChallenge();renderReport();$("dataInfo").textContent=`收支记录 ${db.records.length} · 预算 ${db.budgets.length} · 储蓄目标 ${db.savings.length} · 知识 ${db.knowledge.length} · 词汇 ${db.words.length} · 反思 ${db.reflections.length}`}
+function exportData(){let b=new Blob([JSON.stringify({version:"27.0",data:db},null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="learning_paradise_v27_backup.json";a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.records)||!Array.isArray(d.savings)||!Array.isArray(d.knowledge)||!Array.isArray(d.words))throw Error();if(!confirm("导入会覆盖现有资料，确定继续？"))return;db={...blank(),...d};save();alert("导入成功。")}catch(err){alert("备份文件格式不正确。")}e.target.value=""};r.readAsText(f)}
+function resetAll(){if(!confirm("确定清空全部财商学习资料？"))return;if(!confirm("此操作无法撤销，再次确认。"))return;db=blank();save()}
+$("recordDate").value=today();$("reflectionDate").value=today();$("budgetMonth").value=monthNow();$("recordMonth").value=monthNow();$("reportMonth").value=monthNow();renderAll();
+</script>
+</body>
+</html>
