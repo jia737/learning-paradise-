@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.4 - Release Preparation Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#34445a;--muted:#8491a5;--primary:#5877a5;--border:#e1e7f0;--soft:#edf1f7;--green:#39856a;--orange:#b88a48;--red:#b95e6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:white;padding:18px 20px;border-bottom:1px solid var(--border)}
+header h1{font-size:21px;margin:0}header p{font-size:13px;color:var(--muted);margin:6px 0 0}
+main{max-width:1050px;margin:auto;padding:16px}
+.hero{padding:24px;border-radius:18px;background:linear-gradient(120deg,#425f83,#87a9bb);color:white}
+.hero h2{margin:0 0 8px}.hero p{margin:0;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat,.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+.panel{margin-top:14px}.panel h3{margin:0 0 12px}
+.item{padding:12px 0;border-bottom:1px solid var(--border);line-height:1.6}
+.item:last-child{border:0}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.status{font-size:11px;padding:4px 9px;border-radius:20px;background:var(--soft)}
+.check{display:flex;gap:10px;padding:9px 0;line-height:1.5}
+.check input{margin-top:4px;min-width:17px;min-height:17px}
+.check label{font-size:13px}
+input,textarea,select{font:inherit;border:1px solid var(--border);border-radius:8px;padding:10px;background:white;color:var(--text);max-width:100%}
+input[type=text],textarea{width:100%}
+textarea{min-height:90px}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:white;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;width:0;background:var(--green);transition:.2s}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:650px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 Learning Paradise</h1>
+<p>V12.4 · Release Preparation Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>从一个想法，到真正可以使用的平台。</h2>
+<p>统一记录开发进度、发布要求、测试结果和版本信息。一步一步准备正式上线。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>发布检查项目</small><strong id="done">0/0</strong></div>
+<div class="stat"><small>完成进度</small><strong id="percent">0%</strong></div>
+<div class="stat"><small>记录版本</small><strong id="version">V12.4</strong></div>
+</div>
+
+<section class="panel">
+<h3>📌 项目基本资料</h3>
+<div class="item">项目名称：<strong>Learning Paradise 学习天堂</strong></div>
+<div class="item">目标市场：<strong>马来西亚学生</strong></div>
+<div class="item">目标年级：<strong>Form 1 – Form 5</strong></div>
+<div class="item">主要平台：<strong>Web / GitHub Pages</strong></div>
+<div class="item">商业原则：<strong>免费、无广告</strong></div>
+<div class="item">当前版本：<input id="projectVersion" type="text" value="V12.4"></div>
+<div class="item">当前开发阶段：<select id="stage">
+<option>功能开发中</option><option>模块整合中</option><option>内容录入中</option><option>内部测试中</option><option>准备公开测试</option><option>正式发布准备</option><option>已发布</option>
+</select></div>
+<button onclick="saveInfo()">保存项目资料</button>
+</section>
+
+<section class="panel">
+<h3>🧪 发布前检查清单</h3>
+<p class="note">勾选表示已经完成实际检查，不会自动检测网页是否真的合格。</p>
+<div id="checks"></div>
+<div class="progress"><div id="bar"></div></div>
+<p class="note" id="progressText">尚未完成检查。</p>
+<div class="actions">
+<button onclick="saveChecks()">保存进度</button>
+<button class="secondary" onclick="resetChecks()">重置检查</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>📱 设备兼容性测试</h3>
+<p class="note">记录不同设备上的实际测试结果。</p>
+<div class="item">iPhone / iOS
+<select id="ios"><option value="pending">尚未测试</option><option value="pass">通过</option><option value="issue">发现问题</option></select></div>
+<div class="item">Android 手机
+<select id="android"><option value="pending">尚未测试</option><option value="pass">通过</option><option value="issue">发现问题</option></select></div>
+<div class="item">Windows 电脑
+<select id="windows"><option value="pending">尚未测试</option><option value="pass">通过</option><option value="issue">发现问题</option></select></div>
+<div class="item">macOS 电脑
+<select id="mac"><option value="pending">尚未测试</option><option value="pass">通过</option><option value="issue">发现问题</option></select></div>
+<div class="item">平板设备
+<select id="tablet"><option value="pending">尚未测试</option><option value="pass">通过</option><option value="issue">发现问题</option></select></div>
+<button onclick="saveDevices()">保存设备测试</button>
+</section>
+
+<section class="panel">
+<h3>🧩 核心功能测试记录</h3>
+<div class="item">测试模块名称<input id="testName" type="text" placeholder="例如：学习笔记中心"></div>
+<div class="item">测试结果<select id="testResult"><option>待测试</option><option>通过</option><option>需要修复</option><option>无法使用</option></select></div>
+<div class="item">问题与备注<textarea id="testNote" placeholder="记录测试过程、问题和改进方向……"></textarea></div>
+<button onclick="addTest()">添加测试记录</button>
+<div id="testList"></div>
+</section>
+
+<section class="panel">
+<h3>📦 版本更新记录</h3>
+<div class="item">版本编号<input id="logVersion" type="text" placeholder="例如：V12.5"></div>
+<div class="item">更新内容<textarea id="logContent" placeholder="新增功能、修复问题、改进内容……"></textarea></div>
+<button onclick="addLog()">添加更新记录</button>
+<div id="logs"></div>
+</section>
+
+<section class="panel">
+<h3>🌐 正式发布前的重要事项</h3>
+<div class="item"><strong>内容准确性</strong><p class="note">所有课程、章节、笔记和练习题都必须核对马来西亚 KSSM 课本，不得使用未经核实的内容。</p></div>
+<div class="item"><strong>隐私与安全</strong><p class="note">制定正式隐私政策、资料处理说明、用户资料删除机制，并保护未成年用户。</p></div>
+<div class="item"><strong>版权与授权</strong><p class="note">确认课本、图片、字体、音乐、视频及其他资源的使用权限。</p></div>
+<div class="item"><strong>真实 AI 服务</strong><p class="note">使用安全后端管理密钥，学习 AI 与娱乐 AI 独立运行。</p></div>
+<div class="item"><strong>平台稳定性</strong><p class="note">测试数据备份、恢复、错误提示、不同设备及网络环境。</p></div>
+<div class="item"><strong>公开发布</strong><p class="note">确认域名、服务条款、用户支持方式，以及适用的平台和法律要求。</p></div>
+</section>
+
+<section class="panel">
+<h3>📤 导出发布进度报告</h3>
+<p class="note">将项目资料、检查进度、设备测试、功能测试和更新记录导出为 JSON。</p>
+<button onclick="exportReport()">导出发布报告</button>
+</section>
+</main>
+<footer>Learning Paradise · V12.4 · Release Preparation Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_release_preparation_v124";
+const checklist=[
+"所有主要页面都可以正常打开。",
+"主要导航链接已经逐一检查。",
+"手机屏幕布局没有明显溢出。",
+"电脑屏幕布局正常。",
+"主要按钮均有实际功能。",
+"表单可以正确保存和读取数据。",
+"刷新页面后重要资料仍然存在。",
+"数据导出功能可以正常使用。",
+"数据恢复功能已经实际测试。",
+"删除数据前有清楚的确认提示。",
+"学习 AI 与娱乐 AI 使用独立的数据流程。",
+"没有在公开前端代码中放置私人 API 密钥。",
+"课程内容已按照 KSSM 课本核对。",
+"练习题答案和解析已经核对。",
+"外部图片、视频和学习资源具有适当使用权限。",
+"隐私政策和使用条款已准备。",
+"未成年用户保护措施已经检查。",
+"错误提示与帮助说明清楚易懂。",
+"已准备问题反馈和联系渠道。",
+"已完成发布前备份。"
+];
+let data={checks:[],tests:[],logs:[],devices:{},info:{}};
+function $(id){return document.getElementById(id)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||"{}");
+  data={...data,...x};
+ }catch(e){}
+ if(data.info.version)$("projectVersion").value=data.info.version;
+ if(data.info.stage)$("stage").value=data.info.stage;
+ ["ios","android","windows","mac","tablet"].forEach(id=>{
+  if(data.devices[id])$(id).value=data.devices[id];
+ });
+ renderChecks();render();
+}
+function renderChecks(){
+ $("checks").innerHTML=checklist.map((s,i)=>`
+ <div class="check"><input type="checkbox" id="ck${i}" ${data.checks.includes(i)?"checked":""}>
+ <label for="ck${i}">${i+1}. ${s}</label></div>`).join("");
+}
+function updateProgress(){
+ const n=data.checks.length,p=Math.round(n/checklist.length*100);
+ $("done").textContent=n+"/"+checklist.length;
+ $("percent").textContent=p+"%";
+ $("bar").style.width=p+"%";
+ $("progressText").textContent="已完成 "+n+" 项，还有 "+(checklist.length-n)+" 项待检查。";
+}
+function saveChecks(){
+ data.checks=checklist.map((_,i)=>i).filter(i=>$("ck"+i).checked);
+ save();
+}
+function resetChecks(){
+ if(!confirm("确定重置所有发布检查进度？"))return;
+ data.checks=[];save();renderChecks();
+}
+function saveInfo(){
+ data.info={version:$("projectVersion").value.trim()||"未填写",stage:$("stage").value};
+ save();alert("项目资料已保存。");
+}
+function saveDevices(){
+ ["ios","android","windows","mac","tablet"].forEach(id=>data.devices[id]=$(id).value);
+ save();alert("设备测试记录已保存。");
+}
+function addTest(){
+ const name=$("testName").value.trim();
+ if(!name){alert("请填写模块名称。");return}
+ data.tests.unshift({name,result:$("testResult").value,note:$("testNote").value.trim(),date:new Date().toLocaleString()});
+ $("testName").value="";$("testNote").value="";
+ save();
+}
+function deleteTest(i){
+ if(!confirm("删除这条测试记录？"))return;
+ data.tests.splice(i,1);save();
+}
+function addLog(){
+ const version=$("logVersion").value.trim(),content=$("logContent").value.trim();
+ if(!version||!content){alert("请填写版本编号和更新内容。");return}
+ data.logs.unshift({version,content,date:new Date().toLocaleString()});
+ $("logVersion").value="";$("logContent").value="";
+ save();
+}
+function render(){
+ updateProgress();
+ $("version").textContent=data.info.version||"V12.4";
+ $("testList").innerHTML=data.tests.map((t,i)=>`
+ <div class="item"><strong>${esc(t.name)}</strong> · ${esc(t.result)}
+ <p class="note">${esc(t.note||"没有备注")}<br>${esc(t.date)}</p>
+ <button class="secondary" onclick="deleteTest(${i})">删除记录</button></div>`).join("")||'<p class="note">还没有测试记录。</p>';
+ $("logs").innerHTML=data.logs.map(t=>`
+ <div class="item"><strong>${esc(t.version)}</strong>
+ <p>${esc(t.content)}</p><p class="note">${esc(t.date)}</p></div>`).join("")||'<p class="note">还没有更新记录。</p>';
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function exportReport(){
+ const report={title:"Learning Paradise Release Report",generatedAt:new Date().toISOString(),project:data,checklist};
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_release_report.json";a.click();
+ URL.revokeObjectURL(url);
+}
+load();
+</script>
+</body>
+</html>
