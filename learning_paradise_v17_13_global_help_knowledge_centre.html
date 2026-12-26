@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.13 全球平台帮助与知识库中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 20px;background:linear-gradient(125deg,#5369c7,#8996e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:26px;font-weight:700;margin-top:8px}
+.muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:100px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.article{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#fff}
+.article h3{font-size:15px;margin:0 0 8px}
+.article p{font-size:13px;line-height:1.7;white-space:pre-wrap}
+.article small{color:var(--muted)}
+.article-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 V17.13 全球平台帮助与知识库中心</h1>
+<p>Global Help & Knowledge Base Centre · 学习天堂系统管理系列</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">知识库总览</button>
+<button data-tab="browse">文章浏览</button>
+<button data-tab="faq">常见问题</button>
+<button data-tab="guides">使用指南</button>
+<button data-tab="troubleshoot">故障排查</button>
+<button data-tab="manage">内容管理</button>
+<button data-tab="favorites">我的收藏</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">知识文章</div><div class="stat" id="sArticles">0</div></div>
+<div class="card"><div class="muted">常见问题</div><div class="stat" id="sFaq">0</div></div>
+<div class="card"><div class="muted">使用指南</div><div class="stat" id="sGuides">0</div></div>
+<div class="card"><div class="muted">收藏内容</div><div class="stat" id="sFav">0</div></div>
+</div>
+<div class="card">
+<h2>🔎 快速搜索知识库</h2>
+<div class="field"><input id="quickSearch" placeholder="输入关键词，例如：备份、登录、学习计划……"></div>
+<button class="btn primary" onclick="quickSearch()">搜索知识库</button>
+<div id="quickResults"></div>
+</div>
+<div class="card">
+<h2>📌 推荐阅读</h2>
+<div id="recommended"></div>
+</div>
+<div class="card">
+<h2>知识库使用说明</h2>
+<p class="muted">此中心提供本地帮助文章管理和搜索。文章内容由管理员手动录入，默认示例只介绍平台操作方式，不代表其他模块已经实现对应功能。不同用户之间不会自动共享内容。</p>
+</div>
+</section>
+
+<section class="panel" id="browse">
+<div class="card">
+<h2>🔍 浏览与筛选</h2>
+<div class="grid">
+<div class="field"><label>关键词</label><input id="searchText" placeholder="搜索标题、内容、关键词" oninput="renderBrowse()"></div>
+<div class="field"><label>文章分类</label><select id="filterCategory" onchange="renderBrowse()"><option value="">全部分类</option><option>平台入门</option><option>学习功能</option><option>账号与隐私</option><option>数据管理</option><option>故障排查</option><option>其他</option></select></div>
+<div class="field"><label>内容类型</label><select id="filterType" onchange="renderBrowse()"><option value="">全部类型</option><option>文章</option><option>指南</option><option>FAQ</option><option>故障排查</option></select></div>
+</div>
+<div id="browseList"></div>
+</div>
+</section>
+
+<section class="panel" id="faq">
+<div class="card">
+<h2>❓ 常见问题</h2>
+<div class="field"><input id="faqSearch" placeholder="搜索常见问题……" oninput="renderFAQ()"></div>
+<div id="faqList"></div>
+</div>
+</section>
+
+<section class="panel" id="guides">
+<div class="card">
+<h2>🧭 使用指南</h2>
+<div id="guideList"></div>
+</div>
+</section>
+
+<section class="panel" id="troubleshoot">
+<div class="card">
+<h2>🛠️ 故障排查指南</h2>
+<div id="troubleList"></div>
+</div>
+<div class="card">
+<h2>新增故障记录</h2>
+<div class="field"><label>问题名称</label><input id="issueTitle" placeholder="例如：页面没有显示最新内容"></div>
+<div class="field"><label>可能原因</label><textarea id="issueCause"></textarea></div>
+<div class="field"><label>建议检查步骤</label><textarea id="issueSteps"></textarea></div>
+<button class="btn primary" onclick="addTrouble()">添加排查指南</button>
+</div>
+</section>
+
+<section class="panel" id="manage">
+<div class="card">
+<h2>✍️ 新增知识文章</h2>
+<div class="grid">
+<div class="field"><label>文章标题</label><input id="articleTitle" placeholder="输入文章标题"></div>
+<div class="field"><label>文章分类</label><select id="articleCategory"><option>平台入门</option><option>学习功能</option><option>账号与隐私</option><option>数据管理</option><option>故障排查</option><option>其他</option></select></div>
+<div class="field"><label>内容类型</label><select id="articleType"><option>文章</option><option>指南</option><option>FAQ</option><option>故障排查</option></select></div>
+<div class="field"><label>关键词</label><input id="articleTags" placeholder="例如：备份,导出,数据"></div>
+</div>
+<div class="field"><label>文章内容</label><textarea id="articleContent" style="min-height:160px" placeholder="输入完整的帮助内容……"></textarea></div>
+<div class="actions"><button class="btn primary" onclick="addArticle()">发布文章</button><button class="btn neutral" onclick="clearArticleForm()">清空</button></div>
+</div>
+<div class="card">
+<h2>内容管理列表</h2>
+<div id="manageList"></div>
+</div>
+</section>
+
+<section class="panel" id="favorites">
+<div class="card">
+<h2>⭐ 我的收藏</h2>
+<div id="favoriteList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 知识库备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>🧹 清除知识库</h2>
+<p class="muted">清除本模块的自定义文章、故障指南和收藏记录。不会影响其他模块。</p>
+<button class="btn danger" onclick="resetData()">恢复默认知识库</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.13 Global Help & Knowledge Base Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_help_knowledge_v1713";
+const starter=[
+{id:1,title:"如何使用学习天堂？",category:"平台入门",type:"指南",tags:["入门","导航"],content:"1. 从平台首页进入想使用的学习模块。\\n2. 阅读模块说明。\\n3. 按照页面提示添加自己的学习资料。\\n4. 需要备份时，使用模块提供的导出功能。\\n\\n注意：不同模块的数据可能分别保存在浏览器中。",builtin:true},
+{id:2,title:"如何备份学习资料？",category:"数据管理",type:"FAQ",tags:["备份","导出","JSON"],content:"如果某个模块提供 JSON 导出功能，可以下载备份文件并妥善保存。恢复资料时，选择对应模块支持的 JSON 文件。不同模块的备份格式不一定相同，请勿随意混用。",builtin:true},
+{id:3,title:"页面没有显示最新修改怎么办？",category:"故障排查",type:"故障排查",tags:["GitHub","更新","页面"],content:"可以依次检查：\\n1. 确认文件已成功 Commit。\\n2. 确认 GitHub Pages 部署完成。\\n3. 检查链接文件名是否正确。\\n4. 重新载入页面。\\n5. 如仍有问题，检查浏览器缓存和控制台错误。",builtin:true},
+{id:4,title:"本地数据会自动同步吗？",category:"账号与隐私",type:"FAQ",tags:["同步","localStorage","隐私"],content:"使用 localStorage 保存的数据通常只存在当前浏览器和网站来源中。它不会自动同步到其他设备或其他用户。更换设备、清理浏览器数据或使用不同浏览器时，可能无法看到原有记录。",builtin:true},
+{id:5,title:"如何使用学习计划工具？",category:"学习功能",type:"指南",tags:["计划","目标","学习"],content:"先写下清楚、可完成的学习目标，再把目标拆成小任务。完成任务后记录进度。计划应保持灵活，适当安排休息，不需要为了完成清单而牺牲睡眠。",builtin:true},
+{id:6,title:"为什么模块之间的数据没有互通？",category:"故障排查",type:"FAQ",tags:["模块","连接","数据"],content:"目前部分模块各自使用独立的 localStorage 键值保存数据，因此不会自动互通。真正的跨模块共享需要设计统一的数据接口，并逐个接入和测试。",builtin:true}
+];
+const defaults={articles:starter.map(x=>({...x,tags:[...x.tags]})),favorites:[],troubles:[]};
+let data=load();
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ return x?{...defaults,...x,articles:Array.isArray(x.articles)?x.articles:defaults.articles,favorites:x.favorites||[],troubles:x.troubles||[]}:JSON.parse(JSON.stringify(defaults))
+ }catch(e){return JSON.parse(JSON.stringify(defaults))}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return document.getElementById(id).value}
+function notify(s){let n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function isFav(id){return data.favorites.includes(id)}
+function toggleFav(id){
+ if(isFav(id))data.favorites=data.favorites.filter(x=>x!==id);
+ else data.favorites.push(id);
+ save();notify(isFav(id)?"已加入收藏":"已取消收藏")
+}
+function articleCard(x){
+ return `<div class="article">
+ <h3>${esc(x.title)}</h3>
+ <small>${esc(x.category)} · ${esc(x.type)} · ${esc((x.tags||[]).join("、"))}</small>
+ <p>${esc(x.content)}</p>
+ <div class="article-actions">
+ <button class="btn neutral" onclick="toggleFav(${x.id})">${isFav(x.id)?"★ 已收藏":"☆ 收藏"}</button>
+ </div></div>`
+}
+function addArticle(){
+ let title=val("articleTitle").trim(),content=val("articleContent").trim();
+ if(!title||!content){notify("请填写文章标题和内容");return}
+ data.articles.unshift({id:Date.now(),title,category:val("articleCategory"),type:val("articleType"),tags:val("articleTags").split(/[,，]/).map(x=>x.trim()).filter(Boolean),content,builtin:false});
+ clearArticleForm();save();notify("文章已添加")
+}
+function clearArticleForm(){["articleTitle","articleTags","articleContent"].forEach(id=>document.getElementById(id).value="")}
+function deleteArticle(id){
+ let x=data.articles.find(a=>a.id===id);
+ if(!x||x.builtin){notify("默认文章不能在此删除");return}
+ if(!confirm("确定删除这篇文章？"))return;
+ data.articles=data.articles.filter(a=>a.id!==id);data.favorites=data.favorites.filter(v=>v!==id);save();notify("文章已删除")
+}
+function renderBrowse(){
+ let q=val("searchText").toLowerCase(),cat=val("filterCategory"),type=val("filterType");
+ let arr=data.articles.filter(x=>(!q||(x.title+" "+x.content+" "+(x.tags||[]).join(" ")).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!type||x.type===type));
+ document.getElementById("browseList").innerHTML=arr.length?arr.map(articleCard).join(""):'<div class="empty">没有找到相关内容</div>'
+}
+function renderFAQ(){
+ let q=val("faqSearch").toLowerCase();
+ let arr=data.articles.filter(x=>x.type==="FAQ"&&(!q||(x.title+" "+x.content).toLowerCase().includes(q)));
+ document.getElementById("faqList").innerHTML=arr.length?arr.map(articleCard).join(""):'<div class="empty">没有相关问题</div>'
+}
+function renderGuides(){
+ let arr=data.articles.filter(x=>x.type==="指南");
+ document.getElementById("guideList").innerHTML=arr.length?arr.map(articleCard).join(""):'<div class="empty">暂无使用指南</div>'
+}
+function addTrouble(){
+ let title=val("issueTitle").trim(),steps=val("issueSteps").trim();
+ if(!title||!steps){notify("请填写问题名称和排查步骤");return}
+ data.troubles.unshift({id:Date.now(),title,cause:val("issueCause"),steps,time:new Date().toLocaleString()});
+ ["issueTitle","issueCause","issueSteps"].forEach(id=>document.getElementById(id).value="");
+ save();notify("排查指南已添加")
+}
+function deleteTrouble(id){
+ if(!confirm("确定删除这条排查指南？"))return;
+ data.troubles=data.troubles.filter(x=>x.id!==id);save()
+}
+function renderTroubles(){
+ let built=data.articles.filter(x=>x.type==="故障排查");
+ let custom=data.troubles.map(x=>`<div class="article"><h3>${esc(x.title)}</h3><small>自定义排查指南 · ${esc(x.time)}</small><p><b>可能原因：</b>${esc(x.cause)}\n\n<b>检查步骤：</b>\n${esc(x.steps)}</p><button class="btn danger" onclick="deleteTrouble(${x.id})">删除</button></div>`);
+ document.getElementById("troubleList").innerHTML=[...built.map(articleCard),...custom].join("")||'<div class="empty">暂无故障排查内容</div>'
+}
+function renderManage(){
+ let el=document.getElementById("manageList");
+ el.innerHTML=data.articles.length?data.articles.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.category)} · ${esc(x.type)} ${x.builtin?"· 默认文章":"· 自定义文章"}</small></div>${x.builtin?'<span class="tag">默认</span>':`<button class="btn danger" onclick="deleteArticle(${x.id})">删除</button>`}</div>`).join(""):'<div class="empty">暂无文章</div>'
+}
+function renderFavorites(){
+ let arr=data.articles.filter(x=>isFav(x.id));
+ document.getElementById("favoriteList").innerHTML=arr.length?arr.map(articleCard).join(""):'<div class="empty">还没有收藏文章</div>'
+}
+function quickSearch(){
+ let q=val("quickSearch").trim().toLowerCase();
+ if(!q){notify("请输入搜索关键词");return}
+ let arr=data.articles.filter(x=>(x.title+" "+x.content+" "+(x.tags||[]).join(" ")).toLowerCase().includes(q));
+ document.getElementById("quickResults").innerHTML=arr.length?arr.map(articleCard).join(""):'<div class="empty">没有找到相关内容</div>'
+}
+function render(){
+ document.getElementById("sArticles").textContent=data.articles.length;
+ document.getElementById("sFaq").textContent=data.articles.filter(x=>x.type==="FAQ").length;
+ document.getElementById("sGuides").textContent=data.articles.filter(x=>x.type==="指南").length;
+ document.getElementById("sFav").textContent=data.favorites.length;
+ document.getElementById("recommended").innerHTML=data.articles.slice(0,3).map(articleCard).join("");
+ renderBrowse();renderFAQ();renderGuides();renderTroubles();renderManage();renderFavorites()
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1713_knowledge_base.json";a.click();URL.revokeObjectURL(a.href);notify("知识库已导出")
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ if(!Array.isArray(x.articles)||!Array.isArray(x.favorites)||!Array.isArray(x.troubles))throw Error();
+ data=x;save();notify("知识库恢复成功")
+ }catch(err){alert("导入失败：文件格式不正确")}
+ e.target.value=""
+ };r.readAsText(f)
+}
+function resetData(){
+ if(!confirm("确定恢复默认知识库？自定义文章和收藏将被清除。建议先导出备份。"))return;
+ data=JSON.parse(JSON.stringify(defaults));save();notify("已恢复默认知识库")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();
+</script>
+</body>
+</html>
