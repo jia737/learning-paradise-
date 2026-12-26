@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.25 全球平台数据分析与运营洞察中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#465a98,#8493db);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.bar{height:12px;background:#edf0f7;border-radius:20px;overflow:hidden;flex:1}
+.bar span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.metric{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:13px}
+.metric b{width:95px;font-size:12px}
+.metric small{width:35px;text-align:right}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>📊 V17.25 全球平台数据分析与运营洞察中心</h1>
+<p>Global Analytics & Insights Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">数据总览</button>
+<button data-tab="records">数据记录</button>
+<button data-tab="modules">模块分析</button>
+<button data-tab="trends">趋势分析</button>
+<button data-tab="reports">分析报告</button>
+<button data-tab="settings">分析设置</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">数据记录总数</div><div class="stat" id="totalRecords">0</div></div>
+<div class="card"><div class="muted">涉及模块数量</div><div class="stat" id="moduleCount">0</div></div>
+<div class="card"><div class="muted">平均完成率</div><div class="stat" id="averageRate">0%</div></div>
+<div class="card"><div class="muted">分析报告数量</div><div class="stat" id="reportCount">0</div></div>
+</div>
+<div class="card">
+<h2>📈 平台数据分布</h2>
+<div id="overviewChart"></div>
+</div>
+<div class="card">
+<h2>🔎 数据质量概览</h2>
+<div id="qualitySummary"></div>
+</div>
+<div class="card">
+<h2>最近数据记录</h2>
+<div id="recentRecords"></div>
+</div>
+</section>
+
+<section class="panel" id="records">
+<div class="card">
+<h2>➕ 新增分析数据</h2>
+<div class="grid">
+<div class="field"><label>数据名称</label><input id="recordName" placeholder="例如：科学课程完成情况"></div>
+<div class="field"><label>所属模块</label><select id="recordModule"><option>学习系统</option><option>考试系统</option><option>资源中心</option><option>社区中心</option><option>活动中心</option><option>管理系统</option><option>其他</option></select></div>
+<div class="field"><label>数据类别</label><select id="recordType"><option>使用情况</option><option>完成情况</option><option>学习表现</option><option>内容数量</option><option>服务质量</option><option>其他</option></select></div>
+<div class="field"><label>完成率（0–100）</label><input id="recordRate" type="number" min="0" max="100" value="0"></div>
+</div>
+<div class="field"><label>数据说明</label><textarea id="recordNote" placeholder="填写数据来源、统计范围或补充说明"></textarea></div>
+<button class="btn primary" onclick="addRecord()">保存数据</button>
+</div>
+<div class="card">
+<h2>数据记录列表</h2>
+<div class="grid">
+<div class="field"><label>搜索</label><input id="recordSearch" oninput="renderRecords()" placeholder="搜索数据名称"></div>
+<div class="field"><label>模块筛选</label><select id="recordFilter" onchange="renderRecords()"><option value="">全部模块</option><option>学习系统</option><option>考试系统</option><option>资源中心</option><option>社区中心</option><option>活动中心</option><option>管理系统</option><option>其他</option></select></div>
+</div>
+<div id="recordList"></div>
+</div>
+</section>
+
+<section class="panel" id="modules">
+<div class="card">
+<h2>🧩 模块数据分析</h2>
+<p class="muted">根据本模块手动录入的数据，统计各模块记录数和平均完成率。</p>
+<div id="moduleAnalysis"></div>
+</div>
+</section>
+
+<section class="panel" id="trends">
+<div class="card">
+<h2>📅 每月数据趋势</h2>
+<p class="muted">根据数据记录创建日期统计。此处不是平台实时访问量。</p>
+<div id="trendChart"></div>
+</div>
+<div class="card">
+<h2>完成率分布</h2>
+<div id="rateDistribution"></div>
+</div>
+</section>
+
+<section class="panel" id="reports">
+<div class="card">
+<h2>📝 分析报告生成</h2>
+<div class="field"><label>报告标题</label><input id="reportTitle" placeholder="例如：2027年第一季度平台分析"></div>
+<div class="field"><label>报告内容</label><textarea id="reportContent" placeholder="填写分析结论、发现的问题和改进方向"></textarea></div>
+<button class="btn primary" onclick="addReport()">保存分析报告</button>
+</div>
+<div class="card">
+<h2>报告列表</h2>
+<div id="reportList"></div>
+</div>
+</section>
+
+<section class="panel" id="settings">
+<div class="card">
+<h2>⚙️ 分析设置</h2>
+<div class="field"><label>默认统计范围</label><select id="periodSetting"><option>全部数据</option><option>最近30天</option><option>最近90天</option><option>最近365天</option></select></div>
+<div class="field"><label>分析备注</label><textarea id="analysisNote" placeholder="记录统计口径、数据限制或分析说明"></textarea></div>
+<button class="btn primary" onclick="saveSettings()">保存设置</button>
+</div>
+<div class="card">
+<h2>当前数据说明</h2>
+<p class="muted">本模块只分析你手动录入的数据，不会自动读取其他页面、GitHub、服务器或真实用户活动。统计结果仅代表当前浏览器保存的记录。</p>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<button class="btn neutral" onclick="exportCSV()">导出 CSV</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部分析资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.25 Global Analytics & Insights Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_analytics_insights_v1725";
+function fresh(){return{records:[],reports:[],settings:{period:"全部数据",note:""}}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  return{records:Array.isArray(x.records)?x.records:[],reports:Array.isArray(x.reports)?x.reports:[],settings:{...fresh().settings,...(x.settings||{})}};
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function addRecord(){
+ const name=val("recordName"),rate=Number(val("recordRate"));
+ if(!name){notify("请填写数据名称");return}
+ if(!Number.isFinite(rate)||rate<0||rate>100){notify("完成率必须介于0至100");return}
+ data.records.unshift({id:uid(),name,module:val("recordModule"),type:val("recordType"),rate,note:val("recordNote"),date:new Date().toISOString(),dateText:new Date().toLocaleString()});
+ save();notify("数据已保存");
+ ["recordName","recordNote"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("recordRate").value=0;
+}
+function deleteRecord(id){
+ if(!confirm("确定删除这条数据？"))return;
+ data.records=data.records.filter(x=>x.id!==id);save();
+}
+function renderRecords(){
+ const q=val("recordSearch").toLowerCase(),f=val("recordFilter");
+ const list=data.records.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!f||x.module===f));
+ document.getElementById("recordList").innerHTML=list.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.module)}</span></div>
+ <p class="muted">${esc(x.type)} · ${esc(x.dateText||x.date)}</p>
+ <div class="metric"><b>完成率</b><div class="bar"><span style="width:${Number(x.rate)||0}%"></span></div><small>${Number(x.rate)||0}%</small></div>
+ <p class="muted">${esc(x.note||"暂无说明")}</p>
+ <button class="btn danger" onclick="deleteRecord(${x.id})">删除记录</button>
+ </div>`).join("")||'<div class="empty">暂无符合条件的数据</div>';
+}
+function avg(arr){return arr.length?Math.round(arr.reduce((s,x)=>s+(Number(x.rate)||0),0)/arr.length):0}
+function renderBars(target,items){
+ document.getElementById(target).innerHTML=items.map(x=>`
+ <div class="metric"><b>${esc(x.label)}</b><div class="bar"><span style="width:${Math.max(0,Math.min(100,x.value))}%"></span></div><small>${x.value}%</small></div>
+ `).join("")||'<div class="empty">暂无数据</div>';
+}
+function render(){
+ const r=data.records;
+ document.getElementById("totalRecords").textContent=r.length;
+ document.getElementById("moduleCount").textContent=new Set(r.map(x=>x.module)).size;
+ document.getElementById("averageRate").textContent=avg(r)+"%";
+ document.getElementById("reportCount").textContent=data.reports.length;
+
+ const modules=[...new Set(r.map(x=>x.module))];
+ renderBars("overviewChart",modules.map(m=>({label:m,value:r.filter(x=>x.module===m).length?Math.round(r.filter(x=>x.module===m).length/Math.max(1,r.length)*100):0})));
+ const valid=r.filter(x=>Number.isFinite(Number(x.rate))&&Number(x.rate)>=0&&Number(x.rate)<=100).length;
+ document.getElementById("qualitySummary").innerHTML=`
+ <div class="row"><span>有效完成率记录</span><b>${valid}</b></div>
+ <div class="row"><span>缺少说明的记录</span><b>${r.filter(x=>!x.note).length}</b></div>
+ <div class="row"><span>缺少模块名称的记录</span><b>${r.filter(x=>!x.module).length}</b></div>`;
+ document.getElementById("recentRecords").innerHTML=r.slice(0,5).map(x=>`
+ <div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.module)} · ${esc(x.dateText||x.date)}</small></div><span class="tag">${Number(x.rate)||0}%</span></div>
+ `).join("")||'<div class="empty">暂无记录</div>';
+
+ document.getElementById("moduleAnalysis").innerHTML=modules.map(m=>{
+  const a=r.filter(x=>x.module===m);
+  return `<div class="card"><div class="row"><b>${esc(m)}</b><span class="tag">${a.length} 条记录</span></div><div class="metric"><b>平均完成率</b><div class="bar"><span style="width:${avg(a)}%"></span></div><small>${avg(a)}%</small></div><p class="muted">数据类别：${[...new Set(a.map(x=>x.type))].map(esc).join("、")}</p></div>`;
+ }).join("")||'<div class="empty">暂无模块数据</div>';
+
+ const months={};
+ r.forEach(x=>{
+  const d=new Date(x.date);
+  if(!Number.isNaN(d.getTime())){
+   const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+   months[k]=(months[k]||0)+1;
+  }
+ });
+ const monthItems=Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);
+ const max=Math.max(1,...monthItems.map(x=>x[1]));
+ document.getElementById("trendChart").innerHTML=monthItems.map(([k,v])=>`
+ <div class="metric"><b>${esc(k)}</b><div class="bar"><span style="width:${v/max*100}%"></span></div><small>${v}条</small></div>
+ `).join("")||'<div class="empty">暂无趋势数据</div>';
+
+ const ranges=[["0–20%",0,20],["21–40%",21,40],["41–60%",41,60],["61–80%",61,80],["81–100%",81,100]];
+ renderBars("rateDistribution",ranges.map(([label,a,b])=>({label,value:r.length?Math.round(r.filter(x=>x.rate>=a&&x.rate<=b).length/r.length*100):0})));
+
+ document.getElementById("reportList").innerHTML=data.reports.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.title)}</b><small>${esc(x.date)}</small></div><p style="white-space:pre-wrap">${esc(x.content)}</p><button class="btn danger" onclick="deleteReport(${x.id})">删除报告</button></div>
+ `).join("")||'<div class="empty">暂无分析报告</div>';
+ document.getElementById("periodSetting").value=data.settings.period;
+ document.getElementById("analysisNote").value=data.settings.note;
+ renderRecords();
+}
+function addReport(){
+ const title=val("reportTitle"),content=val("reportContent");
+ if(!title||!content){notify("请填写报告标题和内容");return}
+ data.reports.unshift({id:uid(),title,content,date:new Date().toLocaleString()});
+ save();notify("分析报告已保存");
+ document.getElementById("reportTitle").value="";
+ document.getElementById("reportContent").value="";
+}
+function deleteReport(id){
+ if(!confirm("确定删除这份报告？"))return;
+ data.reports=data.reports.filter(x=>x.id!==id);save();
+}
+function saveSettings(){
+ data.settings={period:val("periodSetting"),note:val("analysisNote")};
+ save();notify("分析设置已保存");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.25",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ download(blob,"learning_paradise_v1725_analytics_backup.json");
+ notify("JSON备份已导出");
+}
+function exportCSV(){
+ const rows=[["数据名称","所属模块","数据类别","完成率","说明","记录时间"],...data.records.map(x=>[x.name,x.module,x.type,x.rate,x.note,x.dateText||x.date])];
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"learning_paradise_v1725_records.csv");
+ notify("CSV文件已导出");
+}
+function download(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   if(!Array.isArray(d.records)||!Array.isArray(d.reports))throw Error();
+   data={records:d.records,reports:d.reports,settings:{...fresh().settings,...(d.settings||{})}};
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空所有分析数据和报告？此操作无法撤销。"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
