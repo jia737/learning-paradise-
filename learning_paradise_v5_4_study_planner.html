@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>Study Planner V5.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0fdfa;color:#164e49;font-family:Arial,sans-serif}
+header{padding:28px 18px;text-align:center;color:white;background:linear-gradient(130deg,#115e59,#0f766e,#2dd4bf)}
+header h1{margin:0;font-size:27px}
+header p{color:#ccfbf1}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #ccfbf1;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #115e5909}
+h2{font-size:19px;margin:0 0 13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f0fdfa;padding:13px;border-radius:12px}
+.stat b{display:block;font-size:23px;color:#0f766e}
+.muted{color:#72908b;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9e6dc;border-radius:9px;margin:5px 0 12px;background:white;color:#164e49;font:inherit}
+label{font-size:13px}
+button{border:0;border-radius:10px;padding:11px 14px;background:#0f766e;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#ccfbf1;color:#115e59}
+button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.progress{height:10px;background:#d9f3ec;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:#0d9488;width:0}
+.task{border:1px solid #d8eee8;border-radius:12px;padding:13px;margin:9px 0;background:#fcfffe}
+.task.done{background:#f0fdfa;opacity:.75}
+.task.done .taskname{text-decoration:line-through}
+.taskname{font-weight:bold}
+.tag{display:inline-block;font-size:11px;background:#ccfbf1;color:#115e59;padding:4px 8px;border-radius:20px;margin:3px}
+.empty{text-align:center;padding:25px;color:#72908b}
+footer{text-align:center;padding:20px;color:#72908b;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>📅 Study Planner</h1>
+<p>学习计划中心 · 一步一步完成目标</p>
+</header>
+
+<main>
+<section class="card">
+<h2>🌿 今日学习概况</h2>
+<div class="stats">
+<div class="stat"><b id="total">0</b><span class="muted">今日任务</span></div>
+<div class="stat"><b id="completed">0</b><span class="muted">已完成</span></div>
+<div class="stat"><b id="percent">0%</b><span class="muted">完成率</span></div>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p class="muted" id="progressText">今天也可以慢慢开始。</p>
+</section>
+
+<section class="card">
+<h2>➕ 添加学习任务</h2>
+<label>任务名称</label>
+<input id="taskName" maxlength="100" placeholder="例如：复习 Science Chapter 1">
+<label>科目</label>
+<select id="subject">
+<option>Science</option>
+<option>Mathematics</option>
+<option>Sejarah</option>
+<option>Bahasa Melayu</option>
+<option>English</option>
+<option>Bahasa Cina</option>
+<option>Geography</option>
+<option>RBT</option>
+<option>Pendidikan Moral</option>
+<option>PSV</option>
+<option>PJPK</option>
+<option>其他</option>
+</select>
+<label>任务日期</label>
+<input id="taskDate" type="date">
+<label>任务类型</label>
+<select id="taskType">
+<option>预习</option>
+<option>复习</option>
+<option>整理笔记</option>
+<option>练习</option>
+<option>错题整理</option>
+<option>学校作业</option>
+<option>其他</option>
+</select>
+<label>备注（可选）</label>
+<textarea id="taskNote" rows="2" maxlength="200" placeholder="补充说明……"></textarea>
+<button onclick="addTask()">添加任务</button>
+</section>
+
+<section class="card">
+<div class="row">
+<h2>📝 我的任务</h2>
+<select id="filter" onchange="renderTasks()" style="width:auto;margin:0">
+<option value="all">全部任务</option>
+<option value="today">今天</option>
+<option value="pending">未完成</option>
+<option value="done">已完成</option>
+</select>
+</div>
+<div id="taskList"></div>
+</section>
+
+<section class="card">
+<h2>📊 每周统计</h2>
+<div class="stats">
+<div class="stat"><b id="weekTotal">0</b><span class="muted">本周任务</span></div>
+<div class="stat"><b id="weekDone">0</b><span class="muted">本周完成</span></div>
+<div class="stat"><b id="weekRate">0%</b><span class="muted">本周完成率</span></div>
+</div>
+<div id="subjectStats" style="margin-top:15px"></div>
+</section>
+
+<section class="card">
+<h2>💾 数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportData()">导出计划</button>
+<button class="danger" onclick="clearCompleted()">清除已完成任务</button>
+<button class="danger" onclick="resetData()">重置全部</button>
+</div>
+<p class="muted">计划保存在当前浏览器，建议定期导出备份。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Study Planner V5.4</footer>
+
+<script>
+const KEY="lp_study_planner_v54";
+
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function emptyData(){return {tasks:[]}}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  return d&&Array.isArray(d.tasks)?d:emptyData();
+ }catch(e){return emptyData()}
+}
+
+let data=load();
+document.getElementById("taskDate").value=today();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function addTask(){
+ const name=document.getElementById("taskName").value.trim();
+ const subject=document.getElementById("subject").value;
+ const date=document.getElementById("taskDate").value;
+ const type=document.getElementById("taskType").value;
+ const note=document.getElementById("taskNote").value.trim();
+
+ if(!name){alert("请填写任务名称。");return}
+ if(!date){alert("请选择任务日期。");return}
+
+ data.tasks.push({
+  id:"task_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
+  name,subject,date,type,note,
+  done:false,
+  created:today(),
+  completedAt:null
+ });
+
+ document.getElementById("taskName").value="";
+ document.getElementById("taskNote").value="";
+ save();
+}
+
+function toggleTask(id){
+ const t=data.tasks.find(x=>x.id===id);
+ if(!t)return;
+ t.done=!t.done;
+ t.completedAt=t.done?today():null;
+ save();
+}
+
+function editTask(id){
+ const t=data.tasks.find(x=>x.id===id);
+ if(!t)return;
+
+ const name=prompt("修改任务名称：",t.name);
+ if(name===null)return;
+ if(!name.trim()){alert("任务名称不能为空。");return}
+
+ t.name=name.trim();
+
+ const note=prompt("修改备注（可留空）：",t.note||"");
+ if(note!==null)t.note=note.trim();
+
+ save();
+}
+
+function deleteTask(id){
+ if(!confirm("确定删除这个任务吗？"))return;
+ data.tasks=data.tasks.filter(x=>x.id!==id);
+ save();
+}
+
+function renderTasks(){
+ const list=document.getElementById("taskList");
+ const filter=document.getElementById("filter").value;
+
+ let tasks=[...data.tasks].sort((a,b)=>
+  a.date.localeCompare(b.date)
+ );
+
+ if(filter==="today")tasks=tasks.filter(t=>t.date===today());
+ if(filter==="pending")tasks=tasks.filter(t=>!t.done);
+ if(filter==="done")tasks=tasks.filter(t=>t.done);
+
+ if(!tasks.length){
+  list.innerHTML='<div class="empty">🌱 暂时没有符合条件的任务。</div>';
+  return;
+ }
+
+ list.innerHTML=tasks.map(t=>`
+  <div class="task ${t.done?"done":""}">
+   <div class="row">
+    <div style="flex:1;min-width:160px">
+     <div class="taskname">${esc(t.name)}</div>
+     <span class="tag">${esc(t.subject)}</span>
+     <span class="tag">${esc(t.type)}</span>
+     <p class="muted">📅 ${esc(t.date)}</p>
+     ${t.note?`<p class="muted">${esc(t.note)}</p>`:""}
+    </div>
+    <div class="row">
+     <button onclick="toggleTask('${esc(t.id)}')" class="secondary">
+      ${t.done?"恢复":"完成"}
+     </button>
+     <button onclick="editTask('${esc(t.id)}')" class="secondary">编辑</button>
+     <button onclick="deleteTask('${esc(t.id)}')" class="danger">删除</button>
+    </div>
+   </div>
+  </div>
+ `).join("");
+}
+
+function startOfWeek(){
+ const d=new Date();
+ const day=(d.getDay()+6)%7;
+ d.setDate(d.getDate()-day);
+ d.setHours(0,0,0,0);
+ return d;
+}
+
+function renderStats(){
+ const t=data.tasks.filter(x=>x.date===today());
+ const done=t.filter(x=>x.done).length;
+ const rate=t.length?Math.round(done/t.length*100):0;
+
+ document.getElementById("total").textContent=t.length;
+ document.getElementById("completed").textContent=done;
+ document.getElementById("percent").textContent=rate+"%";
+ document.getElementById("progressBar").style.width=rate+"%";
+ document.getElementById("progressText").textContent=
+  t.length?`今天完成了 ${done}/${t.length} 项任务。`:"今天还没有安排任务，可以先休息或添加一项小任务。";
+
+ const start=startOfWeek();
+ const week=data.tasks.filter(x=>{
+  const d=new Date(x.date+"T00:00:00");
+  return d>=start;
+ });
+ const wd=week.filter(x=>x.done).length;
+ const wr=week.length?Math.round(wd/week.length*100):0;
+
+ document.getElementById("weekTotal").textContent=week.length;
+ document.getElementById("weekDone").textContent=wd;
+ document.getElementById("weekRate").textContent=wr+"%";
+
+ const counts={};
+ week.forEach(x=>{
+  if(!counts[x.subject])counts[x.subject]={total:0,done:0};
+  counts[x.subject].total++;
+  if(x.done)counts[x.subject].done++;
+ });
+
+ const entries=Object.entries(counts);
+ document.getElementById("subjectStats").innerHTML=entries.length?
+ entries.map(([name,v])=>`
+  <p><b>${esc(name)}</b>
+  <span class="muted">　${v.done}/${v.total} 项完成</span></p>
+ `).join(""):'<p class="muted">本周还没有任务记录。</p>';
+}
+
+function render(){
+ renderStats();
+ renderTasks();
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Learning_Paradise_Study_Planner.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function clearCompleted(){
+ if(!confirm("确定删除所有已完成任务吗？"))return;
+ data.tasks=data.tasks.filter(x=>!x.done);
+ save();
+}
+
+function resetData(){
+ if(!confirm("确定清空全部学习计划吗？此操作无法撤销。"))return;
+ data=emptyData();
+ save();
+}
+
+render();
+</script>
+</body>
+</html>
