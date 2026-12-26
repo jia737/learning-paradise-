@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.9｜练习与错题分析中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#6179d8,#9986dc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.question{padding:18px;border:1px solid var(--line);border-radius:13px;margin-top:12px;background:#fafaff}
+.option{display:block;padding:11px;border:1px solid var(--line);border-radius:9px;margin:8px 0;cursor:pointer;font-size:13px}
+.option:has(input:checked){border-color:var(--p);background:var(--soft)}
+.option input{width:auto;margin-right:8px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>📝 学习天堂 · 练习与错题分析中心</h1>
+<p>V18.9｜题库管理 · 模拟练习 · 自动评分 · 错题整理 · 复习统计</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>题库总量</span><strong id="total">0</strong></div>
+<div class="stat"><span>练习次数</span><strong id="sessions">0</strong></div>
+<div class="stat"><span>错题数量</span><strong id="wrongCount">0</strong></div>
+<div class="stat"><span>平均正确率</span><strong id="accuracy">0%</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="bank">题库管理</button>
+<button data-page="create">新增题目</button>
+<button data-page="practice">开始练习</button>
+<button data-page="wrong">错题本</button>
+<button data-page="analysis">错题分析</button>
+<button data-page="history">成绩记录</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 练习中心总览</h2>
+<div class="notice">题目需要自行添加或导入。选择题可以自动评分；简答题采用答案文字匹配，不能完全判断语义，记得自行核对。</div>
+<div class="grid">
+<div class="item"><h3>📚 题库情况</h3><p id="homeBank"></p></div>
+<div class="item"><h3>❌ 错题提醒</h3><p id="homeWrong"></p><button onclick="go('wrong')">查看错题</button></div>
+<div class="item"><h3>📈 最近成绩</h3><p id="homeScore"></p></div>
+<div class="item"><h3>🎯 快速开始</h3><p>选择科目，开始一轮练习。</p><button class="primary" onclick="go('practice')">进入练习</button></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="bank">
+<div class="panel">
+<h2>📚 题库管理</h2>
+<div class="grid">
+<div><label>搜索题目</label><input id="bankSearch" oninput="renderBank()" placeholder="输入题目或知识点"></div>
+<div><label>科目筛选</label><select id="bankSubject" onchange="renderBank()"></select></div>
+<div><label>题型筛选</label><select id="bankType" onchange="renderBank()"><option value="">全部题型</option><option value="mcq">选择题</option><option value="short">简答题</option></select></div>
+</div>
+<div id="bankList"></div>
+</div>
+</section>
+
+<section class="page" id="create">
+<div class="panel">
+<h2>✍️ 新增 / 编辑题目</h2>
+<input type="hidden" id="editId">
+<label>题目内容</label><textarea id="qText" placeholder="输入完整题目"></textarea>
+<div class="grid">
+<div><label>科目</label><select id="qSubject"></select></div>
+<div><label>题型</label><select id="qType" onchange="toggleOptions()"><option value="mcq">选择题</option><option value="short">简答题</option></select></div>
+<div><label>章节 / 知识点</label><input id="qTopic" placeholder="例如：Science 1.1"></div>
+<div><label>难度</label><select id="qLevel"><option>基础</option><option>中等</option><option>挑战</option></select></div>
+</div>
+<div id="choiceFields">
+<label>选项 A</label><input id="optA">
+<label>选项 B</label><input id="optB">
+<label>选项 C</label><input id="optC">
+<label>选项 D</label><input id="optD">
+<label>正确选项</label><select id="qCorrect"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+</div>
+<div id="shortFields" style="display:none">
+<label>参考答案</label><textarea id="qAnswer" placeholder="输入参考答案"></textarea>
+</div>
+<label>答案解释</label><textarea id="qExplain" placeholder="解释为什么这个答案正确"></textarea>
+<button class="primary" onclick="saveQuestion()">保存题目</button>
+<button onclick="clearForm()">清空</button>
+</div>
+</section>
+
+<section class="page" id="practice">
+<div class="panel">
+<h2>🎯 练习设置</h2>
+<div class="grid">
+<div><label>选择科目</label><select id="practiceSubject"></select></div>
+<div><label>题型</label><select id="practiceType"><option value="">全部题型</option><option value="mcq">选择题</option><option value="short">简答题</option></select></div>
+<div><label>题目数量</label><select id="practiceAmount"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="20">20 题</option><option value="9999">全部</option></select></div>
+<div><label>难度</label><select id="practiceLevel"><option value="">全部难度</option><option>基础</option><option>中等</option><option>挑战</option></select></div>
+</div>
+<button class="primary" onclick="startPractice()">开始练习</button>
+<div id="practiceArea" class="item"><div class="empty">设置完成后，点击开始练习。</div></div>
+</div>
+</section>
+
+<section class="page" id="wrong">
+<div class="panel">
+<h2>❌ 错题本</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="wrongSubject" onchange="renderWrong()"></select></div>
+<div><label>复习状态</label><select id="wrongStatus" onchange="renderWrong()"><option value="">全部</option><option value="pending">待复习</option><option value="mastered">已掌握</option></select></div>
+</div>
+<div id="wrongList"></div>
+</div>
+</section>
+
+<section class="page" id="analysis">
+<div class="panel">
+<h2>🔍 错题分析</h2>
+<p class="muted">记录自己为什么做错，帮助找出需要加强的知识点。</p>
+<div id="analysisSummary"></div>
+<h3 style="margin-top:17px">错题原因分布</h3>
+<div id="reasonStats"></div>
+</div>
+</section>
+
+<section class="page" id="history">
+<div class="panel">
+<h2>📈 成绩记录</h2>
+<div id="historyList"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据保存在当前浏览器。建议定期备份，避免更换设备或清除浏览器数据后丢失。</div>
+<button class="danger" onclick="clearData()">清空 V18.9 数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.9 Practice & Wrong Answer Analysis</footer>
+</main>
+
+<script>
+const KEY="lp_v189_practice_wrong_analysis";
+const subjects=["BM","BI","BC","Mathematics","Science","Sejarah","Geografi","RBT","PSV","PJPK","其他"];
+const initial={questions:[],wrongs:[],sessions:[]};
+let db=load(),quiz=[],index=0,answers=[],finished=false;
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(initial)),...x}:JSON.parse(JSON.stringify(initial))}catch(e){return JSON.parse(JSON.stringify(initial))}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function fillSubjects(){
+ ["qSubject","bankSubject","practiceSubject","wrongSubject"].forEach(id=>{
+ let e=$(id),old=e.value;e.innerHTML=(id!=="qSubject"?'<option value="">全部科目</option>':"")+subjects.map(s=>`<option>${s}</option>`).join("");if(old)e.value=old;
+ });
+}
+function toggleOptions(){let mcq=v("qType")==="mcq";$("choiceFields").style.display=mcq?"block":"none";$("shortFields").style.display=mcq?"none":"block"}
+function clearForm(){["editId","qText","qTopic","optA","optB","optC","optD","qAnswer","qExplain"].forEach(id=>$(id).value="");$("qType").value="mcq";toggleOptions()}
+function saveQuestion(){
+ if(!v("qText"))return alert("请填写题目内容");
+ let type=v("qType"),opts={A:v("optA"),B:v("optB"),C:v("optC"),D:v("optD")};
+ if(type==="mcq"&&Object.values(opts).some(x=>!x))return alert("请填写全部四个选项");
+ if(type==="short"&&!v("qAnswer"))return alert("请填写参考答案");
+ let id=Number(v("editId")),old=db.questions.find(x=>x.id===id);
+ let q={id:id||Date.now(),text:v("qText"),subject:v("qSubject"),type,topic:v("qTopic"),level:v("qLevel"),options:opts,correct:v("qCorrect"),answer:v("qAnswer"),explain:v("qExplain")};
+ if(id){let i=db.questions.findIndex(x=>x.id===id);if(i>=0)db.questions[i]=q;else db.questions.unshift(q)}else db.questions.unshift(q);
+ clearForm();save();go("bank");
+}
+function editQuestion(id){
+ let q=db.questions.find(x=>x.id===id);if(!q)return;
+ $("editId").value=q.id;$("qText").value=q.text;$("qSubject").value=q.subject;$("qType").value=q.type;$("qTopic").value=q.topic;$("qLevel").value=q.level;
+ $("optA").value=q.options?.A||"";$("optB").value=q.options?.B||"";$("optC").value=q.options?.C||"";$("optD").value=q.options?.D||"";
+ $("qCorrect").value=q.correct||"A";$("qAnswer").value=q.answer||"";$("qExplain").value=q.explain||"";toggleOptions();go("create");
+}
+function deleteQuestion(id){if(!confirm("删除这道题目？相关错题记录也会保留为历史记录。"))return;db.questions=db.questions.filter(q=>q.id!==id);save()}
+function renderBank(){
+ let s=v("bankSubject"),t=v("bankType"),q=v("bankSearch").toLowerCase();
+ let a=db.questions.filter(x=>(!s||x.subject===s)&&(!t||x.type===t)&&(x.text+" "+x.topic+" "+x.explain).toLowerCase().includes(q));
+ $("bankList").innerHTML=a.map(x=>`<div class="item"><h4>${esc(x.text)}</h4><span class="tag">${esc(x.subject)}</span><span class="tag">${x.type==="mcq"?"选择题":"简答题"}</span><span class="tag">${esc(x.level)}</span><p>${esc(x.topic)}</p><p>${x.type==="mcq"?Object.entries(x.options||{}).map(([k,z])=>k+". "+z).join("　"):"参考答案："+esc(x.answer)}</p><div class="actions"><button class="small" onclick="editQuestion(${x.id})">编辑</button><button class="small danger" onclick="deleteQuestion(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">题库还没有题目</div>';
+}
+function startPractice(){
+ let s=v("practiceSubject"),t=v("practiceType"),l=v("practiceLevel"),n=Number(v("practiceAmount"))||10;
+ let a=db.questions.filter(q=>(!s||q.subject===s)&&(!t||q.type===t)&&(!l||q.level===l));
+ a.sort(()=>Math.random()-.5);quiz=a.slice(0,n);index=0;answers=[];finished=false;
+ renderQuiz();
+}
+function renderQuiz(){
+ let area=$("practiceArea");
+ if(!quiz.length){area.innerHTML='<div class="empty">没有符合条件的题目，请先新增题目或调整筛选条件。</div>';return}
+ if(finished){renderResult();return}
+ if(index>=quiz.length){finishQuiz();return}
+ let q=quiz[index],old=answers[index]||"";
+ let body=q.type==="mcq"?Object.entries(q.options||{}).map(([k,z])=>`<label class="option"><input type="radio" name="answer" value="${k}" ${old===k?"checked":""}>${k}. ${esc(z)}</label>`).join(""):`<textarea id="shortAnswer" placeholder="输入你的答案">${esc(old)}</textarea>`;
+ area.innerHTML=`<p class="muted">第 ${index+1} / ${quiz.length} 题 · ${esc(q.subject)} · ${esc(q.level)}</p><div class="question"><h3>${esc(q.text)}</h3><p class="muted">${esc(q.topic)}</p>${body}</div><div class="actions"><button onclick="previousQuestion()" ${index===0?"disabled":""}>上一题</button><button class="primary" onclick="nextQuestion()">${index===quiz.length-1?"提交练习":"下一题"}</button></div>`;
+}
+function captureAnswer(){
+ let q=quiz[index];if(q.type==="mcq"){let a=document.querySelector('input[name="answer"]:checked');return a?a.value:""}
+ return $("shortAnswer")?$("shortAnswer").value.trim():"";
+}
+function nextQuestion(){answers[index]=captureAnswer();if(index===quiz.length-1){finishQuiz();return}index++;renderQuiz()}
+function previousQuestion(){answers[index]=captureAnswer();index=Math.max(0,index-1);renderQuiz()}
+function isCorrect(q,a){
+ if(!a)return false;
+ if(q.type==="mcq")return a===q.correct;
+ return String(a).trim().toLowerCase()===String(q.answer||"").trim().toLowerCase();
+}
+function finishQuiz(){
+ if(finished)return;finished=true;
+ let correct=0;
+ quiz.forEach((q,i)=>{let a=answers[i]||"",ok=isCorrect(q,a);if(ok)correct++;
+ if(!ok){
+ let w=db.wrongs.find(x=>x.questionId===q.id);
+ if(w){w.count=(w.count||0)+1;w.lastAnswer=a;w.status="pending"}
+ else db.wrongs.unshift({id:Date.now()+i,questionId:q.id,text:q.text,subject:q.subject,topic:q.topic,answer:q.type==="mcq"?q.correct:q.answer,userAnswer:a,explain:q.explain,reason:"尚未分析",note:"",count:1,status:"pending",lastAnswer:a});
+ }
+ });
+ let record={id:Date.now(),date:new Date().toLocaleString(),total:quiz.length,correct,percent:Math.round(correct/quiz.length*100),subject:v("practiceSubject")||"全部科目"};
+ db.sessions.unshift(record);if(db.sessions.length>100)db.sessions.length=100;
+ save();renderResult();
+}
+function renderResult(){
+ let correct=quiz.filter((q,i)=>isCorrect(q,answers[i])).length;
+ $("practiceArea").innerHTML=`<div class="question" style="text-align:center"><h2>🎉 本轮练习完成</h2><div style="font-size:35px;color:var(--p);font-weight:bold">${Math.round(correct/quiz.length*100)}%</div><p>答对 ${correct} / ${quiz.length} 题</p><p>错误题目已自动加入错题本。</p><button class="primary" onclick="startPractice()">再练一轮</button><button onclick="go('wrong')">查看错题</button></div>`+
+ quiz.map((q,i)=>{let ok=isCorrect(q,answers[i]);return `<div class="item"><h4>${i+1}. ${esc(q.text)}</h4><span class="tag">${ok?"答对":"答错"}</span><p>你的答案：${esc(answers[i]||"未作答")}</p><p>正确答案：${esc(q.type==="mcq"?q.correct:q.answer)}</p><p>解析：${esc(q.explain||"暂无解析")}</p></div>`}).join("");
+}
+function updateWrong(id){
+ let w=db.wrongs.find(x=>x.id===id);if(!w)return;
+ let reason=prompt("错题原因：概念不清 / 记忆不牢 / 看错题目 / 粗心 / 不会应用 / 其他",w.reason==="尚未分析"?"":w.reason);
+ if(reason===null)return;
+ let note=prompt("补充自己的理解或改进方法",w.note||"");
+ if(note===null)return;
+ w.reason=reason||"尚未分析";w.note=note;save();
+}
+function toggleWrong(id){let w=db.wrongs.find(x=>x.id===id);if(w)w.status=w.status==="mastered"?"pending":"mastered";save()}
+function removeWrong(id){if(!confirm("从错题本移除？"))return;db.wrongs=db.wrongs.filter(w=>w.id!==id);save()}
+function renderWrong(){
+ let s=v("wrongSubject"),st=v("wrongStatus");
+ let a=db.wrongs.filter(w=>(!s||w.subject===s)&&(!st||w.status===st));
+ $("wrongList").innerHTML=a.map(w=>`<div class="item"><h4>${esc(w.text)}</h4><span class="tag">${esc(w.subject)}</span><span class="tag">${w.status==="mastered"?"已掌握":"待复习"}</span><p>你的答案：${esc(w.lastAnswer||w.userAnswer||"未作答")}</p><p>参考答案：${esc(w.answer)}</p><p>解析：${esc(w.explain||"暂无")}</p><p>错误原因：${esc(w.reason)}</p><p>改进记录：${esc(w.note||"尚未填写")}</p><p>累计答错：${w.count||1} 次</p><div class="actions"><button class="small" onclick="updateWrong(${w.id})">分析原因</button><button class="small good" onclick="toggleWrong(${w.id})">${w.status==="mastered"?"重新复习":"标记已掌握"}</button><button class="small danger" onclick="removeWrong(${w.id})">移除</button></div></div>`).join("")||'<div class="empty">目前没有符合条件的错题</div>';
+}
+function renderAnalysis(){
+ let reasons={};db.wrongs.forEach(w=>{let r=w.reason||"尚未分析";reasons[r]=(reasons[r]||0)+1});
+ $("analysisSummary").innerHTML=`<div class="grid"><div class="item"><h3>待复习错题</h3><p>${db.wrongs.filter(w=>w.status!=="mastered").length} 道</p></div><div class="item"><h3>已掌握错题</h3><p>${db.wrongs.filter(w=>w.status==="mastered").length} 道</p></div><div class="item"><h3>重复出错</h3><p>${db.wrongs.filter(w=>(w.count||1)>1).length} 道</p></div><div class="item"><h3>尚未分析</h3><p>${db.wrongs.filter(w=>!w.reason||w.reason==="尚未分析").length} 道</p></div></div>`;
+ $("reasonStats").innerHTML=Object.entries(reasons).map(([r,n])=>`<div class="item"><b>${esc(r)}</b><p>${n} 道</p><div class="progress"><div style="width:${db.wrongs.length?n/db.wrongs.length*100:0}%"></div></div></div>`).join("")||'<div class="empty">暂无错题分析数据</div>';
+}
+function renderHistory(){
+ $("historyList").innerHTML=db.sessions.map(s=>`<div class="item"><h4>${esc(s.subject)} · ${s.percent}%</h4><p>${esc(s.date)}</p><p>答对 ${s.correct} / ${s.total} 题</p></div>`).join("")||'<div class="empty">还没有练习记录</div>';
+}
+function renderStats(){
+ let total=db.questions.length,wrong=db.wrongs.length,attempt=db.sessions.length;
+ let avg=attempt?Math.round(db.sessions.reduce((a,s)=>a+s.percent,0)/attempt):0;
+ $("total").textContent=total;$("sessions").textContent=attempt;$("wrongCount").textContent=wrong;$("accuracy").textContent=avg+"%";
+ $("homeBank").textContent=`目前共有 ${total} 道题目。`;
+ $("homeWrong").textContent=`目前有 ${db.wrongs.filter(w=>w.status!=="mastered").length} 道待复习错题。`;
+ $("homeScore").textContent=db.sessions[0]?`最近一次：${db.sessions[0].percent}%`:"还没有成绩记录";
+}
+function renderAll(){renderStats();renderBank();renderWrong();renderAnalysis();renderHistory()}
+function exportData(){
+ let a=document.createElement("a"),blob=new Blob([JSON.stringify({app:"Learning Paradise V18.9",data:db},null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_9_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{try{
+ let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.questions)||!Array.isArray(d.wrongs)||!Array.isArray(d.sessions))throw Error();
+ if(!confirm("导入会覆盖当前 V18.9 数据，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空 V18.9 全部数据？建议先备份。"))return;db=JSON.parse(JSON.stringify(initial));quiz=[];save();$("practiceArea").innerHTML='<div class="empty">数据已清空。</div>'}
+fillSubjects();toggleOptions();renderAll();
+</script>
+</body>
+</html>
