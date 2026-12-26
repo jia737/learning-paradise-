@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V25.0 - Second Brain</title>
+<style>
+:root{--p:#665bd0;--bg:#f5f5fc;--ink:#292943;--muted:#85859b;--line:#e8e7f1;--soft:#efedff;--green:#369c78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#5147b5,#a18be8);color:white}
+header h1{font-size:23px;margin:0}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 13px;border-radius:20px}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);padding:13px;border-radius:13px}
+.stat strong{display:block;color:var(--p);font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:white;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--p);color:white;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:#fff0f1;color:#c65b6c}.btn.green{background:#e9f7f0;color:#278364}.btn.small{padding:6px 9px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:white}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.notice{padding:11px;background:#fff8e9;color:#916b37;border-radius:10px;font-size:12px;line-height:1.6}
+a{color:var(--p);overflow-wrap:anywhere}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🧠 Personal Second Brain</h1><p>V25.0 · 个人知识管理中心｜收集、整理、连接、复习</p></header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="noteCount">0</strong><span>知识笔记</span></div>
+<div class="stat"><strong id="ideaCount">0</strong><span>灵感记录</span></div>
+<div class="stat"><strong id="resourceCount">0</strong><span>收藏资源</span></div>
+<div class="stat"><strong id="readCount">0</strong><span>阅读档案</span></div>
+</div>
+<nav>
+<button class="active" data-page="home">知识总览</button>
+<button data-page="notes">知识笔记</button>
+<button data-page="ideas">灵感收集</button>
+<button data-page="resources">资源收藏</button>
+<button data-page="reading">阅读档案</button>
+<button data-page="links">知识连接</button>
+<button data-page="review">知识复习</button>
+<button data-page="search">全局搜索</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel"><h2>🌌 我的第二大脑</h2><p class="muted">把学到的知识、突然想到的点子、值得收藏的资料和阅读收获放在一个地方。让知识不再散落各处。</p></div>
+<div class="panel"><h2>📊 知识库概况</h2><div id="overview"></div></div>
+<div class="panel"><h2>✨ 最近添加</h2><div id="recent"></div></div>
+<div class="panel"><h2>📌 待复习知识</h2><div id="dueHome"></div></div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📝 知识笔记工作室</h2>
+<input type="hidden" id="noteId">
+<label>笔记标题</label><input id="noteTitle" placeholder="输入知识标题">
+<div class="grid">
+<div><label>知识领域</label><select id="noteCategory"><option>学业</option><option>科学</option><option>数学</option><option>历史</option><option>语言</option><option>科技</option><option>艺术</option><option>生活</option><option>其他</option></select></div>
+<div><label>重要程度</label><select id="noteImportance"><option>普通</option><option>重要</option><option>重点</option></select></div>
+</div>
+<label>关键词（用逗号分隔）</label><input id="noteTags" placeholder="例如：细胞, 生物, 结构">
+<label>知识内容</label><textarea id="noteContent" style="min-height:150px" placeholder="记录定义、原理、例子、自己的理解……"></textarea>
+<label>资料来源</label><input id="noteSource" placeholder="课本、书籍、网站或课堂">
+<label>下次复习日期</label><input id="noteReview" type="date">
+<div class="actions"><button class="btn" onclick="saveNote()">保存笔记</button><button class="btn alt" onclick="clearNote()">清空</button></div>
+</div>
+<div class="panel"><h2>全部知识笔记</h2><div id="noteList"></div></div>
+</section>
+
+<section class="page" id="ideas">
+<div class="panel">
+<h2>💡 灵感收集箱</h2>
+<input type="hidden" id="ideaId">
+<label>灵感标题</label><input id="ideaTitle" placeholder="突然想到的点子……">
+<label>灵感类型</label><select id="ideaType"><option>学习想法</option><option>创作灵感</option><option>故事设定</option><option>项目构思</option><option>生活发现</option><option>问题与疑问</option><option>其他</option></select>
+<label>详细记录</label><textarea id="ideaContent" placeholder="先把想法记录下来，不必急着完善。"></textarea>
+<label>下一步行动</label><input id="ideaAction" placeholder="以后可以怎么发展？">
+<div class="actions"><button class="btn" onclick="saveIdea()">保存灵感</button><button class="btn alt" onclick="clearIdea()">清空</button></div>
+</div>
+<div class="panel"><h2>灵感档案</h2><div id="ideaList"></div></div>
+</section>
+
+<section class="page" id="resources">
+<div class="panel">
+<h2>🔖 资源收藏夹</h2>
+<input type="hidden" id="resourceId">
+<label>资源名称</label><input id="resourceTitle" placeholder="书籍、网站、课程、视频……">
+<div class="grid">
+<div><label>资源类型</label><select id="resourceType"><option>网站</option><option>书籍</option><option>视频</option><option>课程</option><option>文件</option><option>工具</option><option>其他</option></select></div>
+<div><label>分类</label><select id="resourceCategory"><option>学习</option><option>科技</option><option>语言</option><option>创作</option><option>生活</option><option>其他</option></select></div>
+</div>
+<label>资源链接</label><input id="resourceURL" placeholder="https://...">
+<label>收藏原因 / 使用说明</label><textarea id="resourceDescription"></textarea>
+<div class="actions"><button class="btn" onclick="saveResource()">收藏资源</button><button class="btn alt" onclick="clearResource()">清空</button></div>
+</div>
+<div class="panel"><h2>我的收藏</h2><div id="resourceList"></div></div>
+</section>
+
+<section class="page" id="reading">
+<div class="panel">
+<h2>📚 阅读档案馆</h2>
+<input type="hidden" id="readId">
+<label>书籍 / 文章名称</label><input id="readTitle" placeholder="输入阅读材料名称">
+<div class="grid">
+<div><label>作者</label><input id="readAuthor"></div>
+<div><label>阅读状态</label><select id="readStatus"><option>计划阅读</option><option>正在阅读</option><option>已读完</option><option>暂时搁置</option></select></div>
+</div>
+<label>阅读日期</label><input type="date" id="readDate">
+<label>内容摘要</label><textarea id="readSummary"></textarea>
+<label>最有启发的观点</label><textarea id="readInsight"></textarea>
+<label>我的评价 / 思考</label><textarea id="readThought"></textarea>
+<div class="actions"><button class="btn" onclick="saveReading()">保存阅读档案</button><button class="btn alt" onclick="clearReading()">清空</button></div>
+</div>
+<div class="panel"><h2>阅读记录</h2><div id="readingList"></div></div>
+</section>
+
+<section class="page" id="links">
+<div class="panel">
+<h2>🔗 知识连接工作室</h2>
+<p class="muted">把两条笔记连接起来，记录它们之间的关系。逐渐建立自己的知识网络。</p>
+<label>第一条知识笔记</label><select id="linkA"></select>
+<label>第二条知识笔记</label><select id="linkB"></select>
+<label>连接关系</label><select id="linkType"><option>相关概念</option><option>因果关系</option><option>组成与部分</option><option>相同点</option><option>不同点</option><option>应用关系</option><option>补充说明</option></select>
+<label>连接说明</label><textarea id="linkDescription"></textarea>
+<button class="btn" onclick="saveLink()">建立知识连接</button>
+</div>
+<div class="panel"><h2>知识网络</h2><div id="linkList"></div></div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🧩 主动回忆复习室</h2>
+<p class="muted">先尝试回忆笔记内容，再查看原笔记。不要只重复阅读。</p>
+<div id="reviewCard"></div>
+<div class="actions"><button class="btn alt" onclick="nextReview()">换一条笔记</button></div>
+</div>
+<div class="panel"><h2>复习日程</h2><div id="reviewList"></div></div>
+</section>
+
+<section class="page" id="search">
+<div class="panel">
+<h2>🔍 全局知识搜索</h2>
+<input id="searchInput" placeholder="搜索标题、内容、关键词、来源……" oninput="runSearch()">
+<div class="grid">
+<div><label>资料类别</label><select id="searchType" onchange="runSearch()"><option value="all">全部资料</option><option value="notes">知识笔记</option><option value="ideas">灵感</option><option value="resources">收藏资源</option><option value="reading">阅读档案</option></select></div>
+<div><label>知识领域</label><select id="searchCategory" onchange="runSearch()"><option value="all">全部领域</option><option>学业</option><option>科学</option><option>数学</option><option>历史</option><option>语言</option><option>科技</option><option>艺术</option><option>生活</option><option>其他</option></select></div>
+</div>
+<div id="searchResults"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据备份与恢复</h2>
+<div class="notice">资料保存在当前浏览器，不会自动同步到其他设备。请定期导出 JSON 备份。</div>
+<div class="actions"><button class="btn" onclick="exportData()">导出全部资料</button><button class="btn alt" onclick="$('importFile').click()">导入备份</button><input hidden type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div>
+<h3>数据统计</h3><div id="dataInfo" class="muted"></div>
+</div>
+<div class="panel"><h2>⚠️ 危险操作</h2><button class="btn red" onclick="resetAll()">清空整个知识库</button></div>
+</section>
+</main>
+<script>
+const KEY="lp_v250_second_brain";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const empty=()=>({notes:[],ideas:[],resources:[],readings:[],links:[],reviewed:[]});
+function load(){try{return {...empty(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return empty()}}
+let db=load(),reviewIndex=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存空间不足，请先导出备份。")}}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function remove(key,id){if(!confirm("确定删除这项资料？"))return;db[key]=db[key].filter(x=>x.id!==id);if(key==="notes")db.links=db.links.filter(l=>l.a!==id&&l.b!==id);save()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+function clearNote(){clear(["noteId","noteTitle","noteTags","noteContent","noteSource","noteReview"])}
+function saveNote(){let title=$("noteTitle").value.trim();if(!title)return alert("请填写标题。");let id=$("noteId").value,old=db.notes.find(x=>x.id===id);let x={id:id||uid(),title,category:$("noteCategory").value,importance:$("noteImportance").value,tags:$("noteTags").value,content:$("noteContent").value,source:$("noteSource").value,review:$("noteReview").value,created:old?.created||today()};if(id)db.notes=db.notes.map(n=>n.id===id?x:n);else db.notes.unshift(x);clearNote();save()}
+function editNote(id){let n=db.notes.find(x=>x.id===id);if(!n)return;$("noteId").value=n.id;$("noteTitle").value=n.title;$("noteCategory").value=n.category;$("noteImportance").value=n.importance;$("noteTags").value=n.tags;$("noteContent").value=n.content;$("noteSource").value=n.source;$("noteReview").value=n.review;page("notes")}
+function renderNotes(){$("noteList").innerHTML=db.notes.length?db.notes.map(n=>`<div class="item"><strong>${esc(n.title)}</strong> <span class="tag">${esc(n.category)}</span> <span class="tag">${esc(n.importance)}</span><div class="muted">${esc(n.tags)} · 添加于 ${n.created}</div><p class="muted">${esc(n.content).slice(0,220)}</p><div class="muted">来源：${esc(n.source)} · 复习：${n.review||"未安排"}</div><div class="actions"><button class="btn alt small" onclick="editNote('${n.id}')">编辑</button><button class="btn red small" onclick="remove('notes','${n.id}')">删除</button></div></div>`).join(""):'<div class="empty">知识库还是空的，添加第一条笔记吧。</div>'}
+function clearIdea(){clear(["ideaId","ideaTitle","ideaContent","ideaAction"])}
+function saveIdea(){let title=$("ideaTitle").value.trim();if(!title)return alert("请填写灵感标题。");let id=$("ideaId").value,x={id:id||uid(),title,type:$("ideaType").value,content:$("ideaContent").value,action:$("ideaAction").value,date:today()};if(id)db.ideas=db.ideas.map(a=>a.id===id?x:a);else db.ideas.unshift(x);clearIdea();save()}
+function editIdea(id){let x=db.ideas.find(a=>a.id===id);if(!x)return;$("ideaId").value=x.id;$("ideaTitle").value=x.title;$("ideaType").value=x.type;$("ideaContent").value=x.content;$("ideaAction").value=x.action;page("ideas")}
+function renderIdeas(){$("ideaList").innerHTML=db.ideas.length?db.ideas.map(x=>`<div class="item"><strong>💡 ${esc(x.title)}</strong><span class="tag">${esc(x.type)}</span><p class="muted">${esc(x.content)}</p><div class="muted">下一步：${esc(x.action)}</div><div class="actions"><button class="btn alt small" onclick="editIdea('${x.id}')">编辑</button><button class="btn red small" onclick="remove('ideas','${x.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有记录灵感。</div>'}
+function clearResource(){clear(["resourceId","resourceTitle","resourceURL","resourceDescription"])}
+function saveResource(){let title=$("resourceTitle").value.trim();if(!title)return alert("请填写资源名称。");let id=$("resourceId").value,x={id:id||uid(),title,type:$("resourceType").value,category:$("resourceCategory").value,url:$("resourceURL").value.trim(),description:$("resourceDescription").value,date:today()};if(id)db.resources=db.resources.map(r=>r.id===id?x:r);else db.resources.unshift(x);clearResource();save()}
+function editResource(id){let r=db.resources.find(x=>x.id===id);if(!r)return;$("resourceId").value=r.id;$("resourceTitle").value=r.title;$("resourceType").value=r.type;$("resourceCategory").value=r.category;$("resourceURL").value=r.url;$("resourceDescription").value=r.description;page("resources")}
+function validURL(s){try{let u=new URL(s);return ["http:","https:"].includes(u.protocol)?esc(u.href):""}catch(e){return""}}
+function renderResources(){$("resourceList").innerHTML=db.resources.length?db.resources.map(r=>`<div class="item"><strong>🔖 ${esc(r.title)}</strong><span class="tag">${esc(r.type)}</span><span class="tag">${esc(r.category)}</span><p class="muted">${esc(r.description)}</p>${validURL(r.url)?`<a href="${validURL(r.url)}" target="_blank" rel="noopener noreferrer">打开资源</a>`:""}<div class="actions"><button class="btn alt small" onclick="editResource('${r.id}')">编辑</button><button class="btn red small" onclick="remove('resources','${r.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有收藏资源。</div>'}
+function clearReading(){clear(["readId","readTitle","readAuthor","readDate","readSummary","readInsight","readThought"])}
+function saveReading(){let title=$("readTitle").value.trim();if(!title)return alert("请填写阅读名称。");let id=$("readId").value,x={id:id||uid(),title,author:$("readAuthor").value,status:$("readStatus").value,date:$("readDate").value||today(),summary:$("readSummary").value,insight:$("readInsight").value,thought:$("readThought").value};if(id)db.readings=db.readings.map(r=>r.id===id?x:r);else db.readings.unshift(x);clearReading();save()}
+function editReading(id){let r=db.readings.find(x=>x.id===id);if(!r)return;$("readId").value=r.id;$("readTitle").value=r.title;$("readAuthor").value=r.author;$("readStatus").value=r.status;$("readDate").value=r.date;$("readSummary").value=r.summary;$("readInsight").value=r.insight;$("readThought").value=r.thought;page("reading")}
+function renderReadings(){$("readingList").innerHTML=db.readings.length?db.readings.map(r=>`<div class="item"><strong>📚 ${esc(r.title)}</strong><span class="tag">${esc(r.status)}</span><div class="muted">${esc(r.author)} · ${r.date}</div><p class="muted">摘要：${esc(r.summary)}</p><p class="muted">启发：${esc(r.insight)}</p><p class="muted">思考：${esc(r.thought)}</p><div class="actions"><button class="btn alt small" onclick="editReading('${r.id}')">编辑</button><button class="btn red small" onclick="remove('readings','${r.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有阅读档案。</div>'}
+function renderLinkOptions(){let opts=db.notes.map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("");$("linkA").innerHTML=opts;$("linkB").innerHTML=opts}
+function saveLink(){let a=$("linkA").value,b=$("linkB").value;if(!a||!b)return alert("请先建立至少两条笔记。");if(a===b)return alert("请选择两条不同的笔记。");if(db.links.some(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a)))return alert("这两条笔记已经连接。");db.links.push({id:uid(),a,b,type:$("linkType").value,description:$("linkDescription").value});$("linkDescription").value="";save()}
+function renderLinks(){$("linkList").innerHTML=db.links.length?db.links.map(l=>{let a=db.notes.find(n=>n.id===l.a),b=db.notes.find(n=>n.id===l.b);return `<div class="item"><strong>${esc(a?.title||"已删除笔记")}</strong><span class="tag">${esc(l.type)}</span><strong>${esc(b?.title||"已删除笔记")}</strong><p class="muted">${esc(l.description)}</p><button class="btn red small" onclick="remove('links','${l.id}')">删除连接</button></div>`}).join(""):'<div class="empty">知识连接会显示在这里。</div>'}
+function dueNotes(){return db.notes.filter(n=>n.review&&n.review<=today())}
+function nextReview(){let arr=dueNotes();if(!arr.length){$("reviewCard").innerHTML='<div class="empty">目前没有到期复习的笔记。可以先到知识笔记设置复习日期。</div>';return}reviewIndex=(reviewIndex+1)%arr.length;showReview()}
+function showReview(){let arr=dueNotes();if(!arr.length){$("reviewCard").innerHTML='<div class="empty">目前没有待复习知识。</div>';return}let n=arr[reviewIndex%arr.length];$("reviewCard").innerHTML=`<div class="item"><span class="tag">${esc(n.category)}</span><h3>${esc(n.title)}</h3><p class="muted">先在心里回忆这条知识的定义、原理和例子，再揭晓答案。</p><button class="btn" onclick="reveal('${n.id}')">揭晓原笔记</button><div id="answer"></div></div>`}
+function reveal(id){let n=db.notes.find(x=>x.id===id);if(!n)return;$("answer").innerHTML=`<div class="item"><strong>原笔记内容</strong><p>${esc(n.content).replace(/\n/g,"<br>")}</p><div class="muted">关键词：${esc(n.tags)}</div><div class="actions"><button class="btn green small" onclick="markReviewed('${id}',1)">已掌握 · 7天后复习</button><button class="btn alt small" onclick="markReviewed('${id}',3)">基本掌握 · 3天后复习</button><button class="btn red small" onclick="markReviewed('${id}',1)">还不熟悉 · 明天复习</button></div></div>`}
+function addDays(days){let d=new Date();d.setDate(d.getDate()+days);return d.toLocaleDateString("en-CA")}
+function markReviewed(id,days){let n=db.notes.find(x=>x.id===id);if(!n)return;n.review=addDays(days===1?1:days);db.reviewed.push({id:uid(),noteId:id,date:today(),next:n.review});save();reviewIndex=0;showReview()}
+function renderReview(){$("reviewList").innerHTML=db.notes.filter(n=>n.review).sort((a,b)=>a.review.localeCompare(b.review)).map(n=>`<div class="item"><strong>${esc(n.title)}</strong><span class="tag">${n.review<=today()?"待复习":"已安排"}</span><div class="muted">复习日期：${n.review}</div><button class="btn alt small" onclick="editNote('${n.id}')">编辑笔记</button></div>`).join("")||'<div class="empty">还没有复习安排。</div>';showReview()}
+function runSearch(){let q=$("searchInput").value.toLowerCase().trim(),type=$("searchType").value,cat=$("searchCategory").value;let groups=[["notes","知识笔记",db.notes,x=>[x.title,x.content,x.tags,x.source,x.category]],["ideas","灵感",db.ideas,x=>[x.title,x.content,x.action,x.type]],["resources","收藏资源",db.resources,x=>[x.title,x.description,x.category,x.type]],["reading","阅读档案",db.readings,x=>[x.title,x.author,x.summary,x.insight,x.thought]]];let out=[];groups.filter(g=>type==="all"||g[0]===type).forEach(g=>g[2].forEach(x=>{let text=g[3](x).join(" ").toLowerCase();let category=x.category||"";if((!q||text.includes(q))&&(cat==="all"||category===cat))out.push({type:g[1],title:x.title,id:x.id,group:g[0],snippet:text.slice(0,170)})}));$("searchResults").innerHTML=out.length?out.map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${x.type}</span><p class="muted">${esc(x.snippet)}</p><button class="btn alt small" onclick="openResult('${x.group}','${x.id}')">打开资料</button></div>`).join(""):'<div class="empty">没有找到符合条件的资料。</div>'}
+function openResult(group,id){let map={notes:["noteId","notes"],ideas:["ideaId","ideas"],resources:["resourceId","resources"],reading:["readId","readings"]};let [field]=map[group];if(group==="notes")editNote(id);if(group==="ideas")editIdea(id);if(group==="resources")editResource(id);if(group==="reading")editReading(id)}
+function renderHome(){let counts=[db.notes.length,db.ideas.length,db.resources.length,db.readings.length];["noteCount","ideaCount","resourceCount","readCount"].forEach((id,i)=>$(id).textContent=counts[i]);$("overview").innerHTML=`<div class="grid">${[["知识笔记",counts[0]],["灵感",counts[1]],["收藏资源",counts[2]],["阅读档案",counts[3]],["知识连接",db.links.length],["复习记录",db.reviewed.length]].map(x=>`<div class="item"><strong>${x[0]}</strong><div style="font-size:23px;color:var(--p)">${x[1]}</div></div>`).join("")}</div>`;let all=[...db.notes.map(x=>({...x,kind:"知识笔记"})),...db.ideas.map(x=>({...x,kind:"灵感"})),...db.resources.map(x=>({...x,kind:"收藏"})),...db.readings.map(x=>({...x,kind:"阅读"}))].sort((a,b)=>(b.created||b.date||"").localeCompare(a.created||a.date||""));$("recent").innerHTML=all.slice(0,5).map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${x.kind}</span></div>`).join("")||'<div class="empty">添加第一条资料，开始建立第二大脑。</div>';$("dueHome").innerHTML=dueNotes().slice(0,5).map(n=>`<div class="item"><strong>${esc(n.title)}</strong><span class="tag">待复习</span></div>`).join("")||'<div class="empty">目前没有到期复习资料。</div>'}
+function renderAll(){renderHome();renderNotes();renderIdeas();renderResources();renderReadings();renderLinkOptions();renderLinks();renderReview();$("dataInfo").textContent=`笔记 ${db.notes.length} · 灵感 ${db.ideas.length} · 收藏 ${db.resources.length} · 阅读 ${db.readings.length} · 连接 ${db.links.length} · 复习记录 ${db.reviewed.length}`}
+function exportData(){let blob=new Blob([JSON.stringify({version:"25.0",data:db},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v25_backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),x=d.data||d;if(!Array.isArray(x.notes)||!Array.isArray(x.ideas)||!Array.isArray(x.resources)||!Array.isArray(x.readings))throw Error();if(!confirm("导入会覆盖当前知识库，确定继续？"))return;db={...empty(),...x};save();alert("导入成功。")}catch(err){alert("文件格式不正确或不是 V25.0 备份。")}e.target.value=""};r.readAsText(f)}
+function resetAll(){if(!confirm("确定清空全部知识资料？"))return;if(!confirm("此操作无法撤销，请再次确认。"))return;db=empty();save()}
+renderAll();
+</script>
+</body>
+</html>
