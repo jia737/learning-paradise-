@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.12 全球平台用户体验与服务质量中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 20px;background:linear-gradient(125deg,#5369c7,#8996e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:26px;font-weight:700;margin-top:8px}
+.muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.warn{background:#fff3e5;color:var(--orange)}
+.tag.off{background:#f0f1f5;color:#737b8d}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.stars{display:flex;gap:8px;margin:8px 0 14px}
+.stars button{border:0;background:#eef0ff;border-radius:9px;padding:9px 13px;color:#6574c9;font-size:17px;cursor:pointer}
+.stars button.selected{background:#6879d8;color:white}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){table{font-size:12px}th,td{padding:8px 5px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⭐ V17.12 全球平台用户体验与服务质量中心</h1>
+<p>Global User Experience & Service Quality Centre · 学习天堂系统管理系列</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">体验总览</button>
+<button data-tab="feedback">体验反馈</button>
+<button data-tab="metrics">质量指标</button>
+<button data-tab="tasks">改进任务</button>
+<button data-tab="records">改进记录</button>
+<button data-tab="analysis">统计分析</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">反馈总数</div><div class="stat" id="sFeedback">0</div></div>
+<div class="card"><div class="muted">平均体验评分</div><div class="stat" id="sRating">—</div></div>
+<div class="card"><div class="muted">待处理反馈</div><div class="stat" id="sPending">0</div></div>
+<div class="card"><div class="muted">待完成改进</div><div class="stat" id="sTasks">0</div></div>
+</div>
+<div class="card">
+<h2>📊 平台体验摘要</h2>
+<div id="overviewSummary"></div>
+</div>
+<div class="card">
+<h2>💡 服务质量原则</h2>
+<ul class="muted">
+<li>页面清晰，导航容易理解。</li>
+<li>不同设备上都能正常浏览。</li>
+<li>遇到问题时，提供清楚的反馈途径。</li>
+<li>功能更新前尽可能进行测试。</li>
+<li>持续改善学习体验，不以学习时长制造压力。</li>
+</ul>
+</div>
+<div class="card">
+<h2>⚠️ 数据范围说明</h2>
+<p class="muted">本模块仅统计当前浏览器中手动录入的反馈和任务，不会自动收集访问者行为，也不会自动获得其他模块的真实性能数据。公开上线后需要服务器端反馈系统，才能汇总不同用户的数据。</p>
+</div>
+</section>
+
+<section class="panel" id="feedback">
+<div class="card">
+<h2>📝 登记体验反馈</h2>
+<div class="grid">
+<div class="field"><label>反馈主题</label><input id="fbTitle" placeholder="例如：学习页面导航不够清楚"></div>
+<div class="field"><label>反馈类别</label><select id="fbCategory"><option>界面设计</option><option>操作体验</option><option>学习功能</option><option>加载速度</option><option>移动设备适配</option><option>无障碍体验</option><option>内容质量</option><option>其他</option></select></div>
+<div class="field"><label>反馈优先级</label><select id="fbPriority"><option>一般</option><option>重要</option><option>紧急</option></select></div>
+<div class="field"><label>反馈状态</label><select id="fbStatus"><option>待处理</option><option>评估中</option><option>处理中</option><option>已解决</option><option>暂不处理</option></select></div>
+</div>
+<div class="field"><label>体验评分</label>
+<div class="stars" id="starPicker">
+<button type="button" data-score="1">1</button><button type="button" data-score="2">2</button><button type="button" data-score="3">3</button><button type="button" data-score="4">4</button><button type="button" data-score="5">5</button>
+</div><div class="muted" id="scoreText">尚未选择评分</div>
+</div>
+<div class="field"><label>反馈内容</label><textarea id="fbDetail" placeholder="描述遇到的情况或希望改善的地方……"></textarea></div>
+<button class="btn primary" onclick="addFeedback()">提交反馈记录</button>
+</div>
+<div class="card">
+<h2>反馈列表</h2>
+<div id="feedbackList"></div>
+</div>
+</section>
+
+<section class="panel" id="metrics">
+<div class="card">
+<h2>📈 服务质量指标</h2>
+<p class="muted">手动记录平台测试结果。这里的数字不是自动检测结果。</p>
+<div class="grid">
+<div class="field"><label>指标名称</label><input id="metricName" placeholder="例如：移动页面测试"></div>
+<div class="field"><label>目标值</label><input id="metricTarget" placeholder="例如：通过"></div>
+<div class="field"><label>当前结果</label><input id="metricValue" placeholder="例如：待测试"></div>
+<div class="field"><label>指标状态</label><select id="metricStatus"><option>待测试</option><option>符合目标</option><option>需要改善</option><option>不适用</option></select></div>
+</div>
+<div class="field"><label>测试说明</label><textarea id="metricNote"></textarea></div>
+<button class="btn primary" onclick="addMetric()">添加质量指标</button>
+</div>
+<div class="card">
+<h2>指标记录</h2>
+<div id="metricList"></div>
+</div>
+</section>
+
+<section class="panel" id="tasks">
+<div class="card">
+<h2>🛠️ 体验改进任务</h2>
+<div class="grid">
+<div class="field"><label>任务名称</label><input id="taskName" placeholder="例如：优化手机端导航"></div>
+<div class="field"><label>所属类别</label><select id="taskCategory"><option>界面设计</option><option>功能改善</option><option>内容质量</option><option>性能优化</option><option>无障碍体验</option><option>安全与隐私</option><option>其他</option></select></div>
+<div class="field"><label>优先级</label><select id="taskPriority"><option>一般</option><option>重要</option><option>紧急</option></select></div>
+<div class="field"><label>负责人备注</label><input id="taskOwner" placeholder="例如：平台开发"></div>
+</div>
+<div class="field"><label>任务说明</label><textarea id="taskDetail"></textarea></div>
+<button class="btn primary" onclick="addTask()">创建改进任务</button>
+</div>
+<div class="card">
+<h2>任务列表</h2>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="panel" id="records">
+<div class="card">
+<h2>📚 改进完成记录</h2>
+<p class="muted">将已完成任务登记为改进记录，保留改善前后的说明。</p>
+<div class="grid">
+<div class="field"><label>改进名称</label><input id="recordName" placeholder="改进项目名称"></div>
+<div class="field"><label>改进类别</label><select id="recordCategory"><option>界面设计</option><option>功能改善</option><option>内容质量</option><option>性能优化</option><option>无障碍体验</option><option>安全与隐私</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>改善前情况</label><textarea id="recordBefore"></textarea></div>
+<div class="field"><label>改善后情况</label><textarea id="recordAfter"></textarea></div>
+<button class="btn primary" onclick="addRecord()">保存改进记录</button>
+</div>
+<div class="card">
+<h2>改进历史</h2>
+<div id="recordList"></div>
+</div>
+</section>
+
+<section class="panel" id="analysis">
+<div class="grid">
+<div class="card"><div class="muted">已解决反馈</div><div class="stat" id="aSolved">0</div></div>
+<div class="card"><div class="muted">重要反馈</div><div class="stat" id="aImportant">0</div></div>
+<div class="card"><div class="muted">已完成任务</div><div class="stat" id="aDone">0</div></div>
+<div class="card"><div class="muted">改进记录</div><div class="stat" id="aRecords">0</div></div>
+</div>
+<div class="card"><h2>反馈类别分布</h2><div id="categoryChart"></div></div>
+<div class="card"><h2>任务状态分布</h2><div id="taskChart"></div></div>
+<div class="card"><h2>评分分布</h2><div id="ratingChart"></div></div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportJSON()">导出完整 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+</div>
+</div>
+<div class="card">
+<h2>🧹 清除本地数据</h2>
+<p class="muted">清除本模块全部反馈、指标、任务和改进记录，不会影响其他模块。</p>
+<button class="btn danger" onclick="clearAll()">清除全部数据</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.12 Global User Experience & Service Quality Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_user_experience_v1712";
+const defaults={feedback:[],metrics:[],tasks:[],records:[]};
+let data=load(),selectedScore=0;
+
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ return x?{...defaults,...x}:JSON.parse(JSON.stringify(defaults))
+ }catch(e){return JSON.parse(JSON.stringify(defaults))}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return document.getElementById(id).value}
+function clear(ids){ids.forEach(id=>document.getElementById(id).value="")}
+function notify(s){
+ let n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200)
+}
+function addFeedback(){
+ let title=val("fbTitle").trim(),detail=val("fbDetail").trim();
+ if(!title||!detail){notify("请填写主题和反馈内容");return}
+ data.feedback.unshift({id:Date.now(),title,category:val("fbCategory"),priority:val("fbPriority"),status:val("fbStatus"),score:selectedScore,detail,time:new Date().toLocaleString()});
+ clear(["fbTitle","fbDetail"]);selectedScore=0;updateStars();save();notify("反馈已登记")
+}
+function addMetric(){
+ let name=val("metricName").trim();
+ if(!name){notify("请填写指标名称");return}
+ data.metrics.unshift({id:Date.now(),name,target:val("metricTarget"),value:val("metricValue"),status:val("metricStatus"),note:val("metricNote"),time:new Date().toLocaleString()});
+ clear(["metricName","metricTarget","metricValue","metricNote"]);save();notify("质量指标已添加")
+}
+function addTask(){
+ let name=val("taskName").trim();
+ if(!name){notify("请填写任务名称");return}
+ data.tasks.unshift({id:Date.now(),name,category:val("taskCategory"),priority:val("taskPriority"),owner:val("taskOwner"),detail:val("taskDetail"),status:"待开始",time:new Date().toLocaleString()});
+ clear(["taskName","taskOwner","taskDetail"]);save();notify("改进任务已创建")
+}
+function addRecord(){
+ let name=val("recordName").trim();
+ if(!name){notify("请填写改进名称");return}
+ data.records.unshift({id:Date.now(),name,category:val("recordCategory"),before:val("recordBefore"),after:val("recordAfter"),time:new Date().toLocaleString()});
+ clear(["recordName","recordBefore","recordAfter"]);save();notify("改进记录已保存")
+}
+function removeItem(list,id){
+ if(!confirm("确定删除这条记录？"))return;
+ data[list]=data[list].filter(x=>x.id!==id);save();notify("记录已删除")
+}
+function changeFeedback(id,status){
+ let x=data.feedback.find(x=>x.id===id);if(x){x.status=status;save();notify("反馈状态已更新")}
+}
+function changeTask(id,status){
+ let x=data.tasks.find(x=>x.id===id);if(x){x.status=status;save();notify("任务状态已更新")}
+}
+function updateStars(){
+ document.querySelectorAll("#starPicker button").forEach(b=>b.classList.toggle("selected",Number(b.dataset.score)<=selectedScore));
+ document.getElementById("scoreText").textContent=selectedScore?selectedScore+" / 5 分":"尚未选择评分"
+}
+document.querySelectorAll("#starPicker button").forEach(b=>b.addEventListener("click",()=>{selectedScore=Number(b.dataset.score);updateStars()}));
+
+function renderFeedback(){
+ let el=document.getElementById("feedbackList");
+ if(!data.feedback.length){el.innerHTML='<div class="empty">暂无反馈记录</div>';return}
+ el.innerHTML=`<table><thead><tr><th>反馈</th><th>评分</th><th>优先级</th><th>状态</th><th>操作</th></tr></thead><tbody>${data.feedback.map(x=>`<tr><td><b>${esc(x.title)}</b><br><span class="muted">${esc(x.category)} · ${esc(x.time)}</span><br>${esc(x.detail)}</td><td>${x.score?x.score+"/5":"未评分"}</td><td>${esc(x.priority)}</td><td><select onchange="changeFeedback(${x.id},this.value)">${["待处理","评估中","处理中","已解决","暂不处理"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn danger" onclick="removeItem('feedback',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function renderMetrics(){
+ let el=document.getElementById("metricList");
+ if(!data.metrics.length){el.innerHTML='<div class="empty">暂无质量指标</div>';return}
+ el.innerHTML=`<table><thead><tr><th>指标</th><th>目标</th><th>当前结果</th><th>状态</th><th>操作</th></tr></thead><tbody>${data.metrics.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.note)}</span></td><td>${esc(x.target)}</td><td>${esc(x.value)}</td><td>${esc(x.status)}</td><td><button class="btn danger" onclick="removeItem('metrics',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function renderTasks(){
+ let el=document.getElementById("taskList");
+ if(!data.tasks.length){el.innerHTML='<div class="empty">暂无改进任务</div>';return}
+ el.innerHTML=`<table><thead><tr><th>任务</th><th>优先级</th><th>状态</th><th>操作</th></tr></thead><tbody>${data.tasks.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.category)} · ${esc(x.owner)}</span><br>${esc(x.detail)}</td><td>${esc(x.priority)}</td><td><select onchange="changeTask(${x.id},this.value)">${["待开始","进行中","已完成","暂停"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn danger" onclick="removeItem('tasks',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function renderRecords(){
+ let el=document.getElementById("recordList");
+ if(!data.records.length){el.innerHTML='<div class="empty">暂无改进记录</div>';return}
+ el.innerHTML=data.records.map(x=>`<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.name)}</b><button class="btn danger" onclick="removeItem('records',${x.id})">删除</button></div><p class="muted">${esc(x.category)} · ${esc(x.time)}</p><p><b>改善前：</b>${esc(x.before)}</p><p><b>改善后：</b>${esc(x.after)}</p></div>`).join("")
+}
+function bars(id,obj){
+ let el=document.getElementById(id),arr=Object.entries(obj);
+ if(!arr.length){el.innerHTML='<div class="empty">暂无数据</div>';return}
+ let max=Math.max(1,...arr.map(x=>x[1]));
+ el.innerHTML=arr.map(([k,v])=>`<div style="margin:12px 0"><div class="row"><span>${esc(k)}</span><b>${v}</b></div><div style="height:9px;background:#edf0f7;border-radius:10px;overflow:hidden"><div style="height:100%;width:${v/max*100}%;background:#7180dc;border-radius:10px"></div></div></div>`).join("")
+}
+function distribution(arr,key){
+ return arr.reduce((o,x)=>{let k=x[key]||"未分类";o[k]=(o[k]||0)+1;return o},{})
+}
+function renderAnalysis(){
+ document.getElementById("aSolved").textContent=data.feedback.filter(x=>x.status==="已解决").length;
+ document.getElementById("aImportant").textContent=data.feedback.filter(x=>x.priority!=="一般").length;
+ document.getElementById("aDone").textContent=data.tasks.filter(x=>x.status==="已完成").length;
+ document.getElementById("aRecords").textContent=data.records.length;
+ bars("categoryChart",distribution(data.feedback,"category"));
+ bars("taskChart",distribution(data.tasks,"status"));
+ bars("ratingChart",distribution(data.feedback.filter(x=>x.score),"score"));
+}
+function render(){
+ document.getElementById("sFeedback").textContent=data.feedback.length;
+ let scores=data.feedback.filter(x=>x.score).map(x=>x.score);
+ document.getElementById("sRating").textContent=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1)+"/5":"—";
+ document.getElementById("sPending").textContent=data.feedback.filter(x=>!["已解决","暂不处理"].includes(x.status)).length;
+ document.getElementById("sTasks").textContent=data.tasks.filter(x=>x.status!=="已完成").length;
+ document.getElementById("overviewSummary").innerHTML=`
+ <div class="row"><span>反馈总数</span><b>${data.feedback.length}</b></div>
+ <div class="row"><span>质量指标</span><b>${data.metrics.length}</b></div>
+ <div class="row"><span>改进任务</span><b>${data.tasks.length}</b></div>
+ <div class="row"><span>完成改进记录</span><b>${data.records.length}</b></div>`;
+ renderFeedback();renderMetrics();renderTasks();renderRecords();renderAnalysis()
+}
+function exportJSON(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1712_ux_backup.json";a.click();URL.revokeObjectURL(a.href);notify("备份已导出")
+}
+function importJSON(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ if(!Array.isArray(x.feedback)||!Array.isArray(x.metrics)||!Array.isArray(x.tasks)||!Array.isArray(x.records))throw Error();
+ data=x;save();notify("备份恢复成功")
+ }catch(err){alert("导入失败：文件格式不正确")}
+ e.target.value=""
+ };r.readAsText(f)
+}
+function clearAll(){
+ if(!confirm("确定删除本模块所有反馈、指标、任务及改进记录？建议先备份。"))return;
+ data={...defaults,feedback:[],metrics:[],tasks:[],records:[]};save();notify("本地数据已清除")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();updateStars();
+</script>
+</body>
+</html>
