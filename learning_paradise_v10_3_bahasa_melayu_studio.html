@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Bahasa Melayu Studio V10.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#35435b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#39766e,#83aaa0);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #314b7010}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#8290a5;font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe6f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";color:#35435b;background:white}
+textarea{line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#4d897e;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf3f1;color:#47786f}
+button.danger{background:#fff0ef;color:#b65d5d}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf4f1;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#39766e}
+.muted{font-size:13px;color:#8c98a9;line-height:1.6}
+.item{border:1px solid #e4eae8;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf4f1;color:#39766e;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9ba6b5}
+details{margin-top:10px}
+summary{cursor:pointer;color:#47786f;font-size:13px}
+.hidden{display:none}
+.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#83aaa0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📗 Bahasa Melayu Mastery Studio</h1>
+<p>Bahasa Melayu · Tatabahasa · Penulisan · KOMSAS · Pemahaman</p>
+<span class="tag">V10.3</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 Pusat Pembelajaran</h2>
+<div class="stats">
+<div class="stat"><strong id="grammarCount">0</strong><span class="muted">Tatabahasa</span></div>
+<div class="stat"><strong id="essayCount">0</strong><span class="muted">Karangan</span></div>
+<div class="stat"><strong id="wordCount">0</strong><span class="muted">Kosa Kata</span></div>
+<div class="stat"><strong id="literatureCount">0</strong><span class="muted">KOMSAS</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 Tatabahasa</h2>
+<div class="grid">
+<div><label>Tajuk</label><input id="gTitle" placeholder="Contoh: Kata Nama"></div>
+<div><label>Kategori</label><select id="gCategory">
+<option>Kata Nama</option><option>Kata Kerja</option><option>Kata Adjektif</option><option>Kata Tugas</option><option>Ayat</option><option>Imbuhan</option><option>Penjodoh Bilangan</option><option>Peribahasa</option><option>Lain-lain</option>
+</select></div>
+</div>
+<label>Nota Bahasa Melayu</label><textarea id="gNote" rows="4"></textarea>
+<label>中文解释</label><textarea id="gChinese" rows="3"></textarea>
+<label>Contoh Ayat</label><textarea id="gExample" rows="3"></textarea>
+<label>Kesalahan Lazim</label><textarea id="gError" rows="2"></textarea>
+<div class="actions"><button onclick="addGrammar()">Simpan Nota</button></div>
+<div id="grammarList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ Bengkel Karangan</h2>
+<div class="grid">
+<div><label>Jenis Karangan</label><select id="eType">
+<option>Karangan Berformat</option><option>Karangan Tidak Berformat</option><option>Karangan Respons Terhad</option><option>Karangan Respons Terbuka</option><option>Ucapan</option><option>Surat Rasmi</option><option>Surat Tidak Rasmi</option><option>Berita</option><option>Rencana</option><option>Cerita</option><option>Lain-lain</option>
+</select></div>
+<div><label>Tajuk</label><input id="eTitle"></div>
+</div>
+<label>Kehendak Soalan</label><textarea id="eQuestion" rows="3"></textarea>
+<label>Pendahuluan</label><textarea id="eIntro" rows="4"></textarea>
+<label>Isi 1</label><textarea id="eBody1" rows="4"></textarea>
+<label>Isi 2</label><textarea id="eBody2" rows="4"></textarea>
+<label>Isi 3</label><textarea id="eBody3" rows="4"></textarea>
+<label>Penutup</label><textarea id="eEnd" rows="4"></textarea>
+<label>Ungkapan / Peribahasa</label><textarea id="ePhrase" rows="2"></textarea>
+<div class="muted" id="essayCountText">0 patah perkataan</div>
+<div class="actions"><button onclick="countEssay()">Kira Perkataan</button><button onclick="addEssay()">Simpan Karangan</button></div>
+<div id="essayList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 Peribahasa & Ungkapan Menarik</h2>
+<div class="grid">
+<div><label>Peribahasa</label><input id="pTitle"></div>
+<div><label>Kategori</label><select id="pCategory"><option>Kerjasama</option><option>Usaha</option><option>Ilmu</option><option>Keluarga</option><option>Persahabatan</option><option>Kesabaran</option><option>Lain-lain</option></select></div>
+</div>
+<label>Maksud</label><textarea id="pMeaning" rows="2"></textarea>
+<label>中文意思</label><textarea id="pChinese" rows="2"></textarea>
+<label>Contoh Penggunaan</label><textarea id="pExample" rows="2"></textarea>
+<div class="actions"><button onclick="addProverb()">Simpan Peribahasa</button></div>
+<div id="proverbList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 Kosa Kata</h2>
+<div class="grid">
+<div><label>Perkataan</label><input id="vWord"></div>
+<div><label>Jenis Kata</label><select id="vType"><option>Kata Nama</option><option>Kata Kerja</option><option>Kata Adjektif</option><option>Kata Adverba</option><option>Frasa</option><option>Lain-lain</option></select></div>
+</div>
+<label>Maksud dalam Bahasa Melayu</label><textarea id="vMeaning" rows="2"></textarea>
+<label>中文意思</label><input id="vChinese">
+<label>Contoh Ayat</label><textarea id="vExample" rows="2"></textarea>
+<div class="actions"><button onclick="addVocab()">Tambah Kosa Kata</button></div>
+<input id="vSearch" placeholder="Cari kosa kata..." oninput="renderVocab()">
+<div id="vocabList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 Novel & KOMSAS</h2>
+<div class="grid">
+<div><label>Nama Karya</label><input id="lTitle"></div>
+<div><label>Jenis</label><select id="lType"><option>Novel</option><option>Cerpen</option><option>Sajak</option><option>Drama</option><option>Prosa Tradisional</option><option>Lain-lain</option></select></div>
+</div>
+<label>Watak dan Perwatakan</label><textarea id="lCharacter" rows="3"></textarea>
+<label>Sinopsis / Jalan Cerita</label><textarea id="lPlot" rows="4"></textarea>
+<label>Tema</label><textarea id="lTheme" rows="2"></textarea>
+<label>Persoalan</label><textarea id="lIssue" rows="3"></textarea>
+<label>Nilai</label><textarea id="lValue" rows="3"></textarea>
+<label>Pengajaran</label><textarea id="lLesson" rows="3"></textarea>
+<label>Peristiwa Penting dan Huraian</label><textarea id="lEvent" rows="3"></textarea>
+<label>Sumber / Bab / Halaman Buku Teks</label><input id="lSource">
+<div class="actions"><button onclick="addLiterature()">Simpan Nota KOMSAS</button></div>
+<div id="literatureList"></div>
+</section>
+
+<section class="panel">
+<h2>📄 Rumusan & Pemahaman</h2>
+<label>Tajuk / Petikan</label><input id="rTitle">
+<label>Isi Tersurat</label><textarea id="rDirect" rows="3"></textarea>
+<label>Isi Tersirat</label><textarea id="rIndirect" rows="3"></textarea>
+<label>Kesimpulan</label><textarea id="rConclusion" rows="2"></textarea>
+<label>Soalan Pemahaman</label><textarea id="rQuestion" rows="3"></textarea>
+<label>Jawapan dan Huraian 中文</label><textarea id="rAnswer" rows="4"></textarea>
+<div class="actions"><button onclick="addSummary()">Simpan Latihan</button></div>
+<div id="summaryList"></div>
+</section>
+
+<section class="panel">
+<h2>⚠️ Pembetulan Kesalahan Bahasa</h2>
+<label>Ayat Asal</label><textarea id="xOriginal" rows="2"></textarea>
+<label>Ayat yang Betul</label><textarea id="xCorrect" rows="2"></textarea>
+<div class="grid">
+<div><label>Jenis Kesalahan</label><select id="xType"><option>Tatabahasa</option><option>Ejaan</option><option>Imbuhan</option><option>Struktur Ayat</option><option>Penggunaan Kata</option><option>Tanda Baca</option><option>Lain-lain</option></select></div>
+<div><label>Status</label><select id="xStatus"><option>Perlu Ulang Kaji</option><option>Sedang Diperbaiki</option><option>Sudah Faham</option></select></div>
+</div>
+<label>Huraian Kesalahan 中文</label><textarea id="xReason" rows="3"></textarea>
+<div class="actions"><button onclick="addCorrection()">Simpan Pembetulan</button></div>
+<div id="correctionList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 Cari Semua Nota</h2>
+<input id="search" placeholder="Cari tajuk, nota, perkataan..." oninput="searchAll()">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Pengurusan Data</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Eksport JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input class="hidden" type="file" id="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Padam Semua Data</button>
+</div>
+<p class="muted">Data disimpan dalam pelayar ini. Eksport salinan sandaran secara berkala. Semua nota KOMSAS, tatabahasa dan jawapan perlu disemak berdasarkan buku teks KSSM serta bahan guru.</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#8c98aa;font-size:12px">Learning Paradise · Bahasa Melayu Mastery Studio V10.3</footer>
+
+<script>
+const KEY="lp_bahasa_melayu_studio_v103";
+const $=id=>document.getElementById(id);
+let data={grammar:[],essays:[],proverbs:[],vocab:[],literature:[],summaries:[],corrections:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return $(id).value.trim()}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&["grammar","essays","proverbs","vocab","literature","summaries","corrections"].every(k=>Array.isArray(d[k])))data=d}catch(e){}
+}
+function add(group,obj){
+ data[group].push({id:uid(),date:new Date().toISOString().slice(0,10),...obj});
+ save();render();
+}
+function addGrammar(){
+ if(!val("gTitle")||!val("gNote"))return alert("Sila isi tajuk dan nota.");
+ add("grammar",{title:val("gTitle"),category:$("gCategory").value,note:val("gNote"),chinese:val("gChinese"),example:val("gExample"),error:val("gError")});
+ clear(["gTitle","gNote","gChinese","gExample","gError"]);
+}
+function essayBody(){return ["eIntro","eBody1","eBody2","eBody3","eEnd"].map(val).join(" ")}
+function wordCount(s){return (s.match(/\S+/g)||[]).length}
+function countEssay(){$("essayCountText").textContent=wordCount(essayBody())+" patah perkataan"}
+function addEssay(){
+ if(!val("eTitle")||!essayBody().trim())return alert("Sila isi tajuk dan kandungan karangan.");
+ add("essays",{type:$("eType").value,title:val("eTitle"),question:val("eQuestion"),intro:val("eIntro"),body1:val("eBody1"),body2:val("eBody2"),body3:val("eBody3"),end:val("eEnd"),phrase:val("ePhrase"),words:wordCount(essayBody())});
+ clear(["eTitle","eQuestion","eIntro","eBody1","eBody2","eBody3","eEnd","ePhrase"]);countEssay();
+}
+function addProverb(){
+ if(!val("pTitle")||!val("pMeaning"))return alert("Sila isi peribahasa dan maksud.");
+ add("proverbs",{title:val("pTitle"),category:$("pCategory").value,meaning:val("pMeaning"),chinese:val("pChinese"),example:val("pExample")});
+ clear(["pTitle","pMeaning","pChinese","pExample"]);
+}
+function addVocab(){
+ if(!val("vWord")||!val("vMeaning"))return alert("Sila isi perkataan dan maksud.");
+ add("vocab",{word:val("vWord"),type:$("vType").value,meaning:val("vMeaning"),chinese:val("vChinese"),example:val("vExample")});
+ clear(["vWord","vMeaning","vChinese","vExample"]);
+}
+function addLiterature(){
+ if(!val("lTitle"))return alert("Sila isi nama karya.");
+ add("literature",{title:val("lTitle"),type:$("lType").value,character:val("lCharacter"),plot:val("lPlot"),theme:val("lTheme"),issue:val("lIssue"),value:val("lValue"),lesson:val("lLesson"),event:val("lEvent"),source:val("lSource")});
+ clear(["lTitle","lCharacter","lPlot","lTheme","lIssue","lValue","lLesson","lEvent","lSource"]);
+}
+function addSummary(){
+ if(!val("rTitle"))return alert("Sila isi tajuk atau petikan.");
+ add("summaries",{title:val("rTitle"),direct:val("rDirect"),indirect:val("rIndirect"),conclusion:val("rConclusion"),question:val("rQuestion"),answer:val("rAnswer")});
+ clear(["rTitle","rDirect","rIndirect","rConclusion","rQuestion","rAnswer"]);
+}
+function addCorrection(){
+ if(!val("xOriginal")||!val("xCorrect"))return alert("Sila isi ayat asal dan ayat yang betul.");
+ add("corrections",{original:val("xOriginal"),correct:val("xCorrect"),type:$("xType").value,status:$("xStatus").value,reason:val("xReason")});
+ clear(["xOriginal","xCorrect","xReason"]);
+}
+function remove(group,id){
+ if(!confirm("Padam rekod ini?"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b>${body}
+ <div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">Padam</button></div></div>`;
+}
+function renderGrammar(){
+ $("grammarList").innerHTML=data.grammar.length?[...data.grammar].reverse().map(x=>card(x.title,x.category,`<details><summary>Lihat nota</summary><p>${esc(x.note)}</p><p><b>中文解释：</b>${esc(x.chinese)}</p><p><b>Contoh:</b>${esc(x.example)}</p><p><b>Kesalahan:</b>${esc(x.error)}</p></details>`,x.id,"grammar")).join(""):'<div class="empty">Belum ada nota tatabahasa.</div>';
+}
+function renderEssays(){
+ $("essayList").innerHTML=data.essays.length?[...data.essays].reverse().map(x=>card(x.title,x.type+" · "+x.words+" patah perkataan",`<details><summary>Lihat karangan</summary><p><b>Soalan:</b>${esc(x.question)}</p><p><b>Pendahuluan:</b>${esc(x.intro)}</p><p><b>Isi 1:</b>${esc(x.body1)}</p><p><b>Isi 2:</b>${esc(x.body2)}</p><p><b>Isi 3:</b>${esc(x.body3)}</p><p><b>Penutup:</b>${esc(x.end)}</p><p><b>Ungkapan:</b>${esc(x.phrase)}</p></details>`,x.id,"essays")).join(""):'<div class="empty">Belum ada karangan.</div>';
+}
+function renderProverbs(){
+ $("proverbList").innerHTML=data.proverbs.length?[...data.proverbs].reverse().map(x=>card(x.title,x.category,`<p><b>Maksud:</b>${esc(x.meaning)}</p><p><b>中文：</b>${esc(x.chinese)}</p><p><b>Contoh:</b>${esc(x.example)}</p>`,x.id,"proverbs")).join(""):'<div class="empty">Belum ada peribahasa.</div>';
+}
+function renderVocab(){
+ const q=$("vSearch").value.toLowerCase().trim();
+ const list=data.vocab.filter(x=>(x.word+x.meaning+x.chinese+x.example).toLowerCase().includes(q));
+ $("vocabList").innerHTML=list.length?[...list].reverse().map(x=>card(x.word,x.type,`<p><b>Maksud:</b>${esc(x.meaning)}</p><p><b>中文：</b>${esc(x.chinese)}</p><p><b>Contoh:</b>${esc(x.example)}</p>`,x.id,"vocab")).join(""):'<div class="empty">Tiada kosa kata dijumpai.</div>';
+}
+function renderLiterature(){
+ $("literatureList").innerHTML=data.literature.length?[...data.literature].reverse().map(x=>card(x.title,x.type,`<details><summary>Lihat nota KOMSAS</summary><p><b>Watak:</b>${esc(x.character)}</p><p><b>Sinopsis:</b>${esc(x.plot)}</p><p><b>Tema:</b>${esc(x.theme)}</p><p><b>Persoalan:</b>${esc(x.issue)}</p><p><b>Nilai:</b>${esc(x.value)}</p><p><b>Pengajaran:</b>${esc(x.lesson)}</p><p><b>Peristiwa:</b>${esc(x.event)}</p><p><b>Sumber:</b>${esc(x.source)}</p></details>`,x.id,"literature")).join(""):'<div class="empty">Belum ada nota KOMSAS.</div>';
+}
+function renderSummaries(){
+ $("summaryList").innerHTML=data.summaries.length?[...data.summaries].reverse().map(x=>card(x.title,"Rumusan / Pemahaman",`<details><summary>Lihat latihan</summary><p><b>Isi tersurat:</b>${esc(x.direct)}</p><p><b>Isi tersirat:</b>${esc(x.indirect)}</p><p><b>Kesimpulan:</b>${esc(x.conclusion)}</p><p><b>Soalan:</b>${esc(x.question)}</p><p><b>Jawapan:</b>${esc(x.answer)}</p></details>`,x.id,"summaries")).join(""):'<div class="empty">Belum ada latihan.</div>';
+}
+function renderCorrections(){
+ $("correctionList").innerHTML=data.corrections.length?[...data.corrections].reverse().map(x=>card(x.original,x.type+" · "+x.status,`<p><b>Ayat betul:</b>${esc(x.correct)}</p><p><b>Huraian:</b>${esc(x.reason)}</p>`,x.id,"corrections")).join(""):'<div class="empty">Belum ada pembetulan.</div>';
+}
+function renderStats(){
+ $("grammarCount").textContent=data.grammar.length;
+ $("essayCount").textContent=data.essays.length;
+ $("wordCount").textContent=data.vocab.length;
+ $("literatureCount").textContent=data.literature.length;
+}
+function searchAll(){
+ const q=$("search").value.toLowerCase().trim();
+ if(!q){$("searchResults").innerHTML="";return}
+ let out=[];
+ Object.entries(data).forEach(([group,arr])=>arr.forEach(x=>{
+  const text=Object.values(x).join(" ").toLowerCase();
+  if(text.includes(q))out.push(`<div class="item"><span class="tag">${esc(group)}</span><b>${esc(x.title||x.word||x.original||"Rekod")}</b><p>${esc(x.note||x.meaning||x.correct||x.plot||x.answer||"")}</p></div>`);
+ }));
+ $("searchResults").innerHTML=out.length?out.join(""):'<div class="empty">Tiada hasil carian.</div>';
+}
+function render(){
+ renderStats();renderGrammar();renderEssays();renderProverbs();renderVocab();renderLiterature();renderSummaries();renderCorrections();searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Bahasa Melayu Studio",version:"V10.3",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_BahasaMelayu.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!["grammar","essays","proverbs","vocab","literature","summaries","corrections"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("Import akan menggantikan semua data sedia ada. Teruskan?"))return;
+   data={grammar:d.grammar,essays:d.essays,proverbs:d.proverbs,vocab:d.vocab,literature:d.literature,summaries:d.summaries,corrections:d.corrections};
+   save();render();alert("Import berjaya!");
+  }catch(err){alert("Fail JSON tidak sah.")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("Padam semua data Bahasa Melayu? Tindakan ini tidak boleh dipulihkan."))return;
+ data={grammar:[],essays:[],proverbs:[],vocab:[],literature:[],summaries:[],corrections:[]};save();render();
+}
+load();render();countEssay();
+</script>
+</body>
+</html>
