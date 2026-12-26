@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V38.0</title>
+<style>
+:root{--bg:#f5f3fb;--card:#fff;--ink:#38344d;--muted:#817c99;--main:#8064b5;--soft:#f0eafa;--line:#e8e1f1;--red:#ce6868}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 18px;color:white;background:linear-gradient(120deg,#60468e,#a58bd0)}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+.wrap{max-width:1080px;margin:auto;padding:16px}
+.nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+.nav button{white-space:nowrap;padding:11px 14px;border:0;border-radius:11px;background:white;color:var(--ink);cursor:pointer}
+.nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:10px 14px;margin:3px;cursor:pointer;font:inherit}
+.primary{background:var(--main);color:white}.secondary{background:var(--soft);color:var(--main)}.danger{background:#fff0f0;color:var(--red)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.stat{font-size:27px;font-weight:bold;color:var(--main)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.result{background:#f5f0fc;padding:13px;border-radius:11px;margin-top:10px}
+.actions{margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎭 Learning Paradise</h1>
+<p>V38.0 · 全球文化与语言探索中心 · Discover Cultures, Connect People</p>
+</header>
+<div class="wrap">
+<nav class="nav">
+<button class="active" data-page="home">探索首页</button>
+<button data-page="culture">文化档案</button>
+<button data-page="festival">节日传统</button>
+<button data-page="language">语言词库</button>
+<button data-page="compare">文化比较</button>
+<button data-page="travel">旅行见闻</button>
+<button data-page="communication">跨文化交流</button>
+<button data-page="quiz">知识挑战</button>
+<button data-page="report">学习报告</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="card">
+<h2>🌏 认识世界，从文化开始</h2>
+<p>探索不同地区的文化、语言、节日与生活方式，建立自己的全球文化知识库。</p>
+<div class="grid">
+<div class="item"><span class="small">文化档案</span><div class="stat" id="sCulture">0</div></div>
+<div class="item"><span class="small">节日记录</span><div class="stat" id="sFestival">0</div></div>
+<div class="item"><span class="small">语言词汇</span><div class="stat" id="sLanguage">0</div></div>
+<div class="item"><span class="small">旅行记录</span><div class="stat" id="sTravel">0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>✨ 今日文化探索</h2>
+<p id="inspiration">语言不只是沟通工具，也承载着文化、历史与生活经验。</p>
+<button class="primary" onclick="newInspiration()">换一个灵感</button>
+</div>
+<div class="card">
+<h2>🧭 探索路线</h2>
+<div class="grid">
+<div class="item"><h3>01 · 认识文化</h3><p class="small">了解不同地区的生活方式与价值观。</p></div>
+<div class="item"><h3>02 · 发现传统</h3><p class="small">认识节日、服饰、饮食与艺术。</p></div>
+<div class="item"><h3>03 · 学习语言</h3><p class="small">建立词汇与日常表达资料库。</p></div>
+<div class="item"><h3>04 · 交流世界</h3><p class="small">练习尊重差异与跨文化沟通。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="culture">
+<div class="card">
+<h2>🏛️ 世界文化档案</h2>
+<input id="cName" placeholder="文化名称或主题">
+<div class="grid">
+<div><label>所属国家或地区</label><input id="cPlace" placeholder="国家或地区"></div>
+<div><label>文化类别</label><select id="cType"><option>饮食文化</option><option>服饰文化</option><option>建筑文化</option><option>音乐与舞蹈</option><option>艺术与手工艺</option><option>宗教与信仰</option><option>家庭与生活</option><option>礼仪与习俗</option><option>文学与故事</option><option>其他</option></select></div>
+</div>
+<textarea id="cFeature" placeholder="文化特色、背景、历史与生活中的表现..."></textarea>
+<textarea id="cMeaning" placeholder="这项文化的意义、价值与个人理解..."></textarea>
+<button class="primary" onclick="add('cultures',{name:v('cName'),place:v('cPlace'),type:v('cType'),feature:v('cFeature'),meaning:v('cMeaning')},['cName','cPlace','cFeature','cMeaning'])">保存文化档案</button>
+</div>
+<div class="card"><h2>📚 文化档案库</h2><div id="cultureList"></div></div>
+</section>
+
+<section class="page" id="festival">
+<div class="card">
+<h2>🎉 世界节日与传统</h2>
+<input id="fName" placeholder="节日名称">
+<div class="grid">
+<div><label>国家或地区</label><input id="fPlace" placeholder="国家或地区"></div>
+<div><label>节日类型</label><select id="fType"><option>传统节日</option><option>宗教节日</option><option>国家纪念日</option><option>丰收庆典</option><option>文化庆典</option><option>其他</option></select></div>
+<div><label>举办时间</label><input id="fDate" placeholder="例如：每年农历正月初一"></div>
+</div>
+<textarea id="fActivity" placeholder="节日活动、传统习俗、服饰、食物等..."></textarea>
+<textarea id="fMeaning" placeholder="节日由来与文化意义..."></textarea>
+<button class="primary" onclick="add('festivals',{name:v('fName'),place:v('fPlace'),type:v('fType'),date:v('fDate'),activity:v('fActivity'),meaning:v('fMeaning')},['fName','fPlace','fDate','fActivity','fMeaning'])">保存节日资料</button>
+</div>
+<div class="card"><h2>🪅 节日资料库</h2><div id="festivalList"></div></div>
+</section>
+
+<section class="page" id="language">
+<div class="card">
+<h2>🗣️ 个人语言词库</h2>
+<input id="lWord" placeholder="单词或短语">
+<div class="grid">
+<div><label>语言</label><select id="lLang"><option>中文</option><option>英语</option><option>马来语</option><option>西班牙语</option><option>日语</option><option>韩语</option><option>法语</option><option>德语</option><option>其他</option></select></div>
+<div><label>类别</label><select id="lType"><option>日常用语</option><option>问候</option><option>数字</option><option>食物</option><option>旅行</option><option>学校</option><option>情绪表达</option><option>动词</option><option>形容词</option><option>其他</option></select></div>
+</div>
+<input id="lMeaning" placeholder="中文意思或解释">
+<input id="lPronunciation" placeholder="发音提示（选填）">
+<textarea id="lExample" placeholder="例句与使用场景..."></textarea>
+<button class="primary" onclick="add('languages',{word:v('lWord'),lang:v('lLang'),type:v('lType'),meaning:v('lMeaning'),pronunciation:v('lPronunciation'),example:v('lExample')},['lWord','lMeaning','lPronunciation','lExample'])">加入词库</button>
+</div>
+<div class="card">
+<h2>📖 我的词汇本</h2>
+<input id="languageSearch" placeholder="搜索单词或意思..." oninput="renderLanguages()">
+<div id="languageList"></div>
+</div>
+</section>
+
+<section class="page" id="compare">
+<div class="card">
+<h2>⚖️ 文化比较实验室</h2>
+<p class="small">选择两个文化档案，整理它们的不同特色。</p>
+<div class="grid">
+<div><label>文化 A</label><select id="compareA"></select></div>
+<div><label>文化 B</label><select id="compareB"></select></div>
+</div>
+<button class="primary" onclick="compareCulture()">开始比较</button>
+<div id="compareResult"></div>
+</div>
+<div class="card">
+<h2>📝 自由比较笔记</h2>
+<input id="compareTitle" placeholder="比较主题">
+<textarea id="compareNote" placeholder="相同点、不同点、形成原因与个人想法..."></textarea>
+<button class="primary" onclick="saveCompare()">保存笔记</button>
+<div id="compareNotes"></div>
+</div>
+</section>
+
+<section class="page" id="travel">
+<div class="card">
+<h2>✈️ 世界旅行见闻</h2>
+<input id="tPlace" placeholder="国家或城市">
+<div class="grid">
+<div><label>旅行主题</label><select id="tType"><option>自然风景</option><option>历史遗迹</option><option>美食探索</option><option>文化体验</option><option>建筑艺术</option><option>城市生活</option><option>其他</option></select></div>
+<div><label>记录日期</label><input id="tDate" type="date"></div>
+</div>
+<textarea id="tExperience" placeholder="看见了什么？有什么文化特色？"></textarea>
+<textarea id="tReflection" placeholder="新的发现、感受与学习收获..."></textarea>
+<button class="primary" onclick="add('travels',{place:v('tPlace'),type:v('tType'),date:v('tDate'),experience:v('tExperience'),reflection:v('tReflection')},['tPlace','tDate','tExperience','tReflection'])">保存旅行记录</button>
+</div>
+<div class="card"><h2>🧳 旅行记录库</h2><div id="travelList"></div></div>
+</section>
+
+<section class="page" id="communication">
+<div class="card">
+<h2>🤝 跨文化交流练习</h2>
+<input id="xTitle" placeholder="交流情境，例如：认识来自其他国家的新同学">
+<div class="grid">
+<div><label>交流主题</label><select id="xType"><option>初次见面</option><option>问候与礼貌</option><option>文化差异</option><option>饮食习惯</option><option>学校生活</option><option>旅行沟通</option><option>团队合作</option><option>其他</option></select></div>
+<div><label>练习状态</label><select id="xStatus"><option>待练习</option><option>练习中</option><option>已完成</option></select></div>
+</div>
+<textarea id="xDialogue" placeholder="写下交流对话或可能使用的表达..."></textarea>
+<textarea id="xReflection" placeholder="如何尊重对方？怎样避免误解？自己的反思..."></textarea>
+<button class="primary" onclick="add('communications',{title:v('xTitle'),type:v('xType'),status:v('xStatus'),dialogue:v('xDialogue'),reflection:v('xReflection')},['xTitle','xDialogue','xReflection'])">保存交流练习</button>
+</div>
+<div class="card"><h2>💬 交流练习库</h2><div id="communicationList"></div></div>
+</section>
+
+<section class="page" id="quiz">
+<div class="card">
+<h2>🧠 创建文化知识题目</h2>
+<textarea id="qQuestion" placeholder="输入问题"></textarea>
+<div class="grid">
+<div><label>A</label><input id="qA"></div>
+<div><label>B</label><input id="qB"></div>
+<div><label>C</label><input id="qC"></div>
+<div><label>D</label><input id="qD"></div>
+</div>
+<label>正确答案</label><select id="qAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<textarea id="qExplain" placeholder="答案解释"></textarea>
+<button class="primary" onclick="addQuestion()">加入题库</button>
+</div>
+<div class="card">
+<h2>🎮 随机知识挑战</h2>
+<button class="primary" onclick="startQuiz()">开始挑战</button>
+<div id="quizArea"></div>
+</div>
+<div class="card"><h2>📋 题库管理</h2><div id="questionList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="card">
+<h2>📊 全球文化学习报告</h2>
+<div class="grid">
+<div class="item"><span class="small">文化档案</span><div class="stat" id="rCulture">0</div></div>
+<div class="item"><span class="small">节日记录</span><div class="stat" id="rFestival">0</div></div>
+<div class="item"><span class="small">语言词汇</span><div class="stat" id="rLanguage">0</div></div>
+<div class="item"><span class="small">旅行记录</span><div class="stat" id="rTravel">0</div></div>
+<div class="item"><span class="small">交流练习</span><div class="stat" id="rCommunication">0</div></div>
+<div class="item"><span class="small">挑战答对</span><div class="stat" id="rCorrect">0</div></div>
+</div>
+<p id="accuracy"></p>
+</div>
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<p class="small">资料保存在当前浏览器。建议定期导出 JSON 备份。</p>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<button class="danger" onclick="clearData()">清空本模块数据</button>
+<input hidden type="file" id="importFile" accept=".json,application/json" onchange="importData(event)">
+</div>
+</section>
+<footer>Learning Paradise V38.0 · Global Culture & Language<br>Learn about the world. Respect every culture.</footer>
+</div>
+
+<script>
+const KEY="lp_v380_global_culture";
+const blank=()=>({cultures:[],festivals:[],languages:[],travels:[],communications:[],compareNotes:[],questions:[],correct:0,attempts:0});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank()}}
+let db=load(),current=null;
+const v=id=>document.getElementById(id).value.trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function clear(ids){ids.forEach(x=>document.getElementById(x).value="")}
+function add(group,obj,ids){
+ if(!obj.name&&!obj.word&&!obj.place&&!obj.title)return alert("请先填写名称或主题。");
+ db[group].push({id:uid(),...obj});clear(ids);save();
+}
+function remove(group,id){
+ if(!confirm("确定删除这条资料？"))return;
+ db[group]=db[group].filter(x=>x.id!==id);save();
+}
+function card(title,body,group,id){
+ return '<div class="item"><h3>'+esc(title)+'</h3>'+body+'<div class="actions"><button class="danger" onclick="remove(\''+group+'\',\''+id+'\')">删除</button></div></div>';
+}
+function list(group,target,fn){
+ document.getElementById(target).innerHTML=db[group].length?db[group].map(fn).join(""):'<div class="empty">目前还没有记录。</div>';
+}
+function renderCultures(){
+ list("cultures","cultureList",x=>card(x.name,'<span class="tag">'+esc(x.type)+'</span><p>地区：'+esc(x.place)+'</p><p>'+esc(x.feature)+'</p><p><b>文化意义：</b>'+esc(x.meaning)+'</p>',"cultures",x.id));
+}
+function renderFestivals(){
+ list("festivals","festivalList",x=>card(x.name,'<span class="tag">'+esc(x.type)+'</span><p>地区：'+esc(x.place)+'<br>时间：'+esc(x.date)+'</p><p>'+esc(x.activity)+'</p><p><b>意义：</b>'+esc(x.meaning)+'</p>',"festivals",x.id));
+}
+function renderLanguages(){
+ const q=v("languageSearch").toLowerCase();
+ const arr=db.languages.filter(x=>(x.word+x.meaning+x.lang+x.type).toLowerCase().includes(q));
+ document.getElementById("languageList").innerHTML=arr.length?arr.map(x=>card(x.word,'<span class="tag">'+esc(x.lang)+'</span><span class="tag">'+esc(x.type)+'</span><p>意思：'+esc(x.meaning)+'</p><p>发音：'+esc(x.pronunciation)+'</p><p>例句：'+esc(x.example)+'</p>',"languages",x.id)).join(""):'<div class="empty">没有找到词汇。</div>';
+}
+function renderTravels(){
+ list("travels","travelList",x=>card(x.place,'<span class="tag">'+esc(x.type)+'</span><p>日期：'+esc(x.date)+'</p><p>'+esc(x.experience)+'</p><p><b>收获：</b>'+esc(x.reflection)+'</p>',"travels",x.id));
+}
+function renderCommunications(){
+ list("communications","communicationList",x=>card(x.title,'<span class="tag">'+esc(x.type)+'</span><span class="tag">'+esc(x.status)+'</span><p>'+esc(x.dialogue)+'</p><p><b>反思：</b>'+esc(x.reflection)+'</p>',"communications",x.id));
+}
+function renderCompare(){
+ const a=document.getElementById("compareA"),b=document.getElementById("compareB");
+ const oldA=a.value,oldB=b.value;
+ const opts='<option value="">请选择文化档案</option>'+db.cultures.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ a.innerHTML=opts;b.innerHTML=opts;a.value=oldA;b.value=oldB;
+ document.getElementById("compareNotes").innerHTML=db.compareNotes.length?db.compareNotes.map(x=>card(x.title,'<p>'+esc(x.note)+'</p>',"compareNotes",x.id)).join(""):'<div class="empty">还没有比较笔记。</div>';
+}
+function compareCulture(){
+ const a=db.cultures.find(x=>x.id===v("compareA")),b=db.cultures.find(x=>x.id===v("compareB"));
+ if(!a||!b)return alert("请先选择两个文化档案。");
+ if(a.id===b.id)return alert("请选择不同的文化档案。");
+ const fields=[["所属地区","place"],["类别","type"],["文化特色","feature"],["文化意义","meaning"]];
+ document.getElementById("compareResult").innerHTML='<div class="result"><div class="grid"><h3>'+esc(a.name)+'</h3><h3>'+esc(b.name)+'</h3></div>'+fields.map(f=>'<hr><b>'+f[0]+'</b><div class="grid"><div>'+esc(a[f[1]]||"未填写")+'</div><div>'+esc(b[f[1]]||"未填写")+'</div></div>').join("")+'</div>';
+}
+function saveCompare(){
+ const title=v("compareTitle"),note=v("compareNote");
+ if(!title||!note)return alert("请填写主题与笔记。");
+ db.compareNotes.push({id:uid(),title,note});clear(["compareTitle","compareNote"]);save();
+}
+function addQuestion(){
+ const question=v("qQuestion"),options=["A","B","C","D"].map(x=>v("q"+x));
+ if(!question||options.some(x=>!x))return alert("请填写问题和四个选项。");
+ db.questions.push({id:uid(),question,options,answer:v("qAnswer"),explain:v("qExplain")});
+ clear(["qQuestion","qA","qB","qC","qD","qExplain"]);save();
+}
+function renderQuestions(){
+ list("questions","questionList",x=>card(x.question,'<p>'+x.options.map((o,i)=>String.fromCharCode(65+i)+". "+esc(o)).join("<br>")+'</p>',"questions",x.id));
+}
+function startQuiz(){
+ if(!db.questions.length)return alert("请先创建题目。");
+ current=db.questions[Math.floor(Math.random()*db.questions.length)];
+ document.getElementById("quizArea").innerHTML='<div class="result"><h3>'+esc(current.question)+'</h3>'+current.options.map((o,i)=>'<label style="display:block;padding:8px"><input style="width:auto" type="radio" name="answer" value="'+String.fromCharCode(65+i)+'"> '+String.fromCharCode(65+i)+'. '+esc(o)+'</label>').join("")+'<button class="primary" onclick="submitAnswer()">提交答案</button><div id="answerResult"></div></div>';
+}
+function submitAnswer(){
+ const selected=document.querySelector('input[name="answer"]:checked');
+ if(!selected)return alert("请选择答案。");
+ db.attempts++;
+ const ok=selected.value===current.answer;
+ if(ok)db.correct++;
+ save();
+ document.getElementById("answerResult").innerHTML='<p><b>'+(ok?'🎉 回答正确！':'再接再厉！')+'</b></p><p>正确答案：'+current.answer+'</p><p>'+esc(current.explain||"复习相关知识后再挑战。")+'</p><button class="secondary" onclick="startQuiz()">下一题</button>';
+}
+function renderReport(){
+ const map=[["sCulture","cultures"],["sFestival","festivals"],["sLanguage","languages"],["sTravel","travels"],["rCulture","cultures"],["rFestival","festivals"],["rLanguage","languages"],["rTravel","travels"],["rCommunication","communications"]];
+ map.forEach(([id,key])=>document.getElementById(id).textContent=db[key].length);
+ document.getElementById("rCorrect").textContent=db.correct;
+ const rate=db.attempts?Math.round(db.correct/db.attempts*100):0;
+ document.getElementById("accuracy").textContent="知识挑战："+db.correct+" / "+db.attempts+" 答对，正确率："+rate+"%。交流练习："+db.communications.length+" 项。";
+}
+function renderAll(){
+ renderCultures();renderFestivals();renderLanguages();renderTravels();renderCommunications();renderCompare();renderQuestions();renderReport();
+}
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");document.getElementById(btn.dataset.page).classList.add("active");
+}));
+const inspirations=[
+"语言不只是沟通工具，也承载着文化、历史与生活经验。",
+"不同文化有不同习俗，理解之前先保持好奇与尊重。",
+"学习一个新词汇，也是在认识另一种表达世界的方式。",
+"传统节日往往反映一个地区的历史与集体记忆。",
+"跨文化交流需要倾听、尊重与清晰表达。",
+"文化差异不代表高低之分，每种文化都有自己的背景。"
+];
+function newInspiration(){
+ document.getElementById("inspiration").textContent=inspirations[Math.floor(Math.random()*inspirations.length)];
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v38_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const incoming=JSON.parse(reader.result),fresh=blank();
+ Object.keys(fresh).forEach(k=>{
+ if(Array.isArray(fresh[k])&&Array.isArray(incoming[k]))fresh[k]=incoming[k];
+ else if(typeof fresh[k]==="number")fresh[k]=Math.max(0,Number(incoming[k])||0);
+ });
+ if(!confirm("导入将覆盖本模块现有资料，确定继续吗？"))return;
+ db=fresh;save();alert("导入成功！");
+ }catch(e){alert("文件格式不正确，无法导入。")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空 V38.0 全部资料吗？此操作无法撤销。"))return;
+ db=blank();save();
+}
+renderAll();
+</script>
+</body>
+</html>
