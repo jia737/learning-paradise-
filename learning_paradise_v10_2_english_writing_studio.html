@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | English Writing Studio V10.2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fb;color:#35435b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#465d91,#8a9dc7);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #314b7010}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#8290a5;font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe6f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";color:#35435b;background:white}
+textarea{line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#536fa7;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#405b91}
+button.danger{background:#fff0ef;color:#b65d5d}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#eef2f9;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#405b91}
+.muted{font-size:13px;color:#8c98aa;line-height:1.6}
+.item{border:1px solid #e4e9f2;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf1f8;color:#405b91;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9ba6b5}
+.bar{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#8299c5}
+details{margin-top:10px}
+summary{cursor:pointer;color:#536fa7;font-size:13px}
+.hidden{display:none}
+.wordcount{font-size:12px;color:#8c98aa;text-align:right}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>✍️ English Writing & Grammar Studio</h1>
+<p>Learn grammar, build vocabulary and improve your writing step by step.</p>
+<span class="tag">V10.2</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 English Learning Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="grammarCount">0</strong><span class="muted">Grammar Notes</span></div>
+<div class="stat"><strong id="essayCount">0</strong><span class="muted">Writing Drafts</span></div>
+<div class="stat"><strong id="wordCount">0</strong><span class="muted">Vocabulary</span></div>
+<div class="stat"><strong id="errorCount">0</strong><span class="muted">Error Records</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 Grammar Library</h2>
+<div class="grid">
+<div><label>Grammar Topic</label><input id="gTopic" placeholder="e.g. Present Perfect Tense"></div>
+<div><label>Category</label><select id="gCategory">
+<option>Tenses</option><option>Parts of Speech</option><option>Sentence Structure</option><option>Subject-Verb Agreement</option><option>Prepositions</option><option>Articles</option><option>Conjunctions</option><option>Others</option>
+</select></div>
+</div>
+<label>Grammar Rule</label><textarea id="gRule" rows="3" placeholder="Write the grammar rule..."></textarea>
+<label>中文解释</label><textarea id="gChinese" rows="3" placeholder="用华文解释语法规则，方便理解。"></textarea>
+<label>Correct Examples</label><textarea id="gExample" rows="3"></textarea>
+<label>Common Mistakes</label><textarea id="gMistake" rows="2"></textarea>
+<div class="actions"><button onclick="addGrammar()">Save Grammar Note</button></div>
+<div id="grammarList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 Essay Builder</h2>
+<div class="grid">
+<div><label>Writing Type</label><select id="eType">
+<option>Essay</option><option>Article</option><option>Story</option><option>Speech</option><option>Report</option><option>Review</option><option>Other</option>
+</select></div>
+<div><label>Topic</label><input id="eTopic" placeholder="Your writing topic"></div>
+</div>
+<label>Question / Writing Task</label><textarea id="eQuestion" rows="3"></textarea>
+<label>Introduction / Pendahuluan</label><textarea id="eIntro" rows="4"></textarea>
+<label>Body Paragraph 1</label><textarea id="eBody1" rows="5"></textarea>
+<label>Body Paragraph 2</label><textarea id="eBody2" rows="5"></textarea>
+<label>Body Paragraph 3</label><textarea id="eBody3" rows="5"></textarea>
+<label>Conclusion / Penutup</label><textarea id="eConclusion" rows="4"></textarea>
+<label>Useful Vocabulary & Phrases</label><textarea id="ePhrases" rows="3"></textarea>
+<div class="wordcount" id="essayWords">0 words</div>
+<div class="actions"><button onclick="addEssay()">Save Writing Draft</button><button class="secondary" onclick="countEssay()">Count Words</button></div>
+<div id="essayList"></div>
+</section>
+
+<section class="panel">
+<h2>📧 Email Writing Practice</h2>
+<label>Email Question / Situation</label><textarea id="mailQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>Greeting</label><input id="mailGreeting" placeholder="Dear ..."></div>
+<div><label>Closing</label><input id="mailClosing" placeholder="Best wishes, ..."></div>
+</div>
+<label>Email Body</label><textarea id="mailBody" rows="7"></textarea>
+<label>Chinese Notes / Important Points</label><textarea id="mailNotes" rows="3"></textarea>
+<div class="wordcount" id="mailWords">0 words</div>
+<div class="actions"><button onclick="addEmail()">Save Email Practice</button><button class="secondary" onclick="countEmail()">Count Words</button></div>
+<div id="emailList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 Vocabulary Bank</h2>
+<div class="grid">
+<div><label>English Word / Phrase</label><input id="vWord"></div>
+<div><label>Part of Speech</label><select id="vType"><option>Noun</option><option>Verb</option><option>Adjective</option><option>Adverb</option><option>Phrase</option><option>Others</option></select></div>
+</div>
+<label>中文意思</label><input id="vChinese">
+<label>English Definition</label><textarea id="vDefinition" rows="2"></textarea>
+<label>Example Sentence</label><textarea id="vExample" rows="2"></textarea>
+<label>Example 中文翻译</label><textarea id="vTranslation" rows="2"></textarea>
+<div class="actions"><button onclick="addVocabulary()">Add Vocabulary</button></div>
+<input id="vSearch" placeholder="Search vocabulary..." oninput="renderVocabulary()">
+<div id="vocabularyList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 Writing Feedback Records</h2>
+<label>Writing Title</label><input id="fbTitle">
+<div class="grid">
+<div><label>Feedback Category</label><select id="fbCategory">
+<option>Grammar</option><option>Vocabulary</option><option>Content</option><option>Organisation</option><option>Sentence Structure</option><option>Spelling</option><option>Other</option>
+</select></div>
+<div><label>Priority</label><select id="fbPriority"><option>High</option><option>Medium</option><option>Low</option></select></div>
+</div>
+<label>Original Sentence / Problem</label><textarea id="fbOriginal" rows="2"></textarea>
+<label>Corrected Version</label><textarea id="fbCorrected" rows="2"></textarea>
+<label>Explanation（华文解析）</label><textarea id="fbExplanation" rows="3"></textarea>
+<label>My Next Improvement</label><textarea id="fbNext" rows="2"></textarea>
+<div class="actions"><button onclick="addFeedback()">Save Feedback</button></div>
+<div id="feedbackList"></div>
+</section>
+
+<section class="panel">
+<h2>⚠️ Common Error Notebook</h2>
+<label>Incorrect Sentence</label><textarea id="errWrong" rows="2"></textarea>
+<label>Correct Sentence</label><textarea id="errRight" rows="2"></textarea>
+<label>Error Type</label><select id="errType">
+<option>Grammar</option><option>Spelling</option><option>Word Choice</option><option>Punctuation</option><option>Sentence Structure</option><option>Other</option>
+</select>
+<label>Why is it wrong?（华文解释）</label><textarea id="errReason" rows="3"></textarea>
+<label>Reminder</label><input id="errReminder">
+<div class="actions"><button onclick="addError()">Add Error Record</button></div>
+<div id="errorList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 Search All English Materials</h2>
+<input id="search" placeholder="Search grammar, essays, vocabulary and errors..." oninput="searchAll()">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Backup</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Clear All Data</button>
+</div>
+<p class="muted">All information is stored in this browser. Export backups regularly. This studio stores your own learning materials; it does not automatically grade essays or guarantee exam marks.</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#8c98aa;font-size:12px">Learning Paradise · English Writing & Grammar Studio V10.2</footer>
+
+<script>
+const KEY="lp_english_writing_studio_v102";
+const $=id=>document.getElementById(id);
+let data={grammar:[],essays:[],emails:[],vocabulary:[],feedback:[],errors:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&["grammar","essays","emails","vocabulary","feedback","errors"].every(k=>Array.isArray(d[k])))data=d}catch(e){}
+}
+function val(id){return $(id).value.trim()}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function addGrammar(){
+ if(!val("gTopic")||!val("gRule")){alert("Please enter a topic and grammar rule.");return}
+ data.grammar.push({id:uid(),topic:val("gTopic"),category:$("gCategory").value,rule:val("gRule"),chinese:val("gChinese"),example:val("gExample"),mistake:val("gMistake")});
+ clear(["gTopic","gRule","gChinese","gExample","gMistake"]);save();render();
+}
+function essayText(){
+ return ["eIntro","eBody1","eBody2","eBody3","eConclusion"].map(val).join(" ");
+}
+function countWords(text){return (text.match(/\b[\w'-]+\b/g)||[]).length}
+function countEssay(){$("essayWords").textContent=countWords(essayText())+" words"}
+function addEssay(){
+ if(!val("eTopic")||!essayText().trim()){alert("Please enter a topic and some writing.");return}
+ data.essays.push({id:uid(),type:$("eType").value,topic:val("eTopic"),question:val("eQuestion"),intro:val("eIntro"),body1:val("eBody1"),body2:val("eBody2"),body3:val("eBody3"),conclusion:val("eConclusion"),phrases:val("ePhrases"),words:countWords(essayText()),date:new Date().toISOString().slice(0,10)});
+ clear(["eTopic","eQuestion","eIntro","eBody1","eBody2","eBody3","eConclusion","ePhrases"]);countEssay();save();render();
+}
+function emailText(){return val("mailGreeting")+" "+val("mailBody")+" "+val("mailClosing")}
+function countEmail(){$("mailWords").textContent=countWords(emailText())+" words"}
+function addEmail(){
+ if(!val("mailQuestion")||!val("mailBody")){alert("Please enter the email situation and body.");return}
+ data.emails.push({id:uid(),question:val("mailQuestion"),greeting:val("mailGreeting"),closing:val("mailClosing"),body:val("mailBody"),notes:val("mailNotes"),words:countWords(emailText()),date:new Date().toISOString().slice(0,10)});
+ clear(["mailQuestion","mailGreeting","mailClosing","mailBody","mailNotes"]);countEmail();save();render();
+}
+function addVocabulary(){
+ if(!val("vWord")||!val("vChinese")){alert("Please enter a word and its Chinese meaning.");return}
+ data.vocabulary.push({id:uid(),word:val("vWord"),type:$("vType").value,chinese:val("vChinese"),definition:val("vDefinition"),example:val("vExample"),translation:val("vTranslation"),date:new Date().toISOString().slice(0,10)});
+ clear(["vWord","vChinese","vDefinition","vExample","vTranslation"]);save();render();
+}
+function addFeedback(){
+ if(!val("fbTitle")||!val("fbOriginal")){alert("Please enter a title and the original sentence.");return}
+ data.feedback.push({id:uid(),title:val("fbTitle"),category:$("fbCategory").value,priority:$("fbPriority").value,original:val("fbOriginal"),corrected:val("fbCorrected"),explanation:val("fbExplanation"),next:val("fbNext"),date:new Date().toISOString().slice(0,10)});
+ clear(["fbTitle","fbOriginal","fbCorrected","fbExplanation","fbNext"]);save();render();
+}
+function addError(){
+ if(!val("errWrong")||!val("errRight")){alert("Please enter both incorrect and correct sentences.");return}
+ data.errors.push({id:uid(),wrong:val("errWrong"),right:val("errRight"),type:$("errType").value,reason:val("errReason"),reminder:val("errReminder"),date:new Date().toISOString().slice(0,10),mastered:false});
+ clear(["errWrong","errRight","errReason","errReminder"]);save();render();
+}
+function remove(group,id){
+ if(!confirm("Delete this record?"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function toggleError(id){
+ const x=data.errors.find(x=>x.id===id);if(x)x.mastered=!x.mastered;save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b>${body}
+ <div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">Delete</button></div></div>`;
+}
+function renderGrammar(){
+ $("grammarList").innerHTML=data.grammar.length?[...data.grammar].reverse().map(x=>card(x.topic,x.category,
+ `<details><summary>View grammar note</summary><p><b>Rule:</b><br>${esc(x.rule)}</p><p><b>中文解释：</b><br>${esc(x.chinese)}</p><p><b>Examples:</b><br>${esc(x.example)}</p><p><b>Common mistakes:</b><br>${esc(x.mistake)}</p></details>`,x.id,"grammar")).join(""):'<div class="empty">No grammar notes yet.</div>';
+}
+function renderEssays(){
+ $("essayList").innerHTML=data.essays.length?[...data.essays].reverse().map(x=>card(x.topic,x.type+" · "+x.words+" words",
+ `<p class="muted">${esc(x.date)}</p><details><summary>Read writing draft</summary><p><b>Question:</b><br>${esc(x.question)}</p><p><b>Introduction:</b><br>${esc(x.intro)}</p><p><b>Body 1:</b><br>${esc(x.body1)}</p><p><b>Body 2:</b><br>${esc(x.body2)}</p><p><b>Body 3:</b><br>${esc(x.body3)}</p><p><b>Conclusion:</b><br>${esc(x.conclusion)}</p><p><b>Phrases:</b><br>${esc(x.phrases)}</p></details>`,x.id,"essays")).join(""):'<div class="empty">No writing drafts yet.</div>';
+}
+function renderEmails(){
+ $("emailList").innerHTML=data.emails.length?[...data.emails].reverse().map(x=>card(x.question,x.words+" words",
+ `<details><summary>Read email</summary><p>${esc(x.greeting)}</p><p>${esc(x.body)}</p><p>${esc(x.closing)}</p><p class="muted">Notes: ${esc(x.notes)}</p></details>`,x.id,"emails")).join(""):'<div class="empty">No email practices yet.</div>';
+}
+function renderVocabulary(){
+ const q=$("vSearch").value.trim().toLowerCase();
+ const list=data.vocabulary.filter(x=>(x.word+" "+x.chinese+" "+x.definition+" "+x.example).toLowerCase().includes(q));
+ $("vocabularyList").innerHTML=list.length?[...list].reverse().map(x=>card(x.word,x.type,
+ `<p><b>中文：</b>${esc(x.chinese)}</p><p><b>Definition:</b> ${esc(x.definition)}</p><p><b>Example:</b> ${esc(x.example)}</p><p><b>翻译：</b>${esc(x.translation)}</p>`,x.id,"vocabulary")).join(""):'<div class="empty">No vocabulary found.</div>';
+}
+function renderFeedback(){
+ $("feedbackList").innerHTML=data.feedback.length?[...data.feedback].reverse().map(x=>card(x.title,x.category+" · "+x.priority,
+ `<details><summary>View feedback</summary><p><b>Original:</b><br>${esc(x.original)}</p><p><b>Corrected:</b><br>${esc(x.corrected)}</p><p><b>解释：</b><br>${esc(x.explanation)}</p><p><b>Next improvement:</b><br>${esc(x.next)}</p></details>`,x.id,"feedback")).join(""):'<div class="empty">No feedback records yet.</div>';
+}
+function renderErrors(){
+ $("errorList").innerHTML=data.errors.length?[...data.errors].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.type)}</span><span class="tag">${x.mastered?"Reviewed":"Needs review"}</span>
+ <p><b>Incorrect:</b> ${esc(x.wrong)}</p><p><b>Correct:</b> ${esc(x.right)}</p>
+ <details><summary>View explanation</summary><p>${esc(x.reason)}</p><p><b>Reminder:</b> ${esc(x.reminder)}</p></details>
+ <div class="actions"><button class="secondary small" onclick="toggleError('${x.id}')">${x.mastered?"Mark for review":"Mark reviewed"}</button><button class="danger small" onclick="remove('errors','${x.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No error records yet.</div>';
+}
+function renderStats(){
+ $("grammarCount").textContent=data.grammar.length;
+ $("essayCount").textContent=data.essays.length+data.emails.length;
+ $("wordCount").textContent=data.vocabulary.length;
+ $("errorCount").textContent=data.errors.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML="";return}
+ const groups=[["Grammar",data.grammar,x=>x.topic+" "+x.rule+" "+x.chinese],["Essay",data.essays,x=>x.topic+" "+x.question+" "+x.intro+" "+x.body1+" "+x.body2+" "+x.body3+" "+x.conclusion],["Email",data.emails,x=>x.question+" "+x.body],["Vocabulary",data.vocabulary,x=>x.word+" "+x.chinese+" "+x.definition],["Feedback",data.feedback,x=>x.title+" "+x.original+" "+x.corrected+" "+x.explanation],["Errors",data.errors,x=>x.wrong+" "+x.right+" "+x.reason]];
+ let out=[];
+ groups.forEach(([name,arr,fn])=>arr.forEach(x=>{if(fn(x).toLowerCase().includes(q))out.push(`<div class="item"><span class="tag">${name}</span><b>${esc(x.topic||x.word||x.title||x.question||x.wrong)}</b><p>${esc(x.rule||x.definition||x.corrected||x.body||x.right||"")}</p></div>`)}));
+ $("searchResults").innerHTML=out.length?out.join(""):'<div class="empty">No results found.</div>';
+}
+function render(){renderStats();renderGrammar();renderEssays();renderEmails();renderVocabulary();renderFeedback();renderErrors();searchAll()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP English Writing Studio",version:"V10.2",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_EnglishWritingStudio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!["grammar","essays","emails","vocabulary","feedback","errors"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("Importing will replace current English materials. Continue?"))return;
+   data={grammar:d.grammar,essays:d.essays,emails:d.emails,vocabulary:d.vocabulary,feedback:d.feedback,errors:d.errors};
+   save();render();alert("Import successful!");
+  }catch(err){alert("Invalid JSON file.")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("Clear all English materials? This cannot be undone."))return;
+ data={grammar:[],essays:[],emails:[],vocabulary:[],feedback:[],errors:[]};save();render();
+}
+load();render();
+</script>
+</body>
+</html>
