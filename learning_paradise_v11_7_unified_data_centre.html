@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.7 - Unified Data Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5977a8;--border:#e2e8f1;--green:#32866a;--red:#bd6570}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--card);padding:17px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:18px}
+.hero{background:linear-gradient(120deg,#526d9c,#91a4c9);color:white;padding:23px;border-radius:18px}
+.hero h2{margin:0 0 8px}
+.hero p{margin:0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:6px}
+.panel{margin-top:14px}
+.panel h3{margin:0 0 12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);font:inherit;margin:5px 0 10px}
+textarea{min-height:75px}
+label{font-size:13px;color:var(--muted)}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer;min-height:42px}
+button.secondary{background:#edf1f7;color:var(--text)}
+button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.entry{padding:12px;border:1px solid var(--border);border-radius:11px;margin:8px 0}
+.entry b{display:block}
+.entry small{color:var(--muted)}
+.tag{display:inline-block;background:#edf1f7;color:var(--primary);padding:4px 8px;border-radius:20px;font-size:11px}
+.note{color:var(--muted);font-size:13px;line-height:1.6}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+@media(max-width:700px){main{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.hero{padding:19px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌐 Learning Paradise</h1>
+<p>V11.7 · Unified Data Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>一个数据核心，连接整个学习天堂。</h2>
+<p>集中管理学习资料、星星、奖励和学习进度，为未来跨建筑整合提供统一接口。</p>
+</section>
+
+<div class="grid">
+<div class="stat"><small>⭐ 当前星星</small><strong id="stars">0</strong></div>
+<div class="stat"><small>📚 学习记录</small><strong id="sessions">0</strong></div>
+<div class="stat"><small>🏆 成就徽章</small><strong id="badges">0</strong></div>
+<div class="stat"><small>🧩 数据模块</small><strong id="modules">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>👤 个人学习资料</h3>
+<div class="row">
+<div><label>昵称</label><input id="nickname" placeholder="输入昵称"></div>
+<div><label>年级</label>
+<select id="grade">
+<option value="">请选择</option>
+<option>Form 1</option><option>Form 2</option><option>Form 3</option>
+<option>Form 4</option><option>Form 5</option>
+</select></div>
+</div>
+<label>学习目标</label>
+<input id="goal" placeholder="例如：提升各科成绩">
+<button onclick="saveProfile()">保存个人资料</button>
+</section>
+
+<section class="panel">
+<h3>⭐ 统一星星账户</h3>
+<p class="note">星星可由未来连接的学习模块按规则奖励。此处的手动调整只用于测试和数据迁移，不代表真实学习奖励。</p>
+<div class="row">
+<div><label>调整数量（可正可负）</label><input id="starAmount" type="number" step="1" placeholder="例如 10 或 -5"></div>
+<div><label>调整原因</label><input id="starReason" placeholder="例如：测试数据迁移"></div>
+</div>
+<div class="actions">
+<button onclick="adjustStars()">测试调整星星</button>
+<button class="secondary" onclick="clearTestStars()">清除测试调整</button>
+</div>
+<div id="starHistory"></div>
+</section>
+
+<section class="panel">
+<h3>📚 学习记录</h3>
+<div class="row">
+<div><label>学习科目</label><input id="subject" placeholder="例如：Science"></div>
+<div><label>学习时长（分钟）</label><input id="duration" type="number" min="1" max="1440" placeholder="例如：30"></div>
+</div>
+<label>学习内容</label>
+<input id="studyContent" placeholder="例如：Chapter 1 - Human Nervous System">
+<button onclick="addSession()">添加学习记录</button>
+<div id="sessionList"></div>
+</section>
+
+<section class="panel">
+<h3>🏆 成就与徽章</h3>
+<div class="row">
+<div><label>成就名称</label><input id="badgeName" placeholder="例如：第一次完成复习"></div>
+<div><label>成就说明</label><input id="badgeDesc" placeholder="写下获得成就的原因"></div>
+</div>
+<button onclick="addBadge()">添加成就记录</button>
+<div id="badgeList"></div>
+</section>
+
+<section class="panel">
+<h3>🔗 数据接口状态</h3>
+<p class="note">本中心提供统一 JavaScript 接口，其他 HTML 模块可通过同一 GitHub Pages 来源调用。旧模块的数据不会被自动改写或强行合并。</p>
+<div class="entry">
+<b>统一数据接口</b>
+<small id="apiStatus">正在初始化...</small>
+</div>
+<div class="entry">
+<b>本地数据储存</b>
+<small>使用浏览器 localStorage；同一浏览器、同一网站来源下的页面可以共享。</small>
+</div>
+<div class="entry">
+<b>云端同步</b>
+<small>尚未连接服务器。导出和导入可以手动迁移数据，但不等于自动跨设备同步。</small>
+</div>
+</section>
+
+<section class="panel">
+<h3>💾 数据备份与恢复</h3>
+<p class="note">备份包括个人资料、星星余额、学习记录、成就与交易记录。</p>
+<div class="actions">
+<button onclick="exportBackup()">导出完整备份</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<button class="danger" onclick="resetAll()">重置本中心数据</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importBackup(event)">
+</div>
+<p id="message" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>🧩 给其他建筑使用的接口代码</h3>
+<p class="note">未来在其他模块的 JavaScript 中，可以使用这些方法连接统一数据核心。</p>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#edf1f7;padding:13px;border-radius:10px;font-size:12px">LPDataV117.get()
+LPDataV117.addStars(amount, reason)
+LPDataV117.addStudySession(subject, minutes, content)
+LPDataV117.addBadge(name, description)
+LPDataV117.subscribe(callback)</pre>
+<button class="secondary" onclick="copyAPI()">复制接口代码</button>
+</section>
+</main>
+<footer>Learning Paradise · V11.7 · Unified Data Centre</footer>
+
+<script>
+(function(){
+"use strict";
+
+const KEY="lp_unified_data_v117";
+const TEST_KEY="lp_unified_data_v117_test_stars";
+
+function emptyData(){
+ return {
+  version:117,
+  profile:{nickname:"",grade:"",goal:""},
+  stars:0,
+  sessions:[],
+  badges:[],
+  transactions:[],
+  updated:new Date().toISOString()
+ };
+}
+let data=emptyData();
+let listeners=[];
+
+function load(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(saved&&saved.version===117){
+   data={
+    ...emptyData(),...saved,
+    profile:{...emptyData().profile,...(saved.profile||{})},
+    sessions:Array.isArray(saved.sessions)?saved.sessions:[],
+    badges:Array.isArray(saved.badges)?saved.badges:[],
+    transactions:Array.isArray(saved.transactions)?saved.transactions:[]
+   };
+  }
+ }catch(e){}
+}
+function save(){
+ data.updated=new Date().toISOString();
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  listeners.forEach(fn=>{try{fn(getData())}catch(e){}});
+  return true;
+ }catch(e){return false}
+}
+function getData(){
+ return JSON.parse(JSON.stringify(data));
+}
+function notify(){
+ render();
+}
+function addStars(amount,reason){
+ amount=Number(amount);
+ if(!Number.isSafeInteger(amount)||amount===0)throw Error("星星数量必须是非零整数。");
+ if(data.stars+amount<0)throw Error("星星余额不足。");
+ data.stars+=amount;
+ data.transactions.unshift({
+  id:uid(),type:amount>0?"增加":"扣除",
+  amount,reason:String(reason||"学习奖励"),
+  time:new Date().toISOString()
+ });
+ data.transactions=data.transactions.slice(0,300);
+ if(!save())throw Error("保存失败。");
+ notify();
+ return getData().stars;
+}
+function addStudySession(subject,minutes,content){
+ minutes=Number(minutes);
+ if(!subject||!Number.isFinite(minutes)||minutes<1||minutes>1440)throw Error("请提供有效科目和学习时长。");
+ const item={id:uid(),subject:String(subject),minutes,content:String(content||""),time:new Date().toISOString()};
+ data.sessions.unshift(item);
+ if(!save())throw Error("保存失败。");
+ notify();return item;
+}
+function addBadge(name,description){
+ if(!name)throw Error("请填写成就名称。");
+ const item={id:uid(),name:String(name),description:String(description||""),time:new Date().toISOString()};
+ data.badges.unshift(item);
+ if(!save())throw Error("保存失败。");
+ notify();return item;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function subscribe(fn){
+ if(typeof fn!=="function")return ()=>{};
+ listeners.push(fn);
+ return ()=>{listeners=listeners.filter(x=>x!==fn)};
+}
+
+window.LPDataV117=Object.freeze({
+ get:getData,
+ addStars,
+ addStudySession,
+ addBadge,
+ subscribe
+});
+
+window.addEventListener("storage",e=>{
+ if(e.key===KEY){load();notify()}
+});
+
+function el(id){return document.getElementById(id)}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function message(t){el("message").textContent=t}
+function saveProfile(){
+ data.profile={
+  nickname:el("nickname").value.trim(),
+  grade:el("grade").value,
+  goal:el("goal").value.trim()
+ };
+ message(save()?"个人资料已保存。":"保存失败，请检查浏览器储存空间。");
+ notify();
+}
+function adjustStars(){
+ try{
+  const n=Number(el("starAmount").value);
+  const reason=el("starReason").value.trim()||"测试调整";
+  addStars(n,reason);
+  el("starAmount").value="";el("starReason").value="";
+  message("测试调整已保存。");
+ }catch(e){message(e.message)}
+}
+function clearTestStars(){
+ if(!confirm("确定清除本中心的测试调整记录？这会重置统一星星余额和交易记录。"))return;
+ data.stars=0;data.transactions=[];
+ save();notify();message("星星余额和交易记录已重置。");
+}
+function addSession(){
+ try{
+  addStudySession(el("subject").value.trim(),el("duration").value,el("studyContent").value.trim());
+  el("subject").value="";el("duration").value="";el("studyContent").value="";
+  message("学习记录已添加。");
+ }catch(e){message(e.message)}
+}
+function addBadgeUI(){
+ try{
+  addBadge(el("badgeName").value.trim(),el("badgeDesc").value.trim());
+  el("badgeName").value="";el("badgeDesc").value="";
+  message("成就已添加。");
+ }catch(e){message(e.message)}
+}
+function render(){
+ el("stars").textContent=data.stars;
+ el("sessions").textContent=data.sessions.length;
+ el("badges").textContent=data.badges.length;
+ el("modules").textContent=4;
+ el("nickname").value=data.profile.nickname||"";
+ el("grade").value=data.profile.grade||"";
+ el("goal").value=data.profile.goal||"";
+
+ el("starHistory").innerHTML=data.transactions.slice(0,10).map(x=>
+  `<div class="entry"><b>${esc(x.type)} ${x.amount>0?"+":""}${x.amount} ⭐</b><small>${esc(x.reason)} · ${esc(new Date(x.time).toLocaleString())}</small></div>`
+ ).join("")||'<p class="note">暂无星星交易记录。</p>';
+
+ el("sessionList").innerHTML=data.sessions.slice(0,10).map(x=>
+  `<div class="entry"><b>${esc(x.subject)} · ${x.minutes} 分钟</b><small>${esc(x.content)} · ${esc(new Date(x.time).toLocaleString())}</small></div>`
+ ).join("")||'<p class="note">暂无学习记录。</p>';
+
+ el("badgeList").innerHTML=data.badges.slice(0,10).map(x=>
+  `<div class="entry"><b>🏅 ${esc(x.name)}</b><small>${esc(x.description)} · ${esc(new Date(x.time).toLocaleDateString())}</small></div>`
+ ).join("")||'<p class="note">暂无成就记录。</p>';
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_unified_backup_v117.json";a.click();
+ URL.revokeObjectURL(url);message("备份已导出。");
+}
+function importBackup(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   if(!x||x.version!==117||!x.profile||!Array.isArray(x.sessions)||!Array.isArray(x.badges)||!Array.isArray(x.transactions)||!Number.isSafeInteger(x.stars)||x.stars<0)throw Error();
+   if(!confirm("导入会替换本中心现有数据，确定继续？"))return;
+   data=x;
+   if(!save())throw Error();
+   notify();message("备份导入成功。");
+  }catch(err){message("备份格式不正确或版本不兼容。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function resetAll(){
+ if(!confirm("确定重置本中心所有资料、星星、学习记录和成就？此操作无法撤销。"))return;
+ data=emptyData();
+ if(!save()){message("保存失败。");return}
+ notify();message("本中心数据已重置。");
+}
+function copyAPI(){
+ const code="LPDataV117.get();\nLPDataV117.addStars(10, '完成学习任务');\nLPDataV117.addStudySession('Science', 30, 'Chapter 1');\nLPDataV117.addBadge('学习达人', '完成复习目标');\nLPDataV117.subscribe(data => console.log(data));";
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(()=>message("接口代码已复制。")).catch(()=>message("复制失败，请手动复制上方代码。"));
+ }else{message("当前浏览器不支持自动复制，请手动复制上方代码。")}
+}
+window.saveProfile=saveProfile;
+window.adjustStars=adjustStars;
+window.clearTestStars=clearTestStars;
+window.addSession=addSession;
+window.addBadge=addBadgeUI;
+window.exportBackup=exportBackup;
+window.importBackup=importBackup;
+window.resetAll=resetAll;
+window.copyAPI=copyAPI;
+
+load();
+render();
+el("apiStatus").textContent="✓ LPDataV117 已初始化，可供同来源页面调用。";
+})();
+</script>
+</body>
+</html>
