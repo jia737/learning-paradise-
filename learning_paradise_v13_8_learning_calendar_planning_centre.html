@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#547fa6">
+<title>Learning Paradise - Learning Calendar</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--text:#283746;--muted:#82909d;--primary:#547fa6;--soft:#e9f0f7;--border:#e3eaf0;--green:#5a9b80;--red:#d47777;--shadow:0 5px 22px #334d6610}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#547fa6,#83a8c8);color:white;padding:27px 18px 34px;border-radius:0 0 25px 25px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:19px 0 4px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:20px 14px 45px}
+.panel{background:var(--card);padding:18px;border-radius:17px;border:1px solid var(--border);margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 14px}
+button{border:0;background:var(--primary);color:white;border-radius:10px;padding:10px 13px;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.calendar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 0}
+.calendar-top strong{font-size:17px}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekdays div{text-align:center;color:var(--muted);font-size:11px;padding:7px 0}
+.day{min-height:75px;border:1px solid var(--border);border-radius:10px;padding:6px;background:white;cursor:pointer;overflow:hidden}
+.day.muted{opacity:.35}
+.day.today{border:2px solid var(--primary);background:var(--soft)}
+.day.selected{outline:2px solid var(--green);outline-offset:1px}
+.day-number{font-size:12px;font-weight:700}
+.dot{display:block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-top:5px}
+.day-count{font-size:9px;color:var(--muted);margin-top:3px}
+.event{padding:12px 0;border-bottom:1px solid var(--border)}
+.event:last-child{border:0}
+.event strong{font-size:13px}
+.event small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:4px 3px 0 0}
+.done{color:var(--green);font-size:11px}
+.empty{font-size:12px;color:var(--muted)}
+.countdown{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.count-card{background:var(--soft);padding:12px;border-radius:12px}
+.count-card strong{display:block;font-size:17px;color:var(--primary)}
+.count-card span{font-size:11px;color:var(--muted)}
+.notice{background:var(--soft);padding:12px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:520px){.day{min-height:58px;padding:4px}.day-count{font-size:8px}.grid{grid-template-columns:1fr}.calendar,.weekdays{gap:3px}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🗓️ 学习日历与计划中心</h1>
+<p>Learning Calendar & Planning Centre · Plan gently, progress steadily.</p>
+</div>
+</header>
+<main>
+
+<section class="panel">
+<h2>⏳ 重要日期倒数</h2>
+<p class="desc">记录考试、活动或其他值得留意的日期。</p>
+<div class="countdown" id="countdown">
+<div class="count-card"><strong>0</strong><span>即将到来的事件</span></div>
+<div class="count-card"><strong>—</strong><span>最近事件</span></div>
+<div class="count-card"><strong>—</strong><span>距离日期</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📅 我的日历</h2>
+<p class="desc">点击日期查看当天安排。日期上的小点代表有已保存的事件。</p>
+<div class="calendar-top">
+<button class="secondary" id="prevMonth">← 上个月</button>
+<strong id="monthLabel"></strong>
+<button class="secondary" id="nextMonth">下个月 →</button>
+</div>
+<div class="weekdays">
+<div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+</div>
+<div class="calendar" id="calendar"></div>
+<div class="actions">
+<button class="secondary" id="todayButton">回到今天</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 新增日程</h2>
+<p class="desc">把学习任务、考试和生活中的重要日期放进日历。</p>
+<label for="title">事件名称</label>
+<input id="title" maxlength="100" placeholder="例如：Science Chapter 1 Revision">
+<div class="grid">
+<div>
+<label for="date">日期</label>
+<input type="date" id="date">
+</div>
+<div>
+<label for="time">时间（可选）</label>
+<input type="time" id="time">
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="category">事件类型</label>
+<select id="category">
+<option>学习计划</option><option>作业截止</option><option>考试</option>
+<option>补习</option><option>学校活动</option><option>个人事项</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="subject">相关科目</label>
+<select id="subject">
+<option>无</option><option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option><option>Sejarah</option>
+<option>Geografi</option><option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option>
+</select>
+</div>
+</div>
+<label for="description">备注</label>
+<textarea id="description" maxlength="500" placeholder="补充资料、需要准备的东西……"></textarea>
+<div class="actions">
+<button id="addEvent">保存日程</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📌 当日安排</h2>
+<p class="desc" id="selectedDateLabel">选择一个日期查看安排。</p>
+<div id="dayEvents"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索与筛选</h2>
+<div class="grid">
+<div>
+<label for="search">搜索事件</label>
+<input id="search" placeholder="输入事件名称或备注">
+</div>
+<div>
+<label for="filter">事件类型</label>
+<select id="filter">
+<option value="">全部类型</option>
+<option>学习计划</option><option>作业截止</option><option>考试</option>
+<option>补习</option><option>学校活动</option><option>个人事项</option><option>其他</option>
+</select>
+</div>
+</div>
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>📤 日历备份</h2>
+<p class="desc">导出日程备份，或从之前的 JSON 文件恢复。</p>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="import">导入 JSON</button>
+<button class="danger" id="clear">清空所有日程</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>使用说明</strong><br>
+日历数据保存在当前浏览器的本地储存中，不会自动同步到其他设备，也不会自动读取其他学习模块的计划。建议定期导出备份。日程可以帮助安排事情，不必把每一分钟都排满。
+</div>
+</main>
+<footer>Learning Paradise · Learning Calendar & Planning Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_learning_calendar_planning_v138";
+const $=id=>document.getElementById(id);
+let events=[];
+let view=new Date();
+let selected=dateString(new Date());
+
+function dateString(d){
+const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+return x.toISOString().slice(0,10);
+}
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function load(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(saved))events=saved;
+}catch(e){events=[];}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(events));
+render();
+}catch(e){$("status").textContent="保存失败，请检查浏览器储存空间。";}
+}
+function renderCalendar(){
+const year=view.getFullYear(),month=view.getMonth();
+$("monthLabel").textContent=year+"年"+(month+1)+"月";
+const first=new Date(year,month,1);
+const start=new Date(year,month,1-first.getDay());
+const box=$("calendar");
+box.innerHTML="";
+for(let i=0;i<42;i++){
+const d=new Date(start);
+d.setDate(start.getDate()+i);
+const date=dateString(d);
+const items=events.filter(x=>x.date===date);
+const cell=document.createElement("div");
+cell.className="day";
+if(d.getMonth()!==month)cell.classList.add("muted");
+if(date===dateString(new Date()))cell.classList.add("today");
+if(date===selected)cell.classList.add("selected");
+cell.innerHTML=
+'<div class="day-number">'+d.getDate()+'</div>'+
+(items.length?'<span class="dot"></span><div class="day-count">'+items.length+' 项日程</div>':'');
+cell.addEventListener("click",()=>{
+selected=date;
+renderCalendar();
+renderDay();
+});
+box.appendChild(cell);
+}
+}
+function eventHTML(item){
+return '<div class="event">'+
+'<strong>'+escapeHTML(item.title)+'</strong>'+
+'<small>'+escapeHTML(item.date)+(item.time?' · '+escapeHTML(item.time):' · 全天')+'</small>'+
+'<span class="tag">'+escapeHTML(item.category)+'</span>'+
+(item.subject&&item.subject!=="无"?'<span class="tag">'+escapeHTML(item.subject)+'</span>':'')+
+(item.done?'<span class="done"> · 已完成</span>':'')+
+(item.description?'<p>'+escapeHTML(item.description)+'</p>':'')+
+'<div class="actions">'+
+'<button class="secondary" data-toggle="'+escapeHTML(item.id)+'">'+(item.done?"标记未完成":"标记完成")+'</button>'+
+'<button class="secondary" data-edit="'+escapeHTML(item.id)+'">编辑</button>'+
+'<button class="danger" data-delete="'+escapeHTML(item.id)+'">删除</button>'+
+'</div></div>';
+}
+function renderDay(){
+$("selectedDateLabel").textContent=selected+" 的安排";
+const items=events.filter(x=>x.date===selected).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+$("dayEvents").innerHTML=items.length?items.map(eventHTML).join(""):'<p class="empty">这一天还没有安排。可以在上方添加日程。</p>';
+}
+function renderCountdown(){
+const today=dateString(new Date());
+const upcoming=events.filter(x=>x.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+const next=upcoming[0];
+const days=next?Math.round((new Date(next.date+"T00:00:00")-new Date(today+"T00:00:00"))/86400000):null;
+$("countdown").innerHTML=
+'<div class="count-card"><strong>'+upcoming.length+'</strong><span>即将到来的事件</span></div>'+
+'<div class="count-card"><strong>'+(next?escapeHTML(next.title):"—")+'</strong><span>最近事件</span></div>'+
+'<div class="count-card"><strong>'+(days===null?"—":days===0?"今天":days+" 天")+'</strong><span>距离最近事件</span></div>';
+}
+function renderSearch(){
+const q=$("search").value.trim().toLowerCase();
+const f=$("filter").value;
+const items=events.filter(x=>
+(!f||x.category===f)&&
+(!q||(x.title+" "+x.description+" "+x.subject).toLowerCase().includes(q))
+).sort((a,b)=>a.date.localeCompare(b.date));
+$("searchResults").innerHTML=items.length?items.map(eventHTML).join(""):'<p class="empty">没有找到符合条件的日程。</p>';
+}
+function render(){
+renderCalendar();
+renderDay();
+renderCountdown();
+renderSearch();
+}
+$("addEvent").addEventListener("click",()=>{
+const title=$("title").value.trim();
+const date=$("date").value;
+if(!title||!date){alert("请填写事件名称和日期。");return;}
+events.push({
+id:Date.now()+"-"+Math.random(),
+title,date,time:$("time").value,
+category:$("category").value,
+subject:$("subject").value,
+description:$("description").value.trim(),
+done:false
+});
+selected=date;
+view=new Date(date+"T12:00:00");
+$("title").value="";
+$("time").value="";
+$("description").value="";
+save();
+});
+$("prevMonth").addEventListener("click",()=>{
+view=new Date(view.getFullYear(),view.getMonth()-1,1);
+renderCalendar();
+});
+$("nextMonth").addEventListener("click",()=>{
+view=new Date(view.getFullYear(),view.getMonth()+1,1);
+renderCalendar();
+});
+$("todayButton").addEventListener("click",()=>{
+view=new Date();
+selected=dateString(new Date());
+render();
+});
+function handleEventAction(event){
+const id=event.target.dataset.toggle||event.target.dataset.delete||event.target.dataset.edit;
+if(!id)return;
+const item=events.find(x=>String(x.id)===id);
+if(!item)return;
+if(event.target.dataset.toggle){
+item.done=!item.done;
+save();
+}
+if(event.target.dataset.delete){
+if(!confirm("确定删除这项日程？"))return;
+events=events.filter(x=>String(x.id)!==id);
+save();
+}
+if(event.target.dataset.edit){
+const title=prompt("修改事件名称：",item.title);
+if(title===null)return;
+if(!title.trim()){alert("事件名称不能为空。");return;}
+const date=prompt("修改日期（YYYY-MM-DD）：",item.date);
+if(date===null)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+"T12:00:00").getTime())){
+alert("日期格式不正确。");
+return;
+}
+item.title=title.trim();
+item.date=date;
+selected=date;
+view=new Date(date+"T12:00:00");
+save();
+}
+}
+$("dayEvents").addEventListener("click",handleEventAction);
+$("searchResults").addEventListener("click",handleEventAction);
+$("search").addEventListener("input",renderSearch);
+$("filter").addEventListener("change",renderSearch);
+
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-calendar.json",JSON.stringify({
+version:"13.8",events,exportedAt:new Date().toISOString()
+},null,2));
+$("status").textContent="日历备份已导出。";
+});
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=parsed.events;
+if(!Array.isArray(incoming))throw new Error("Invalid");
+if(!confirm("导入会替换当前所有日程，确定继续吗？"))return;
+events=incoming;
+save();
+$("status").textContent="日历备份导入成功。";
+}catch(err){
+$("status").textContent="导入失败，请检查 JSON 文件。";
+}
+e.target.value="";
+});
+$("clear").addEventListener("click",()=>{
+if(!confirm("确定清空全部日程？此操作无法自动恢复。"))return;
+events=[];
+save();
+$("status").textContent="所有日程已清空。";
+});
+$("date").value=selected;
+load();
+render();
+</script>
+</body>
+</html>
