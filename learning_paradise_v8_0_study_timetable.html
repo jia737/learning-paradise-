@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Study Timetable V8.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5fc;color:#30334b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(120deg,#5978b8,#9584d5);color:white}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #45406c0b}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px}
+label{display:block;color:#8589a0;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e7e5f0;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#30334b}
+button{border:0;border-radius:9px;padding:10px 14px;background:#756bd0;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#efedff;color:#756bd0}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:13px;color:#8589a0;line-height:1.6}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#efedff;color:#756bd0;font-size:12px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.day{background:#faf9fd;border:1px solid #e9e7f2;border-radius:12px;padding:9px;min-width:0}
+.day h3{text-align:center;margin:3px 0 12px}
+.lesson{padding:9px 7px;border-radius:9px;margin:7px 0;background:#efedff;border-left:4px solid #8175d1;overflow-wrap:anywhere}
+.lesson.school{background:#eaf1ff;border-color:#638bd0}
+.lesson.tuition{background:#fff2df;border-color:#d69b4a}
+.lesson.self{background:#e7f5ed;border-color:#55a77a}
+.lesson.other{background:#f4eafa;border-color:#ae83c8}
+.lesson b{font-size:12px;display:block}
+.lesson small{font-size:11px;color:#65677d;display:block;margin-top:4px}
+.empty{padding:15px;text-align:center;color:#a0a0ae;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f3f1ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#756bd0;display:block}
+.hidden{display:none}
+@media(max-width:750px){
+ .week{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid{grid-template-columns:1fr}
+}
+@media print{
+ body{background:white}
+ header{background:white;color:#222;padding:10px}
+ header p,.no-print,.panel.form-panel,.manage-panel{display:none!important}
+ .wrap{max-width:none;padding:0}
+ .panel{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+ .week{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .day{min-height:120px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>📚 Study Timetable</h1>
+<p>课程表中心 · Organise your learning week.</p>
+<span class="tag">V8.0</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 我的课程表</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">课程总数</span></div>
+<div class="stat"><strong id="weekCount">0</strong><span class="muted">本周课程</span></div>
+<div class="stat"><strong id="subjects">0</strong><span class="muted">涉及科目</span></div>
+</div>
+</section>
+
+<section class="panel form-panel">
+<h2>➕ 添加课程</h2>
+<label>课程名称</label>
+<input id="name" maxlength="80" placeholder="例如：Science Tuition">
+<div class="grid">
+<div>
+<label>星期</label>
+<select id="day">
+<option value="1">星期一</option><option value="2">星期二</option>
+<option value="3">星期三</option><option value="4">星期四</option>
+<option value="5">星期五</option><option value="6">星期六</option>
+<option value="0">星期日</option>
+</select>
+</div>
+<div>
+<label>课程类型</label>
+<select id="type">
+<option value="school">学校课程</option>
+<option value="tuition">补习</option>
+<option value="self">自习</option>
+<option value="other">其他</option>
+</select>
+</div>
+<div>
+<label>开始时间</label>
+<input id="start" type="time" value="14:00">
+</div>
+<div>
+<label>结束时间</label>
+<input id="end" type="time" value="15:00">
+</div>
+<div>
+<label>科目</label>
+<select id="subject">
+<option value="">不指定</option>
+<option>Science</option><option>Mathematics</option>
+<option>Sejarah</option><option>Bahasa Melayu</option>
+<option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label>地点（选填）</label>
+<input id="place" maxlength="100" placeholder="例如：学校 / 家里">
+</div>
+</div>
+<label>备注（选填）</label>
+<textarea id="note" rows="2" maxlength="300" placeholder="课程内容、需要携带的材料等"></textarea>
+<div class="actions">
+<button onclick="addLesson()">添加课程</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2>🗓️ 每周课程表</h2>
+<div class="actions no-print">
+<button class="secondary small" onclick="window.print()">打印课程表</button>
+<button class="secondary small" onclick="sortLessons()">整理时间</button>
+</div>
+</div>
+<div id="week" class="week"></div>
+<p class="muted">课程按照开始时间排列。点击下方管理区可以修改或删除课程。</p>
+</section>
+
+<section class="panel manage-panel">
+<h2>📝 课程管理</h2>
+<div class="grid">
+<div><label>按星期筛选</label>
+<select id="filterDay" onchange="renderManage()">
+<option value="">全部星期</option>
+<option value="1">星期一</option><option value="2">星期二</option>
+<option value="3">星期三</option><option value="4">星期四</option>
+<option value="5">星期五</option><option value="6">星期六</option>
+<option value="0">星期日</option>
+</select></div>
+<div><label>搜索课程</label>
+<input id="search" oninput="renderManage()" placeholder="课程名称或科目"></div>
+</div>
+<div id="manage"></div>
+</section>
+
+<section class="panel no-print">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出课程表</button>
+<button class="secondary" onclick="$('file').click()">导入课程表</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部课程</button>
+</div>
+<p class="muted">数据保存在当前浏览器。导出 JSON 可以作为备份。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · V8.0</footer>
+
+<script>
+const KEY="lp_study_timetable_v80";
+const $=id=>document.getElementById(id);
+const days=[
+ {id:1,name:"星期一"},{id:2,name:"星期二"},
+ {id:3,name:"星期三"},{id:4,name:"星期四"},
+ {id:5,name:"星期五"},{id:6,name:"星期六"},
+ {id:0,name:"星期日"}
+];
+const typeNames={school:"学校课程",tuition:"补习",self:"自习",other:"其他"};
+let lessons=[];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  lessons=Array.isArray(d)?d:[];
+ }catch(e){lessons=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(lessons))}
+function validTime(a,b){return /^\d{2}:\d{2}$/.test(a)&&/^\d{2}:\d{2}$/.test(b)&&a<b}
+function clearForm(){
+ $("name").value="";$("place").value="";$("note").value="";
+ $("subject").value="";$("type").value="school";
+ $("start").value="14:00";$("end").value="15:00";
+}
+function addLesson(){
+ const name=$("name").value.trim();
+ const start=$("start").value,end=$("end").value;
+ if(!name){alert("请填写课程名称。");return}
+ if(!validTime(start,end)){alert("结束时间必须晚于开始时间。");return}
+ const day=Number($("day").value);
+ const item={
+  id:uid(),name,day,type:$("type").value,
+  start,end,subject:$("subject").value,
+  place:$("place").value.trim(),note:$("note").value.trim()
+ };
+ lessons.push(item);save();clearForm();render();
+}
+function editLesson(id){
+ const x=lessons.find(v=>v.id===id);if(!x)return;
+ const name=prompt("课程名称：",x.name);
+ if(name===null)return;
+ if(!name.trim()){alert("课程名称不能为空。");return}
+ const start=prompt("开始时间（HH:MM）：",x.start);
+ if(start===null)return;
+ const end=prompt("结束时间（HH:MM）：",x.end);
+ if(end===null)return;
+ if(!validTime(start,end)){alert("时间格式不正确，或结束时间早于开始时间。");return}
+ const note=prompt("备注：",x.note||"");
+ if(note===null)return;
+ x.name=name.trim();x.start=start;x.end=end;x.note=note.trim();
+ save();render();
+}
+function deleteLesson(id){
+ if(!confirm("确定删除这项课程吗？"))return;
+ lessons=lessons.filter(x=>x.id!==id);save();render();
+}
+function sortLessons(){
+ lessons.sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
+ save();render();
+}
+function renderStats(){
+ $("total").textContent=lessons.length;
+ $("weekCount").textContent=lessons.length;
+ $("subjects").textContent=new Set(lessons.map(x=>x.subject).filter(Boolean)).size;
+}
+function renderWeek(){
+ $("week").innerHTML=days.map(d=>{
+  const list=lessons.filter(x=>Number(x.day)===d.id).sort((a,b)=>a.start.localeCompare(b.start));
+  return `<div class="day"><h3>${d.name}</h3>
+  ${list.length?list.map(x=>`
+   <div class="lesson ${esc(x.type)}">
+    <b>${esc(x.name)}</b>
+    <small>⏰ ${esc(x.start)} – ${esc(x.end)}</small>
+    ${x.subject?`<small>📘 ${esc(x.subject)}</small>`:""}
+    ${x.place?`<small>📍 ${esc(x.place)}</small>`:""}
+   </div>`).join(""):'<div class="empty">暂无课程</div>'}
+  </div>`;
+ }).join("");
+}
+function renderManage(){
+ const day=$("filterDay").value,q=$("search").value.trim().toLowerCase();
+ const list=lessons.filter(x=>(day===""||String(x.day)===day)&&(!q||[x.name,x.subject,x.place,x.note].join(" ").toLowerCase().includes(q))).sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start));
+ $("manage").innerHTML=list.length?list.map(x=>{
+  const d=days.find(v=>v.id===Number(x.day));
+  return `<div class="item" style="border:1px solid #e8e6f2;border-radius:11px;padding:12px;margin:9px 0">
+  <span class="tag">${d?d.name:"星期未知"}</span>
+  <span class="tag">${typeNames[x.type]||"其他"}</span>
+  <h3>${esc(x.name)}</h3>
+  <div class="muted">${esc(x.start)} – ${esc(x.end)} ${x.subject?"· "+esc(x.subject):""}</div>
+  ${x.note?`<p class="muted">${esc(x.note)}</p>`:""}
+  <div class="actions">
+  <button class="secondary small" onclick="editLesson('${x.id}')">编辑</button>
+  <button class="danger small" onclick="deleteLesson('${x.id}')">删除</button>
+  </div></div>`;
+ }).join(""):'<div class="empty">没有找到课程。</div>';
+}
+function render(){renderStats();renderWeek();renderManage()}
+function exportData(){
+ const data={app:"Learning Paradise Study Timetable",version:"V8.0",lessons};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_StudyTimetable.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   const list=Array.isArray(data)?data:data.lessons;
+   if(!Array.isArray(list))throw Error();
+   const valid=list.every(x=>x&&typeof x.id==="string"&&typeof x.name==="string"&&Number.isInteger(Number(x.day))&&Number(x.day)>=0&&Number(x.day)<=6&&validTime(x.start,x.end)&&typeNames[x.type]);
+   if(!valid)throw Error();
+   if(!confirm("导入将覆盖当前课程表，确定继续吗？"))return;
+   lessons=list;save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空全部课程吗？此操作无法恢复。"))return;
+ lessons=[];save();render();
+}
+load();render();
+</script>
+</body>
+</html>
