@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Exam Preparation Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:65px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.exam{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.exam h3{font-size:15px;margin:0 0 5px}
+.countdown{font-size:27px;font-weight:800;color:var(--primary);margin:5px 0}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.muted{font-size:11px;color:var(--muted)}
+.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:7px 0}
+.bar span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.task{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.task input{width:auto;margin-top:4px}
+.task.done .taskname{text-decoration:line-through;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🗓️ 智能考试倒计时与备考中心</h1>
+<p>Smart Exam Countdown & Preparation Centre · Prepare with a clear plan.</p>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>📊 备考总览</h2>
+<div class="stats">
+<div class="stat"><strong id="examTotal">0</strong><span>考试场次</span></div>
+<div class="stat"><strong id="upcoming">0</strong><span>即将到来的考试</span></div>
+<div class="stat"><strong id="taskTotal">0</strong><span>备考任务</span></div>
+<div class="stat"><strong id="taskDone">0</strong><span>已完成任务</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 创建考试计划</h2>
+<div class="grid">
+<div><label>考试名称</label><input id="examName" placeholder="例如：F3 Mid-Year Examination"></div>
+<div><label>考试日期</label><input id="examDate" type="date"></div>
+<div><label>考试类型</label><select id="examType"><option>Monthly Test</option><option>Mid-Year Examination</option><option>Final Examination</option><option>Trial Examination</option><option>Quiz</option><option>其他</option></select></div>
+<div><label>考试地点 / 备注</label><input id="examPlace" placeholder="例如：School Hall"></div>
+</div>
+<label>考试说明</label>
+<textarea id="examNote" placeholder="写下考试范围、注意事项等……"></textarea>
+<div class="actions"><button id="addExam">添加考试</button></div>
+</section>
+
+<section class="panel">
+<h2>⏳ 考试倒计时</h2>
+<div id="examList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 备考任务管理</h2>
+<div class="grid">
+<div><label>任务名称</label><input id="taskName" placeholder="例如：Revision Science Chapter 1"></div>
+<div><label>所属考试</label><select id="taskExam"><option value="">不指定考试</option></select></div>
+<div><label>科目</label><select id="taskSubject">
+<option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+<div><label>完成期限</label><input id="taskDue" type="date"></div>
+</div>
+<label>任务说明</label>
+<textarea id="taskNote" placeholder="例如：阅读课本、整理重点、完成练习……"></textarea>
+<div class="actions"><button id="addTask">添加备考任务</button></div>
+<div id="taskList"></div>
+</section>
+
+<section class="panel">
+<h2>📈 各考试备考进度</h2>
+<div id="progressList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 考前提醒</h2>
+<div id="tips" class="muted">添加考试后，这里会根据考试日期显示提醒。</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clear">清空全部数据</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">数据保存在当前浏览器，不会自动同步到其他设备或其他模块。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.8</footer>
+
+<script>
+"use strict";
+const KEY="lp_exam_preparation_centre_v158";
+const $=id=>document.getElementById(id);
+let exams=[],tasks=[];
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function daysUntil(date){
+const a=new Date(today()+"T00:00:00");
+const b=new Date(date+"T00:00:00");
+return Math.round((b-a)/86400000);
+}
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify({exams,tasks}));render()}
+catch(e){alert("保存失败，请检查浏览器储存空间。")}
+}
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+exams=Array.isArray(d.exams)?d.exams:[];
+tasks=Array.isArray(d.tasks)?d.tasks:[];
+}catch(e){exams=[];tasks=[]}
+}
+function renderStats(){
+$("examTotal").textContent=exams.length;
+$("upcoming").textContent=exams.filter(e=>daysUntil(e.date)>=0).length;
+$("taskTotal").textContent=tasks.length;
+$("taskDone").textContent=tasks.filter(t=>t.done).length;
+}
+function renderExamSelect(){
+const old=$("taskExam").value;
+$("taskExam").innerHTML='<option value="">不指定考试</option>'+exams.map(e=>'<option value="'+e.id+'">'+esc(e.name)+'</option>').join("");
+if(exams.some(e=>e.id===old))$("taskExam").value=old;
+}
+function renderExams(){
+const list=[...exams].sort((a,b)=>a.date.localeCompare(b.date));
+$("examList").innerHTML=list.length?list.map(e=>{
+const d=daysUntil(e.date);
+const label=d<0?"考试已结束":d===0?"今天考试":"距离考试还有";
+return '<article class="exam"><h3>'+esc(e.name)+'</h3>'+
+'<span class="tag">'+esc(e.type)+'</span><span class="tag">'+esc(e.date)+'</span>'+
+'<div class="countdown">'+(d<0?Math.abs(d)+" 天前":d===0?"今天！":d+" 天")+'</div>'+
+'<p class="muted">'+label+' · '+esc(e.place||"未填写地点")+'</p>'+
+'<p class="muted">'+esc(e.note||"暂无考试说明")+'</p>'+
+'<div class="actions"><button class="secondary" data-edit-exam="'+e.id+'">编辑</button><button class="danger" data-delete-exam="'+e.id+'">删除</button></div></article>';
+}).join(""):'<p class="empty">还没有考试计划。</p>';
+}
+function renderTasks(){
+$("taskList").innerHTML=tasks.length?tasks.map(t=>{
+const e=exams.find(x=>x.id===t.examId);
+return '<div class="task '+(t.done?"done":"")+'"><input type="checkbox" data-toggle-task="'+t.id+'" '+(t.done?"checked":"")+'><div style="flex:1"><b class="taskname">'+esc(t.name)+'</b><div class="muted">'+esc(t.subject)+' · '+esc(t.due||"未设期限")+' · '+esc(e?e.name:"未指定考试")+'</div><div class="muted">'+esc(t.note||"")+'</div><div class="actions"><button class="secondary" data-edit-task="'+t.id+'">编辑</button><button class="danger" data-delete-task="'+t.id+'">删除</button></div></div></div>';
+}).join(""):'<p class="empty">还没有备考任务。</p>';
+}
+function renderProgress(){
+$("progressList").innerHTML=exams.length?exams.map(e=>{
+const list=tasks.filter(t=>t.examId===e.id);
+const done=list.filter(t=>t.done).length;
+const percent=list.length?Math.round(done/list.length*100):0;
+return '<div class="item"><b>'+esc(e.name)+'</b><p class="muted">'+done+' / '+list.length+' 项任务完成</p><div class="bar"><span style="width:'+percent+'%"></span></div><p class="muted">'+percent+'% 完成</p></div>';
+}).join(""):'<p class="empty">添加考试后即可查看备考进度。</p>';
+}
+function renderTips(){
+const upcoming=exams.filter(e=>daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+if(!upcoming.length){$("tips").textContent="目前没有未结束的考试计划。";return}
+const e=upcoming[0],d=daysUntil(e.date);
+let msg=d===0?"今天是考试日。记得带齐文具、准考证（如适用），并保持平稳节奏。":
+d<=3?"考试快到了。可以检查重点、整理考试用品，也要留出休息时间。":
+d<=7?"考试将在一周内举行。建议优先完成尚未完成的复习任务。":
+d<=30?"可以按照科目分配复习任务，定期检查理解情况。":
+"距离考试还有充足时间，可以循序渐进地复习，不必一次安排过多任务。";
+$("tips").innerHTML="<b>最近的考试：</b>"+esc(e.name)+"（"+d+" 天后）<p>"+msg+"</p>";
+}
+function render(){
+renderStats();renderExamSelect();renderExams();renderTasks();renderProgress();renderTips();
+}
+$("addExam").onclick=()=>{
+const name=$("examName").value.trim(),date=$("examDate").value;
+if(!name||!date){alert("请填写考试名称和日期。");return}
+exams.push({id:uid(),name,date,type:$("examType").value,place:$("examPlace").value.trim(),note:$("examNote").value.trim()});
+["examName","examDate","examPlace","examNote"].forEach(id=>$(id).value="");
+save();
+};
+$("addTask").onclick=()=>{
+const name=$("taskName").value.trim();
+if(!name){alert("请填写任务名称。");return}
+tasks.push({id:uid(),name,examId:$("taskExam").value,subject:$("taskSubject").value,due:$("taskDue").value,note:$("taskNote").value.trim(),done:false});
+["taskName","taskDue","taskNote"].forEach(id=>$(id).value="");
+save();
+};
+document.addEventListener("click",e=>{
+const t=e.target;
+if(t.dataset.deleteExam){
+if(!confirm("删除考试后，相关任务会保留但变成未指定考试。确定吗？"))return;
+const id=t.dataset.deleteExam;exams=exams.filter(x=>x.id!==id);
+tasks.forEach(x=>{if(x.examId===id)x.examId=""});save();
+}
+if(t.dataset.editExam){
+const r=exams.find(x=>x.id===t.dataset.editExam);if(!r)return;
+const name=prompt("考试名称：",r.name);if(name===null)return;
+const date=prompt("考试日期（YYYY-MM-DD）：",r.date);if(date===null)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+"T00:00:00").getTime())){alert("日期格式不正确。");return}
+r.name=name.trim()||r.name;r.date=date;save();
+}
+if(t.dataset.deleteTask){
+if(!confirm("确定删除这个备考任务？"))return;
+tasks=tasks.filter(x=>x.id!==t.dataset.deleteTask);save();
+}
+if(t.dataset.editTask){
+const r=tasks.find(x=>x.id===t.dataset.editTask);if(!r)return;
+const name=prompt("任务名称：",r.name);if(name===null)return;
+const note=prompt("任务说明：",r.note||"");if(note===null)return;
+r.name=name.trim()||r.name;r.note=note;save();
+}
+});
+document.addEventListener("change",e=>{
+const id=e.target.dataset.toggleTask;
+if(!id)return;
+const r=tasks.find(x=>x.id===id);
+if(r){r.done=e.target.checked;save()}
+});
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.8",exams,tasks},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="learning-paradise-exam-preparation-v158.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!Array.isArray(d.exams)||!Array.isArray(d.tasks))throw Error();
+if(!confirm("导入会替换现有考试和任务数据，确定继续吗？"))return;
+exams=d.exams;tasks=d.tasks;save();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clear").onclick=()=>{
+if(!confirm("确定删除所有考试与任务记录？建议先导出备份。"))return;
+exams=[];tasks=[];save();
+};
+load();render();
+</script>
+</body>
+</html>
