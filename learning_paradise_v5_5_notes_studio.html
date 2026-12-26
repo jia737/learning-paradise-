@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>Notes Studio V5.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7ff;color:#24334f;font-family:Arial,sans-serif}
+header{padding:28px 18px;text-align:center;color:white;background:linear-gradient(130deg,#1e40af,#2563eb,#60a5fa)}
+header h1{margin:0;font-size:27px}
+header p{color:#dbeafe}
+main{max-width:1050px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #dbeafe;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #1e40af09}
+h2{font-size:19px;margin:0 0 13px}
+.muted{color:#8290a8;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbdcf5;border-radius:9px;margin:5px 0 12px;background:white;color:#24334f;font:inherit}
+textarea{resize:vertical;min-height:180px;line-height:1.7}
+label{font-size:13px}
+button{border:0;border-radius:10px;padding:10px 13px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#dbeafe;color:#1e40af}
+button.danger{background:#fee2e2;color:#991b1b}
+button.active{background:#1e40af;color:white}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.note{border:1px solid #dbeafe;border-radius:13px;padding:14px;background:#fff;margin:8px 0}
+.note.favorite{border-color:#fbbf24;background:#fffcf2}
+.note h3{margin:5px 0 8px;font-size:17px}
+.note p{white-space:pre-wrap;line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1e40af;margin:2px}
+.empty{text-align:center;padding:28px;color:#8290a8}
+#editor{display:none}
+footer{text-align:center;padding:20px;color:#8290a8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>📝 Notes Studio</h1>
+<p>笔记中心 · 把知识整理成自己的宝藏</p>
+</header>
+
+<main>
+<section class="card">
+<h2>📊 我的笔记</h2>
+<div class="grid">
+<div><h2 id="total">0</h2><span class="muted">全部笔记</span></div>
+<div><h2 id="favorites">0</h2><span class="muted">收藏笔记</span></div>
+<div><h2 id="subjects">0</h2><span class="muted">涉及科目</span></div>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<h2>🔎 查找笔记</h2>
+<button onclick="newNote()">＋ 新建笔记</button>
+</div>
+<input id="search" placeholder="搜索标题、内容或章节……" oninput="renderNotes()">
+<div class="grid">
+<div>
+<label>科目筛选</label>
+<select id="subjectFilter" onchange="renderNotes()">
+<option value="">全部科目</option>
+</select>
+</div>
+<div>
+<label>显示方式</label>
+<select id="viewFilter" onchange="renderNotes()">
+<option value="all">全部笔记</option>
+<option value="favorite">只看收藏</option>
+<option value="important">只看重点</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="card" id="editor">
+<div class="row">
+<h2 id="editorTitle">✏️ 新建笔记</h2>
+<button class="secondary" onclick="closeEditor()">关闭</button>
+</div>
+
+<label>笔记标题</label>
+<input id="noteTitle" maxlength="100" placeholder="例如：1.1 Human Nervous System">
+
+<div class="grid">
+<div>
+<label>科目</label>
+<select id="noteSubject"></select>
+</div>
+<div>
+<label>章节</label>
+<input id="noteChapter" maxlength="60" placeholder="例如：Chapter 1">
+</div>
+</div>
+
+<label>笔记内容</label>
+<textarea id="noteContent" placeholder="在这里整理你的知识点……
+
+可以使用：
+• 重点知识
+• 定义
+• 例子
+• 华文解释
+• 考试提醒"></textarea>
+
+<div class="grid">
+<div>
+<label>笔记颜色</label>
+<select id="noteColor">
+<option value="blue">蓝色</option>
+<option value="yellow">黄色</option>
+<option value="green">绿色</option>
+<option value="pink">粉色</option>
+<option value="purple">紫色</option>
+</select>
+</div>
+<div>
+<label>重点标记</label>
+<select id="noteImportant">
+<option value="no">普通笔记</option>
+<option value="yes">⭐ 重点笔记</option>
+</select>
+</div>
+</div>
+
+<label>
+<input type="checkbox" id="noteFavorite" style="width:auto;margin-right:7px">
+收藏这篇笔记
+</label>
+
+<div class="row">
+<button onclick="saveNote()">保存笔记</button>
+<button class="secondary" onclick="closeEditor()">取消</button>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<h2>📚 我的笔记库</h2>
+<span class="muted" id="resultCount">0 篇</span>
+</div>
+<div id="noteList"></div>
+</section>
+
+<section class="card">
+<h2>💾 数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportAll()">导出全部笔记</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入笔记备份</button>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importNotes(event)">
+</div>
+<p class="muted">笔记保存在当前浏览器。导出备份可以帮助你在更换设备时保留资料。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Notes Studio V5.5</footer>
+
+<script>
+const KEY="lp_notes_studio_v55";
+
+const SUBJECT_LIST=[
+"Science","Mathematics","Sejarah","Bahasa Melayu","English",
+"Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"
+];
+
+function emptyData(){return {notes:[]}}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  return d&&Array.isArray(d.notes)?d:emptyData();
+ }catch(e){return emptyData()}
+}
+
+let data=load();
+let editingId=null;
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function initSubjects(){
+ document.getElementById("noteSubject").innerHTML=
+ SUBJECT_LIST.map(s=>`<option>${esc(s)}</option>`).join("");
+
+ document.getElementById("subjectFilter").innerHTML=
+ '<option value="">全部科目</option>'+
+ SUBJECT_LIST.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+
+function newNote(){
+ editingId=null;
+ document.getElementById("editorTitle").textContent="✏️ 新建笔记";
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteChapter").value="";
+ document.getElementById("noteContent").value="";
+ document.getElementById("noteColor").value="blue";
+ document.getElementById("noteImportant").value="no";
+ document.getElementById("noteFavorite").checked=false;
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function closeEditor(){
+ document.getElementById("editor").style.display="none";
+ editingId=null;
+}
+
+function editNote(id){
+ const n=data.notes.find(x=>x.id===id);
+ if(!n)return;
+
+ editingId=id;
+ document.getElementById("editorTitle").textContent="✏️ 编辑笔记";
+ document.getElementById("noteTitle").value=n.title;
+ document.getElementById("noteSubject").value=n.subject;
+ document.getElementById("noteChapter").value=n.chapter||"";
+ document.getElementById("noteContent").value=n.content;
+ document.getElementById("noteColor").value=n.color||"blue";
+ document.getElementById("noteImportant").value=n.important?"yes":"no";
+ document.getElementById("noteFavorite").checked=!!n.favorite;
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function saveNote(){
+ const title=document.getElementById("noteTitle").value.trim();
+ const subject=document.getElementById("noteSubject").value;
+ const chapter=document.getElementById("noteChapter").value.trim();
+ const content=document.getElementById("noteContent").value.trim();
+ const color=document.getElementById("noteColor").value;
+ const important=document.getElementById("noteImportant").value==="yes";
+ const favorite=document.getElementById("noteFavorite").checked;
+
+ if(!title){alert("请填写笔记标题。");return}
+ if(!content){alert("请填写笔记内容。");return}
+
+ if(editingId){
+  const n=data.notes.find(x=>x.id===editingId);
+  if(!n)return;
+  Object.assign(n,{title,subject,chapter,content,color,important,favorite,updated:new Date().toISOString()});
+ }else{
+  data.notes.unshift({
+   id:"note_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
+   title,subject,chapter,content,color,important,favorite,
+   created:new Date().toISOString(),
+   updated:new Date().toISOString()
+  });
+ }
+
+ saveData();
+ closeEditor();
+}
+
+function deleteNote(id){
+ if(!confirm("确定删除这篇笔记吗？"))return;
+ data.notes=data.notes.filter(n=>n.id!==id);
+ saveData();
+}
+
+function toggleFavorite(id){
+ const n=data.notes.find(x=>x.id===id);
+ if(!n)return;
+ n.favorite=!n.favorite;
+ saveData();
+}
+
+function exportOne(id){
+ const n=data.notes.find(x=>x.id===id);
+ if(!n)return;
+ downloadJSON(n,"Learning_Paradise_Note.json");
+}
+
+function downloadJSON(obj,name){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function exportAll(){
+ downloadJSON(data,"Learning_Paradise_All_Notes.json");
+}
+
+function importNotes(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   const incoming=Array.isArray(parsed)?parsed:parsed.notes;
+   if(!Array.isArray(incoming))throw new Error("格式不正确");
+
+   const valid=incoming.filter(n=>
+    n&&typeof n.title==="string"&&
+    typeof n.content==="string"&&
+    typeof n.subject==="string"
+   );
+
+   if(!valid.length)throw new Error("没有找到有效笔记");
+
+   const existing=new Set(data.notes.map(n=>n.id));
+   const added=valid.map(n=>({
+    ...n,
+    id:existing.has(n.id)?"import_"+Date.now()+"_"+Math.random().toString(36).slice(2,7):n.id||"import_"+Date.now()
+   }));
+
+   if(!confirm("找到 "+added.length+" 篇笔记，导入后会加入现有笔记库。继续吗？"))return;
+
+   data.notes=[...added,...data.notes];
+   saveData();
+   alert("导入成功！");
+  }catch(e){
+   alert("导入失败："+e.message);
+  }finally{
+   event.target.value="";
+  }
+ };
+ reader.readAsText(file);
+}
+
+function renderNotes(){
+ const query=document.getElementById("search").value.toLowerCase().trim();
+ const subject=document.getElementById("subjectFilter").value;
+ const view=document.getElementById("viewFilter").value;
+
+ let notes=data.notes.filter(n=>{
+  const text=(n.title+" "+n.content+" "+n.chapter+" "+n.subject).toLowerCase();
+  if(query&&!text.includes(query))return false;
+  if(subject&&n.subject!==subject)return false;
+  if(view==="favorite"&&!n.favorite)return false;
+  if(view==="important"&&!n.important)return false;
+  return true;
+ });
+
+ document.getElementById("resultCount").textContent=notes.length+" 篇";
+
+ const colors={
+  blue:"#eff6ff",yellow:"#fffbeb",green:"#f0fdf4",
+  pink:"#fdf2f8",purple:"#faf5ff"
+ };
+
+ const list=document.getElementById("noteList");
+
+ if(!notes.length){
+  list.innerHTML='<div class="empty">📝 暂时没有找到笔记，试着创建第一篇吧！</div>';
+  return;
+ }
+
+ list.innerHTML=notes.map(n=>`
+  <article class="note ${n.favorite?"favorite":""}" style="background:${colors[n.color]||"white"}">
+   <div class="row">
+    <div>
+     <span class="tag">${esc(n.subject)}</span>
+     ${n.chapter?`<span class="tag">${esc(n.chapter)}</span>`:""}
+     ${n.important?'<span class="tag">⭐ 重点</span>':""}
+    </div>
+    <button class="secondary" onclick="toggleFavorite('${esc(n.id)}')">
+     ${n.favorite?"★ 已收藏":"☆ 收藏"}
+    </button>
+   </div>
+   <h3>${esc(n.title)}</h3>
+   <p>${esc(n.content.length>260?n.content.slice(0,260)+"……":n.content)}</p>
+   <p class="muted">更新：${esc((n.updated||n.created||"").slice(0,10))}</p>
+   <div class="row">
+    <button onclick="editNote('${esc(n.id)}')">编辑</button>
+    <button class="secondary" onclick="exportOne('${esc(n.id)}')">导出</button>
+    <button class="danger" onclick="deleteNote('${esc(n.id)}')">删除</button>
+   </div>
+  </article>
+ `).join("");
+}
+
+function renderStats(){
+ document.getElementById("total").textContent=data.notes.length;
+ document.getElementById("favorites").textContent=data.notes.filter(n=>n.favorite).length;
+ document.getElementById("subjects").textContent=new Set(data.notes.map(n=>n.subject)).size;
+}
+
+function render(){
+ renderStats();
+ renderNotes();
+}
+
+initSubjects();
+render();
+</script>
+</body>
+</html>
