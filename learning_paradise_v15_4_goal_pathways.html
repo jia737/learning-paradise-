@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Goal Pathways</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--orange:#d69b54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:65px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.goal{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.goal h3{font-size:15px;margin:0 0 5px}
+.bar{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:var(--primary)}
+.task{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.task input{width:auto;margin-top:4px}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🌱 学习目标与成长路线中心</h1>
+<p>Smart Learning Goals & Growth Pathways · Small steps, meaningful progress.</p>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>📊 我的成长总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>长期目标</span></div>
+<div class="stat"><strong id="active">0</strong><span>进行中</span></div>
+<div class="stat"><strong id="done">0</strong><span>已完成目标</span></div>
+<div class="stat"><strong id="tasksDone">0</strong><span>完成阶段任务</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 建立新目标</h2>
+<div class="grid">
+<div><label>目标名称</label><input id="name" placeholder="例如：提升 Science 成绩"></div>
+<div><label>目标类别</label><select id="category"><option>学业成绩</option><option>语言学习</option><option>个人技能</option><option>阅读成长</option><option>健康习惯</option><option>创意项目</option><option>其他</option></select></div>
+<div><label>开始日期</label><input id="startDate" type="date"></div>
+<div><label>目标日期</label><input id="endDate" type="date"></div>
+</div>
+<label>目标描述</label>
+<textarea id="description" placeholder="为什么想完成这个目标？"></textarea>
+<label>完成目标的意义</label>
+<textarea id="meaning" placeholder="写下你希望获得的成长"></textarea>
+<div class="actions"><button id="add">创建目标</button></div>
+</section>
+
+<section class="panel">
+<h2>🎯 我的目标路线</h2>
+<div class="grid">
+<div><label>筛选类别</label><select id="filter"><option value="">全部类别</option><option>学业成绩</option><option>语言学习</option><option>个人技能</option><option>阅读成长</option><option>健康习惯</option><option>创意项目</option><option>其他</option></select></div>
+<div><label>搜索目标</label><input id="search" placeholder="搜索目标名称"></div>
+</div>
+<div id="goals"></div>
+</section>
+
+<section class="panel">
+<h2>🏅 成长里程碑</h2>
+<div id="milestones"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clear">删除全部目标</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">数据保存在当前浏览器，建议定期备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.4</footer>
+<script>
+"use strict";
+const KEY="lp_goal_pathways_v154";
+const $=id=>document.getElementById(id);
+let goals=[];
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function save(){localStorage.setItem(KEY,JSON.stringify(goals));render()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");goals=Array.isArray(d)?d:[]}catch(e){goals=[]}}
+function progress(g){if(!g.tasks.length)return 0;return Math.round(g.tasks.filter(t=>t.done).length/g.tasks.length*100)}
+function renderStats(){
+$("total").textContent=goals.length;
+$("active").textContent=goals.filter(g=>!g.completed).length;
+$("done").textContent=goals.filter(g=>g.completed).length;
+$("tasksDone").textContent=goals.reduce((n,g)=>n+g.tasks.filter(t=>t.done).length,0);
+}
+function renderGoals(){
+const term=$("search").value.toLowerCase(),cat=$("filter").value;
+const list=goals.filter(g=>(!cat||g.category===cat)&&g.name.toLowerCase().includes(term));
+$("goals").innerHTML=list.length?list.map(g=>{
+const p=progress(g);
+return '<article class="goal"><h3>'+esc(g.name)+'</h3>'+
+'<span class="tag">'+esc(g.category)+'</span><span class="tag">'+(g.completed?"已完成":p+"% 完成")+'</span>'+
+'<p class="muted">'+esc(g.startDate||"未设开始日期")+' → '+esc(g.endDate||"未设目标日期")+'</p>'+
+'<p class="muted">'+esc(g.description||"暂无目标描述")+'</p>'+
+'<div class="bar"><span style="width:'+p+'%;background:'+(g.completed?"#65a783":"#657eb0")+'"></span></div>'+
+'<p class="muted">完成意义：'+esc(g.meaning||"未填写")+'</p>'+
+'<b style="font-size:12px">阶段任务</b>'+
+(g.tasks.length?g.tasks.map(t=>'<label class="task"><input type="checkbox" data-task="'+g.id+'" data-id="'+t.id+'" '+(t.done?"checked":"")+'><span style="'+(t.done?"text-decoration:line-through;color:#8290a4":"")+'">'+esc(t.name)+'</span></label>').join(""):'<p class="muted">还没有阶段任务。</p>')+
+'<div class="grid"><input id="task-'+g.id+'" placeholder="添加一个阶段任务"><button class="secondary" data-addtask="'+g.id+'">添加任务</button></div>'+
+'<div class="actions"><button class="green" data-complete="'+g.id+'">'+(g.completed?"恢复目标":"标记目标完成")+'</button><button class="secondary" data-edit="'+g.id+'">编辑目标</button><button class="danger" data-delete="'+g.id+'">删除目标</button></div></article>';
+}).join(""):'<p class="empty">还没有目标，先建立一个小目标吧。</p>';
+}
+function renderMilestones(){
+const list=goals.flatMap(g=>g.tasks.filter(t=>t.done).map(t=>({goal:g.name,task:t.name,date:t.doneAt||""})));
+$("milestones").innerHTML=list.length?list.slice().reverse().map(m=>
+'<div class="task"><span>🏅</span><div><b>'+esc(m.task)+'</b><br><span class="muted">'+esc(m.goal)+' · '+esc(m.date)+'</span></div></div>'
+).join(""):'<p class="empty">完成阶段任务后，里程碑会显示在这里。</p>';
+}
+function render(){renderStats();renderGoals();renderMilestones()}
+$("add").onclick=()=>{
+const name=$("name").value.trim();
+if(!name){alert("请填写目标名称。");return}
+const start=$("startDate").value,end=$("endDate").value;
+if(start&&end&&end<start){alert("目标日期不能早于开始日期。");return}
+goals.push({
+id:uid(),name,category:$("category").value,startDate:start,endDate:end,
+description:$("description").value.trim(),meaning:$("meaning").value.trim(),
+tasks:[],completed:false,created:today()
+});
+["name","startDate","endDate","description","meaning"].forEach(id=>$(id).value="");
+save();
+};
+$("goals").addEventListener("click",e=>{
+const t=e.target;
+if(t.dataset.addtask){
+const g=goals.find(x=>x.id===t.dataset.addtask);
+const input=$("task-"+t.dataset.addtask);
+if(!g||!input.value.trim())return;
+g.tasks.push({id:uid(),name:input.value.trim(),done:false});
+save();
+}
+if(t.dataset.complete){
+const g=goals.find(x=>x.id===t.dataset.complete);
+if(g){g.completed=!g.completed;save()}
+}
+if(t.dataset.delete){
+if(!confirm("确定删除这个目标和它的阶段任务？"))return;
+goals=goals.filter(g=>g.id!==t.dataset.delete);save();
+}
+if(t.dataset.edit){
+const g=goals.find(x=>x.id===t.dataset.edit);
+if(!g)return;
+const n=prompt("修改目标名称：",g.name);
+if(n===null)return;
+const d=prompt("修改目标描述：",g.description);
+if(d===null)return;
+g.name=n.trim()||g.name;g.description=d;save();
+}
+});
+$("goals").addEventListener("change",e=>{
+const g=goals.find(x=>x.id===e.target.dataset.task);
+if(!g)return;
+const task=g.tasks.find(x=>x.id===e.target.dataset.id);
+if(!task)return;
+task.done=e.target.checked;
+task.doneAt=task.done?today():"";
+if(g.tasks.length&&g.tasks.every(t=>t.done))g.completed=true;
+else if(!g.tasks.every(t=>t.done))g.completed=false;
+save();
+});
+$("filter").onchange=renderGoals;
+$("search").oninput=renderGoals;
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.4",goals},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="learning-paradise-goals-v154.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!Array.isArray(d.goals))throw Error();
+if(!confirm("导入会替换现有目标，确定吗？"))return;
+goals=d.goals;save();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clear").onclick=()=>{
+if(!confirm("确定删除全部目标？建议先导出备份。"))return;
+goals=[];save();
+};
+$("startDate").value=today();
+load();render();
+</script>
+</body>
+</html>
