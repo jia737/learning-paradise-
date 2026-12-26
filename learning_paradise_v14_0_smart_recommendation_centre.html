@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#478e87">
+<title>Learning Paradise - Smart Recommendation Centre</title>
+<style>
+:root{
+--bg:#f1f7f5;--card:#fff;--text:#263a36;--muted:#82928d;
+--primary:#478e87;--soft:#e5f2ef;--border:#deebe7;
+--orange:#d99b62;--red:#c87878;--shadow:0 5px 22px #315b5010
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 18px 36px;background:linear-gradient(135deg,#478e87,#83b9a9);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:19px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:21px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;color:var(--primary);font-size:22px}
+.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.card{padding:13px;border:1px solid var(--border);border-radius:13px;margin:10px 0}
+.card strong{font-size:13px}
+.card p{font-size:12px;color:var(--muted);margin:6px 0}
+.tag{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--primary);border-radius:20px;font-size:10px;margin:3px}
+.priority-high{background:#fff0ed;color:#bd6860}
+.priority-medium{background:#fff5e8;color:#b17a3e}
+.priority-low{background:#eaf3ed;color:#5c9272}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary)}
+.empty{font-size:12px;color:var(--muted)}
+.notice{background:var(--soft);padding:13px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:550px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>✨ 智能学习推荐中心</h1>
+<p>Smart Recommendation Centre · Small steps, smarter learning.</p>
+</div>
+</header>
+<main>
+
+<section class="panel">
+<h2>🌤️ 今日推荐概览</h2>
+<p class="desc">根据你在本页面填写的学习情况，生成简单的学习建议。</p>
+<div class="stats">
+<div class="stat"><strong id="recommendCount">0</strong><span>当前建议</span></div>
+<div class="stat"><strong id="taskCount">0</strong><span>待完成任务</span></div>
+<div class="stat"><strong id="weakCount">0</strong><span>重点关注科目</span></div>
+</div>
+<div class="actions">
+<button id="generate">生成今日建议</button>
+<button class="secondary" id="clearRecommendations">清除建议</button>
+</div>
+<div id="recommendations"></div>
+</section>
+
+<section class="panel">
+<h2>📚 科目掌握情况</h2>
+<p class="desc">为各科目选择目前的掌握程度。建议会根据你的选择调整。</p>
+<div class="grid">
+<div><label for="subject">选择科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option>
+<option>English</option><option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label for="level">掌握程度</label>
+<select id="level">
+<option value="1">需要帮助</option>
+<option value="2">还不太熟悉</option>
+<option value="3" selected>基本理解</option>
+<option value="4">掌握良好</option>
+<option value="5">非常熟悉</option>
+</select></div>
+</div>
+<label for="subjectNote">学习困难或备注</label>
+<textarea id="subjectNote" maxlength="300" placeholder="例如：概念不太理解、记不住重点、不会应用 KBAT……"></textarea>
+<div class="actions"><button id="saveSubject">保存科目情况</button></div>
+<div id="subjectList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 个性化任务推荐</h2>
+<p class="desc">添加自己想完成的任务，并设置适合自己的优先级。</p>
+<label for="taskTitle">任务名称</label>
+<input id="taskTitle" maxlength="120" placeholder="例如：复习 Science Chapter 1.1">
+<div class="grid">
+<div><label for="taskSubject">相关科目</label>
+<select id="taskSubject">
+<option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option>
+<option>English</option><option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+<div><label for="priority">优先级</label>
+<select id="priority"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select></div>
+</div>
+<div class="grid">
+<div><label for="taskDate">计划日期</label><input type="date" id="taskDate"></div>
+<div><label for="taskMinutes">预计时间（分钟）</label><input type="number" id="taskMinutes" min="1" max="600" placeholder="例如：20"></div>
+</div>
+<div class="actions"><button id="addTask">添加任务</button></div>
+<div id="taskList"></div>
+</section>
+
+<section class="panel">
+<h2>🧭 学习方向建议</h2>
+<p class="desc">选择当前最想改善的方面，查看对应的学习方法。</p>
+<label for="challenge">目前遇到的困难</label>
+<select id="challenge">
+<option value="concept">概念不理解</option>
+<option value="memory">容易忘记知识</option>
+<option value="application">不会应用知识</option>
+<option value="language">语言表达困难</option>
+<option value="time">不知道如何安排时间</option>
+<option value="motivation">学习动力不足</option>
+<option value="careless">容易粗心</option>
+</select>
+<div class="actions"><button id="showAdvice">查看学习建议</button></div>
+<div id="advice" class="card" hidden></div>
+</section>
+
+<section class="panel">
+<h2>📜 推荐历史</h2>
+<p class="desc">查看过去生成的建议。</p>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>📤 数据备份</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importButton">导入 JSON</button>
+<button class="danger" id="clearData">清空全部数据</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>关于智能推荐</strong><br>
+目前这是基于你手动填写资料的规则推荐系统，并非连接 AI 模型，也不会自动读取其他模块的数据。建议仅供参考，你可以自行调整或忽略不适合的任务。学习安排应留有休息和弹性时间。
+</div>
+</main>
+<footer>Learning Paradise · Smart Recommendation Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_smart_recommendation_v140";
+const $=id=>document.getElementById(id);
+const subjects=["Science","Mathematics","Bahasa Melayu","English","Sejarah","Geografi","Bahasa Cina","RBT","Pendidikan Moral","PSV","PJPK"];
+let data={levels:{},tasks:[],recommendations:[],advice:[]};
+
+function today(){
+const d=new Date();
+return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"{}");
+if(x&&typeof x==="object"){
+data.levels=x.levels&&typeof x.levels==="object"?x.levels:{};
+data.tasks=Array.isArray(x.tasks)?x.tasks:[];
+data.recommendations=Array.isArray(x.recommendations)?x.recommendations:[];
+data.advice=Array.isArray(x.advice)?x.advice:[];
+}
+}catch(e){}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}catch(e){$("status").textContent="保存失败，请检查浏览器储存空间。";}
+}
+function levelName(n){
+return ["","需要帮助","还不太熟悉","基本理解","掌握良好","非常熟悉"][n]||"未设置";
+}
+function renderStats(){
+$("recommendCount").textContent=data.recommendations.length;
+$("taskCount").textContent=data.tasks.filter(x=>!x.done).length;
+$("weakCount").textContent=Object.values(data.levels).filter(x=>x.level<=2).length;
+}
+function renderSubjects(){
+const box=$("subjectList");
+box.innerHTML="";
+const entries=Object.entries(data.levels);
+if(!entries.length){box.innerHTML='<p class="empty">还没有科目掌握记录。</p>';return;}
+entries.sort((a,b)=>a[1].level-b[1].level).forEach(([name,item])=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML='<strong>'+escapeHTML(name)+'</strong>'+
+'<span class="tag">'+levelName(item.level)+'</span>'+
+'<div class="progress"><div style="width:'+(item.level*20)+'%"></div></div>'+
+'<p>'+escapeHTML(item.note||"没有填写备注")+'</p>'+
+'<button class="secondary" data-edit-subject="'+escapeHTML(name)+'">修改</button> '+
+'<button class="danger" data-delete-subject="'+escapeHTML(name)+'">删除</button>';
+box.appendChild(div);
+});
+}
+function renderTasks(){
+const box=$("taskList");
+box.innerHTML="";
+if(!data.tasks.length){box.innerHTML='<p class="empty">还没有任务。</p>';return;}
+[...data.tasks].sort((a,b)=>a.date.localeCompare(b.date)).forEach(item=>{
+const div=document.createElement("div");
+div.className="card";
+const p=item.priority;
+div.innerHTML='<strong>'+escapeHTML(item.title)+'</strong>'+
+'<span class="tag priority-'+p+'">'+({high:"高优先级",medium:"中优先级",low:"低优先级"}[p])+'</span>'+
+'<p>'+escapeHTML(item.subject)+' · '+escapeHTML(item.date)+' · '+item.minutes+' 分钟</p>'+
+(item.done?'<span class="tag">✓ 已完成</span>':'<span class="tag">待完成</span>')+
+'<div class="actions"><button class="secondary" data-toggle-task="'+escapeHTML(item.id)+'">'+(item.done?"恢复任务":"标记完成")+'</button> <button class="danger" data-delete-task="'+escapeHTML(item.id)+'">删除</button></div>';
+box.appendChild(div);
+});
+}
+function renderRecommendations(){
+const box=$("recommendations");
+box.innerHTML="";
+if(!data.recommendations.length){box.innerHTML='<p class="empty">点击「生成今日建议」开始。</p>';return;}
+data.recommendations.slice(0,8).forEach(item=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML='<strong>💡 '+escapeHTML(item.title)+'</strong>'+
+'<p>'+escapeHTML(item.detail)+'</p>'+
+'<span class="tag">'+escapeHTML(item.subject||"综合建议")+'</span>'+
+'<span class="tag">'+escapeHTML(item.date)+'</span>';
+box.appendChild(div);
+});
+}
+function renderHistory(){
+const box=$("history");
+box.innerHTML="";
+if(!data.advice.length){box.innerHTML='<p class="empty">暂时没有推荐历史。</p>';return;}
+data.advice.slice().reverse().slice(0,20).forEach(x=>{
+const div=document.createElement("div");
+div.className="card";
+div.innerHTML='<strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.date)+' · '+escapeHTML(x.detail)+'</p>';
+box.appendChild(div);
+});
+}
+function render(){
+renderStats();renderSubjects();renderTasks();renderRecommendations();renderHistory();
+}
+$("saveSubject").addEventListener("click",()=>{
+const name=$("subject").value;
+data.levels[name]={level:Number($("level").value),note:$("subjectNote").value.trim(),updated:today()};
+$("subjectNote").value="";
+save();
+});
+$("subjectList").addEventListener("click",e=>{
+const edit=e.target.dataset.editSubject;
+const del=e.target.dataset.deleteSubject;
+if(edit){
+const item=data.levels[edit];
+$("subject").value=edit;
+$("level").value=String(item.level);
+$("subjectNote").value=item.note||"";
+$("subject").scrollIntoView({behavior:"smooth",block:"center"});
+}
+if(del){
+if(!confirm("删除这个科目掌握记录？"))return;
+delete data.levels[del];save();
+}
+});
+$("addTask").addEventListener("click",()=>{
+const title=$("taskTitle").value.trim();
+const date=$("taskDate").value;
+const minutes=Number($("taskMinutes").value);
+if(!title||!date){alert("请填写任务名称和计划日期。");return;}
+if(!Number.isInteger(minutes)||minutes<1||minutes>600){alert("预计时间请填写 1 至 600 分钟。");return;}
+data.tasks.push({
+id:Date.now()+"-"+Math.random(),title,
+subject:$("taskSubject").value,
+priority:$("priority").value,date,minutes,done:false
+});
+$("taskTitle").value="";
+$("taskMinutes").value="";
+save();
+});
+$("taskList").addEventListener("click",e=>{
+const toggle=e.target.dataset.toggleTask;
+const del=e.target.dataset.deleteTask;
+if(toggle){
+const item=data.tasks.find(x=>String(x.id)===toggle);
+if(item)item.done=!item.done;
+save();
+}
+if(del){
+if(!confirm("删除这个任务？"))return;
+data.tasks=data.tasks.filter(x=>String(x.id)!==del);
+save();
+}
+});
+function generate(){
+const list=[];
+const weak=Object.entries(data.levels).filter(x=>x[1].level<=2).sort((a,b)=>a[1].level-b[1].level);
+weak.slice(0,3).forEach(([name,item])=>{
+list.push({
+title:"温和复习："+name,
+subject:name,
+detail:item.level===1?"从基础概念开始，先理解一个小知识点，再尝试一道简单练习。":"用 15–20 分钟整理重点，并尝试回忆刚学过的内容。"
+});
+});
+const pending=data.tasks.filter(x=>!x.done);
+pending.sort((a,b)=>({high:0,medium:1,low:2}[a.priority]-({high:0,medium:1,low:2}[b.priority])));
+pending.slice(0,3).forEach(x=>{
+list.push({
+title:"任务提醒："+x.title,
+subject:x.subject,
+detail:"计划日期："+x.date+"。预计 "+x.minutes+" 分钟，可以按自己的状态分段完成。"
+});
+});
+if(!list.length){
+list.push({
+title:"建立你的学习基础",
+subject:"综合建议",
+detail:"先记录各科掌握程度，再添加一个小任务。建议从最容易开始的内容入手。"
+});
+}
+if(list.length<4){
+list.push({
+title:"主动回忆练习",
+subject:"综合建议",
+detail:"合上笔记，试着说出今天学到的三个重点。想不起来的部分可以回去查看。"
+});
+}
+const date=today();
+data.recommendations=list.map(x=>({...x,date}));
+data.advice.push({title:"今日学习建议",date,detail:list.map(x=>x.title).join("、")});
+save();
+}
+$("generate").addEventListener("click",generate);
+$("clearRecommendations").addEventListener("click",()=>{
+if(!confirm("清除当前建议？推荐历史会保留。"))return;
+data.recommendations=[];
+save();
+});
+const adviceMap={
+concept:["概念理解","先阅读一个小知识点，再用自己的话解释它。可以画简单图示，并找一个生活中的例子。"],
+memory:["记忆复习","尝试主动回忆：先合上笔记说出重点，再打开笔记检查遗漏。隔一段时间再复习。"],
+application:["知识应用","先理解例题的思考过程，再尝试一道相似题。遇到不会的步骤，记录具体卡点。"],
+language:["语言表达","每天选一小段文字练习理解和表达。先写简单句，再逐步扩展。"],
+time:["时间安排","把任务分成小块，先安排一项最重要的事情，并预留休息和弹性时间。"],
+motivation:["学习动力","选择一个容易开始的小任务。完成后记录自己的进步，不需要一次完成所有事情。"],
+careless:["减少粗心","做完练习后留一点时间检查题目要求、计算步骤和答案单位。"]
+};
+$("showAdvice").addEventListener("click",()=>{
+const item=adviceMap[$("challenge").value];
+$("advice").hidden=false;
+$("advice").innerHTML='<strong>'+item[0]+'</strong><p>'+item[1]+'</p>';
+data.advice.push({title:item[0],date:today(),detail:item[1]});
+try{localStorage.setItem(KEY,JSON.stringify(data));renderHistory();}catch(e){}
+});
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-smart-recommendations.json",JSON.stringify({
+version:"14.0",data,exportedAt:new Date().toISOString()
+},null,2));
+$("status").textContent="数据备份已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const x=parsed.data||parsed;
+if(!x||!x.levels||!Array.isArray(x.tasks)||!Array.isArray(x.recommendations)||!Array.isArray(x.advice))throw new Error();
+if(!confirm("导入将替换当前数据，确定继续吗？"))return;
+data={levels:x.levels,tasks:x.tasks,recommendations:x.recommendations,advice:x.advice};
+save();$("status").textContent="导入成功。";
+}catch(err){$("status").textContent="导入失败，请检查 JSON 文件。";}
+e.target.value="";
+});
+$("clearData").addEventListener("click",()=>{
+if(!confirm("确定清空本中心所有数据？此操作无法自动恢复。"))return;
+data={levels:{},tasks:[],recommendations:[],advice:[]};
+save();$("status").textContent="数据已清空。";
+});
+$("taskDate").value=today();
+load();render();
+</script>
+</body>
+</html>
