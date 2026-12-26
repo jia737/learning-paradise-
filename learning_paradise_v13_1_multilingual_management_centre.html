@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - Multilingual Centre</title>
+<style>
+:root{
+--bg:#f5f4fb;--card:#fff;--text:#29283a;--muted:#858296;
+--primary:#7567d8;--soft:#eeebff;--border:#e9e6f2;
+--shadow:0 5px 22px rgba(50,40,100,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:28px 20px 34px;background:linear-gradient(135deg,#7567d8,#a18eea);color:white;border-radius:0 0 27px 27px}
+.head,main{max-width:1000px;margin:auto}
+.head{padding:0 2px}
+.back{color:white;text-decoration:none;font-size:13px;display:inline-block;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 8px}
+header p{font-size:13px;line-height:1.7;opacity:.9;margin:0}
+main{padding:24px 16px 50px}
+.panel{background:white;border:1px solid var(--border);border-radius:17px;padding:19px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 14px}
+p.desc{font-size:12px;color:var(--muted);line-height:1.8}
+.languages{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.language{border:1px solid var(--border);border-radius:14px;padding:16px;background:white;text-align:left;cursor:pointer}
+.language.active{border:2px solid var(--primary);background:#f8f6ff}
+.flag{font-size:25px}
+.language strong{display:block;margin:9px 0 4px;font-size:14px}
+.language span{font-size:11px;color:var(--muted)}
+.badge{display:inline-block;margin-top:9px;padding:5px 9px;background:var(--soft);color:var(--primary);font-size:10px;border-radius:20px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:#faf9ff;color:var(--text);font:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:75px}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fff0f0;color:#c45a68}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.preview{border:1px dashed #c9c0f0;border-radius:13px;padding:17px;background:#faf9ff}
+.preview h3{margin:0 0 8px;font-size:17px}
+.preview p{font-size:13px;line-height:1.8;color:#6c6880}
+.preview button{background:var(--primary);color:white;border:0;border-radius:9px;padding:9px 14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--muted);font-weight:600}
+td input{min-width:120px}
+.tag{display:inline-block;background:var(--soft);color:var(--primary);padding:5px 8px;border-radius:20px;font-size:10px}
+.notice{padding:13px;background:#f4f1ff;color:#625b8a;border-radius:12px;font-size:12px;line-height:1.8}
+.status{font-size:12px;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
+@media(max-width:650px){
+.languages{grid-template-columns:1fr}
+h1{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🌐 多语言管理中心</h1>
+<p>Multilingual Management Centre · Make learning accessible to everyone.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>🌍 选择平台语言</h2>
+<p class="desc">选择你想使用的界面语言。此页面会即时切换自己的示范文字。</p>
+<div class="languages">
+<button class="language" data-lang="zh">
+<div class="flag">🇨🇳</div>
+<strong>简体中文</strong>
+<span>Chinese (Simplified)</span>
+<div class="badge">中文</div>
+</button>
+<button class="language" data-lang="en">
+<div class="flag">🇬🇧</div>
+<strong>English</strong>
+<span>English Language</span>
+<div class="badge">English</div>
+</button>
+<button class="language" data-lang="ms">
+<div class="flag">🇲🇾</div>
+<strong>Bahasa Melayu</strong>
+<span>Malay Language</span>
+<div class="badge">Bahasa Melayu</div>
+</button>
+</div>
+<div class="status" id="languageStatus">当前语言：简体中文</div>
+</section>
+
+<section class="panel">
+<h2 id="previewHeading">👀 界面预览</h2>
+<div class="preview">
+<h3 id="previewTitle">欢迎来到 Learning Paradise！</h3>
+<p id="previewDescription">在这里，你可以学习新知识、整理笔记、练习题目，并追踪自己的学习进度。</p>
+<button id="previewButton">开始学习</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>⚙️ 语言偏好设置</h2>
+<label for="defaultLanguage">默认语言</label>
+<select id="defaultLanguage">
+<option value="zh">简体中文</option>
+<option value="en">English</option>
+<option value="ms">Bahasa Melayu</option>
+</select>
+
+<label for="autoLanguage">语言选择方式</label>
+<select id="autoLanguage">
+<option value="manual">手动选择</option>
+<option value="browser">参考浏览器语言（仅作为初始建议）</option>
+</select>
+
+<label for="showOriginal">语言显示方式</label>
+<select id="showOriginal">
+<option value="single">只显示当前语言</option>
+<option value="dual">同时显示中文辅助说明</option>
+</select>
+
+<div class="actions">
+<button class="btn" id="saveSettings">保存语言设置</button>
+<button class="btn secondary" id="resetSettings">恢复默认</button>
+</div>
+<div class="status" id="settingsStatus"></div>
+</section>
+
+<section class="panel">
+<h2>📖 常用界面翻译词库</h2>
+<p class="desc">这里展示平台常用词汇的三语对应关系。可以新增、编辑和删除自己的词条。</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>English</th>
+<th>Bahasa Melayu</th>
+<th>分类</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="dictionaryBody"></tbody>
+</table>
+</div>
+
+<div class="actions">
+<button class="btn secondary" id="showAdd">＋ 新增词条</button>
+<button class="btn secondary" id="exportWords">导出词库</button>
+<button class="btn secondary" id="importWords">导入词库</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+
+<div id="addForm" hidden>
+<label for="newZh">中文</label>
+<input id="newZh" maxlength="100" placeholder="例如：学习中心">
+<label for="newEn">English</label>
+<input id="newEn" maxlength="100" placeholder="例如：Learning Centre">
+<label for="newMs">Bahasa Melayu</label>
+<input id="newMs" maxlength="100" placeholder="例如：Pusat Pembelajaran">
+<label for="newCategory">分类</label>
+<select id="newCategory">
+<option>平台</option>
+<option>学习</option>
+<option>考试</option>
+<option>个人</option>
+<option>其他</option>
+</select>
+<div class="actions">
+<button class="btn" id="addWord">保存词条</button>
+<button class="btn secondary" id="cancelAdd">取消</button>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🧩 多语言扩展规划</h2>
+<div class="notice">
+<strong>目前支持的界面语言：</strong><br>
+🇨🇳 简体中文<br>
+🇬🇧 English<br>
+🇲🇾 Bahasa Melayu<br><br>
+<strong>未来可以扩展：</strong><br>
+繁体中文、Tamil、印尼语、日语、韩语等。<br><br>
+注意：此页面的语言切换只作用于本页面。其他模块尚未接入统一语言系统，因此不会自动跟随切换。
+</div>
+</section>
+
+</main>
+
+<footer>Learning Paradise · Multilingual Management Centre</footer>
+
+<script>
+"use strict";
+
+const SETTINGS_KEY="lp_multilingual_settings_v131";
+const WORDS_KEY="lp_multilingual_dictionary_v131";
+
+const translations={
+zh:{
+name:"简体中文",
+status:"当前语言：简体中文",
+heading:"👀 界面预览",
+title:"欢迎来到 Learning Paradise！",
+description:"在这里，你可以学习新知识、整理笔记、练习题目，并追踪自己的学习进度。",
+button:"开始学习"
+},
+en:{
+name:"English",
+status:"Current language: English",
+heading:"👀 Interface Preview",
+title:"Welcome to Learning Paradise!",
+description:"Learn new things, organise your notes, practise questions and track your learning progress.",
+button:"Start Learning"
+},
+ms:{
+name:"Bahasa Melayu",
+status:"Bahasa semasa: Bahasa Melayu",
+heading:"👀 Pratonton Antara Muka",
+title:"Selamat datang ke Learning Paradise!",
+description:"Pelajari perkara baharu, susun nota, jawab soalan latihan dan pantau kemajuan pembelajaran anda.",
+button:"Mula Belajar"
+}
+};
+
+const defaultWords=[
+{zh:"学习中心",en:"Learning Centre",ms:"Pusat Pembelajaran",category:"平台"},
+{zh:"笔记",en:"Notes",ms:"Nota",category:"学习"},
+{zh:"练习题",en:"Practice Questions",ms:"Soalan Latihan",category:"学习"},
+{zh:"考试",en:"Examination",ms:"Peperiksaan",category:"考试"},
+{zh:"复习",en:"Revision",ms:"Ulang Kaji",category:"学习"},
+{zh:"学习计划",en:"Study Plan",ms:"Pelan Pembelajaran",category:"学习"},
+{zh:"成绩",en:"Results",ms:"Keputusan",category:"考试"},
+{zh:"个人资料",en:"Profile",ms:"Profil",category:"个人"},
+{zh:"设置",en:"Settings",ms:"Tetapan",category:"平台"},
+{zh:"帮助",en:"Help",ms:"Bantuan",category:"平台"}
+];
+
+let currentLanguage="zh";
+let words=[];
+
+function $(id){return document.getElementById(id)}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function loadSettings(){
+try{
+const saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
+if(saved&&["zh","en","ms"].includes(saved.language)){
+currentLanguage=saved.language;
+$("defaultLanguage").value=saved.defaultLanguage||saved.language;
+$("autoLanguage").value=saved.autoLanguage||"manual";
+$("showOriginal").value=saved.showOriginal||"single";
+}else{
+$("defaultLanguage").value="zh";
+}
+}catch(e){
+currentLanguage="zh";
+}
+}
+
+function saveSettings(){
+const settings={
+language:currentLanguage,
+defaultLanguage:$("defaultLanguage").value,
+autoLanguage:$("autoLanguage").value,
+showOriginal:$("showOriginal").value
+};
+try{
+localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+$("settingsStatus").textContent="语言偏好已保存在当前浏览器。";
+}catch(e){
+$("settingsStatus").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+
+function applyLanguage(lang){
+if(!translations[lang])return;
+currentLanguage=lang;
+const t=translations[lang];
+
+$("previewHeading").textContent=t.heading;
+$("previewTitle").textContent=t.title;
+$("previewDescription").textContent=t.description;
+$("previewButton").textContent=t.button;
+$("languageStatus").textContent=t.status;
+
+document.querySelectorAll(".language").forEach(button=>{
+button.classList.toggle("active",button.dataset.lang===lang);
+});
+
+$("defaultLanguage").value=lang;
+document.documentElement.lang=lang==="zh"?"zh-CN":lang;
+}
+
+function loadWords(){
+try{
+const saved=JSON.parse(localStorage.getItem(WORDS_KEY)||"null");
+words=Array.isArray(saved)?saved:defaultWords.map(w=>({...w}));
+}catch(e){
+words=defaultWords.map(w=>({...w}));
+}
+}
+
+function saveWords(){
+try{
+localStorage.setItem(WORDS_KEY,JSON.stringify(words));
+return true;
+}catch(e){
+alert("词库保存失败，请检查浏览器储存空间。");
+return false;
+}
+}
+
+function renderWords(){
+$("dictionaryBody").innerHTML=words.length?words.map((word,index)=>`
+<tr>
+<td>${escapeHTML(word.zh)}</td>
+<td>${escapeHTML(word.en)}</td>
+<td>${escapeHTML(word.ms)}</td>
+<td><span class="tag">${escapeHTML(word.category)}</span></td>
+<td><button class="btn secondary" data-delete="${index}">删除</button></td>
+</tr>
+`).join(""):'<tr><td colspan="5">暂时没有词条。</td></tr>';
+}
+
+document.querySelectorAll(".language").forEach(button=>{
+button.addEventListener("click",()=>{
+applyLanguage(button.dataset.lang);
+saveSettings();
+});
+});
+
+$("saveSettings").addEventListener("click",()=>{
+applyLanguage($("defaultLanguage").value);
+saveSettings();
+});
+
+$("resetSettings").addEventListener("click",()=>{
+if(!confirm("确定恢复默认语言设置吗？"))return;
+$("defaultLanguage").value="zh";
+$("autoLanguage").value="manual";
+$("showOriginal").value="single";
+applyLanguage("zh");
+saveSettings();
+});
+
+$("showAdd").addEventListener("click",()=>{
+$("addForm").hidden=!$("addForm").hidden;
+});
+
+$("cancelAdd").addEventListener("click",()=>{
+$("addForm").hidden=true;
+});
+
+$("addWord").addEventListener("click",()=>{
+const zh=$("newZh").value.trim();
+const en=$("newEn").value.trim();
+const ms=$("newMs").value.trim();
+
+if(!zh||!en||!ms){
+alert("请填写三种语言的词条。");
+return;
+}
+
+words.push({
+zh,en,ms,category:$("newCategory").value
+});
+
+if(saveWords()){
+renderWords();
+$("newZh").value="";
+$("newEn").value="";
+$("newMs").value="";
+$("addForm").hidden=true;
+}
+});
+
+$("dictionaryBody").addEventListener("click",event=>{
+const button=event.target.closest("[data-delete]");
+if(!button)return;
+const index=Number(button.dataset.delete);
+if(!Number.isInteger(index)||!words[index])return;
+if(!confirm("确定删除这个词条吗？"))return;
+words.splice(index,1);
+saveWords();
+renderWords();
+});
+
+$("exportWords").addEventListener("click",()=>{
+const blob=new Blob([JSON.stringify({
+app:"Learning Paradise",
+version:"13.1",
+words
+},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning_paradise_multilingual_dictionary.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+
+$("importWords").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+try{
+const data=JSON.parse(await file.text());
+const imported=Array.isArray(data)?data:data.words;
+if(!Array.isArray(imported))throw new Error("Invalid data");
+
+const valid=imported.filter(w=>
+w&&typeof w.zh==="string"&&typeof w.en==="string"&&typeof w.ms==="string"
+);
+
+if(!confirm("找到 "+valid.length+" 个有效词条。是否导入并替换当前词库？"))return;
+
+words=valid.map(w=>({
+zh:w.zh.slice(0,100),
+en:w.en.slice(0,100),
+ms:w.ms.slice(0,100),
+category:typeof w.category==="string"?w.category.slice(0,30):"其他"
+}));
+
+if(saveWords())renderWords();
+alert("词库导入完成。");
+}catch(e){
+alert("导入失败：文件格式不正确。");
+}finally{
+event.target.value="";
+}
+});
+
+loadSettings();
+loadWords();
+applyLanguage(currentLanguage);
+renderWords();
+</script>
+</body>
+</html>
