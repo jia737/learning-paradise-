@@ -1,0 +1,729 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c81">
+<title>Question Bank V5.7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f7ff;color:#20334c;font-family:Arial,sans-serif}
+header{padding:28px 18px;text-align:center;color:white;background:linear-gradient(130deg,#123b70,#2563eb,#60a5fa)}
+header h1{margin:0;font-size:27px}
+header p{color:#dbeafe}
+main{max-width:1050px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #dbeafe;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #123b7009}
+h2{font-size:19px;margin:0 0 13px}
+.muted{color:#8290a8;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#eff6ff;padding:13px;border-radius:12px}
+.stat b{display:block;font-size:23px;color:#1d4ed8}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbdcf5;border-radius:9px;margin:5px 0 12px;background:white;color:#20334c;font:inherit}
+textarea{resize:vertical;line-height:1.6}
+label{font-size:13px}
+button{border:0;border-radius:10px;padding:10px 13px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#dbeafe;color:#1e40af}
+button.danger{background:#fee2e2;color:#991b1b}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.tag{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px;background:#dbeafe;color:#1e40af;margin:2px}
+.question{border:1px solid #dbeafe;border-radius:13px;padding:14px;margin:10px 0;background:#fcfdff}
+.option{display:block;padding:11px;border:1px solid #dbeafe;border-radius:9px;margin:7px 0;cursor:pointer}
+.option:has(input:checked){background:#eff6ff;border-color:#2563eb}
+.option input{width:auto;margin:0 8px 0 0}
+.feedback{padding:12px;border-radius:10px;margin-top:10px;background:#f1f5f9}
+.correct{background:#dcfce7;color:#166534}
+.wrong{background:#fee2e2;color:#991b1b}
+.empty{text-align:center;padding:25px;color:#8290a8}
+#editor,#practice,#wrongPanel{display:none}
+footer{text-align:center;padding:20px;color:#8290a8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 Question Bank</h1>
+<p>题库中心 · 练习、检测、理解、进步</p>
+</header>
+
+<main>
+<section class="card">
+<h2>📊 我的题库概况</h2>
+<div class="stats">
+<div class="stat"><b id="total">0</b><span class="muted">题目总数</span></div>
+<div class="stat"><b id="wrongTotal">0</b><span class="muted">错题数量</span></div>
+<div class="stat"><b id="attempts">0</b><span class="muted">练习次数</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🔎 题目筛选</h2>
+<input id="search" placeholder="搜索题目、章节或关键词……" oninput="renderQuestions()">
+<div class="grid">
+<div>
+<label>科目</label>
+<select id="filterSubject" onchange="renderQuestions()">
+<option value="">全部科目</option>
+</select>
+</div>
+<div>
+<label>章节</label>
+<input id="filterChapter" placeholder="例如 Chapter 1" oninput="renderQuestions()">
+</div>
+<div>
+<label>题型</label>
+<select id="filterType" onchange="renderQuestions()">
+<option value="">全部题型</option>
+<option>选择题</option>
+<option>判断题</option>
+<option>简答题</option>
+</select>
+</div>
+</div>
+<div class="row">
+<button onclick="startPractice('filtered')">开始筛选练习</button>
+<button class="secondary" onclick="startPractice('random')">随机练习</button>
+<button class="secondary" onclick="openWrong()">错题本</button>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<h2>📝 题目管理</h2>
+<button onclick="newQuestion()">＋ 添加题目</button>
+</div>
+<div id="questionList"></div>
+</section>
+
+<section class="card" id="editor">
+<div class="row">
+<h2 id="editorTitle">✏️ 添加题目</h2>
+<button class="secondary" onclick="closeEditor()">关闭</button>
+</div>
+
+<label>题目内容</label>
+<textarea id="qText" rows="3" maxlength="2000" placeholder="输入题目……"></textarea>
+
+<div class="grid">
+<div>
+<label>科目</label>
+<select id="qSubject"></select>
+</div>
+<div>
+<label>章节</label>
+<input id="qChapter" maxlength="80" placeholder="例如 Chapter 1">
+</div>
+<div>
+<label>题型</label>
+<select id="qType" onchange="updateTypeFields()">
+<option>选择题</option>
+<option>判断题</option>
+<option>简答题</option>
+</select>
+</div>
+<div>
+<label>难度</label>
+<select id="qDifficulty">
+<option>基础</option>
+<option>中等</option>
+<option>挑战</option>
+</select>
+</div>
+</div>
+
+<div id="optionsArea">
+<label>选项 A</label>
+<input id="optA" maxlength="500" placeholder="选项 A">
+<label>选项 B</label>
+<input id="optB" maxlength="500" placeholder="选项 B">
+<label>选项 C</label>
+<input id="optC" maxlength="500" placeholder="选项 C">
+<label>选项 D</label>
+<input id="optD" maxlength="500" placeholder="选项 D">
+</div>
+
+<label>正确答案</label>
+<input id="qAnswer" maxlength="1000" placeholder="选择题填写 A/B/C/D；简答题填写参考答案">
+
+<label>答案解析</label>
+<textarea id="qExplanation" rows="3" maxlength="3000" placeholder="解释为什么这个答案正确，也可以加入华文解释……"></textarea>
+
+<div class="row">
+<button onclick="saveQuestion()">保存题目</button>
+<button class="secondary" onclick="closeEditor()">取消</button>
+</div>
+</section>
+
+<section class="card" id="practice">
+<div class="row">
+<h2>🎯 练习模式</h2>
+<button class="secondary" onclick="stopPractice()">退出练习</button>
+</div>
+<div class="row">
+<span class="tag" id="practiceSubject">练习中</span>
+<span class="muted" id="questionNumber"></span>
+</div>
+<div id="practiceQuestion"></div>
+<div class="row">
+<button class="secondary" onclick="previousQuestion()">上一题</button>
+<button onclick="checkAnswer()" id="checkButton">提交答案</button>
+<button class="secondary" onclick="nextQuestion()">下一题</button>
+</div>
+</section>
+
+<section class="card" id="wrongPanel">
+<div class="row">
+<h2>❌ 我的错题本</h2>
+<button class="secondary" onclick="closeWrong()">关闭</button>
+</div>
+<div id="wrongList"></div>
+</section>
+
+<section class="card">
+<h2>💾 题库数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportData()">导出题库</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入题库</button>
+<button class="danger" onclick="resetData()">清空题库</button>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+<p class="muted">导入的数据会加入现有题库，不会覆盖原有题目。建议定期备份。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Question Bank V5.7</footer>
+
+<script>
+const KEY="lp_question_bank_v57";
+const PROGRESS_KEY="lp_question_bank_progress_v57";
+
+const SUBJECTS=[
+"Science","Mathematics","Sejarah","Bahasa Melayu",
+"English","Bahasa Cina","Geography","RBT",
+"Pendidikan Moral","PSV","PJPK"
+];
+
+function emptyData(){
+ return {questions:[],wrong:[],attempts:0,correct:0};
+}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(!d||!Array.isArray(d.questions))return emptyData();
+  return {
+   ...emptyData(),...d,
+   questions:d.questions,
+   wrong:Array.isArray(d.wrong)?d.wrong:[],
+   attempts:Number(d.attempts)||0,
+   correct:Number(d.correct)||0
+  };
+ }catch(e){return emptyData()}
+}
+
+let data=load();
+let editingId=null;
+let practiceIds=[];
+let practiceIndex=0;
+let practiceAnswers={};
+let practiceSubmitted={};
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function uid(){
+ return "q_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+}
+
+function initSubjects(){
+ const html=SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join("");
+ document.getElementById("qSubject").innerHTML=html;
+ document.getElementById("filterSubject").innerHTML=
+ '<option value="">全部科目</option>'+html;
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function newQuestion(){
+ editingId=null;
+ document.getElementById("editorTitle").textContent="✏️ 添加题目";
+ ["qText","qChapter","qAnswer","qExplanation",
+ "optA","optB","optC","optD"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("qSubject").value=SUBJECTS[0];
+ document.getElementById("qType").value="选择题";
+ document.getElementById("qDifficulty").value="基础";
+ updateTypeFields();
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function closeEditor(){
+ document.getElementById("editor").style.display="none";
+ editingId=null;
+}
+
+function updateTypeFields(){
+ const type=document.getElementById("qType").value;
+ document.getElementById("optionsArea").style.display=
+  type==="选择题"?"block":"none";
+
+ if(type==="判断题"){
+  document.getElementById("qAnswer").placeholder="填写：正确 或 错误";
+ }else if(type==="选择题"){
+  document.getElementById("qAnswer").placeholder="填写 A/B/C/D";
+ }else{
+  document.getElementById("qAnswer").placeholder="填写参考答案";
+ }
+}
+
+function saveQuestion(){
+ const text=document.getElementById("qText").value.trim();
+ const subject=document.getElementById("qSubject").value;
+ const chapter=document.getElementById("qChapter").value.trim();
+ const type=document.getElementById("qType").value;
+ const difficulty=document.getElementById("qDifficulty").value;
+ const answer=document.getElementById("qAnswer").value.trim();
+ const explanation=document.getElementById("qExplanation").value.trim();
+
+ if(!text||!answer){
+  alert("请填写题目内容和正确答案。");
+  return;
+ }
+
+ let options=[];
+
+ if(type==="选择题"){
+  options=["A","B","C","D"].map((key,i)=>({
+   key,
+   text:document.getElementById("opt"+key).value.trim()
+  }));
+
+  if(options.some(x=>!x.text)){
+   alert("请填写全部四个选项。");
+   return;
+  }
+
+  if(!["A","B","C","D"].includes(answer.toUpperCase())){
+   alert("选择题答案请填写 A、B、C 或 D。");
+   return;
+  }
+ }
+
+ if(type==="判断题"&&!["正确","错误","对","错","true","false"].includes(answer.toLowerCase())){
+  alert("判断题答案请填写「正确」或「错误」。");
+  return;
+ }
+
+ const q={
+  id:editingId||uid(),
+  text,subject,chapter,type,difficulty,
+  options,answer,
+  explanation,
+  updated:new Date().toISOString()
+ };
+
+ if(editingId){
+  const index=data.questions.findIndex(x=>x.id===editingId);
+  if(index<0)return;
+  data.questions[index]={...data.questions[index],...q};
+ }else{
+  q.created=new Date().toISOString();
+  data.questions.unshift(q);
+ }
+
+ save();
+ closeEditor();
+}
+
+function editQuestion(id){
+ const q=data.questions.find(x=>x.id===id);
+ if(!q)return;
+
+ editingId=id;
+ document.getElementById("editorTitle").textContent="✏️ 编辑题目";
+ document.getElementById("qText").value=q.text;
+ document.getElementById("qSubject").value=q.subject;
+ document.getElementById("qChapter").value=q.chapter||"";
+ document.getElementById("qType").value=q.type;
+ document.getElementById("qDifficulty").value=q.difficulty||"基础";
+ document.getElementById("qAnswer").value=q.answer;
+ document.getElementById("qExplanation").value=q.explanation||"";
+
+ ["A","B","C","D"].forEach(key=>{
+  const option=(q.options||[]).find(x=>x.key===key);
+  document.getElementById("opt"+key).value=option?option.text:"";
+ });
+
+ updateTypeFields();
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteQuestion(id){
+ if(!confirm("确定删除这道题目吗？"))return;
+ data.questions=data.questions.filter(q=>q.id!==id);
+ data.wrong=data.wrong.filter(x=>x.id!==id);
+ save();
+}
+
+function renderQuestions(){
+ const query=document.getElementById("search").value.toLowerCase().trim();
+ const subject=document.getElementById("filterSubject").value;
+ const chapter=document.getElementById("filterChapter").value.toLowerCase().trim();
+ const type=document.getElementById("filterType").value;
+
+ const list=data.questions.filter(q=>{
+  const text=(q.text+" "+q.chapter+" "+q.subject).toLowerCase();
+  return (!query||text.includes(query))
+   &&(!subject||q.subject===subject)
+   &&(!chapter||(q.chapter||"").toLowerCase().includes(chapter))
+   &&(!type||q.type===type);
+ });
+
+ const el=document.getElementById("questionList");
+
+ if(!list.length){
+  el.innerHTML='<div class="empty">📚 暂时没有符合条件的题目。可以自己添加，或导入题库。</div>';
+  return;
+ }
+
+ el.innerHTML=list.map((q,i)=>`
+  <article class="question">
+   <div>
+    <span class="tag">${esc(q.subject)}</span>
+    <span class="tag">${esc(q.chapter||"未分类")}</span>
+    <span class="tag">${esc(q.type)}</span>
+    <span class="tag">${esc(q.difficulty||"基础")}</span>
+   </div>
+   <p><b>${i+1}. ${esc(q.text)}</b></p>
+   <div class="row">
+    <button class="secondary" onclick="editQuestion('${esc(q.id)}')">编辑</button>
+    <button class="danger" onclick="deleteQuestion('${esc(q.id)}')">删除</button>
+   </div>
+  </article>
+ `).join("");
+}
+
+function startPractice(mode){
+ let list=data.questions.slice();
+
+ const subject=document.getElementById("filterSubject").value;
+ const chapter=document.getElementById("filterChapter").value.toLowerCase().trim();
+ const type=document.getElementById("filterType").value;
+
+ if(mode==="filtered"){
+  list=list.filter(q=>
+   (!subject||q.subject===subject)&&
+   (!chapter||(q.chapter||"").toLowerCase().includes(chapter))&&
+   (!type||q.type===type)
+  );
+ }
+
+ if(mode==="random"){
+  list.sort(()=>Math.random()-.5);
+ }
+
+ if(!list.length){
+  alert("目前没有可练习的题目，请先添加或导入题目。");
+  return;
+ }
+
+ practiceIds=list.map(q=>q.id);
+ practiceIndex=0;
+ practiceAnswers={};
+ practiceSubmitted={};
+
+ document.getElementById("practice").style.display="block";
+ document.getElementById("practice").scrollIntoView({behavior:"smooth"});
+ showPracticeQuestion();
+}
+
+function currentQuestion(){
+ return data.questions.find(q=>q.id===practiceIds[practiceIndex]);
+}
+
+function showPracticeQuestion(){
+ const q=currentQuestion();
+ if(!q)return;
+
+ document.getElementById("practiceSubject").textContent=q.subject+" · "+(q.chapter||"未分类");
+ document.getElementById("questionNumber").textContent=
+  `第 ${practiceIndex+1} / ${practiceIds.length} 题`;
+
+ let html=`<div class="question">
+ <span class="tag">${esc(q.type)}</span>
+ <span class="tag">${esc(q.difficulty||"基础")}</span>
+ <h3>${esc(q.text)}</h3>`;
+
+ if(q.type==="选择题"){
+  html+=(q.options||[]).map(o=>`
+   <label class="option">
+    <input type="radio" name="practiceAnswer" value="${esc(o.key)}"
+     ${practiceAnswers[q.id]===o.key?"checked":""}
+     ${practiceSubmitted[q.id]?"disabled":""}>
+    <b>${esc(o.key)}.</b> ${esc(o.text)}
+   </label>
+  `).join("");
+ }else if(q.type==="判断题"){
+  ["正确","错误"].forEach(v=>{
+   html+=`
+    <label class="option">
+     <input type="radio" name="practiceAnswer" value="${v}"
+      ${practiceAnswers[q.id]===v?"checked":""}
+      ${practiceSubmitted[q.id]?"disabled":""}>
+     ${v}
+    </label>`;
+  });
+ }else{
+  html+=`
+   <textarea id="shortAnswer" rows="4" placeholder="输入你的答案……"
+    ${practiceSubmitted[q.id]?"disabled":""}>${esc(practiceAnswers[q.id]||"")}</textarea>`;
+ }
+
+ html+="</div>";
+
+ if(practiceSubmitted[q.id]){
+  const result=practiceSubmitted[q.id];
+  html+=`
+   <div class="feedback ${result.correct?"correct":"wrong"}">
+    <b>${result.correct?"✓ 回答正确！":"✗ 再复习一下这道题。"}</b>
+    <p>参考答案：${esc(q.answer)}</p>
+    <p>解析：${esc(q.explanation||"这道题暂时没有填写解析。")}</p>
+   </div>`;
+ }
+
+ document.getElementById("practiceQuestion").innerHTML=html;
+ document.getElementById("checkButton").textContent=
+  practiceSubmitted[q.id]?"已提交":"提交答案";
+ document.getElementById("checkButton").disabled=!!practiceSubmitted[q.id];
+
+ document.querySelectorAll('[name="practiceAnswer"]').forEach(input=>{
+  input.addEventListener("change",()=>practiceAnswers[q.id]=input.value);
+ });
+}
+
+function normalizeAnswer(value){
+ return String(value||"").trim().toLowerCase().replace(/\s+/g,"");
+}
+
+function checkAnswer(){
+ const q=currentQuestion();
+ if(!q||practiceSubmitted[q.id])return;
+
+ let answer="";
+
+ if(q.type==="简答题"){
+  answer=document.getElementById("shortAnswer").value.trim();
+ }else{
+  const selected=document.querySelector('[name="practiceAnswer"]:checked');
+  answer=selected?selected.value:"";
+ }
+
+ if(!answer){
+  alert("请先填写或选择答案。");
+  return;
+ }
+
+ practiceAnswers[q.id]=answer;
+
+ let correct=false;
+
+ if(q.type==="简答题"){
+  correct=normalizeAnswer(answer)===normalizeAnswer(q.answer);
+ }else if(q.type==="判断题"){
+  const a=normalizeAnswer(answer);
+  const b=normalizeAnswer(q.answer);
+  correct=(a===b)||(a==="对"&&b==="正确")||(a==="错"&&b==="错误");
+ }else{
+  correct=answer.toUpperCase()===q.answer.toUpperCase();
+ }
+
+ practiceSubmitted[q.id]={correct};
+
+ data.attempts++;
+ if(correct){
+  data.correct++;
+  data.wrong=data.wrong.filter(x=>x.id!==q.id);
+ }else{
+  const existing=data.wrong.find(x=>x.id===q.id);
+  if(existing){
+   existing.count=(existing.count||1)+1;
+   existing.lastWrong=new Date().toISOString();
+  }else{
+   data.wrong.push({
+    id:q.id,
+    count:1,
+    lastWrong:new Date().toISOString()
+   });
+  }
+ }
+
+ save();
+ showPracticeQuestion();
+}
+
+function nextQuestion(){
+ if(practiceIndex<practiceIds.length-1){
+  practiceIndex++;
+  showPracticeQuestion();
+ }else{
+  alert("这一轮练习结束！可以查看错题本，继续巩固。");
+ }
+}
+
+function previousQuestion(){
+ if(practiceIndex>0){
+  practiceIndex--;
+  showPracticeQuestion();
+ }
+}
+
+function stopPractice(){
+ document.getElementById("practice").style.display="none";
+}
+
+function openWrong(){
+ document.getElementById("wrongPanel").style.display="block";
+ renderWrong();
+ document.getElementById("wrongPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function closeWrong(){
+ document.getElementById("wrongPanel").style.display="none";
+}
+
+function renderWrong(){
+ const el=document.getElementById("wrongList");
+
+ if(!data.wrong.length){
+  el.innerHTML='<div class="empty">🎉 暂时没有错题！</div>';
+  return;
+ }
+
+ el.innerHTML=data.wrong.map(w=>{
+  const q=data.questions.find(x=>x.id===w.id);
+  if(!q)return "";
+  return `
+   <article class="question">
+    <span class="tag">${esc(q.subject)}</span>
+    <span class="tag">${esc(q.chapter||"未分类")}</span>
+    <p><b>${esc(q.text)}</b></p>
+    <p class="muted">累计答错：${w.count||1} 次</p>
+    <p>参考答案：${esc(q.answer)}</p>
+    <p class="muted">解析：${esc(q.explanation||"暂无解析")}</p>
+    <div class="row">
+     <button onclick="practiceWrong('${esc(q.id)}')">重新练习</button>
+     <button class="secondary" onclick="removeWrong('${esc(q.id)}')">移出错题本</button>
+    </div>
+   </article>`;
+ }).join("");
+}
+
+function practiceWrong(id){
+ const q=data.questions.find(x=>x.id===id);
+ if(!q)return;
+ practiceIds=[id];
+ practiceIndex=0;
+ practiceAnswers={};
+ practiceSubmitted={};
+ document.getElementById("practice").style.display="block";
+ closeWrong();
+ showPracticeQuestion();
+ document.getElementById("practice").scrollIntoView({behavior:"smooth"});
+}
+
+function removeWrong(id){
+ data.wrong=data.wrong.filter(x=>x.id!==id);
+ save();
+ renderWrong();
+}
+
+function renderStats(){
+ document.getElementById("total").textContent=data.questions.length;
+ document.getElementById("wrongTotal").textContent=data.wrong.length;
+ document.getElementById("attempts").textContent=data.attempts;
+}
+
+function render(){
+ renderStats();
+ renderQuestions();
+ if(document.getElementById("wrongPanel").style.display==="block"){
+  renderWrong();
+ }
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Learning_Paradise_Question_Bank.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   const incoming=Array.isArray(parsed)?parsed:parsed.questions;
+
+   if(!Array.isArray(incoming))throw new Error("文件格式不正确");
+
+   const valid=incoming.filter(q=>
+    q&&typeof q.text==="string"&&
+    typeof q.answer==="string"&&
+    SUBJECTS.includes(q.subject)&&
+    ["选择题","判断题","简答题"].includes(q.type)
+   );
+
+   if(!valid.length)throw new Error("没有找到有效题目");
+
+   if(!confirm("找到 "+valid.length+" 道题目，确认加入现有题库吗？"))return;
+
+   const existing=new Set(data.questions.map(q=>q.id));
+   const imported=valid.map(q=>({
+    ...q,
+    id:existing.has(q.id)?uid():(q.id||uid())
+   }));
+
+   data.questions=[...imported,...data.questions];
+   save();
+   alert("导入成功！");
+  }catch(e){
+   alert("导入失败："+e.message);
+  }finally{
+   event.target.value="";
+  }
+ };
+ reader.readAsText(file);
+}
+
+function resetData(){
+ if(!confirm("确定清空全部题目、错题和练习记录吗？此操作无法撤销。"))return;
+ data=emptyData();
+ save();
+ stopPractice();
+ closeWrong();
+}
+
+initSubjects();
+updateTypeFields();
+render();
+</script>
+</body>
+</html>
