@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | History Time Machine V9.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ec;color:#51463c;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#79583e,#bd9870);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #51402e0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#978675;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e8dfd5;border-radius:9px;background:white;color:#51463c;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#96704d;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f4eee7;color:#79583e}
+button.danger{background:#fff0ed;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f5eee6;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#79583e;display:block}
+.muted{font-size:13px;color:#998d80;line-height:1.6}
+.item{border:1px solid #eee5dc;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f5eee6;color:#79583e;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#aaa095}
+.hidden{display:none}
+.timeline{border-left:3px solid #d6b895;margin:15px 0 15px 9px;padding-left:17px}
+.timeline .item{position:relative}
+.timeline .item:before{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#a67d54;left:-24px;top:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f4ef;padding:10px;border-radius:8px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏛️ History Time Machine</h1>
+<p>历史时光馆 · Explore the past, understand the present.</p>
+<span class="tag">V9.3</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📜 我的历史学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="eventCount">0</strong><span class="muted">历史事件</span></div>
+<div class="stat"><strong id="personCount">0</strong><span class="muted">历史人物</span></div>
+<div class="stat"><strong id="keywordCount">0</strong><span class="muted">关键词</span></div>
+<div class="stat"><strong id="reviewCount">0</strong><span class="muted">复习记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>⏳ 历史事件时间轴</h2>
+<label>事件名称</label>
+<input id="eTitle" maxlength="150" placeholder="填写历史事件名称">
+<div class="grid">
+<div><label>年份 / 时期</label><input id="eYear" maxlength="80" placeholder="例如：公元前、某世纪或具体年份"></div>
+<div><label>地区</label><input id="ePlace" maxlength="120" placeholder="国家或地区"></div>
+</div>
+<div class="grid">
+<div><label>历史范围</label><select id="eScope"><option>马来西亚历史</option><option>世界历史</option><option>亚洲历史</option><option>其他</option></select></div>
+<div><label>所属章节</label><input id="eChapter" maxlength="100"></div>
+</div>
+<label>事件背景</label>
+<textarea id="eBackground" rows="3" maxlength="3000"></textarea>
+<label>事件经过</label>
+<textarea id="eProcess" rows="4" maxlength="4000"></textarea>
+<label>事件结果与影响</label>
+<textarea id="eImpact" rows="3" maxlength="3000"></textarea>
+<label>课本页数 / 资料来源</label>
+<input id="eSource" maxlength="300">
+<div class="actions"><button onclick="add('events')">加入时间轴</button></div>
+<div id="eventsList" class="timeline"></div>
+</section>
+
+<section class="panel">
+<h2>👤 历史人物档案</h2>
+<label>人物姓名</label>
+<input id="pName" maxlength="150">
+<div class="grid">
+<div><label>身份 / 职位</label><input id="pRole" maxlength="150"></div>
+<div><label>所属时期</label><input id="pPeriod" maxlength="100"></div>
+</div>
+<label>所属国家 / 地区</label>
+<input id="pPlace" maxlength="120">
+<label>主要经历</label>
+<textarea id="pExperience" rows="3" maxlength="3000"></textarea>
+<label>重要贡献 / 影响</label>
+<textarea id="pContribution" rows="3" maxlength="3000"></textarea>
+<label>需要记住的重点</label>
+<textarea id="pKey" rows="2" maxlength="2000"></textarea>
+<label>资料来源</label>
+<input id="pSource" maxlength="300">
+<div class="actions"><button onclick="add('people')">保存人物档案</button></div>
+<div id="peopleList"></div>
+</section>
+
+<section class="panel">
+<h2>👑 王朝与政权资料库</h2>
+<label>王朝 / 政权名称</label>
+<input id="dName" maxlength="150">
+<div class="grid">
+<div><label>存在时期</label><input id="dPeriod" maxlength="100"></div>
+<div><label>主要地区</label><input id="dPlace" maxlength="120"></div>
+</div>
+<label>建立背景</label>
+<textarea id="dBackground" rows="3" maxlength="3000"></textarea>
+<label>政治与社会特点</label>
+<textarea id="dFeatures" rows="3" maxlength="3000"></textarea>
+<label>重要人物 / 事件</label>
+<textarea id="dPeople" rows="3" maxlength="3000"></textarea>
+<label>资料来源</label>
+<input id="dSource" maxlength="300">
+<div class="actions"><button onclick="add('dynasties')">保存政权资料</button></div>
+<div id="dynastiesList"></div>
+</section>
+
+<section class="panel">
+<h2>🔗 历史事件因果分析</h2>
+<label>分析主题</label>
+<input id="cTitle" maxlength="150">
+<label>历史背景</label>
+<textarea id="cBackground" rows="3" maxlength="3000"></textarea>
+<label>直接原因</label>
+<textarea id="cDirect" rows="3" maxlength="3000"></textarea>
+<label>深层原因</label>
+<textarea id="cDeep" rows="3" maxlength="3000"></textarea>
+<label>事件经过</label>
+<textarea id="cProcess" rows="3" maxlength="3000"></textarea>
+<label>短期结果</label>
+<textarea id="cShort" rows="2" maxlength="2000"></textarea>
+<label>长期影响</label>
+<textarea id="cLong" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('causes')">保存因果分析</button></div>
+<div id="causesList"></div>
+</section>
+
+<section class="panel">
+<h2>⚖️ 历史比较表</h2>
+<label>比较主题</label>
+<input id="xTitle" maxlength="150" placeholder="例如：两个历史时期的比较">
+<div class="grid">
+<div><label>比较对象 A</label><input id="xA" maxlength="150"></div>
+<div><label>比较对象 B</label><input id="xB" maxlength="150"></div>
+</div>
+<label>比较方面</label>
+<textarea id="xAspect" rows="3" maxlength="2500" placeholder="例如：政治制度、经济、社会、文化……"></textarea>
+<div class="grid">
+<div><label>对象 A 的特点</label><textarea id="xDetailA" rows="4" maxlength="3000"></textarea></div>
+<div><label>对象 B 的特点</label><textarea id="xDetailB" rows="4" maxlength="3000"></textarea></div>
+</div>
+<label>相同点与不同点总结</label>
+<textarea id="xSummary" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('comparisons')">保存比较表</button></div>
+<div id="comparisonsList"></div>
+</section>
+
+<section class="panel">
+<h2>🗝️ Sejarah 关键词整理</h2>
+<label>关键词</label>
+<input id="kName" maxlength="150">
+<label>马来文解释 / 定义</label>
+<textarea id="kMalay" rows="2" maxlength="2000"></textarea>
+<label>华文意思</label>
+<textarea id="kChinese" rows="2" maxlength="2000"></textarea>
+<label>相关事件 / 人物 / 章节</label>
+<input id="kRelated" maxlength="200">
+<label>记忆提示</label>
+<textarea id="kMemory" rows="2" maxlength="1500"></textarea>
+<div class="actions"><button onclick="add('keywords')">保存关键词</button></div>
+<div id="keywordsList"></div>
+</section>
+
+<section class="panel">
+<h2>🧠 历史复习与自测记录</h2>
+<label>复习主题</label>
+<input id="rTitle" maxlength="150">
+<div class="grid">
+<div><label>复习日期</label><input id="rDate" type="date"></div>
+<div><label>掌握程度</label><select id="rLevel"><option>还不熟悉</option><option>部分掌握</option><option>基本掌握</option><option>熟练掌握</option></select></div>
+</div>
+<label>自测问题</label>
+<textarea id="rQuestion" rows="3" maxlength="3000"></textarea>
+<label>我的回答</label>
+<textarea id="rAnswer" rows="3" maxlength="3000"></textarea>
+<label>正确答案 / 补充重点</label>
+<textarea id="rCorrection" rows="3" maxlength="3000"></textarea>
+<label>下次需要复习的内容</label>
+<textarea id="rNext" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('reviews')">保存复习记录</button></div>
+<div id="reviewsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索历史资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索人物、年份、事件、章节或关键词……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">所有记录保存在当前浏览器。请定期导出备份。历史事实、人物、年份及事件内容应以 KSSM 课本和教师指定资料核对，不要把未经核实的记录当作课本答案。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#998d80;font-size:12px">Learning Paradise · History Time Machine V9.3</footer>
+
+<script>
+const KEY="lp_history_time_machine_v93";
+const $=id=>document.getElementById(id);
+let data={events:[],people:[],dynasties:[],causes:[],comparisons:[],keywords:[],reviews:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+const fields={
+ events:["eTitle","eYear","ePlace","eScope","eChapter","eBackground","eProcess","eImpact","eSource"],
+ people:["pName","pRole","pPeriod","pPlace","pExperience","pContribution","pKey","pSource"],
+ dynasties:["dName","dPeriod","dPlace","dBackground","dFeatures","dPeople","dSource"],
+ causes:["cTitle","cBackground","cDirect","cDeep","cProcess","cShort","cLong"],
+ comparisons:["xTitle","xA","xB","xAspect","xDetailA","xDetailB","xSummary"],
+ keywords:["kName","kMalay","kChinese","kRelated","kMemory"],
+ reviews:["rTitle","rDate","rLevel","rQuestion","rAnswer","rCorrection","rNext"]
+};
+const titles={events:"历史事件",people:"人物档案",dynasties:"王朝与政权",causes:"因果分析",comparisons:"历史比较",keywords:"关键词",reviews:"复习记录"};
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写标题或名称。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function getTitle(type,x){
+ const key={events:"eTitle",people:"pName",dynasties:"dName",causes:"cTitle",comparisons:"xTitle",keywords:"kName",reviews:"rTitle"}[type];
+ return x[key]||"未命名记录";
+}
+function card(type,x){
+ const title=getTitle(type,x);
+ const detail=Object.entries(x).filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==Object.keys(x).find(a=>a===({events:"eTitle",people:"pName",dynasties:"dName",causes:"cTitle",comparisons:"xTitle",keywords:"kName",reviews:"rTitle"}[type])))
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+ let year=x.eYear?`<span class="tag">${esc(x.eYear)}</span>`:"";
+ let place=x.ePlace?`<span class="tag">${esc(x.ePlace)}</span>`:"";
+ return `<div class="item"><span class="tag">${titles[type]}</span>${year}${place}<h3>${esc(title)}</h3>
+ <details><summary>查看完整记录</summary>${detail}</details>
+ <div class="actions">${del(type,x.id)}</div></div>`;
+}
+function renderList(type){
+ const el=$(type+"List");
+ const arr=[...data[type]];
+ if(type==="events")arr.sort((a,b)=>String(a.eYear).localeCompare(String(b.eYear),"zh"));
+ el.innerHTML=arr.length?arr.map(x=>card(type,x)).join(""):'<div class="empty">还没有记录。</div>';
+}
+function renderStats(){
+ $("eventCount").textContent=data.events.length;
+ $("personCount").textContent=data.people.length;
+ $("keywordCount").textContent=data.keywords.length;
+ $("reviewCount").textContent=data.reviews.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?found.map(({type,x})=>card(type,x)).join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();Object.keys(data).forEach(renderList);searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise History Time Machine",version:"V9.3",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_HistoryTimeMachine.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前历史资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部历史资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+load();render();
+</script>
+</body>
+</html>
