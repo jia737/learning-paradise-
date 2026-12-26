@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Paradise｜全球管理中心 V17.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#28334e;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:30px 20px;background:linear-gradient(130deg,#536bd2,#987fe4);color:white}
+header h1{margin:0 0 8px;font-size:27px}
+header p{margin:0;opacity:.9}
+main{max-width:1100px;margin:auto;padding:20px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button{border:0;border-radius:10px;padding:10px 14px;background:#6679dc;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#39476e}
+button.danger{background:#df6877}
+.card{background:white;border:1px solid #e6e9f3;border-radius:16px;padding:18px;margin-bottom:15px;box-shadow:0 4px 15px #25345b08}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.stat{font-size:28px;font-weight:bold;color:#6679dc;margin-top:8px}
+small,.muted{color:#7c849b}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e1e5f0;border-radius:9px;margin:6px 0 12px;font:inherit}
+textarea{min-height:80px}
+label{font-size:13px;font-weight:bold}
+.item{padding:12px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.page{display:none}.page.active{display:block}
+.notice{padding:12px;background:#eef1ff;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <main>
+  <h1>🌐 全球学习天堂管理中心</h1>
+  <p>Learning Paradise · Global Management Centre · V17.0</p>
+ </main>
+</header>
+<main>
+<nav>
+ <button onclick="page('home')">总览</button>
+ <button class="secondary" onclick="page('modules')">模块管理</button>
+ <button class="secondary" onclick="page('tasks')">管理任务</button>
+ <button class="secondary" onclick="page('announcements')">公告管理</button>
+ <button class="secondary" onclick="page('logs')">操作记录</button>
+ <button class="secondary" onclick="page('settings')">系统设置</button>
+ <button class="secondary" onclick="page('backup')">数据备份</button>
+</nav>
+
+<section id="home" class="page active">
+ <div class="card">
+  <h2>欢迎来到全球管理中心</h2>
+  <p>统一查看和管理学习天堂的模块、管理任务、公告及系统记录。</p>
+  <div class="notice">当前版本为本机管理面板。它不会自动连接其他页面、用户或云端服务器。</div>
+ </div>
+ <div class="grid">
+  <div class="card">登记模块<div class="stat" id="sModules">0</div></div>
+  <div class="card">待办任务<div class="stat" id="sTasks">0</div></div>
+  <div class="card">已完成任务<div class="stat" id="sDone">0</div></div>
+  <div class="card">公告数量<div class="stat" id="sNews">0</div></div>
+ </div>
+ <div class="card"><h3>📌 最近管理任务</h3><div id="homeTasks"></div></div>
+ <div class="card"><h3>📢 最新公告</h3><div id="homeNews"></div></div>
+</section>
+
+<section id="modules" class="page">
+ <div class="card">
+  <h2>🧩 模块管理</h2>
+  <label>模块名称</label><input id="modName" placeholder="例如：数学学习中心">
+  <label>模块版本</label><input id="modVersion" placeholder="例如：V17.1">
+  <label>模块文件名</label><input id="modFile" placeholder="example.html">
+  <label>模块类别</label>
+  <select id="modCategory">
+   <option>学习系统</option><option>管理系统</option><option>AI系统</option>
+   <option>娱乐系统</option><option>社区系统</option><option>其他</option>
+  </select>
+  <label>模块状态</label>
+  <select id="modStatus"><option>开发中</option><option>已完成</option><option>待检查</option><option>暂停</option></select>
+  <button onclick="addModule()">登记模块</button>
+ </div>
+ <div class="card">
+  <h3>已登记模块</h3>
+  <input id="moduleSearch" placeholder="搜索模块..." oninput="renderModules()">
+  <div id="moduleList"></div>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <div class="card">
+  <h2>📋 管理任务中心</h2>
+  <label>任务名称</label><input id="taskName" placeholder="任务名称">
+  <label>任务类别</label><select id="taskType"><option>开发</option><option>检查</option><option>设计</option><option>整理</option><option>其他</option></select>
+  <label>优先级</label><select id="taskPriority"><option>普通</option><option>重要</option><option>紧急</option></select>
+  <label>截止日期</label><input id="taskDate" type="date">
+  <button onclick="addTask()">创建任务</button>
+ </div>
+ <div class="card"><h3>任务列表</h3><div id="taskList"></div></div>
+</section>
+
+<section id="announcements" class="page">
+ <div class="card">
+  <h2>📢 公告管理</h2>
+  <label>公告标题</label><input id="newsTitle" placeholder="公告标题">
+  <label>公告内容</label><textarea id="newsText" placeholder="公告内容"></textarea>
+  <label>公告类别</label><select id="newsType"><option>系统公告</option><option>学习公告</option><option>活动公告</option><option>更新公告</option></select>
+  <button onclick="addNews()">发布公告</button>
+ </div>
+ <div class="card"><h3>公告列表</h3><div id="newsList"></div></div>
+</section>
+
+<section id="logs" class="page">
+ <div class="card"><h2>🧾 操作记录</h2><p class="muted">记录本管理面板中的新增、修改、删除和状态变化。</p><div id="logList"></div></div>
+</section>
+
+<section id="settings" class="page">
+ <div class="card">
+  <h2>⚙️ 系统设置</h2>
+  <label>平台名称</label><input id="settingName">
+  <label>平台副标题</label><input id="settingSubtitle">
+  <label>默认语言</label><select id="settingLanguage"><option>简体中文</option><option>繁体中文</option><option>English</option><option>Bahasa Melayu</option></select>
+  <label>管理备注</label><textarea id="settingNote"></textarea>
+  <button onclick="saveSettings()">保存设置</button>
+  <p id="settingStatus" class="muted"></p>
+ </div>
+</section>
+
+<section id="backup" class="page">
+ <div class="card">
+  <h2>💾 数据备份与恢复</h2>
+  <p>备份本管理中心的模块登记、任务、公告、记录及设置。</p>
+  <div class="actions">
+   <button onclick="exportBackup()">导出 JSON</button>
+   <button class="secondary" onclick="document.getElementById('backupFile').click()">导入 JSON</button>
+   <button class="danger" onclick="clearAll()">清空管理中心</button>
+  </div>
+  <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+  <p id="backupStatus" class="muted"></p>
+ </div>
+</section>
+
+<footer>Learning Paradise · Global Management Centre · V17.0</footer>
+</main>
+<script>
+const KEY='lp_global_management_v170';
+const defaults=()=>({
+ modules:[],tasks:[],news:[],logs:[],
+ settings:{name:'Learning Paradise',subtitle:'全球学习天堂',language:'简体中文',note:''}
+});
+let db=load();
+function load(){
+ try{return {...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}
+ catch(e){return defaults()}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function val(id){return document.getElementById(id).value.trim()}
+function clear(ids){ids.forEach(id=>document.getElementById(id).value='')}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function log(action,detail){
+ db.logs.unshift({id:id(),action,detail,time:new Date().toLocaleString()});
+ db.logs=db.logs.slice(0,200);
+}
+function page(name){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(name).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function remove(type,key){
+ if(!confirm('确定删除这条记录吗？'))return;
+ db[type]=db[type].filter(x=>x.id!==key);
+ log('删除记录',type);
+ save();
+}
+function addModule(){
+ const name=val('modName');
+ if(!name)return alert('请填写模块名称');
+ const item={id:id(),name,version:val('modVersion'),file:val('modFile'),category:val('modCategory'),status:val('modStatus'),created:new Date().toLocaleString()};
+ db.modules.unshift(item);log('登记模块',name);clear(['modName','modVersion','modFile']);save();
+}
+function renderModules(){
+ const q=val('moduleSearch').toLowerCase();
+ const arr=db.modules.filter(x=>(x.name+' '+x.file+' '+x.category).toLowerCase().includes(q));
+ document.getElementById('moduleList').innerHTML=arr.length?arr.map(x=>`
+ <div class="item"><b>${esc(x.name)}</b> <span class="muted">${esc(x.version)}</span>
+ <p>${esc(x.category)} · ${esc(x.status)}</p><small>${esc(x.file||'未填写文件名')} · ${esc(x.created)}</small>
+ <div class="actions"><button class="secondary" onclick="changeStatus('${x.id}')">更改状态</button><button class="danger" onclick="remove('modules','${x.id}')">删除</button></div></div>`).join(''):'<div class="empty">没有找到模块</div>';
+}
+function changeStatus(key){
+ const x=db.modules.find(m=>m.id===key);if(!x)return;
+ const choices=['开发中','已完成','待检查','暂停'];
+ const next=prompt('输入新状态：开发中、已完成、待检查、暂停',x.status);
+ if(!choices.includes(next))return alert('状态名称无效');
+ x.status=next;log('修改模块状态',x.name+' → '+next);save();
+}
+function addTask(){
+ const name=val('taskName');if(!name)return alert('请填写任务名称');
+ db.tasks.unshift({id:id(),name,type:val('taskType'),priority:val('taskPriority'),date:val('taskDate'),done:false});
+ log('创建任务',name);clear(['taskName','taskDate']);save();
+}
+function toggleTask(key){
+ const x=db.tasks.find(t=>t.id===key);if(!x)return;
+ x.done=!x.done;log(x.done?'完成任务':'重新开启任务',x.name);save();
+}
+function addNews(){
+ const title=val('newsTitle'),text=val('newsText');
+ if(!title||!text)return alert('请填写公告标题和内容');
+ db.news.unshift({id:id(),title,text,type:val('newsType'),time:new Date().toLocaleString()});
+ log('发布公告',title);clear(['newsTitle','newsText']);save();
+}
+function saveSettings(){
+ db.settings={name:val('settingName'),subtitle:val('settingSubtitle'),language:val('settingLanguage'),note:val('settingNote')};
+ log('更新系统设置','平台设置已保存');save();
+ document.getElementById('settingStatus').textContent='设置已保存。';
+}
+function render(){
+ document.getElementById('sModules').textContent=db.modules.length;
+ document.getElementById('sTasks').textContent=db.tasks.filter(x=>!x.done).length;
+ document.getElementById('sDone').textContent=db.tasks.filter(x=>x.done).length;
+ document.getElementById('sNews').textContent=db.news.length;
+ const taskHTML=db.tasks.slice(0,5).map(x=>`<div class="item">${x.done?'✅':'⬜'} ${esc(x.name)} <small>${esc(x.priority)}</small></div>`).join('');
+ document.getElementById('homeTasks').innerHTML=taskHTML||'<div class="empty">暂无任务</div>';
+ document.getElementById('homeNews').innerHTML=db.news.slice(0,3).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('')||'<div class="empty">暂无公告</div>';
+ renderModules();
+ document.getElementById('taskList').innerHTML=db.tasks.length?db.tasks.map(x=>`
+ <div class="item"><b>${x.done?'✅':'⬜'} ${esc(x.name)}</b><p>${esc(x.type)} · ${esc(x.priority)} · ${esc(x.date||'未设截止日期')}</p>
+ <div class="actions"><button onclick="toggleTask('${x.id}')">${x.done?'重新开启':'标记完成'}</button><button class="danger" onclick="remove('tasks','${x.id}')">删除</button></div></div>`).join(''):'<div class="empty">暂无任务</div>';
+ document.getElementById('newsList').innerHTML=db.news.length?db.news.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b><p>${esc(x.text)}</p><small>${esc(x.type)} · ${esc(x.time)}</small>
+ <div class="actions"><button class="danger" onclick="remove('news','${x.id}')">删除</button></div></div>`).join(''):'<div class="empty">暂无公告</div>';
+ document.getElementById('logList').innerHTML=db.logs.length?db.logs.map(x=>`<div class="item"><b>${esc(x.action)}</b><p>${esc(x.detail)}</p><small>${esc(x.time)}</small></div>`).join(''):'<div class="empty">暂无操作记录</div>';
+ document.getElementById('settingName').value=db.settings.name||'';
+ document.getElementById('settingSubtitle').value=db.settings.subtitle||'';
+ document.getElementById('settingLanguage').value=db.settings.language||'简体中文';
+ document.getElementById('settingNote').value=db.settings.note||'';
+}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify({version:'17.0',data:db},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='learning-paradise-v170-backup.json';a.click();URL.revokeObjectURL(url);
+ document.getElementById('backupStatus').textContent='备份文件已生成。';
+}
+function importBackup(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Array.isArray(d.modules)||!Array.isArray(d.tasks)||!Array.isArray(d.news)||!Array.isArray(d.logs)||!d.settings)throw Error('备份结构不正确');
+   if(!confirm('导入将覆盖本管理中心现有数据，确定吗？'))return;
+   db=d;save();document.getElementById('backupStatus').textContent='导入成功。';
+  }catch(err){alert('导入失败：'+err.message)}
+  e.target.value='';
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm('确定清空管理中心全部资料吗？'))return;
+ if(!confirm('再次确认：建议先导出备份。'))return;
+ db=defaults();save();document.getElementById('backupStatus').textContent='管理中心已清空。';
+}
+render();
+</script>
+</body>
+</html>
