@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Resource Collection</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:65px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.resource{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.resource h3{font-size:14px;margin:0 0 5px;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+a.open{display:inline-block;color:var(--primary);font-size:12px;text-decoration:none;margin-top:8px}
+a.open:hover{text-decoration:underline}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>📚 智能学习资源收藏中心</h1>
+<p>Smart Learning Resource Collection Centre · Keep useful knowledge close.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 我的资源库</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>收藏资源</span></div>
+<div class="stat"><strong id="favorites">0</strong><span>特别收藏</span></div>
+<div class="stat"><strong id="visited">0</strong><span>访问记录</span></div>
+<div class="stat"><strong id="subjects">0</strong><span>涉及科目</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加学习资源</h2>
+<div class="grid">
+<div><label>资源名称</label><input id="name" placeholder="例如：Form 3 Science Notes"></div>
+<div><label>年级</label><select id="grade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option><option>全部年级</option></select></div>
+<div><label>科目</label><select id="subject"><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>跨科目</option><option>其他</option></select></div>
+<div><label>资源类型</label><select id="type"><option>教学视频</option><option>PDF 笔记</option><option>练习题</option><option>学习网站</option><option>电子书</option><option>图片资料</option><option>其他</option></select></div>
+</div>
+<label>资源链接</label>
+<input id="url" type="url" placeholder="https://example.com">
+<label>资源简介</label>
+<textarea id="description" placeholder="这份资源有什么内容？"></textarea>
+<label>个人备注</label>
+<textarea id="notes" placeholder="例如：适合复习 Chapter 1"></textarea>
+<div class="actions"><button id="add">收藏资源</button></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索与筛选</h2>
+<div class="grid">
+<div><label>搜索资源</label><input id="search" placeholder="输入名称、关键词或备注"></div>
+<div><label>筛选年级</label><select id="filterGrade"><option value="">全部年级</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>全部年级</option></select></div>
+<div><label>筛选科目</label><select id="filterSubject"><option value="">全部科目</option><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>跨科目</option><option>其他</option></select></div>
+<div><label>筛选类型</label><select id="filterType"><option value="">全部类型</option><option>教学视频</option><option>PDF 笔记</option><option>练习题</option><option>学习网站</option><option>电子书</option><option>图片资料</option><option>其他</option></select></div>
+</div>
+<div class="actions">
+<button class="secondary" id="all">全部资源</button>
+<button class="secondary" id="favOnly">只看收藏</button>
+<button class="secondary" id="recent">最近添加</button>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>⭐ 我的常用资源</h2>
+<div id="favoriteList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clear">删除全部资源</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">资源信息保存在当前浏览器。收藏链接不会自动下载或验证文件内容。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.6</footer>
+
+<script>
+"use strict";
+const KEY="lp_resource_collection_v156";
+const $=id=>document.getElementById(id);
+let resources=[];
+let mode="all";
+
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeUrl(value){
+try{
+const u=new URL(value);
+return ["http:","https:"].includes(u.protocol)?u.href:"";
+}catch(e){return ""}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(resources));
+render();
+}catch(e){alert("保存失败，可能是浏览器储存空间不足。")}
+}
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+resources=Array.isArray(d)?d:[];
+}catch(e){resources=[]}
+}
+function renderStats(){
+$("total").textContent=resources.length;
+$("favorites").textContent=resources.filter(r=>r.favorite).length;
+$("visited").textContent=resources.reduce((n,r)=>n+(r.visits||0),0);
+$("subjects").textContent=new Set(resources.map(r=>r.subject)).size;
+}
+function resourceCard(r){
+const link=safeUrl(r.url);
+return '<article class="resource">'+
+'<h3>'+esc(r.name)+'</h3>'+
+'<span class="tag">'+esc(r.grade)+'</span>'+
+'<span class="tag">'+esc(r.subject)+'</span>'+
+'<span class="tag">'+esc(r.type)+'</span>'+
+'<p class="muted">'+esc(r.description||"暂无简介")+'</p>'+
+'<p class="muted">个人备注：'+esc(r.notes||"暂无")+'</p>'+
+'<p class="muted">添加日期：'+esc(r.created)+' · 访问次数：'+(r.visits||0)+'</p>'+
+(link?'<a class="open" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer" data-open="'+r.id+'">打开资源 ↗</a>':'<span class="muted">尚未添加有效链接</span>')+
+'<div class="actions">'+
+'<button class="secondary" data-fav="'+r.id+'">'+(r.favorite?"★ 已收藏":"☆ 加入收藏")+'</button>'+
+'<button class="secondary" data-edit="'+r.id+'">编辑</button>'+
+'<button class="danger" data-delete="'+r.id+'">删除</button>'+
+'</div></article>';
+}
+function renderList(){
+const term=$("search").value.toLowerCase();
+const grade=$("filterGrade").value;
+const subject=$("filterSubject").value;
+const type=$("filterType").value;
+let list=resources.filter(r=>
+(!grade||r.grade===grade)&&
+(!subject||r.subject===subject)&&
+(!type||r.type===type)&&
+(r.name+" "+r.description+" "+r.notes+" "+r.subject).toLowerCase().includes(term)
+);
+if(mode==="fav")list=list.filter(r=>r.favorite);
+if(mode==="recent")list.sort((a,b)=>b.created.localeCompare(a.created));
+$("list").innerHTML=list.length?list.map(resourceCard).join(""):'<p class="empty">没有找到符合条件的资源。</p>';
+}
+function renderFavorites(){
+const list=resources.filter(r=>r.favorite);
+$("favoriteList").innerHTML=list.length?list.map(resourceCard).join(""):'<p class="empty">还没有特别收藏的资源。</p>';
+}
+function render(){renderStats();renderList();renderFavorites()}
+$("add").onclick=()=>{
+const name=$("name").value.trim();
+if(!name){alert("请填写资源名称。");return}
+const url=$("url").value.trim();
+if(url&&!safeUrl(url)){alert("请填写有效的 HTTP 或 HTTPS 链接。");return}
+resources.push({
+id:uid(),name,grade:$("grade").value,subject:$("subject").value,
+type:$("type").value,url,
+description:$("description").value.trim(),
+notes:$("notes").value.trim(),
+favorite:false,visits:0,
+created:new Date().toISOString().slice(0,10)
+});
+["name","url","description","notes"].forEach(id=>$(id).value="");
+save();
+};
+function handleClick(e){
+const t=e.target;
+if(t.dataset.fav){
+const r=resources.find(x=>x.id===t.dataset.fav);
+if(r){r.favorite=!r.favorite;save()}
+}
+if(t.dataset.delete){
+if(!confirm("确定删除这项资源？"))return;
+resources=resources.filter(r=>r.id!==t.dataset.delete);save();
+}
+if(t.dataset.edit){
+const r=resources.find(x=>x.id===t.dataset.edit);
+if(!r)return;
+const name=prompt("修改资源名称：",r.name);
+if(name===null)return;
+const url=prompt("修改资源链接：",r.url||"");
+if(url===null)return;
+if(url.trim()&&!safeUrl(url.trim())){alert("链接格式不正确。");return}
+const description=prompt("修改资源简介：",r.description||"");
+if(description===null)return;
+r.name=name.trim()||r.name;
+r.url=url.trim();r.description=description;
+save();
+}
+}
+$("list").addEventListener("click",handleClick);
+$("favoriteList").addEventListener("click",handleClick);
+$("list").addEventListener("click",e=>{
+const id=e.target.dataset.open;
+if(!id)return;
+const r=resources.find(x=>x.id===id);
+if(r){r.visits=(r.visits||0)+1;save()}
+});
+["search","filterGrade","filterSubject","filterType"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",renderList);
+});
+$("all").onclick=()=>{mode="all";renderList()};
+$("favOnly").onclick=()=>{mode="fav";renderList()};
+$("recent").onclick=()=>{mode="recent";renderList()};
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.6",resources},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="learning-paradise-resources-v156.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!Array.isArray(d.resources))throw Error();
+if(!confirm("导入会替换现有资源记录，确定吗？"))return;
+resources=d.resources;save();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clear").onclick=()=>{
+if(!confirm("确定删除全部资源？建议先导出备份。"))return;
+resources=[];save();
+};
+load();render();
+</script>
+</body>
+</html>
