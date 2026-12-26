@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.33 学习路径与升学规划中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#40558d,#8999e0);color:white}
+header h1{font-size:23px;margin:0 0 8px}header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}.btn.orange{background:#fff4e5;color:var(--orange)}.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.notice{padding:13px;background:#eef5ff;border-radius:10px;color:#4c6195;font-size:13px;line-height:1.7}
+.progress{height:8px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:var(--primary);border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🧭 V17.33 全球平台学生学习路径与升学规划中心</h1>
+<p>Global Learning Pathway & Future Planning Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">规划总览</button>
+<button data-tab="pathways">学习路径</button>
+<button data-tab="subjects">科目兴趣</button>
+<button data-tab="careers">未来方向</button>
+<button data-tab="goals">阶段目标</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">学习路径</div><div class="stat" id="pathCount">0</div></div>
+<div class="card"><div class="muted">科目兴趣记录</div><div class="stat" id="subjectCount">0</div></div>
+<div class="card"><div class="muted">未来方向</div><div class="stat" id="careerCount">0</div></div>
+<div class="card"><div class="muted">阶段目标</div><div class="stat" id="goalCount">0</div></div>
+</div>
+<div class="card">
+<h2>🌱 我的成长路线</h2>
+<div class="notice">学习路径不是固定的人生答案，而是一张可以不断修改的地图。探索兴趣、认识不同领域、尝试新技能，再慢慢决定下一步。暂时没有明确方向也完全没关系。</div>
+<div id="overviewPath" style="margin-top:14px"></div>
+</div>
+<div class="card">
+<h2>近期阶段目标</h2>
+<div id="overviewGoals"></div>
+</div>
+</section>
+
+<section class="panel" id="pathways">
+<div class="card">
+<h2>➕ 创建学习路径</h2>
+<div class="field"><label>路径名称</label><input id="pathName" placeholder="例如：中学阶段基础能力提升"></div>
+<div class="grid">
+<div class="field"><label>适用阶段</label><select id="pathStage"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>中学毕业后</option><option>大学阶段</option><option>自主学习</option></select></div>
+<div class="field"><label>路径类别</label><select id="pathCategory"><option>学业提升</option><option>语言学习</option><option>科技与编程</option><option>艺术与创作</option><option>科学探索</option><option>个人成长</option><option>升学探索</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>路径说明</label><textarea id="pathDescription" placeholder="想学习什么？希望获得哪些能力？"></textarea></div>
+<div class="field"><label>预计阶段</label><input id="pathPeriod" placeholder="例如：2027年第一学期"></div>
+<button class="btn primary" onclick="addPath()">创建路径</button>
+</div>
+<div class="card">
+<h2>我的学习路径</h2>
+<div id="pathList"></div>
+</div>
+</section>
+
+<section class="panel" id="subjects">
+<div class="card">
+<h2>➕ 科目兴趣与能力探索</h2>
+<div class="grid">
+<div class="field"><label>科目或领域</label><input id="subjectName" placeholder="例如：科学、数学、编程"></div>
+<div class="field"><label>当前兴趣</label><select id="subjectInterest"><option>非常感兴趣</option><option>有兴趣</option><option>一般</option><option>还在探索</option></select></div>
+<div class="field"><label>目前熟悉程度</label><select id="subjectLevel"><option>刚开始接触</option><option>基础了解</option><option>能够独立完成基础任务</option><option>能够灵活应用</option></select></div>
+</div>
+<div class="field"><label>想尝试的内容</label><textarea id="subjectTry" placeholder="例如：制作小游戏、实验、写作、设计作品"></textarea></div>
+<button class="btn primary" onclick="addSubject()">保存探索记录</button>
+</div>
+<div class="card">
+<h2>兴趣探索记录</h2>
+<div id="subjectList"></div>
+</div>
+</section>
+
+<section class="panel" id="careers">
+<div class="card">
+<h2>➕ 未来方向探索</h2>
+<div class="field"><label>领域名称</label><input id="careerName" placeholder="例如：资讯科技、教育、设计、医学研究"></div>
+<div class="grid">
+<div class="field"><label>探索状态</label><select id="careerStatus"><option>好奇中</option><option>正在了解</option><option>准备尝试</option><option>暂时搁置</option><option>已深入体验</option></select></div>
+<div class="field"><label>兴趣程度</label><select id="careerInterest"><option>非常感兴趣</option><option>有兴趣</option><option>一般</option><option>尚不确定</option></select></div>
+</div>
+<div class="field"><label>想了解的问题</label><textarea id="careerQuestions" placeholder="例如：这个领域平时做什么？需要哪些技能？"></textarea></div>
+<div class="field"><label>资料来源或参考链接</label><input id="careerSource" placeholder="https://..."></div>
+<button class="btn primary" onclick="addCareer()">保存探索方向</button>
+</div>
+<div class="card">
+<h2>未来方向清单</h2>
+<div id="careerList"></div>
+</div>
+</section>
+
+<section class="panel" id="goals">
+<div class="card">
+<h2>➕ 添加阶段目标</h2>
+<div class="field"><label>目标名称</label><input id="goalName" placeholder="例如：完成一个基础编程作品"></div>
+<div class="grid">
+<div class="field"><label>所属阶段</label><select id="goalStage"><option>短期</option><option>本学期</option><option>本年度</option><option>中学阶段</option><option>长期探索</option></select></div>
+<div class="field"><label>完成日期</label><input type="date" id="goalDate"></div>
+</div>
+<div class="field"><label>目标说明</label><textarea id="goalDescription" placeholder="把目标写得具体、可调整"></textarea></div>
+<button class="btn primary" onclick="addGoal()">添加目标</button>
+</div>
+<div class="card">
+<h2>阶段目标清单</h2>
+<div id="goalList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部规划资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.33 Learning Pathway Centre</footer>
+</main>
+<div id="toast"></div>
+
+<script>
+const KEY="lp_global_learning_pathway_v1733";
+function fresh(){return{paths:[],subjects:[],careers:[],goals:[]}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ return{
+ paths:Array.isArray(x.paths)?x.paths:[],
+ subjects:Array.isArray(x.subjects)?x.subjects:[],
+ careers:Array.isArray(x.careers)?x.careers:[],
+ goals:Array.isArray(x.goals)?x.goals:[]
+ };
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function toast(s){const n=document.getElementById("toast");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function safeUrl(s){if(!s)return"";try{const u=new URL(s);return["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return""}}
+function addPath(){
+ const name=val("pathName");if(!name){toast("请填写路径名称");return}
+ data.paths.unshift({id:uid(),name,stage:val("pathStage"),category:val("pathCategory"),description:val("pathDescription"),period:val("pathPeriod"),date:new Date().toLocaleString()});
+ save();["pathName","pathDescription","pathPeriod"].forEach(x=>document.getElementById(x).value="");toast("学习路径已创建");
+}
+function deletePath(id){if(!confirm("确定删除这条学习路径？"))return;data.paths=data.paths.filter(x=>x.id!==id);save()}
+function addSubject(){
+ const name=val("subjectName");if(!name){toast("请填写科目或领域");return}
+ data.subjects.unshift({id:uid(),name,interest:val("subjectInterest"),level:val("subjectLevel"),try:val("subjectTry"),date:new Date().toLocaleString()});
+ save();["subjectName","subjectTry"].forEach(x=>document.getElementById(x).value="");toast("探索记录已保存");
+}
+function deleteSubject(id){if(!confirm("确定删除这条记录？"))return;data.subjects=data.subjects.filter(x=>x.id!==id);save()}
+function addCareer(){
+ const name=val("careerName");if(!name){toast("请填写未来方向");return}
+ const source=val("careerSource");if(source&&!safeUrl(source)){toast("请输入有效的 HTTP 或 HTTPS 链接");return}
+ data.careers.unshift({id:uid(),name,status:val("careerStatus"),interest:val("careerInterest"),questions:val("careerQuestions"),source:safeUrl(source),date:new Date().toLocaleString()});
+ save();["careerName","careerQuestions","careerSource"].forEach(x=>document.getElementById(x).value="");toast("未来方向已保存");
+}
+function updateCareer(id,status){const x=data.careers.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteCareer(id){if(!confirm("确定删除这个方向？"))return;data.careers=data.careers.filter(x=>x.id!==id);save()}
+function addGoal(){
+ const name=val("goalName");if(!name){toast("请填写目标名称");return}
+ data.goals.unshift({id:uid(),name,stage:val("goalStage"),date:val("goalDate"),description:val("goalDescription"),done:false,created:new Date().toLocaleString()});
+ save();["goalName","goalDate","goalDescription"].forEach(x=>document.getElementById(x).value="");toast("阶段目标已添加");
+}
+function toggleGoal(id){const x=data.goals.find(x=>x.id===id);if(!x)return;x.done=!x.done;save()}
+function deleteGoal(id){if(!confirm("确定删除这个目标？"))return;data.goals=data.goals.filter(x=>x.id!==id);save()}
+function pathCard(x){return`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.stage)}</span></div><p class="muted">${esc(x.category)} · ${esc(x.period||"未设定阶段")}</p><p>${esc(x.description||"暂无说明")}</p><div class="actions"><button class="btn danger" onclick="deletePath(${x.id})">删除</button></div></div>`}
+function goalCard(x){return`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag ${x.done?"":"orange"}">${x.done?"已完成":"进行中"}</span></div><p class="muted">${esc(x.stage)} · ${esc(x.date||"未设定日期")}</p><p>${esc(x.description||"暂无说明")}</p><div class="actions"><button class="btn primary" onclick="toggleGoal(${x.id})">${x.done?"标记未完成":"标记完成"}</button><button class="btn danger" onclick="deleteGoal(${x.id})">删除</button></div></div>`}
+function render(){
+ document.getElementById("pathCount").textContent=data.paths.length;
+ document.getElementById("subjectCount").textContent=data.subjects.length;
+ document.getElementById("careerCount").textContent=data.careers.length;
+ document.getElementById("goalCount").textContent=data.goals.length;
+ document.getElementById("overviewPath").innerHTML=data.paths.slice(0,4).map(x=>`<div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.stage)}</span></div>`).join("")||'<div class="empty">还没有学习路径，随时可以开始探索。</div>';
+ document.getElementById("overviewGoals").innerHTML=data.goals.slice(0,4).map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="tag ${x.done?"":"orange"}">${x.done?"完成":"进行中"}</span></div>`).join("")||'<div class="empty">暂时没有阶段目标。</div>';
+ document.getElementById("pathList").innerHTML=data.paths.map(pathCard).join("")||'<div class="empty">暂无学习路径</div>';
+ document.getElementById("subjectList").innerHTML=data.subjects.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.interest)}</span></div><p class="muted">熟悉程度：${esc(x.level)}</p><p>${esc(x.try||"尚未填写尝试内容")}</p><div class="actions"><button class="btn danger" onclick="deleteSubject(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无兴趣探索记录</div>';
+ document.getElementById("careerList").innerHTML=data.careers.map(x=>`<div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="暂时搁置"?"orange":""}">${esc(x.status)}</span></div><p class="muted">兴趣程度：${esc(x.interest)}</p><p>${esc(x.questions||"暂无探索问题")}</p>${x.source?`<p><a href="${esc(x.source)}" target="_blank" rel="noopener noreferrer">查看参考资料</a></p>`:""}<div class="actions"><button class="btn orange" onclick="updateCareer(${x.id},'正在了解')">正在了解</button><button class="btn primary" onclick="updateCareer(${x.id},'准备尝试')">准备尝试</button><button class="btn danger" onclick="deleteCareer(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无未来方向记录</div>';
+ document.getElementById("goalList").innerHTML=data.goals.map(goalCard).join("")||'<div class="empty">暂无阶段目标</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.33",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v1733_pathway_backup.json";a.click();URL.revokeObjectURL(url);toast("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.paths)||!Array.isArray(d.subjects)||!Array.isArray(d.careers)||!Array.isArray(d.goals))throw Error();
+ data={paths:d.paths,subjects:d.subjects,careers:d.careers,goals:d.goals};save();toast("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){if(!confirm("确定清空全部学习路径资料？"))return;data=fresh();save();toast("资料已清空")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+render();
+</script>
+</body>
+</html>
