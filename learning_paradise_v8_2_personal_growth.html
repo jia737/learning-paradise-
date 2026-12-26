@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Personal Growth V8.2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f3;color:#34433c;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(120deg,#568b77,#9dbb9b);color:white}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #34433c0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px}
+label{display:block;color:#858e88;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e4ebe5;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#34433c}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5d967b;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#eaf3ec;color:#4f8269}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf5ee;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:24px;color:#568c70;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:13px;color:#858e88;line-height:1.6}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf3ec;color:#4f8269;font-size:12px;margin:2px}
+.item{border:1px solid #e6ece6;border-radius:12px;padding:13px;margin:10px 0}
+.empty{text-align:center;padding:20px;color:#999}
+.bar{height:9px;background:#edf0ed;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#78aa8c}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌱 Personal Growth</h1>
+<p>自我成长中心 · Small steps, meaningful progress.</p>
+<span class="tag">V8.2</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>✨ 我的成长概况</h2>
+<div class="stats">
+<div class="stat"><strong id="skills">0</strong><span class="muted">技能项目</span></div>
+<div class="stat"><strong id="books">0</strong><span class="muted">阅读记录</span></div>
+<div class="stat"><strong id="goals">0</strong><span class="muted">成长目标</span></div>
+<div class="stat"><strong id="journals">0</strong><span class="muted">成长日记</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🧩 技能与兴趣</h2>
+<label>技能 / 兴趣名称</label>
+<input id="skillName" maxlength="80" placeholder="例如：Programming、Spanish、Drawing">
+<div class="grid">
+<div><label>类别</label>
+<select id="skillCategory">
+<option>语言学习</option><option>编程与科技</option><option>艺术与设计</option>
+<option>音乐</option><option>运动</option><option>阅读</option><option>沟通表达</option><option>其他</option>
+</select></div>
+<div><label>目前等级</label>
+<select id="level"><option value="1">Level 1 · 初步接触</option><option value="2">Level 2 · 正在学习</option><option value="3">Level 3 · 基本掌握</option><option value="4">Level 4 · 熟练运用</option><option value="5">Level 5 · 持续精进</option></select>
+</div>
+</div>
+<label>学习目标 / 备注</label>
+<textarea id="skillNote" rows="2" maxlength="500" placeholder="想学会什么？"></textarea>
+<div class="actions"><button onclick="addSkill()">添加技能</button></div>
+<div id="skillList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 阅读书架</h2>
+<label>书名</label>
+<input id="bookName" maxlength="120" placeholder="书籍名称">
+<div class="grid">
+<div><label>作者（选填）</label><input id="author" maxlength="80" placeholder="作者"></div>
+<div><label>阅读状态</label>
+<select id="bookStatus"><option value="reading">正在阅读</option><option value="finished">已读完</option><option value="planned">计划阅读</option></select>
+</div>
+</div>
+<label>阅读心得</label>
+<textarea id="bookNote" rows="2" maxlength="700" placeholder="记录喜欢的内容、学到的知识……"></textarea>
+<div class="actions"><button onclick="addBook()">加入书架</button></div>
+<div id="bookList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 成长目标</h2>
+<label>目标名称</label>
+<input id="goalName" maxlength="100" placeholder="例如：完成一个编程小项目">
+<div class="grid">
+<div><label>目标类别</label>
+<select id="goalCategory"><option>学习</option><option>技能</option><option>阅读</option><option>创作</option><option>生活习惯</option><option>其他</option></select>
+</div>
+<div><label>预计完成日期</label><input id="goalDate" type="date"></div>
+</div>
+<label>目标说明</label>
+<textarea id="goalNote" rows="2" maxlength="500" placeholder="怎样算完成这个目标？"></textarea>
+<div class="actions"><button onclick="addGoal()">创建目标</button></div>
+<div id="goalList"></div>
+</section>
+
+<section class="panel">
+<h2>📔 成长日记</h2>
+<label>日期</label><input id="journalDate" type="date">
+<label>今天学到了什么？</label>
+<textarea id="journalLearned" rows="3" maxlength="1000"></textarea>
+<label>今天有什么新发现或收获？</label>
+<textarea id="journalGain" rows="3" maxlength="1000"></textarea>
+<label>下一步想尝试什么？</label>
+<textarea id="journalNext" rows="2" maxlength="500"></textarea>
+<div class="actions"><button onclick="addJournal()">保存日记</button></div>
+<div id="journalList"></div>
+</section>
+
+<section class="panel">
+<h2>🌿 成长时间线</h2>
+<div id="timeline"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出成长资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#858e88;font-size:12px">Learning Paradise · Personal Growth V8.2</footer>
+
+<script>
+const KEY="lp_personal_growth_v82";
+const $=id=>document.getElementById(id);
+const bookStatuses={reading:"正在阅读",finished:"已读完",planned:"计划阅读"};
+let data={skills:[],books:[],goals:[],journals:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&typeof d==="object"){
+   data={skills:Array.isArray(d.skills)?d.skills:[],books:Array.isArray(d.books)?d.books:[],goals:Array.isArray(d.goals)?d.goals:[],journals:Array.isArray(d.journals)?d.journals:[]};
+  }
+ }catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function addSkill(){
+ const name=$("skillName").value.trim();
+ if(!name){alert("请填写技能名称。");return}
+ data.skills.push({id:uid(),name,category:$("skillCategory").value,level:Number($("level").value),note:$("skillNote").value.trim(),created:today()});
+ $("skillName").value="";$("skillNote").value="";save();render();
+}
+function changeLevel(id){
+ const x=data.skills.find(v=>v.id===id);if(!x)return;
+ const v=prompt("输入新的等级（1–5）：",String(x.level));
+ if(v===null)return;
+ const n=Number(v);
+ if(!Number.isInteger(n)||n<1||n>5){alert("请输入 1 至 5 的整数。");return}
+ x.level=n;save();render();
+}
+function addBook(){
+ const name=$("bookName").value.trim();
+ if(!name){alert("请填写书名。");return}
+ data.books.push({id:uid(),name,author:$("author").value.trim(),status:$("bookStatus").value,note:$("bookNote").value.trim(),created:today()});
+ $("bookName").value="";$("author").value="";$("bookNote").value="";save();render();
+}
+function addGoal(){
+ const name=$("goalName").value.trim();
+ if(!name){alert("请填写目标名称。");return}
+ data.goals.push({id:uid(),name,category:$("goalCategory").value,date:$("goalDate").value,note:$("goalNote").value.trim(),done:false,created:today()});
+ $("goalName").value="";$("goalDate").value="";$("goalNote").value="";save();render();
+}
+function toggleGoal(id){
+ const x=data.goals.find(v=>v.id===id);if(!x)return;
+ x.done=!x.done;save();render();
+}
+function addJournal(){
+ const date=$("journalDate").value||today();
+ const learned=$("journalLearned").value.trim();
+ const gain=$("journalGain").value.trim();
+ const next=$("journalNext").value.trim();
+ if(!learned&&!gain&&!next){alert("请至少填写一项日记内容。");return}
+ data.journals.push({id:uid(),date,learned,gain,next});
+ $("journalLearned").value="";$("journalGain").value="";$("journalNext").value="";save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function renderStats(){
+ $("skills").textContent=data.skills.length;
+ $("books").textContent=data.books.length;
+ $("goals").textContent=data.goals.length;
+ $("journals").textContent=data.journals.length;
+}
+function renderSkills(){
+ $("skillList").innerHTML=data.skills.length?data.skills.map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.category)}</span>
+ <h3>${esc(x.name)}</h3>
+ <div class="muted">当前等级：Level ${x.level} / 5</div>
+ <div class="bar"><span style="width:${x.level*20}%"></span></div>
+ ${x.note?`<p class="muted">${esc(x.note)}</p>`:""}
+ <div class="actions"><button class="secondary small" onclick="changeLevel('${x.id}')">更新等级</button><button class="danger small" onclick="removeItem('skills','${x.id}')">删除</button></div>
+ </div>`).join(""):'<div class="empty">还没有技能记录。</div>';
+}
+function renderBooks(){
+ $("bookList").innerHTML=data.books.length?data.books.map(x=>`
+ <div class="item">
+ <span class="tag">${bookStatuses[x.status]}</span>
+ <h3>${esc(x.name)}</h3>
+ <p class="muted">${esc(x.author||"作者未填写")} · ${esc(x.created)}</p>
+ ${x.note?`<p class="muted">${esc(x.note)}</p>`:""}
+ <button class="danger small" onclick="removeItem('books','${x.id}')">删除</button>
+ </div>`).join(""):'<div class="empty">书架还是空的。</div>';
+}
+function renderGoals(){
+ $("goalList").innerHTML=data.goals.length?data.goals.map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.category)}</span>
+ <h3>${esc(x.name)}</h3>
+ <p class="muted">预计日期：${esc(x.date||"未设定")}</p>
+ ${x.note?`<p class="muted">${esc(x.note)}</p>`:""}
+ <div class="actions">
+ <button class="secondary small" onclick="toggleGoal('${x.id}')">${x.done?"标记为进行中":"标记为完成"}</button>
+ <span class="tag">${x.done?"已完成":"进行中"}</span>
+ <button class="danger small" onclick="removeItem('goals','${x.id}')">删除</button>
+ </div></div>`).join(""):'<div class="empty">还没有成长目标。</div>';
+}
+function renderJournals(){
+ const list=[...data.journals].sort((a,b)=>b.date.localeCompare(a.date));
+ $("journalList").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.date)}</span>
+ ${x.learned?`<p><b>今天学到：</b>${esc(x.learned)}</p>`:""}
+ ${x.gain?`<p><b>今天收获：</b>${esc(x.gain)}</p>`:""}
+ ${x.next?`<p><b>下一步：</b>${esc(x.next)}</p>`:""}
+ <button class="danger small" onclick="removeItem('journals','${x.id}')">删除</button>
+ </div>`).join(""):'<div class="empty">还没有成长日记。</div>';
+}
+function renderTimeline(){
+ const list=[
+ ...data.skills.map(x=>({date:x.created,title:"开始学习："+x.name,detail:x.category})),
+ ...data.books.map(x=>({date:x.created,title:"加入阅读书架："+x.name,detail:bookStatuses[x.status]})),
+ ...data.goals.map(x=>({date:x.created,title:"设定成长目标："+x.name,detail:x.done?"已完成":"进行中"})),
+ ...data.journals.map(x=>({date:x.date,title:"写下成长日记",detail:x.gain||x.learned||"记录今天"}))
+ ].sort((a,b)=>b.date.localeCompare(a.date));
+ $("timeline").innerHTML=list.length?list.slice(0,30).map(x=>`
+ <div class="item"><span class="tag">${esc(x.date)}</span><b>${esc(x.title)}</b><p class="muted">${esc(x.detail)}</p></div>`).join(""):'<div class="empty">完成第一项成长记录后，时间线就会出现。</div>';
+}
+function render(){renderStats();renderSkills();renderBooks();renderGoals();renderJournals();renderTimeline()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Personal Growth",version:"V8.2",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_PersonalGrowth.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result),v=d.data||d;
+   if(!v||!["skills","books","goals","journals"].every(k=>Array.isArray(v[k])))throw Error();
+   if(!confirm("导入会覆盖当前成长资料，确定继续吗？"))return;
+   data={skills:v.skills,books:v.books,goals:v.goals,journals:v.journals};
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空所有成长资料吗？此操作无法恢复。"))return;
+ data={skills:[],books:[],goals:[],journals:[]};save();render();
+}
+$("journalDate").value=today();
+load();render();
+</script>
+</body>
+</html>
