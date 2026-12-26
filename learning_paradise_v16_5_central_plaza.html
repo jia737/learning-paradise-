@@ -4,426 +4,349 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Learning Paradise｜中央广场 V16.5</title>
+<title>Learning Paradise｜中央广场</title>
 <style>
-:root{
- --bg:#f4f5ff;--panel:#fff;--ink:#28304b;--muted:#8189a5;
- --primary:#7167db;--soft:#eeecff;--line:#e9eaf5;
- --pink:#ffe9f1;--blue:#e8f3ff;--green:#e7f8ef;
- --yellow:#fff4d9;--shadow:0 8px 28px #41477912;
-}
+:root{--bg:#f4f6fc;--card:#fff;--text:#25304a;--muted:#75809a;--primary:#6678dc;--line:#e7eaf3;--soft:#edf0ff;--danger:#e36b78}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
- font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input{font:inherit}
-button{cursor:pointer}
-header{padding:24px max(5%,calc((100% - 1150px)/2));background:
- linear-gradient(120deg,#7167db,#a18eea 58%,#e6a9d0);color:white}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-size:13px;letter-spacing:2px;opacity:.9}
-header h1{font-size:clamp(28px,5vw,43px);margin:18px 0 8px}
-header p{margin:0;opacity:.92}
-.date{font-size:13px;opacity:.9}
-main{max-width:1150px;margin:24px auto;padding:0 18px 50px}
-.panel{background:var(--panel);border:1px solid var(--line);
- border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
-.section-head{display:flex;justify-content:space-between;align-items:center;
- gap:10px;flex-wrap:wrap;margin-bottom:14px}
-h2{font-size:19px;margin:0}
-h3{font-size:15px;margin:0 0 7px}
-small,.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
-.tile{border:1px solid var(--line);border-radius:16px;padding:16px;
- background:#fff;transition:.18s;min-width:0}
-.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.tile .emoji{font-size:27px;margin-bottom:9px}
-.tile p{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 12px}
-.tile a{color:var(--primary);font-weight:700;font-size:13px;text-decoration:none}
-.tile a:hover{text-decoration:underline}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.quick button,.action{border:0;border-radius:13px;padding:13px;background:var(--soft);
- color:#5149b5;font-weight:700;text-align:left}
-.quick button:hover,.action:hover{filter:brightness(.97)}
-.search{display:flex;gap:8px;flex-wrap:wrap}
-.search input{flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);
- border-radius:12px;outline:none}
-.search input:focus{border-color:var(--primary)}
-.btn{background:var(--primary);color:white;border:0;border-radius:11px;padding:11px 15px}
-.btn.secondary{background:var(--soft);color:#5149b5}
-.notice{background:linear-gradient(110deg,#fff4df,#fff9ed);
- border:1px solid #f6e9c9;border-radius:15px;padding:15px}
-.notice p{margin:5px 0;color:#776b50;font-size:13px}
-.event{padding:12px;border-radius:13px;background:#f7f6ff;border:1px solid var(--line)}
-.event p{font-size:12px;color:var(--muted);margin:6px 0 0}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input,textarea,select{max-width:100%}
-textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical}
-input[type=text]{min-width:0}
-.stat{background:#f8f8ff;border-radius:14px;padding:14px}
-.stat strong{display:block;font-size:24px;color:var(--primary)}
-.stat span{font-size:12px;color:var(--muted)}
-.footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
-#results{display:grid;gap:8px;margin-top:12px}
-.result{padding:10px 12px;border:1px solid var(--line);border-radius:11px}
-.result a{color:var(--primary);text-decoration:none;font-weight:700}
-.empty{color:var(--muted);font-size:13px;padding:8px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#6678dc,#9b8ce8);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:18px}
+h1{margin:0 0 8px;font-size:27px}
+header p{margin:0;opacity:.9}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;cursor:pointer;font-size:14px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--danger)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);padding:18px;border-radius:16px;border:1px solid var(--line);box-shadow:0 4px 14px #27345b08;margin-bottom:14px}
+.card h3{margin:0 0 8px}
+.card p{color:var(--muted);line-height:1.6;margin:5px 0}
+.stat{font-size:28px;font-weight:bold;color:var(--primary)}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px;font:inherit;background:white;color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item small{color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.notice{padding:12px;border-radius:10px;background:var(--soft);line-height:1.6;margin:10px 0}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .hidden{display:none!important}
-@media(max-width:600px){
- header{padding:22px 18px}
- .panel{padding:16px}
-}
 </style>
 </head>
 <body>
 <header>
- <div class="top">
-  <div class="brand">LEARNING PARADISE · V16.5</div>
-  <div class="date" id="today"></div>
+ <div class="wrap">
+  <h1>🏛️ 中央广场</h1>
+  <p>Learning Paradise · 学习天堂的交流、活动与记忆中心</p>
  </div>
- <h1>🏛️ 中央广场</h1>
- <p>所有知识、梦想与成长的起点。</p>
 </header>
+<main class="wrap">
+ <nav>
+  <button onclick="showPage('home')">广场首页</button>
+  <button class="secondary" onclick="showPage('map')">广场地图</button>
+  <button class="secondary" onclick="showPage('events')">活动中心</button>
+  <button class="secondary" onclick="showPage('help')">访客服务</button>
+  <button class="secondary" onclick="showPage('gallery')">展示画廊</button>
+  <button class="secondary" onclick="showPage('exhibition')">展览大厅</button>
+  <button class="secondary" onclick="showPage('memory')">记忆博物馆</button>
+  <button class="secondary" onclick="showPage('countdown')">纪念日</button>
+  <button class="secondary" onclick="showPage('messages')">留言墙</button>
+  <button class="secondary" onclick="showPage('polls')">投票调查</button>
+  <button class="secondary" onclick="showPage('backup')">数据管理</button>
+ </nav>
 
-<main>
- <section class="panel">
-  <div class="section-head">
-   <div>
-    <h2>🌷 欢迎来到中央广场</h2>
-    <small>Welcome to your learning world</small>
-   </div>
-   <span class="muted" id="greeting"></span>
-  </div>
-  <div class="notice">
-   <strong>✨ 今日寄语</strong>
-   <p id="quote">每一次认真学习，都是在为未来的自己铺路。</p>
-  </div>
- </section>
-
- <section class="panel">
-  <div class="section-head">
-   <h2>⚡ 快捷入口</h2>
-   <small>Quick Access</small>
-  </div>
-  <div class="quick">
-   <button onclick="go('learning_paradise_v4_7_main_city.html')">🏙️ 主城入口<br><small>返回学习主城</small></button>
-   <button onclick="go('learning_paradise_v3_1_academy.html')">🎓 学院<br><small>进入学习学院</small></button>
-   <button onclick="go('learning_paradise_v16_0_personal_command_dashboard.html')">📊 个人指挥台<br><small>查看个人概况</small></button>
-   <button onclick="go('learning_paradise_v14_4_smart_memorisation_centre.html')">🧠 背诵中心<br><small>记忆与复习</small></button>
-   <button onclick="go('learning_paradise_v14_8_wrong_answer_analysis_centre.html')">📝 错题中心<br><small>整理错题</small></button>
-   <button onclick="go('learning_paradise_v16_2_global_backup_recovery.html')">💾 数据备份<br><small>管理本地数据</small></button>
-  </div>
- </section>
-
- <section class="panel">
-  <div class="section-head">
-   <h2>🔎 广场搜索</h2>
-   <small>Search the Plaza</small>
-  </div>
-  <div class="search">
-   <input id="searchInput" type="text" placeholder="搜索建筑、功能或关键词……">
-   <button class="btn" onclick="searchModules()">搜索</button>
-   <button class="btn secondary" onclick="clearSearch()">清除</button>
-  </div>
-  <div id="results"></div>
- </section>
-
- <section class="panel">
-  <div class="section-head">
-   <h2>🏰 学习天堂 · 建筑群</h2>
-   <small>Platform Buildings</small>
-  </div>
-  <div class="grid" id="buildings">
-   <article class="tile" data-search="主城 首页 地图">
-    <div class="emoji">🏙️</div><h3>学习主城</h3>
-    <p>学习天堂的主要入口与整体导航。</p>
-    <a href="learning_paradise_v4_7_main_city.html">进入主城 →</a>
-   </article>
-   <article class="tile" data-search="学院 科目 课堂">
-    <div class="emoji">🎓</div><h3>学习学院</h3>
-    <p>探索学习课程与学科相关空间。</p>
-    <a href="learning_paradise_v3_1_academy.html">进入学院 →</a>
-   </article>
-   <article class="tile" data-search="个人 指挥台 仪表盘">
-    <div class="emoji">📊</div><h3>个人指挥台</h3>
-    <p>个人学习概况与快捷管理入口。</p>
-    <a href="learning_paradise_v16_0_personal_command_dashboard.html">进入建筑 →</a>
-   </article>
-   <article class="tile" data-search="导航 模块 管理">
-    <div class="emoji">🧭</div><h3>全局导航中心</h3>
-    <p>查看平台模块导航目录。</p>
-    <a href="learning_paradise_v16_1_global_module_navigation.html">进入建筑 →</a>
-   </article>
-   <article class="tile" data-search="备份 恢复 数据">
-    <div class="emoji">💾</div><h3>备份与恢复中心</h3>
-    <p>导出和恢复当前浏览器中的平台数据。</p>
-    <a href="learning_paradise_v16_2_global_backup_recovery.html">进入建筑 →</a>
-   </article>
-   <article class="tile" data-search="迁移 数据 导入">
-    <div class="emoji">🔄</div><h3>数据迁移中心</h3>
-    <p>管理数据迁移与导入导出。</p>
-    <a href="learning_paradise_v16_3_data_migration_centre.html">进入建筑 →</a>
-   </article>
-   <article class="tile" data-search="系统 健康 检查">
-    <div class="emoji">🩺</div><h3>系统健康监测</h3>
-    <p>查看系统检查工具与检测记录。</p>
-    <a href="learning_paradise_v16_4_system_health_monitor.html">进入建筑 →</a>
-   </article>
-   <article class="tile" data-search="设置 偏好 无障碍">
-    <div class="emoji">⚙️</div><h3>设置与偏好</h3>
-    <p>管理本广场的显示偏好。</p>
-    <a href="#preferences">打开设置 →</a>
-   </article>
-  </div>
- </section>
-
- <section class="panel">
-  <div class="section-head">
-   <h2>📢 中央公告栏</h2>
-   <small>Announcement Board</small>
-  </div>
-  <div class="notice">
-   <strong>🌟 学习天堂持续建设中</strong>
-   <p>新的建筑与功能会逐步加入。请留意各模块的实际完成情况。</p>
-  </div>
-  <div style="margin-top:14px">
-   <h3>✍️ 个人公告</h3>
-   <textarea id="announcement" rows="3" placeholder="写下只属于自己的提醒或公告……"></textarea>
-   <div class="row" style="margin-top:9px">
-    <button class="btn" onclick="saveAnnouncement()">保存公告</button>
-    <button class="btn secondary" onclick="deleteAnnouncement()">清除公告</button>
-   </div>
-   <p id="announcementStatus" class="muted"></p>
-  </div>
- </section>
-
- <section class="panel">
-  <div class="section-head">
-   <h2>🎪 活动舞台</h2>
-   <small>Activity Stage</small>
+ <section id="home" class="page active">
+  <div class="card">
+   <h2>欢迎来到中央广场！</h2>
+   <p>这里是学习天堂的公共活动空间。你可以浏览广场区域、记录活动、保存作品、留下留言和纪念重要时刻。</p>
+   <div class="notice">📌 提示：当前版本使用本机浏览器储存数据。不同设备或不同浏览器之间不会自动同步。</div>
   </div>
   <div class="grid">
-   <div class="event"><strong>📚 每日学习挑战</strong><p>为今天设定一个合理的小目标。</p></div>
-   <div class="event"><strong>🧩 知识探索日</strong><p>选择一个感兴趣的知识点，主动探索。</p></div>
-   <div class="event"><strong>🌱 成长记录日</strong><p>回顾今天学会了什么。</p></div>
+   <div class="card"><p>活动记录</p><div class="stat" id="statEvents">0</div></div>
+   <div class="card"><p>展示作品</p><div class="stat" id="statGallery">0</div></div>
+   <div class="card"><p>留言数量</p><div class="stat" id="statMessages">0</div></div>
+   <div class="card"><p>纪念日</p><div class="stat" id="statDates">0</div></div>
   </div>
-  <div style="margin-top:15px">
-   <h3>我的活动记录</h3>
-   <div class="row">
-    <input id="activityInput" type="text" placeholder="写下参加的活动……"
-     style="flex:1;padding:11px;border:1px solid var(--line);border-radius:11px">
-    <button class="btn" onclick="addActivity()">添加</button>
-   </div>
-   <div id="activityList" style="margin-top:12px"></div>
+  <div class="card"><h3>📢 广场公告</h3><div id="announcementList"></div></div>
+  <div class="card"><h3>⚡ 快捷入口</h3><div class="actions">
+   <button onclick="showPage('events')">发布活动</button>
+   <button onclick="showPage('gallery')">添加作品</button>
+   <button onclick="showPage('messages')">写留言</button>
+   <button onclick="showPage('countdown')">添加纪念日</button>
+  </div></div>
+ </section>
+
+ <section id="map" class="page">
+  <div class="card"><h2>🗺️ 广场地图</h2><p>选择一个区域，快速前往对应功能。</p></div>
+  <div class="grid" id="mapGrid"></div>
+ </section>
+
+ <section id="events" class="page">
+  <div class="card"><h2>🎉 活动与事件中心</h2>
+   <label>活动名称</label><input id="eventName" placeholder="例如：每月学习交流日">
+   <label>活动日期</label><input id="eventDate" type="date">
+   <label>活动地点</label><input id="eventPlace" placeholder="活动地点">
+   <label>活动介绍</label><textarea id="eventDesc" placeholder="写下活动内容、规则或注意事项"></textarea>
+   <button onclick="addEvent()">发布活动记录</button>
+  </div>
+  <div class="card"><h3>活动列表</h3><div id="eventList"></div></div>
+ </section>
+
+ <section id="help" class="page">
+  <div class="card"><h2>🧭 访客服务中心</h2><p>欢迎来到学习天堂！以下是广场使用指南。</p></div>
+  <div class="card"><h3>使用指南</h3>
+   <div class="item"><b>1. 浏览区域</b><p>通过上方导航栏进入不同功能区域。</p></div>
+   <div class="item"><b>2. 发布内容</b><p>填写表格并点击对应按钮，即可在当前浏览器保存记录。</p></div>
+   <div class="item"><b>3. 备份数据</b><p>定期到数据管理中心导出 JSON 备份。</p></div>
+   <div class="item"><b>4. 保护隐私</b><p>不要公开真实姓名、住址、电话号码、学校班级或其他私人资料。</p></div>
+  </div>
+  <div class="card"><h3>广场公约</h3>
+   <ul><li>尊重每一位学习者。</li><li>不发布辱骂、骚扰或歧视内容。</li><li>不传播他人的私人信息。</li><li>分享作品时尊重原创与版权。</li><li>保持友善、积极和安全的交流环境。</li></ul>
+  </div>
+  <div class="card"><h3>常见问题</h3>
+   <details><summary>为什么其他设备看不到我的记录？</summary><p>当前版本只在本机浏览器储存数据，没有云端同步。</p></details>
+   <details><summary>清除浏览器数据会怎样？</summary><p>可能导致本机保存的广场记录丢失。请先导出备份。</p></details>
+   <details><summary>可以上传图片吗？</summary><p>当前版本可以保存图片链接，不会把图片上传到服务器。</p></details>
   </div>
  </section>
 
- <section class="panel">
-  <div class="section-head">
-   <h2>🏆 成长展示墙</h2>
-   <small>My Growth Wall</small>
+ <section id="gallery" class="page">
+  <div class="card"><h2>🖼️ 展示画廊</h2>
+   <label>作品名称</label><input id="galleryName" placeholder="作品标题">
+   <label>作品类别</label><select id="galleryType"><option>学习笔记</option><option>绘画作品</option><option>摄影作品</option><option>手工作品</option><option>其他</option></select>
+   <label>图片链接（选填）</label><input id="galleryUrl" placeholder="https://...">
+   <label>作品介绍</label><textarea id="galleryDesc" placeholder="介绍你的作品"></textarea>
+   <button onclick="addGallery()">添加作品</button>
   </div>
-  <div class="grid">
-   <div class="stat"><strong id="activityCount">0</strong><span>个人活动记录</span></div>
-   <div class="stat"><strong id="goalCount">0</strong><span>个人成长目标</span></div>
-   <div class="stat"><strong id="daysCount">0</strong><span>广场使用天数</span></div>
-  </div>
-  <div style="margin-top:15px">
-   <h3>🌟 我的成长宣言</h3>
-   <textarea id="motto" rows="2" placeholder="例如：每天进步一点点。"></textarea>
-   <button class="btn" style="margin-top:9px" onclick="saveMotto()">保存宣言</button>
-  </div>
+  <div class="card"><h3>作品收藏</h3><div id="galleryList"></div></div>
  </section>
 
- <section class="panel" id="preferences">
-  <div class="section-head">
-   <h2>⚙️ 广场设置</h2>
-   <small>Plaza Preferences</small>
+ <section id="exhibition" class="page">
+  <div class="card"><h2>🏆 展览大厅</h2>
+   <label>展览名称</label><input id="exName" placeholder="展览主题">
+   <label>展览介绍</label><textarea id="exDesc" placeholder="展览内容"></textarea>
+   <label>展览日期</label><input id="exDate" type="date">
+   <button onclick="addExhibition()">建立展览记录</button>
   </div>
-  <label for="nickname">显示昵称</label>
-  <div class="row" style="margin:8px 0 14px">
-   <input id="nickname" type="text" placeholder="输入昵称"
-    style="flex:1;padding:11px;border:1px solid var(--line);border-radius:11px">
-   <button class="btn" onclick="saveNickname()">保存</button>
+  <div class="card"><h3>展览记录</h3><div id="exhibitionList"></div></div>
+ </section>
+
+ <section id="memory" class="page">
+  <div class="card"><h2>🏛️ 数字记忆博物馆</h2>
+   <label>记忆标题</label><input id="memoryName" placeholder="值得保存的回忆">
+   <label>记忆日期</label><input id="memoryDate" type="date">
+   <label>记忆内容</label><textarea id="memoryDesc" placeholder="写下这段记忆"></textarea>
+   <button onclick="addMemory()">收藏记忆</button>
   </div>
-  <label for="theme">广场主题</label>
-  <div class="row" style="margin-top:8px">
-   <select id="theme" onchange="changeTheme()" style="padding:10px;border:1px solid var(--line);border-radius:10px">
-    <option value="light">柔和浅色</option>
-    <option value="dark">深色模式</option>
-   </select>
-   <button class="btn secondary" onclick="exportData()">导出广场数据</button>
-   <button class="btn secondary" onclick="document.getElementById('importFile').click()">导入数据</button>
+  <div class="card"><h3>记忆收藏馆</h3><div id="memoryList"></div></div>
+ </section>
+
+ <section id="countdown" class="page">
+  <div class="card"><h2>📅 纪念日与倒数中心</h2>
+   <label>纪念日名称</label><input id="dateName" placeholder="例如：学习天堂上线日">
+   <label>目标日期</label><input id="dateTarget" type="date">
+   <label>备注</label><input id="dateNote" placeholder="备注（选填）">
+   <button onclick="addCountdown()">添加日期</button>
+  </div>
+  <div class="card"><h3>日期列表</h3><div id="countdownList"></div></div>
+ </section>
+
+ <section id="messages" class="page">
+  <div class="card"><h2>💌 留言墙</h2>
+   <label>显示昵称（请勿使用真实姓名）</label><input id="messageNick" maxlength="24" placeholder="你的昵称">
+   <label>留言内容</label><textarea id="messageText" maxlength="500" placeholder="留下鼓励、建议或祝福"></textarea>
+   <button onclick="addMessage()">发布留言</button>
+  </div>
+  <div class="card"><h3>广场留言</h3><div id="messageList"></div></div>
+ </section>
+
+ <section id="polls" class="page">
+  <div class="card"><h2>📊 投票与调查中心</h2>
+   <label>投票主题</label><input id="pollName" placeholder="你想调查什么？">
+   <label>选项（每行一个，最多六项）</label><textarea id="pollOptions" placeholder="选项一&#10;选项二&#10;选项三"></textarea>
+   <button onclick="addPoll()">创建投票</button>
+  </div>
+  <div class="card"><h3>投票列表</h3><div id="pollList"></div></div>
+ </section>
+
+ <section id="backup" class="page">
+  <div class="card"><h2>💾 数据管理中心</h2>
+   <p>导出备份可以保存本机广场资料。请妥善保管备份文件。</p>
+   <div class="actions"><button onclick="exportData()">导出全部数据</button><button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button><button class="danger" onclick="clearData()">清空本机广场数据</button></div>
    <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+   <div class="notice">⚠️ 导入备份会覆盖当前中央广场数据。清空操作无法自动恢复，请先导出备份。</div>
+   <p id="backupStatus"></p>
   </div>
-  <p class="muted">设置与记录保存在当前浏览器，不会自动同步到其他建筑或设备。</p>
  </section>
-
- <div class="footer">
-  LEARNING PARADISE · CENTRAL PLAZA · V16.5<br>
-  A place to learn, explore and grow.
- </div>
+ <footer>Learning Paradise · 中央广场整合版 · V16.5</footer>
 </main>
 
 <script>
-const KEY="lp_central_plaza_v165";
-const defaults={
- nickname:"学习者",announcement:"",activities:[],motto:"",
- visits:[],theme:"light"
-};
-let data={...defaults};
+const KEY='lp_central_plaza_v165';
+const emptyData=()=>({events:[],gallery:[],exhibitions:[],memories:[],dates:[],messages:[],polls:[]});
+let data=loadData();
 
-function load(){
- try{
-  const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
-  data={...defaults,...saved};
-  if(!Array.isArray(data.activities))data.activities=[];
-  if(!Array.isArray(data.visits))data.visits=[];
- }catch(e){data={...defaults}}
- const today=new Date().toLocaleDateString("en-CA");
- if(!data.visits.includes(today))data.visits.push(today);
+function loadData(){
+ try{return {...emptyData(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}
+ catch(e){return emptyData()}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderAll();
+}
+function safe(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function value(id){return document.getElementById(id).value.trim()}
+function clearFields(ids){ids.forEach(id=>document.getElementById(id).value='')}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function addRecord(type,record){
+ data[type].unshift({id:makeId(),created:new Date().toISOString(),...record});
  save();
- render();
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-function go(file){location.href=file}
-function render(){
- document.getElementById("today").textContent=
-  new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
- document.getElementById("greeting").textContent="你好，"+data.nickname+"！";
- document.getElementById("announcement").value=data.announcement;
- document.getElementById("motto").value=data.motto;
- document.getElementById("nickname").value=data.nickname;
- document.getElementById("theme").value=data.theme;
- document.getElementById("activityCount").textContent=data.activities.length;
- document.getElementById("goalCount").textContent=data.motto.trim()?1:0;
- document.getElementById("daysCount").textContent=data.visits.length;
- renderActivities();
- applyTheme();
+function removeRecord(type,id){
+ if(!confirm('确定删除这条记录吗？'))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();
 }
-function saveAnnouncement(){
- data.announcement=document.getElementById("announcement").value.trim();
- save();document.getElementById("announcementStatus").textContent="公告已保存在本浏览器。";
+function record(title,body,meta='',type='',id=''){
+ return `<div class="item"><b>${safe(title)}</b><p>${safe(body)}</p><small>${safe(meta)}</small>${type?`<div class="actions"><button class="danger" onclick="removeRecord('${type}','${id}')">删除</button></div>`:''}</div>`;
 }
-function deleteAnnouncement(){
- data.announcement="";save();
- document.getElementById("announcement").value="";
- document.getElementById("announcementStatus").textContent="个人公告已清除。";
+function addEvent(){
+ const name=value('eventName');
+ if(!name)return alert('请填写活动名称');
+ addRecord('events',{name,date:value('eventDate'),place:value('eventPlace'),desc:value('eventDesc')});
+ clearFields(['eventName','eventDate','eventPlace','eventDesc']);
 }
-function addActivity(){
- const input=document.getElementById("activityInput");
- const value=input.value.trim();if(!value)return;
- data.activities.unshift({text:value,date:new Date().toLocaleDateString("zh-CN")});
- input.value="";save();renderActivities();
- document.getElementById("activityCount").textContent=data.activities.length;
+function addGallery(){
+ const name=value('galleryName'),url=value('galleryUrl');
+ if(!name)return alert('请填写作品名称');
+ if(url&&!/^https?:\/\//i.test(url))return alert('图片链接必须以 http:// 或 https:// 开头');
+ addRecord('gallery',{name,type:value('galleryType'),url,desc:value('galleryDesc')});
+ clearFields(['galleryName','galleryUrl','galleryDesc']);
 }
-function renderActivities(){
- const box=document.getElementById("activityList");
- box.innerHTML="";
- if(!data.activities.length){box.innerHTML='<div class="empty">还没有活动记录，开始记录你的第一次参与吧！</div>';return}
- data.activities.forEach((item,index)=>{
-  const div=document.createElement("div");div.className="result";
-  const title=document.createElement("strong");title.textContent=item.text;
-  const date=document.createElement("small");date.textContent=" · "+item.date+" ";
-  const del=document.createElement("button");del.className="btn secondary";
-  del.textContent="删除";del.style.float="right";
-  del.onclick=()=>{data.activities.splice(index,1);save();renderActivities();
-   document.getElementById("activityCount").textContent=data.activities.length};
-  div.append(title,date,del);box.appendChild(div);
+function addExhibition(){
+ const name=value('exName');if(!name)return alert('请填写展览名称');
+ addRecord('exhibitions',{name,desc:value('exDesc'),date:value('exDate')});
+ clearFields(['exName','exDesc','exDate']);
+}
+function addMemory(){
+ const name=value('memoryName');if(!name)return alert('请填写记忆标题');
+ addRecord('memories',{name,date:value('memoryDate'),desc:value('memoryDesc')});
+ clearFields(['memoryName','memoryDate','memoryDesc']);
+}
+function addCountdown(){
+ const name=value('dateName'),date=value('dateTarget');
+ if(!name||!date)return alert('请填写名称和日期');
+ addRecord('dates',{name,date,note:value('dateNote')});
+ clearFields(['dateName','dateTarget','dateNote']);
+}
+function addMessage(){
+ const nick=value('messageNick'),message=value('messageText');
+ if(!nick||!message)return alert('请填写昵称和留言');
+ addRecord('messages',{nick,message});
+ clearFields(['messageNick','messageText']);
+}
+function addPoll(){
+ const name=value('pollName');
+ const options=value('pollOptions').split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!name||options.length<2)return alert('请填写主题和至少两个选项');
+ if(options.length>6)return alert('最多只能设置六个选项');
+ addRecord('polls',{name,options,votes:{}});
+ clearFields(['pollName','pollOptions']);
+}
+function vote(pollId,index){
+ const poll=data.polls.find(p=>p.id===pollId);
+ if(!poll)return;
+ if(poll.voted)return alert('你已经在这个浏览器中投过票了');
+ poll.votes[index]=(poll.votes[index]||0)+1;
+ poll.voted=true;
+ save();
+}
+function renderList(id,items,formatter){
+ const el=document.getElementById(id);
+ el.innerHTML=items.length?items.map(formatter).join(''):'<div class="empty">目前还没有记录</div>';
+}
+function renderAll(){
+ document.getElementById('statEvents').textContent=data.events.length;
+ document.getElementById('statGallery').textContent=data.gallery.length;
+ document.getElementById('statMessages').textContent=data.messages.length;
+ document.getElementById('statDates').textContent=data.dates.length;
+ document.getElementById('announcementList').innerHTML=
+  data.events.slice(0,3).map(x=>record(x.name,x.desc||'暂无活动介绍',x.date||'日期未设定')).join('')||'<div class="empty">暂时没有公告</div>';
+
+ const mapItems=[
+  ['🎉','活动中心','发布与记录广场活动','events'],
+  ['🧭','访客服务','查看指南与广场公约','help'],
+  ['🖼️','展示画廊','收藏学习与创作作品','gallery'],
+  ['🏆','展览大厅','保存主题展览记录','exhibition'],
+  ['🏛️','记忆博物馆','收藏重要时刻','memory'],
+  ['📅','纪念日中心','记录日期与倒数','countdown'],
+  ['💌','留言墙','留下友善留言','messages'],
+  ['📊','投票调查','创建简单投票','polls'],
+  ['💾','数据管理','备份与恢复资料','backup']
+ ];
+ document.getElementById('mapGrid').innerHTML=mapItems.map(x=>`<div class="card"><h3>${x[0]} ${x[1]}</h3><p>${x[2]}</p><button onclick="showPage('${x[3]}')">进入区域</button></div>`).join('');
+
+ renderList('eventList',data.events,x=>record(x.name,x.desc,`${x.date||'日期未设定'} · ${x.place||'地点未设定'}`,'events',x.id));
+ renderList('galleryList',data.gallery,x=>{
+  const img=x.url?`<img src="${safe(x.url)}" alt="作品图片" style="max-width:100%;max-height:220px;border-radius:10px;display:block;margin:10px 0" onerror="this.style.display='none'">`:'';
+  return `<div class="item"><b>${safe(x.name)}</b><p>${safe(x.type)}</p>${img}<p>${safe(x.desc)}</p><div class="actions"><button class="danger" onclick="removeRecord('gallery','${x.id}')">删除</button></div></div>`;
+ });
+ renderList('exhibitionList',data.exhibitions,x=>record(x.name,x.desc,x.date,'exhibitions',x.id));
+ renderList('memoryList',data.memories,x=>record(x.name,x.desc,x.date,'memories',x.id));
+ renderList('countdownList',data.dates,x=>{
+  const diff=Math.ceil((new Date(x.date+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
+  const status=diff>0?`还有 ${diff} 天`:diff===0?'就是今天！':`已经过去 ${Math.abs(diff)} 天`;
+  return record(x.name,`${status} · ${x.note||''}`,x.date,'dates',x.id);
+ });
+ renderList('messageList',data.messages,x=>record(x.nick,x.message,new Date(x.created).toLocaleString()));
+ renderList('pollList',data.polls,x=>{
+  const total=Object.values(x.votes||{}).reduce((a,b)=>a+b,0);
+  return `<div class="item"><b>${safe(x.name)}</b><p>总票数：${total}</p>${x.options.map((o,i)=>`<div class="notice">${safe(o)} · ${x.votes[i]||0} 票 <button class="secondary" ${x.voted?'disabled':''} onclick="vote('${x.id}',${i})">投票</button></div>`).join('')}</div>`;
  });
 }
-function saveMotto(){
- data.motto=document.getElementById("motto").value.trim();save();
- document.getElementById("goalCount").textContent=data.motto?1:0;
- alert("成长宣言已保存！");
-}
-function saveNickname(){
- data.nickname=document.getElementById("nickname").value.trim()||"学习者";
- save();render();
-}
-function changeTheme(){
- data.theme=document.getElementById("theme").value;save();applyTheme();
-}
-function applyTheme(){
- if(data.theme==="dark"){
-  document.documentElement.style.setProperty("--bg","#171a2b");
-  document.documentElement.style.setProperty("--panel","#24283d");
-  document.documentElement.style.setProperty("--ink","#f0f0ff");
-  document.documentElement.style.setProperty("--muted","#b2b5ce");
-  document.documentElement.style.setProperty("--line","#3a3e56");
- }else{
-  document.documentElement.style.setProperty("--bg","#f4f5ff");
-  document.documentElement.style.setProperty("--panel","#fff");
-  document.documentElement.style.setProperty("--ink","#28304b");
-  document.documentElement.style.setProperty("--muted","#8189a5");
-  document.documentElement.style.setProperty("--line","#e9eaf5");
- }
-}
-const modules=[
- ["中央广场","central plaza","learning_paradise_v16_5_central_plaza.html"],
- ["学习主城","主城 首页 地图","learning_paradise_v4_7_main_city.html"],
- ["学习学院","学院 科目 课堂","learning_paradise_v3_1_academy.html"],
- ["个人指挥台","个人 仪表盘","learning_paradise_v16_0_personal_command_dashboard.html"],
- ["全局导航中心","导航 模块","learning_paradise_v16_1_global_module_navigation.html"],
- ["备份与恢复中心","备份 恢复 数据","learning_paradise_v16_2_global_backup_recovery.html"],
- ["数据迁移中心","迁移 数据 导入","learning_paradise_v16_3_data_migration_centre.html"],
- ["系统健康监测","系统 健康 检查","learning_paradise_v16_4_system_health_monitor.html"],
- ["背诵中心","记忆 背诵 复习","learning_paradise_v14_4_smart_memorisation_centre.html"],
- ["错题分析中心","错题 练习 分析","learning_paradise_v14_8_wrong_answer_analysis_centre.html"],
- ["考试表现中心","考试 成绩 分数","learning_paradise_v14_9_exam_performance_centre.html"],
- ["学习目标中心","目标 成长 计划","learning_paradise_v15_4_smart_learning_goals_growth_pathways.html"],
- ["专注挑战中心","专注 计时 挑战","learning_paradise_v15_9_smart_focus_challenge_centre.html"],
- ["学习报告中心","报告 数据 分析","learning_paradise_v14_3_personal_learning_report_centre.html"]
-];
-function searchModules(){
- const q=document.getElementById("searchInput").value.trim().toLowerCase();
- const box=document.getElementById("results");box.innerHTML="";
- if(!q){box.innerHTML='<div class="empty">请输入关键词。</div>';return}
- const found=modules.filter(m=>(m.join(" ")).toLowerCase().includes(q));
- if(!found.length){box.innerHTML='<div class="empty">没有找到匹配项目。可以尝试其他关键词。</div>';return}
- found.forEach(m=>{
-  const div=document.createElement("div");div.className="result";
-  const a=document.createElement("a");a.href=m[2];a.textContent=m[0]+" →";
-  const desc=document.createElement("small");desc.textContent=" · "+m[1];
-  div.append(a,desc);box.appendChild(div);
- });
-}
-function clearSearch(){
- document.getElementById("searchInput").value="";
- document.getElementById("results").innerHTML="";
-}
-document.getElementById("searchInput").addEventListener("keydown",e=>{
- if(e.key==="Enter")searchModules();
-});
 function exportData(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");
- a.href=url;a.download="learning_paradise_central_plaza_v165.json";
- a.click();URL.revokeObjectURL(url);
+ const blob=new Blob([JSON.stringify({version:'16.5',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='learning-paradise-central-plaza-backup.json';a.click();
+ URL.revokeObjectURL(url);
+ document.getElementById('backupStatus').textContent='备份文件已生成，请检查浏览器下载记录。';
 }
 function importData(event){
  const file=event.target.files[0];if(!file)return;
  const reader=new FileReader();
  reader.onload=()=>{
   try{
-   const incoming=JSON.parse(reader.result);
-   if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error();
-   data={...defaults,...incoming};
-   if(!Array.isArray(data.activities)||!Array.isArray(data.visits))throw Error();
-   save();render();alert("广场数据导入成功！");
-  }catch(e){alert("导入失败：文件格式不正确。")}
-  event.target.value="";
+   const parsed=JSON.parse(reader.result),incoming=parsed.data||parsed;
+   const types=Object.keys(emptyData());
+   if(!incoming||!types.every(k=>Array.isArray(incoming[k])))throw new Error('格式不正确');
+   if(!confirm('导入将覆盖当前中央广场数据，确定继续吗？'))return;
+   data=Object.fromEntries(types.map(k=>[k,incoming[k]]));
+   save();
+   document.getElementById('backupStatus').textContent='导入成功！';
+  }catch(e){alert('导入失败：'+e.message)}
+  event.target.value='';
  };
  reader.readAsText(file);
 }
-const quotes=[
- "每一次认真学习，都是在为未来的自己铺路。",
- "不用一次走很远，只要每天向前一点点。",
- "允许自己慢慢成长，也是一种进步。",
- "今天学会的一件小事，也值得记录。",
- "把好奇心带进课堂，把勇气带进未来。"
-];
-document.getElementById("quote").textContent=quotes[new Date().getDate()%quotes.length];
-load();
+function clearData(){
+ if(!confirm('确定清空中央广场的全部本机数据吗？建议先导出备份。'))return;
+ if(!confirm('再次确认：此操作无法自动恢复。'))return;
+ data=emptyData();save();
+ document.getElementById('backupStatus').textContent='本机数据已清空。';
+}
+renderAll();
 </script>
 </body>
 </html>
