@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.5｜Geography Explorer</title>
+<style>
+:root{--bg:#eef5f4;--ink:#263d43;--muted:#71868a;--p:#398b83;--soft:#e1f2ef;--line:#dce9e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#287e79,#65aaa0);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 6px 22px #233f3c0a}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:6px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#31766f;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0ef;color:#bd6258}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:10px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#31766f;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;background:#eaf6f3;border-radius:10px;color:#397d76;font-size:12px;line-height:1.8;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.progress{height:8px;background:#edf1f0;border-radius:20px;overflow:hidden}.progress div{height:100%;background:var(--p)}
+.option{display:block;padding:10px;border:1px solid var(--line);border-radius:9px;margin:7px 0;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌏 学习天堂 · Geography Explorer</h1>
+<p>V20.5｜地理资料库 · 地区档案 · 气候 · 自然资源 · 人文地理 · 案例分析</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>地区档案</span><strong id="placeCount">0</strong></div>
+<div class="stat"><span>地理知识</span><strong id="factCount">0</strong></div>
+<div class="stat"><span>案例记录</span><strong id="caseCount">0</strong></div>
+<div class="stat"><span>学习记录</span><strong id="reviewCount">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">探索总览</button>
+<button data-page="places">地区档案</button>
+<button data-page="addPlace">新增地区</button>
+<button data-page="facts">地理知识库</button>
+<button data-page="addFact">新增知识</button>
+<button data-page="climate">气候记录</button>
+<button data-page="resources">自然资源</button>
+<button data-page="cases">案例分析</button>
+<button data-page="addCase">新增案例</button>
+<button data-page="review">主动回忆</button>
+<button data-page="report">学习报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌍 地理探索大厅</h2>
+<div class="notice">建立自己的 Geography 知识库。地区、气候和资源资料应根据课本、地图集或可靠资料核对后填写。本模块不会自动生成未经核实的地理数据。</div>
+<div class="grid">
+<div class="item"><h3>📍 地区档案</h3><p>整理国家、州属、城市、地形和地理位置。</p><button class="primary" onclick="go('places')">进入地区档案</button></div>
+<div class="item"><h3>🌦️ 气候记录</h3><p>记录气候类型、降雨、温度和季节特征。</p><button class="primary" onclick="go('climate')">进入气候记录</button></div>
+<div class="item"><h3>🌳 自然资源</h3><p>整理资源分布、用途、价值与保护方式。</p><button class="primary" onclick="go('resources')">进入资源库</button></div>
+<div class="item"><h3>🧩 案例分析</h3><p>练习地理现象的原因、影响和解决方法。</p><button class="primary" onclick="go('cases')">进入案例库</button></div>
+</div>
+<div class="item"><h3>最近新增地区</h3><div id="recentPlaces"></div></div>
+</div>
+</section>
+
+<section class="page" id="places">
+<div class="panel">
+<h2>📍 地区档案</h2>
+<label>搜索地区</label><input id="placeSearch" oninput="renderPlaces()" placeholder="国家、州属、城市、地形">
+<div id="placeList"></div>
+</div>
+</section>
+
+<section class="page" id="addPlace">
+<div class="panel">
+<h2>➕ 新增地区档案</h2>
+<input type="hidden" id="placeId">
+<label>地区名称</label><input id="plName" placeholder="例如：Malaysia">
+<div class="grid">
+<div><label>地区类别</label><select id="plType"><option>国家</option><option>州属</option><option>城市</option><option>地区</option><option>其他</option></select></div>
+<div><label>年级</label><select id="plGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<label>所属国家 / 上级地区</label><input id="plParent">
+<label>地理位置</label><textarea id="plLocation" placeholder="方位、邻近地区、经纬度（如课本有提供）"></textarea>
+<label>地形特征</label><textarea id="plLandform"></textarea>
+<label>人口与城市特征</label><textarea id="plPopulation"></textarea>
+<label>经济活动</label><textarea id="plEconomy"></textarea>
+<label>重要地理特色</label><textarea id="plFeatures"></textarea>
+<label>课本章节 / 来源</label><input id="plSource">
+<div class="actions"><button class="primary" onclick="savePlace()">保存地区</button><button onclick="resetPlace()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="facts">
+<div class="panel">
+<h2>📚 地理知识库</h2>
+<div class="grid">
+<div><label>知识类别</label><select id="factFilter" onchange="renderFacts()"><option value="">全部</option><option>地形</option><option>气候</option><option>水文</option><option>人口</option><option>经济</option><option>自然资源</option><option>环境</option><option>其他</option></select></div>
+<div><label>年级</label><select id="factGrade" onchange="renderFacts()"><option value="">全部</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<label>搜索知识</label><input id="factSearch" oninput="renderFacts()" placeholder="搜索关键词">
+<div id="factList"></div>
+</div>
+</section>
+
+<section class="page" id="addFact">
+<div class="panel">
+<h2>➕ 新增地理知识</h2>
+<input type="hidden" id="factId">
+<label>知识名称</label><input id="fTitle">
+<div class="grid">
+<div><label>知识类别</label><select id="fCategory"><option>地形</option><option>气候</option><option>水文</option><option>人口</option><option>经济</option><option>自然资源</option><option>环境</option><option>其他</option></select></div>
+<div><label>年级</label><select id="fGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<label>章节</label><input id="fChapter">
+<label>定义</label><textarea id="fDefinition"></textarea>
+<label>形成原因 / 原理</label><textarea id="fCause"></textarea>
+<label>实际例子</label><textarea id="fExample"></textarea>
+<label>考试重点 / KBAT 提示</label><textarea id="fExam"></textarea>
+<div class="actions"><button class="primary" onclick="saveFact()">保存知识</button><button onclick="resetFact()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="climate">
+<div class="panel">
+<h2>🌦️ 气候与天气记录</h2>
+<div class="notice">天气指短时间的大气状况；气候指一个地区长期的天气平均特征。这里用于学习记录，不是实时天气预报。</div>
+<input type="hidden" id="climateId">
+<label>地区名称</label><input id="cPlace">
+<label>气候类型</label><input id="cType" placeholder="根据课本填写">
+<div class="grid">
+<div><label>温度特征</label><textarea id="cTemp"></textarea></div>
+<div><label>降雨特征</label><textarea id="cRain"></textarea></div>
+</div>
+<label>季节变化 / 风向特征</label><textarea id="cSeason"></textarea>
+<label>对人类活动的影响</label><textarea id="cImpact"></textarea>
+<label>课本来源</label><input id="cSource">
+<button class="primary" onclick="saveClimate()">保存气候记录</button>
+<div id="climateList"></div>
+</div>
+</section>
+
+<section class="page" id="resources">
+<div class="panel">
+<h2>🌳 自然资源记录</h2>
+<input type="hidden" id="resourceId">
+<label>资源名称</label><input id="rName" placeholder="例如：森林资源">
+<div class="grid">
+<div><label>资源类别</label><select id="rType"><option>可再生资源</option><option>不可再生资源</option><option>其他</option></select></div>
+<div><label>所在地区</label><input id="rPlace"></div>
+</div>
+<label>主要用途</label><textarea id="rUse"></textarea>
+<label>经济与社会价值</label><textarea id="rValue"></textarea>
+<label>面临的威胁</label><textarea id="rThreat"></textarea>
+<label>保护与可持续利用方法</label><textarea id="rProtect"></textarea>
+<button class="primary" onclick="saveResource()">保存资源</button>
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section class="page" id="cases">
+<div class="panel">
+<h2>🧩 地理案例分析</h2>
+<label>搜索案例</label><input id="caseSearch" oninput="renderCases()">
+<div id="caseList"></div>
+</div>
+</section>
+
+<section class="page" id="addCase">
+<div class="panel">
+<h2>➕ 新增地理案例</h2>
+<input type="hidden" id="caseId">
+<label>案例名称 / 地理现象</label><input id="caTitle">
+<div class="grid">
+<div><label>案例类别</label><select id="caType"><option>自然灾害</option><option>环境问题</option><option>人口问题</option><option>城市发展</option><option>经济活动</option><option>其他</option></select></div>
+<div><label>地区</label><input id="caPlace"></div>
+</div>
+<label>现象描述</label><textarea id="caDescription"></textarea>
+<label>形成原因</label><textarea id="caCause"></textarea>
+<label>对环境的影响</label><textarea id="caEnvironment"></textarea>
+<label>对人类的影响</label><textarea id="caPeople"></textarea>
+<label>解决方法 / 改善措施</label><textarea id="caSolution"></textarea>
+<label>个人 KBAT 分析</label><textarea id="caAnalysis"></textarea>
+<label>资料来源</label><input id="caSource">
+<div class="actions"><button class="primary" onclick="saveCase()">保存案例</button><button onclick="resetCase()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🧠 地理主动回忆</h2>
+<div class="notice">先遮住答案，尝试解释定义、原因和影响，再揭晓参考重点。</div>
+<div class="grid">
+<div><label>复习类别</label><select id="reviewCategory"><option value="facts">地理知识</option><option value="places">地区档案</option><option value="cases">案例分析</option><option value="all">混合</option></select></div>
+<div><label>题目数量</label><select id="reviewCount"><option value="5">5项</option><option value="10">10项</option><option value="all">全部</option></select></div>
+</div>
+<button class="primary" onclick="startReview()">开始复习</button>
+<div id="reviewArea"></div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="panel"><h2>📊 学习报告</h2><div id="reportArea"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据只保存在当前浏览器。建议定期导出备份。</div>
+<button class="danger" onclick="clearData()">清空本模块数据</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V20.5 Geography Explorer</footer>
+</main>
+
+<script>
+const KEY="lp_v205_geography_explorer";
+const EMPTY={places:[],facts:[],climates:[],resources:[],cases:[],reviews:[]};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load(),queue=[];
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function resetPlace(){["placeId","plName","plParent","plLocation","plLandform","plPopulation","plEconomy","plFeatures","plSource"].forEach(id=>$(id).value="")}
+function savePlace(){
+ if(!v("plName"))return alert("请填写地区名称");
+ let id=v("placeId"),old=db.places.find(x=>x.id===id);
+ let x={id:id||uid(),name:v("plName"),type:v("plType"),grade:v("plGrade"),parent:v("plParent"),location:v("plLocation"),landform:v("plLandform"),population:v("plPopulation"),economy:v("plEconomy"),features:v("plFeatures"),source:v("plSource"),created:old?.created||new Date().toISOString()};
+ let i=db.places.findIndex(z=>z.id===id);if(i>=0)db.places[i]=x;else db.places.unshift(x);
+ resetPlace();save();go("places");
+}
+function editPlace(id){
+ let x=db.places.find(z=>z.id===id);if(!x)return;go("addPlace");$("placeId").value=id;
+ let m={name:"plName",type:"plType",grade:"plGrade",parent:"plParent",location:"plLocation",landform:"plLandform",population:"plPopulation",economy:"plEconomy",features:"plFeatures",source:"plSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deletePlace(id){if(!confirm("确定删除地区档案？"))return;db.places=db.places.filter(x=>x.id!==id);save()}
+function renderPlaces(){
+ let q=v("placeSearch").toLowerCase();
+ let a=db.places.filter(x=>(`${x.name} ${x.parent} ${x.location} ${x.landform}`).toLowerCase().includes(q));
+ $("placeList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.grade)}</span><p><b>上级地区：</b>${esc(x.parent)}</p><p><b>地理位置：</b>${esc(x.location)}</p><p><b>地形：</b>${esc(x.landform)}</p><p><b>人口：</b>${esc(x.population)}</p><p><b>经济：</b>${esc(x.economy)}</p><p><b>特色：</b>${esc(x.features)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editPlace('${x.id}')">编辑</button><button class="small danger" onclick="deletePlace('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无地区档案。</div>';
+}
+function resetFact(){["factId","fTitle","fChapter","fDefinition","fCause","fExample","fExam"].forEach(id=>$(id).value="")}
+function saveFact(){
+ if(!v("fTitle")||!v("fDefinition"))return alert("请填写知识名称和定义");
+ let id=v("factId"),old=db.facts.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("fTitle"),category:v("fCategory"),grade:v("fGrade"),chapter:v("fChapter"),definition:v("fDefinition"),cause:v("fCause"),example:v("fExample"),exam:v("fExam"),created:old?.created||new Date().toISOString()};
+ let i=db.facts.findIndex(z=>z.id===id);if(i>=0)db.facts[i]=x;else db.facts.unshift(x);
+ resetFact();save();go("facts");
+}
+function editFact(id){
+ let x=db.facts.find(z=>z.id===id);if(!x)return;go("addFact");$("factId").value=id;
+ let m={title:"fTitle",category:"fCategory",grade:"fGrade",chapter:"fChapter",definition:"fDefinition",cause:"fCause",example:"fExample",exam:"fExam"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deleteFact(id){if(!confirm("确定删除知识点？"))return;db.facts=db.facts.filter(x=>x.id!==id);save()}
+function renderFacts(){
+ let c=v("factFilter"),g=v("factGrade"),q=v("factSearch").toLowerCase();
+ let a=db.facts.filter(x=>(!c||x.category===c)&&(!g||x.grade===g)&&(`${x.title} ${x.definition} ${x.cause} ${x.example}`).toLowerCase().includes(q));
+ $("factList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.grade)}</span><p><b>定义：</b>${esc(x.definition)}</p><p><b>原因：</b>${esc(x.cause)}</p><p><b>例子：</b>${esc(x.example)}</p><p><b>考试重点：</b>${esc(x.exam)}</p><div class="actions"><button class="small" onclick="editFact('${x.id}')">编辑</button><button class="small danger" onclick="deleteFact('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无地理知识。</div>';
+}
+function saveClimate(){
+ if(!v("cPlace"))return alert("请填写地区");
+ db.climates.unshift({id:uid(),place:v("cPlace"),type:v("cType"),temp:v("cTemp"),rain:v("cRain"),season:v("cSeason"),impact:v("cImpact"),source:v("cSource")});
+ ["cPlace","cType","cTemp","cRain","cSeason","cImpact","cSource"].forEach(id=>$(id).value="");save();
+}
+function deleteClimate(id){if(!confirm("删除这条气候记录？"))return;db.climates=db.climates.filter(x=>x.id!==id);save()}
+function renderClimate(){
+ $("climateList").innerHTML=db.climates.map(x=>`<div class="item"><h3>${esc(x.place)}</h3><span class="tag">${esc(x.type)}</span><p><b>温度：</b>${esc(x.temp)}</p><p><b>降雨：</b>${esc(x.rain)}</p><p><b>季节：</b>${esc(x.season)}</p><p><b>影响：</b>${esc(x.impact)}</p><p><b>来源：</b>${esc(x.source)}</p><button class="small danger" onclick="deleteClimate('${x.id}')">删除</button></div>`).join("")||'<div class="empty">暂无气候记录。</div>';
+}
+function saveResource(){
+ if(!v("rName"))return alert("请填写资源名称");
+ db.resources.unshift({id:uid(),name:v("rName"),type:v("rType"),place:v("rPlace"),use:v("rUse"),value:v("rValue"),threat:v("rThreat"),protect:v("rProtect")});
+ ["rName","rPlace","rUse","rValue","rThreat","rProtect"].forEach(id=>$(id).value="");save();
+}
+function deleteResource(id){if(!confirm("删除资源记录？"))return;db.resources=db.resources.filter(x=>x.id!==id);save()}
+function renderResources(){
+ $("resourceList").innerHTML=db.resources.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.type)}</span><p><b>地区：</b>${esc(x.place)}</p><p><b>用途：</b>${esc(x.use)}</p><p><b>价值：</b>${esc(x.value)}</p><p><b>威胁：</b>${esc(x.threat)}</p><p><b>保护：</b>${esc(x.protect)}</p><button class="small danger" onclick="deleteResource('${x.id}')">删除</button></div>`).join("")||'<div class="empty">暂无资源记录。</div>';
+}
+function resetCase(){["caseId","caTitle","caPlace","caDescription","caCause","caEnvironment","caPeople","caSolution","caAnalysis","caSource"].forEach(id=>$(id).value="")}
+function saveCase(){
+ if(!v("caTitle"))return alert("请填写案例名称");
+ let id=v("caseId"),old=db.cases.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("caTitle"),type:v("caType"),place:v("caPlace"),description:v("caDescription"),cause:v("caCause"),environment:v("caEnvironment"),people:v("caPeople"),solution:v("caSolution"),analysis:v("caAnalysis"),source:v("caSource"),created:old?.created||new Date().toISOString()};
+ let i=db.cases.findIndex(z=>z.id===id);if(i>=0)db.cases[i]=x;else db.cases.unshift(x);
+ resetCase();save();go("cases");
+}
+function editCase(id){
+ let x=db.cases.find(z=>z.id===id);if(!x)return;go("addCase");$("caseId").value=id;
+ let m={title:"caTitle",type:"caType",place:"caPlace",description:"caDescription",cause:"caCause",environment:"caEnvironment",people:"caPeople",solution:"caSolution",analysis:"caAnalysis",source:"caSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deleteCase(id){if(!confirm("确定删除案例？"))return;db.cases=db.cases.filter(x=>x.id!==id);save()}
+function renderCases(){
+ let q=v("caseSearch").toLowerCase();
+ let a=db.cases.filter(x=>(`${x.title} ${x.type} ${x.place} ${x.cause}`).toLowerCase().includes(q));
+ $("caseList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.place)}</span><p><b>现象：</b>${esc(x.description)}</p><p><b>原因：</b>${esc(x.cause)}</p><p><b>环境影响：</b>${esc(x.environment)}</p><p><b>人类影响：</b>${esc(x.people)}</p><p><b>解决方法：</b>${esc(x.solution)}</p><p><b>KBAT：</b>${esc(x.analysis)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editCase('${x.id}')">编辑</button><button class="small danger" onclick="deleteCase('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无案例。</div>';
+}
+function startReview(){
+ let type=v("reviewCategory"),a=[];
+ if(type==="facts"||type==="all")a.push(...db.facts.map(x=>({id:x.id,kind:"知识",title:x.title,answer:`定义：${x.definition}\n原因：${x.cause}\n例子：${x.example}\n考试重点：${x.exam}`})));
+ if(type==="places"||type==="all")a.push(...db.places.map(x=>({id:x.id,kind:"地区",title:x.name,answer:`位置：${x.location}\n地形：${x.landform}\n人口：${x.population}\n经济：${x.economy}\n特色：${x.features}`})));
+ if(type==="cases"||type==="all")a.push(...db.cases.map(x=>({id:x.id,kind:"案例",title:x.title,answer:`原因：${x.cause}\n环境影响：${x.environment}\n人类影响：${x.people}\n解决方法：${x.solution}`})));
+ a.sort(()=>Math.random()-.5);let n=v("reviewCount");queue=n==="all"?a:a.slice(0,Number(n));renderReview();
+}
+function renderReview(){
+ $("reviewArea").innerHTML=queue.map((x,i)=>`<div class="item"><span class="tag">${esc(x.kind)}</span><h3>${i+1}. ${esc(x.title)}</h3><textarea id="recall${i}" placeholder="尝试写出你记得的重点……"></textarea><details><summary>揭晓参考答案</summary><p>${esc(x.answer)}</p></details><button class="small good" onclick="markReview('${x.id}','${x.kind}')">标记已复习</button></div>`).join("")||'<div class="empty">暂无可复习资料，请先建立知识档案。</div>';
+}
+function markReview(id,kind){db.reviews.unshift({id:uid(),target:id,kind,date:new Date().toISOString()});save();alert("已记录复习")}
+function renderStats(){
+ $("placeCount").textContent=db.places.length;$("factCount").textContent=db.facts.length;$("caseCount").textContent=db.cases.length;$("reviewCount").textContent=db.reviews.length;
+}
+function renderHome(){$("recentPlaces").innerHTML=db.places.slice(0,5).map(x=>`<p>• ${esc(x.name)}｜${esc(x.type)}</p>`).join("")||"<p>暂无记录</p>"}
+function renderReport(){
+ let groups=[["地区",db.places.length],["知识",db.facts.length],["气候",db.climates.length],["资源",db.resources.length],["案例",db.cases.length],["复习",db.reviews.length]];
+ $("reportArea").innerHTML='<div class="grid">'+groups.map(x=>`<div class="item"><h3>${x[0]}</h3><strong>${x[1]}</strong></div>`).join("")+'</div><h3>资料完整度</h3>'+groups.map(x=>`<div class="item"><b>${x[0]}</b>：${x[1]} 项<div class="progress"><div style="width:${Math.min(100,x[1]*5)}%"></div></div></div>`).join("");
+}
+function renderAll(){renderStats();renderHome();renderPlaces();renderFacts();renderClimate();renderResources();renderCases();renderReport()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.5",data:db},null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v20_5_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!["places","facts","climates","resources","cases","reviews"].every(k=>Array.isArray(d[k])))throw Error();if(!confirm("导入将覆盖现有资料，确定继续？"))return;db=d;save();alert("导入成功")}catch(err){alert("备份文件格式不正确")}e.target.value=""};
+ r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空所有 Geography 资料？"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
