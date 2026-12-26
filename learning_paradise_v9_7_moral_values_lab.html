@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Moral Values Lab V9.7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2f8;color:#443b55;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#67528b,#a38bc0);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #493a6410}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#9186a2;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e5dfed;border-radius:9px;background:white;color:#443b55;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#79649d;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f0edf5;color:#67528b}
+button.danger{background:#fff0f0;color:#b65d65}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f1edf7;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#67528b;display:block}
+.muted{font-size:13px;color:#958ba1;line-height:1.6}
+.item{border:1px solid #e9e3ef;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f1edf7;color:#67528b;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#a49aaf}
+.bar{height:8px;background:#eeeaf2;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#a38bc0}
+.hidden{display:none}
+details{margin-top:10px}
+summary{cursor:pointer;color:#79649d;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-word;font:13px Arial,"Microsoft YaHei";line-height:1.6}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>💜 Moral Values Lab</h1>
+<p>道德价值学习实验室 · Understand values, think wisely, act responsibly.</p>
+<span class="tag">V9.7</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌱 我的学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="valueCount">0</strong><span class="muted">价值观记录</span></div>
+<div class="stat"><strong id="caseCount">0</strong><span class="muted">情境分析</span></div>
+<div class="stat"><strong id="questionCount">0</strong><span class="muted">思考题目</span></div>
+<div class="stat"><strong id="journalCount">0</strong><span class="muted">学习反思</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 价值观知识库</h2>
+<label>价值观名称（以课本为准）</label>
+<input id="vName" maxlength="150" placeholder="输入价值观名称">
+<div class="grid">
+<div><label>年级</label><select id="vForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>课本章节</label><input id="vChapter" maxlength="100" placeholder="例如：第几课"></div>
+</div>
+<label>马来文定义（Maksud）</label>
+<textarea id="vMalay" rows="3" maxlength="3000"></textarea>
+<label>华文解释</label>
+<textarea id="vChinese" rows="3" maxlength="3000"></textarea>
+<label>关键词 / 重点</label>
+<textarea id="vKeywords" rows="2" maxlength="2000"></textarea>
+<label>生活中的例子</label>
+<textarea id="vExample" rows="3" maxlength="3000"></textarea>
+<label>课本页数 / 资料来源</label>
+<input id="vSource" maxlength="300">
+<div class="actions"><button onclick="add('values')">保存价值观</button></div>
+<div id="valuesList"></div>
+</section>
+
+<section class="panel">
+<h2>🧠 情境分析训练</h2>
+<label>情境标题</label>
+<input id="cTitle" maxlength="150" placeholder="这是什么情况？">
+<label>题目 / 情境内容</label>
+<textarea id="cSituation" rows="4" maxlength="4000"></textarea>
+<div class="grid">
+<div><label>相关价值观</label><input id="cValue" maxlength="200"></div>
+<div><label>涉及人物</label><input id="cPeople" maxlength="200"></div>
+</div>
+<label>问题一：情境中出现了什么问题？</label>
+<textarea id="cProblem" rows="2" maxlength="2000"></textarea>
+<label>问题二：应该采取什么行动？</label>
+<textarea id="cAction" rows="3" maxlength="2500"></textarea>
+<label>问题三：为什么应该这样做？</label>
+<textarea id="cReason" rows="3" maxlength="2500"></textarea>
+<label>预期结果 / 影响</label>
+<textarea id="cResult" rows="2" maxlength="2000"></textarea>
+<label>课本依据 / 老师补充</label>
+<textarea id="cSource" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('cases')">保存情境分析</button></div>
+<div id="casesList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ 道德题目练习库</h2>
+<label>题目</label>
+<textarea id="qQuestion" rows="3" maxlength="3000"></textarea>
+<div class="grid">
+<div><label>年级</label><select id="qForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="qChapter" maxlength="100"></div>
+</div>
+<label>题目类型</label>
+<select id="qType"><option>选择题</option><option>结构题</option><option>情境题</option><option>论述题</option><option>其他</option></select>
+<label>参考答案（BM）</label>
+<textarea id="qAnswer" rows="4" maxlength="4000"></textarea>
+<label>华文解析</label>
+<textarea id="qExplanation" rows="4" maxlength="4000"></textarea>
+<label>答题关键词</label>
+<input id="qKeywords" maxlength="500">
+<label>资料来源</label>
+<input id="qSource" maxlength="300">
+<div class="actions"><button onclick="add('questions')">保存题目</button><button class="secondary" onclick="randomQuestion()">随机抽题</button></div>
+<div id="randomBox"></div>
+<div id="questionsList"></div>
+</section>
+
+<section class="panel">
+<h2>⚖️ 道德判断与比较</h2>
+<label>讨论主题</label>
+<input id="dTitle" maxlength="150">
+<label>情况 / 争议点</label>
+<textarea id="dSituation" rows="3" maxlength="3000"></textarea>
+<div class="grid">
+<div><label>选择方案 A</label><textarea id="dA" rows="3" maxlength="2000"></textarea></div>
+<div><label>选择方案 B</label><textarea id="dB" rows="3" maxlength="2000"></textarea></div>
+</div>
+<label>方案 A 的优点与可能影响</label>
+<textarea id="dProsA" rows="2" maxlength="2000"></textarea>
+<label>方案 B 的优点与可能影响</label>
+<textarea id="dProsB" rows="2" maxlength="2000"></textarea>
+<label>涉及的价值观</label>
+<input id="dValues" maxlength="300">
+<label>我的判断与理由</label>
+<textarea id="dDecision" rows="4" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('decisions')">保存判断记录</button></div>
+<div id="decisionsList"></div>
+</section>
+
+<section class="panel">
+<h2>🏫 生活实践记录</h2>
+<label>实践主题</label>
+<input id="pTitle" maxlength="150">
+<div class="grid">
+<div><label>日期</label><input id="pDate" type="date"></div>
+<div><label>实践场景</label><select id="pScene"><option>家庭</option><option>学校</option><option>朋友相处</option><option>社区</option><option>网络生活</option><option>其他</option></select></div>
+</div>
+<label>相关价值观</label>
+<input id="pValue" maxlength="200">
+<label>我做了什么</label>
+<textarea id="pAction" rows="3" maxlength="2500"></textarea>
+<label>为什么这样做</label>
+<textarea id="pReason" rows="3" maxlength="2500"></textarea>
+<label>结果与感受</label>
+<textarea id="pResult" rows="3" maxlength="2500"></textarea>
+<label>下次可以怎样改进</label>
+<textarea id="pImprove" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('practice')">保存实践记录</button></div>
+<div id="practiceList"></div>
+</section>
+
+<section class="panel">
+<h2>📔 学习反思日记</h2>
+<div class="grid">
+<div><label>日期</label><input id="jDate" type="date"></div>
+<div><label>学习章节</label><input id="jChapter" maxlength="120"></div>
+</div>
+<label>今天学到了什么？</label>
+<textarea id="jLearned" rows="3" maxlength="2500"></textarea>
+<label>哪些价值观还不理解？</label>
+<textarea id="jDifficult" rows="3" maxlength="2500"></textarea>
+<label>我能如何应用在生活中？</label>
+<textarea id="jApply" rows="3" maxlength="2500"></textarea>
+<label>下一步学习目标</label>
+<textarea id="jGoal" rows="2" maxlength="1500"></textarea>
+<div class="actions"><button onclick="add('journals')">保存日记</button></div>
+<div id="journalsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 全部资料搜索</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索价值观、题目、情境、反思……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器，请定期导出备份。价值观名称、定义、答题要求及参考答案必须依据马来西亚 KSSM Pendidikan Moral 课本与教师指定资料填写。本工具不自动判定答案是否正确。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#958ba1;font-size:12px">Learning Paradise · Moral Values Lab V9.7</footer>
+
+<script>
+const KEY="lp_moral_values_lab_v97";
+const $=id=>document.getElementById(id);
+let data={
+ values:[],cases:[],questions:[],
+ decisions:[],practice:[],journals:[]
+};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+
+const fields={
+ values:["vName","vForm","vChapter","vMalay","vChinese","vKeywords","vExample","vSource"],
+ cases:["cTitle","cSituation","cValue","cPeople","cProblem","cAction","cReason","cResult","cSource"],
+ questions:["qQuestion","qForm","qChapter","qType","qAnswer","qExplanation","qKeywords","qSource"],
+ decisions:["dTitle","dSituation","dA","dB","dProsA","dProsB","dValues","dDecision"],
+ practice:["pTitle","pDate","pScene","pValue","pAction","pReason","pResult","pImprove"],
+ journals:["jDate","jChapter","jLearned","jDifficult","jApply","jGoal"]
+};
+
+const names={
+ values:"价值观",cases:"情境分析",questions:"题目练习",
+ decisions:"道德判断",practice:"生活实践",journals:"学习日记"
+};
+
+const titleKeys={
+ values:"vName",cases:"cTitle",questions:"qQuestion",
+ decisions:"dTitle",practice:"pTitle",journals:"jChapter"
+};
+
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写主要内容。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();render();
+}
+
+function card(type,x){
+ const title=x[titleKeys[type]]||"学习记录";
+ const detail=Object.entries(x)
+ .filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==titleKeys[type])
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+ return `<div class="item"><span class="tag">${names[type]}</span>
+ <div style="font-weight:bold;margin:8px 0">${esc(title)}</div>
+ <details><summary>查看完整内容</summary>${detail}</details>
+ <div class="actions"><button class="danger small" onclick="removeItem('${type}','${x.id}')">删除</button></div></div>`;
+}
+
+function renderList(type){
+ $(type+"List").innerHTML=data[type].length?
+ [...data[type]].reverse().map(x=>card(type,x)).join("") :
+ '<div class="empty">还没有记录。</div>';
+}
+
+function renderStats(){
+ $("valueCount").textContent=data.values.length;
+ $("caseCount").textContent=data.cases.length;
+ $("questionCount").textContent=data.questions.length;
+ $("journalCount").textContent=data.journals.length;
+}
+
+function randomQuestion(){
+ if(!data.questions.length){
+  $("randomBox").innerHTML='<div class="empty">题目库还是空的，先添加课本题目吧。</div>';
+  return;
+ }
+ const q=data.questions[Math.floor(Math.random()*data.questions.length)];
+ $("randomBox").innerHTML=`<div class="item">
+ <span class="tag">随机练习</span>
+ <h3>${esc(q.qQuestion)}</h3>
+ <p class="muted">${esc(q.qForm)} · ${esc(q.qChapter)} · ${esc(q.qType)}</p>
+ <details><summary>查看参考答案与华文解析</summary>
+ <p><b>参考答案：</b><br>${esc(q.qAnswer)}</p>
+ <p><b>华文解析：</b><br>${esc(q.qExplanation)}</p>
+ <p><b>答题关键词：</b>${esc(q.qKeywords)}</p>
+ </details></div>`;
+}
+
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?
+ found.map(({type,x})=>card(type,x)).join("") :
+ '<div class="empty">没有找到相关资料。</div>';
+}
+
+function render(){
+ renderStats();
+ Object.keys(data).forEach(renderList);
+ searchAll();
+}
+
+function exportData(){
+ const blob=new Blob([
+  JSON.stringify({app:"Learning Paradise Moral Values Lab",version:"V9.7",data},null,2)
+ ],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_MoralValuesLab.json";
+ a.click();URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖现有道德学习资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+
+function clearAll(){
+ if(!confirm("确定清空全部资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+
+load();render();
+</script>
+</body>
+</html>
