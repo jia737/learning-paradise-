@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Paradise V36.0 - 世界地理探索中心</title>
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#24334d;--muted:#71809a;--main:#4779c8;--soft:#eaf1ff;--line:#e4eaf3;--green:#35a47b;--orange:#e9a34d;--red:#d96b72}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 18px;background:linear-gradient(120deg,#355e9d,#709bd5);color:white}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;opacity:.9;font-size:13px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 14px}
+.nav button{white-space:nowrap;border:0;border-radius:12px;padding:11px 15px;background:white;color:var(--ink);cursor:pointer}
+.nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 3px 12px #233b6410}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 9px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 10px}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;margin:3px;font:inherit}
+.primary{background:var(--main);color:white}.secondary{background:var(--soft);color:var(--main)}.danger{background:#fff0f0;color:var(--red)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0;background:#fff}
+.item strong{display:block;margin-bottom:5px}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.stat{font-size:26px;font-weight:bold;color:var(--main)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.result{padding:12px;background:#f2f7ff;border-radius:10px;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 Learning Paradise</h1>
+<p>V36.0 · 世界地理与国家探索中心 · Explore Our World</p>
+</header>
+<div class="wrap">
+<div class="nav" id="nav">
+<button class="active" data-page="home">探索首页</button>
+<button data-page="countries">国家档案</button>
+<button data-page="regions">地理环境</button>
+<button data-page="resources">资源与经济</button>
+<button data-page="cases">案例分析</button>
+<button data-page="compare">国家比较</button>
+<button data-page="quiz">地理挑战</button>
+<button data-page="report">学习报告</button>
+</div>
+
+<section class="page active" id="home">
+<div class="card">
+<h2>🧭 欢迎来到世界地理探索中心</h2>
+<p>从国家、地形、气候到自然资源，逐步建立自己的世界地理知识库。</p>
+<div class="grid">
+<div class="item"><span class="small">国家档案</span><div class="stat" id="countryCount">0</div></div>
+<div class="item"><span class="small">地理记录</span><div class="stat" id="regionCount">0</div></div>
+<div class="item"><span class="small">案例分析</span><div class="stat" id="caseCount">0</div></div>
+<div class="item"><span class="small">挑战题目</span><div class="stat" id="quizCount">0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>✨ 今日地理探索</h2>
+<p id="dailyFact">今天，选择一个国家，认识它的地理位置与自然环境吧！</p>
+<button class="primary" onclick="randomCountry()">随机探索一个国家</button>
+<div id="randomResult"></div>
+</div>
+<div class="card">
+<h2>📚 我的探索路线</h2>
+<div class="grid">
+<div class="item"><strong>01 · 认识国家</strong><p class="small">记录国家位置、首都、语言与人口。</p></div>
+<div class="item"><strong>02 · 认识环境</strong><p class="small">探索山脉、河流、海洋与气候。</p></div>
+<div class="item"><strong>03 · 认识资源</strong><p class="small">了解自然资源与经济活动。</p></div>
+<div class="item"><strong>04 · 分析比较</strong><p class="small">整理案例、比较不同国家。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="countries">
+<div class="card">
+<h2>🏳️ 建立国家档案</h2>
+<input id="cName" placeholder="国家名称（必填）">
+<div class="grid">
+<div><label>所属大洲</label><select id="cContinent"><option>亚洲</option><option>欧洲</option><option>非洲</option><option>北美洲</option><option>南美洲</option><option>大洋洲</option><option>南极洲</option></select></div>
+<div><label>首都</label><input id="cCapital" placeholder="首都"></div>
+<div><label>主要语言</label><input id="cLanguage" placeholder="语言"></div>
+<div><label>货币</label><input id="cCurrency" placeholder="货币"></div>
+<div><label>人口（可选）</label><input id="cPopulation" placeholder="例如：约 3000 万"></div>
+<div><label>面积（可选）</label><input id="cArea" placeholder="例如：330,000 km²"></div>
+</div>
+<label>地理位置与特色</label>
+<textarea id="cNotes" placeholder="记录国家位置、邻国、地理特色等"></textarea>
+<button class="primary" onclick="addCountry()">保存国家档案</button>
+</div>
+<div class="card">
+<h2>🔎 国家档案库</h2>
+<input id="countrySearch" placeholder="搜索国家、首都、大洲..." oninput="renderCountries()">
+<div id="countryList"></div>
+</div>
+</section>
+
+<section class="page" id="regions">
+<div class="card">
+<h2>🏔️ 地理环境档案</h2>
+<input id="rName" placeholder="地理名称（例如：喜马拉雅山脉）">
+<div class="grid">
+<div><label>地理类型</label><select id="rType"><option>山脉</option><option>河流</option><option>湖泊</option><option>沙漠</option><option>海洋</option><option>平原</option><option>高原</option><option>岛屿</option><option>森林</option><option>其他</option></select></div>
+<div><label>所在国家或地区</label><input id="rPlace" placeholder="所在位置"></div>
+</div>
+<label>地理特征</label><textarea id="rFeature" placeholder="地形、范围、特色、重要性..."></textarea>
+<label>相关地图或资料链接（选填）</label><input id="rLink" placeholder="https://...">
+<button class="primary" onclick="addRegion()">保存地理档案</button>
+</div>
+<div class="card"><h2>🗺️ 地理档案库</h2><input id="regionSearch" placeholder="搜索地理名称或类型..." oninput="renderRegions()"><div id="regionList"></div></div>
+<div class="card">
+<h2>🌦️ 气候与自然环境记录</h2>
+<input id="climatePlace" placeholder="国家或地区">
+<select id="climateType"><option>热带雨林气候</option><option>热带季风气候</option><option>热带草原气候</option><option>沙漠气候</option><option>地中海气候</option><option>温带季风气候</option><option>温带海洋性气候</option><option>温带大陆性气候</option><option>寒带气候</option><option>高山气候</option><option>其他</option></select>
+<textarea id="climateNote" placeholder="降水、温度、季节变化、植被等观察"></textarea>
+<button class="primary" onclick="addClimate()">保存环境记录</button>
+<div id="climateList"></div>
+</div>
+</section>
+
+<section class="page" id="resources">
+<div class="card">
+<h2>💎 自然资源与经济活动</h2>
+<input id="resPlace" placeholder="国家或地区">
+<div class="grid">
+<div><label>资源类型</label><select id="resType"><option>能源资源</option><option>矿产资源</option><option>森林资源</option><option>水资源</option><option>土地资源</option><option>海洋资源</option><option>其他</option></select></div>
+<div><label>相关经济活动</label><select id="resEconomy"><option>农业</option><option>工业</option><option>服务业</option><option>渔业</option><option>林业</option><option>采矿业</option><option>旅游业</option><option>其他</option></select></div>
+</div>
+<textarea id="resNote" placeholder="资源分布、用途、经济影响、可持续发展问题..."></textarea>
+<button class="primary" onclick="addResource()">保存资源记录</button>
+</div>
+<div class="card"><h2>📦 资源资料库</h2><div id="resourceList"></div></div>
+</section>
+
+<section class="page" id="cases">
+<div class="card">
+<h2>🔍 地理案例分析</h2>
+<input id="caseTitle" placeholder="案例标题">
+<input id="casePlace" placeholder="相关国家或地区">
+<div class="grid">
+<div><label>案例主题</label><select id="caseType"><option>自然灾害</option><option>气候变化</option><option>人口与城市</option><option>农业发展</option><option>工业发展</option><option>旅游业</option><option>环境保护</option><option>资源管理</option><option>其他</option></select></div>
+<div><label>分析状态</label><select id="caseStatus"><option>待研究</option><option>研究中</option><option>已完成</option></select></div>
+</div>
+<label>背景与原因</label><textarea id="caseBackground"></textarea>
+<label>影响与后果</label><textarea id="caseImpact"></textarea>
+<label>解决方法与个人思考</label><textarea id="caseSolution"></textarea>
+<button class="primary" onclick="addCase()">保存案例</button>
+</div>
+<div class="card"><h2>📖 我的案例库</h2><div id="caseList"></div></div>
+</section>
+
+<section class="page" id="compare">
+<div class="card">
+<h2>⚖️ 国家比较实验室</h2>
+<p class="small">从已经建立的国家档案中选择两个国家进行比较。</p>
+<div class="grid">
+<div><label>国家 A</label><select id="compareA"></select></div>
+<div><label>国家 B</label><select id="compareB"></select></div>
+</div>
+<button class="primary" onclick="compareCountries()">开始比较</button>
+<div id="compareResult"></div>
+</div>
+<div class="card">
+<h2>📝 比较分析记录</h2>
+<input id="compareTitle" placeholder="比较主题">
+<textarea id="compareNote" placeholder="相同点、不同点、原因与结论..."></textarea>
+<button class="primary" onclick="saveCompareNote()">保存比较笔记</button>
+<div id="compareNotes"></div>
+</div>
+</section>
+
+<section class="page" id="quiz">
+<div class="card">
+<h2>🧠 创建自己的地理题库</h2>
+<textarea id="qQuestion" placeholder="输入问题"></textarea>
+<div class="grid">
+<div><label>选项 A</label><input id="qA"></div>
+<div><label>选项 B</label><input id="qB"></div>
+<div><label>选项 C</label><input id="qC"></div>
+<div><label>选项 D</label><input id="qD"></div>
+</div>
+<label>正确答案</label><select id="qAnswer"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+<textarea id="qExplain" placeholder="答案解释（选填）"></textarea>
+<button class="primary" onclick="addQuestion()">加入题库</button>
+</div>
+<div class="card">
+<h2>🎯 地理知识挑战</h2>
+<p class="small">题目来自你自己建立的题库。</p>
+<button class="primary" onclick="startQuiz()">开始随机挑战</button>
+<div id="quizArea"></div>
+</div>
+<div class="card"><h2>📚 题库管理</h2><div id="questionList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="card">
+<h2>📊 我的地理探索报告</h2>
+<div class="grid">
+<div class="item"><span class="small">国家档案</span><div class="stat" id="reportCountries">0</div></div>
+<div class="item"><span class="small">环境档案</span><div class="stat" id="reportRegions">0</div></div>
+<div class="item"><span class="small">资源记录</span><div class="stat" id="reportResources">0</div></div>
+<div class="item"><span class="small">案例记录</span><div class="stat" id="reportCases">0</div></div>
+<div class="item"><span class="small">挑战答对</span><div class="stat" id="reportCorrect">0</div></div>
+<div class="item"><span class="small">挑战总次数</span><div class="stat" id="reportAttempts">0</div></div>
+</div>
+<p id="reportMessage"></p>
+</div>
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<p class="small">所有资料保存在当前浏览器。建议定期导出 JSON 备份。</p>
+<div class="actions">
+<button class="primary" onclick="exportData()">导出全部数据 JSON</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份 JSON</button>
+<button class="danger" onclick="clearAll()">清空本模块数据</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</div>
+</section>
+<footer>Learning Paradise V36.0 · World Geography Explorer<br>你的知识，由你亲手建立。</footer>
+</div>
+
+<script>
+const KEY="lp_v360_world_geography";
+const emptyData=()=>({countries:[],regions:[],climates:[],resources:[],cases:[],compareNotes:[],questions:[],correct:0,attempts:0});
+let data=loadData();
+let currentQuestion=null;
+
+function loadData(){
+ try{return {...emptyData(),...JSON.parse(localStorage.getItem(KEY)||"{}")};}
+ catch(e){return emptyData();}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderAll();
+}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function val(x){return document.getElementById(x).value.trim();}
+function clearFields(ids){ids.forEach(x=>document.getElementById(x).value="");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function empty(target,msg){document.getElementById(target).innerHTML='<div class="empty">'+msg+'</div>';}
+function recordCard(title,details,buttons=""){
+ return '<div class="item"><strong>'+esc(title)+'</strong><div>'+details+'</div>'+buttons+'</div>';
+}
+function delButton(type,key){return '<div class="actions"><button class="danger" onclick="removeRecord(\''+type+'\',\''+key+'\')">删除</button></div>';}
+function removeRecord(type,key){
+ if(!confirm("确定删除这条记录？"))return;
+ data[type]=data[type].filter(x=>x.id!==key);save();
+}
+function addCountry(){
+ const name=val("cName");if(!name)return alert("请填写国家名称。");
+ data.countries.push({id:id(),name,continent:val("cContinent"),capital:val("cCapital"),language:val("cLanguage"),currency:val("cCurrency"),population:val("cPopulation"),area:val("cArea"),notes:val("cNotes")});
+ clearFields(["cName","cCapital","cLanguage","cCurrency","cPopulation","cArea","cNotes"]);save();
+}
+function renderCountries(){
+ const q=val("countrySearch").toLowerCase();
+ const list=data.countries.filter(x=>(x.name+x.continent+x.capital+x.notes).toLowerCase().includes(q));
+ if(!list.length)return empty("countryList","还没有符合条件的国家档案。");
+ document.getElementById("countryList").innerHTML=list.map(x=>recordCard(x.name,
+ '<span class="tag">'+esc(x.continent)+'</span><p>首都：'+esc(x.capital||"未填写")+'<br>语言：'+esc(x.language||"未填写")+'<br>货币：'+esc(x.currency||"未填写")+'<br>人口：'+esc(x.population||"未填写")+'<br>面积：'+esc(x.area||"未填写")+'</p><p>'+esc(x.notes)+'</p>',
+ delButton("countries",x.id))).join("");
+}
+function addRegion(){
+ const name=val("rName");if(!name)return alert("请填写地理名称。");
+ data.regions.push({id:id(),name,type:val("rType"),place:val("rPlace"),feature:val("rFeature"),link:val("rLink")});
+ clearFields(["rName","rPlace","rFeature","rLink"]);save();
+}
+function renderRegions(){
+ const q=val("regionSearch").toLowerCase();
+ const list=data.regions.filter(x=>(x.name+x.type+x.place).toLowerCase().includes(q));
+ document.getElementById("regionList").innerHTML=list.length?list.map(x=>recordCard(x.name,'<span class="tag">'+esc(x.type)+'</span><p>位置：'+esc(x.place)+'<br>'+esc(x.feature)+'</p>'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">打开参考资料</a>':""),delButton("regions",x.id))).join(""):'<div class="empty">还没有地理环境档案。</div>';
+}
+function addClimate(){
+ const place=val("climatePlace");if(!place)return alert("请填写地区。");
+ data.climates.push({id:id(),place,type:val("climateType"),note:val("climateNote")});
+ clearFields(["climatePlace","climateNote"]);save();
+}
+function addResource(){
+ const place=val("resPlace");if(!place)return alert("请填写国家或地区。");
+ data.resources.push({id:id(),place,type:val("resType"),economy:val("resEconomy"),note:val("resNote")});
+ clearFields(["resPlace","resNote"]);save();
+}
+function renderResources(){
+ const list=data.resources;
+ document.getElementById("resourceList").innerHTML=list.length?list.map(x=>recordCard(x.place,'<span class="tag">'+esc(x.type)+'</span><span class="tag">'+esc(x.economy)+'</span><p>'+esc(x.note)+'</p>',delButton("resources",x.id))).join(""):'<div class="empty">还没有资源记录。</div>';
+}
+function renderClimates(){
+ const list=data.climates;
+ document.getElementById("climateList").innerHTML=list.length?list.map(x=>recordCard(x.place+' · '+x.type,'<p>'+esc(x.note)+'</p>',delButton("climates",x.id))).join(""):'<div class="empty">还没有气候记录。</div>';
+}
+function addCase(){
+ const title=val("caseTitle");if(!title)return alert("请填写案例标题。");
+ data.cases.push({id:id(),title,place:val("casePlace"),type:val("caseType"),status:val("caseStatus"),background:val("caseBackground"),impact:val("caseImpact"),solution:val("caseSolution")});
+ clearFields(["caseTitle","casePlace","caseBackground","caseImpact","caseSolution"]);save();
+}
+function renderCases(){
+ const list=data.cases;
+ document.getElementById("caseList").innerHTML=list.length?list.map(x=>recordCard(x.title,'<span class="tag">'+esc(x.type)+'</span><span class="tag">'+esc(x.status)+'</span><p>地点：'+esc(x.place)+'</p><p><b>背景：</b>'+esc(x.background)+'</p><p><b>影响：</b>'+esc(x.impact)+'</p><p><b>解决方法：</b>'+esc(x.solution)+'</p>',delButton("cases",x.id))).join(""):'<div class="empty">还没有案例分析。</div>';
+}
+function renderCompare(){
+ const a=document.getElementById("compareA"),b=document.getElementById("compareB");
+ const oldA=a.value,oldB=b.value;
+ const opts='<option value="">选择国家</option>'+data.countries.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ a.innerHTML=opts;b.innerHTML=opts;a.value=oldA;b.value=oldB;
+ document.getElementById("compareNotes").innerHTML=data.compareNotes.length?data.compareNotes.map(x=>recordCard(x.title,'<p>'+esc(x.note)+'</p>',delButton("compareNotes",x.id))).join(""):'<div class="empty">还没有比较笔记。</div>';
+}
+function compareCountries(){
+ const a=data.countries.find(x=>x.id===val("compareA")),b=data.countries.find(x=>x.id===val("compareB"));
+ if(!a||!b)return alert("请先选择两个国家。");
+ if(a.id===b.id)return alert("请选择两个不同的国家。");
+ const fields=[["所属大洲","continent"],["首都","capital"],["语言","language"],["货币","currency"],["人口","population"],["面积","area"]];
+ document.getElementById("compareResult").innerHTML='<div class="result"><div class="grid"><div><h3>'+esc(a.name)+'</h3></div><div><h3>'+esc(b.name)+'</h3></div></div>'+fields.map(f=>'<hr><b>'+f[0]+'</b><div class="grid"><div>'+esc(a[f[1]]||"未填写")+'</div><div>'+esc(b[f[1]]||"未填写")+'</div></div>').join("")+'</div>';
+}
+function saveCompareNote(){
+ const title=val("compareTitle"),note=val("compareNote");
+ if(!title||!note)return alert("请填写比较主题与内容。");
+ data.compareNotes.push({id:id(),title,note});clearFields(["compareTitle","compareNote"]);save();
+}
+function addQuestion(){
+ const question=val("qQuestion"),options=["A","B","C","D"].map(k=>val("q"+k));
+ if(!question||options.some(x=>!x))return alert("请填写题目与全部四个选项。");
+ data.questions.push({id:id(),question,options,answer:val("qAnswer"),explain:val("qExplain")});
+ clearFields(["qQuestion","qA","qB","qC","qD","qExplain"]);save();
+}
+function renderQuestions(){
+ document.getElementById("questionList").innerHTML=data.questions.length?data.questions.map((x,i)=>recordCard((i+1)+". "+x.question,'<p>'+x.options.map((o,j)=>String.fromCharCode(65+j)+". "+esc(o)).join("<br>")+'</p>',delButton("questions",x.id))).join(""):'<div class="empty">题库还是空的，先添加一些题目吧！</div>';
+}
+function startQuiz(){
+ if(!data.questions.length)return alert("题库目前没有题目，请先创建题目。");
+ currentQuestion=data.questions[Math.floor(Math.random()*data.questions.length)];
+ document.getElementById("quizArea").innerHTML='<div class="result"><h3>'+esc(currentQuestion.question)+'</h3>'+currentQuestion.options.map((o,i)=>'<label style="display:block;padding:8px"><input style="width:auto;margin-right:8px" type="radio" name="answer" value="'+String.fromCharCode(65+i)+'">'+String.fromCharCode(65+i)+". "+esc(o)+'</label>').join("")+'<button class="primary" onclick="submitAnswer()">提交答案</button><div id="answerResult"></div></div>';
+}
+function submitAnswer(){
+ const selected=document.querySelector('input[name="answer"]:checked');
+ if(!selected)return alert("请选择一个答案。");
+ data.attempts++;
+ const correct=selected.value===currentQuestion.answer;
+ if(correct)data.correct++;
+ save();
+ document.getElementById("answerResult").innerHTML='<p><b>'+(correct?'🎉 回答正确！':'再接再厉！')+'</b></p><p>正确答案：'+currentQuestion.answer+'</p><p>'+esc(currentQuestion.explain||"继续复习相关知识。")+'</p><button class="secondary" onclick="startQuiz()">下一题</button>';
+}
+function randomCountry(){
+ if(!data.countries.length){document.getElementById("randomResult").innerHTML='<p class="small">先到国家档案建立一些国家资料吧！</p>';return;}
+ const x=data.countries[Math.floor(Math.random()*data.countries.length)];
+ document.getElementById("randomResult").innerHTML='<div class="result"><h3>'+esc(x.name)+'</h3><p>'+esc(x.continent)+' · 首都：'+esc(x.capital||"未填写")+'</p><p>'+esc(x.notes)+'</p></div>';
+}
+function renderReport(){
+ const set=(id,n)=>document.getElementById(id).textContent=n;
+ set("countryCount",data.countries.length);set("regionCount",data.regions.length);set("caseCount",data.cases.length);set("quizCount",data.questions.length);
+ set("reportCountries",data.countries.length);set("reportRegions",data.regions.length);set("reportResources",data.resources.length);set("reportCases",data.cases.length);set("reportCorrect",data.correct);set("reportAttempts",data.attempts);
+ document.getElementById("reportMessage").textContent=data.attempts?"挑战正确率："+Math.round(data.correct/data.attempts*100)+"%。继续积累知识！":"开始你的第一次地理挑战吧！";
+}
+function renderAll(){
+ renderCountries();renderRegions();renderClimates();renderResources();renderCases();renderCompare();renderQuestions();renderReport();
+}
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");document.getElementById(btn.dataset.page).classList.add("active");
+}));
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v36_geography_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const incoming=JSON.parse(reader.result);
+ const fresh=emptyData();
+ for(const key of Object.keys(fresh)){
+  if(key==="correct"||key==="attempts")fresh[key]=Math.max(0,Number(incoming[key])||0);
+  else if(Array.isArray(incoming[key]))fresh[key]=incoming[key];
+ }
+ if(!confirm("导入将覆盖本模块现有资料，确定继续吗？"))return;
+ data=fresh;save();alert("备份导入成功！");
+ }catch(e){alert("文件格式不正确，无法导入。");}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空 V36.0 的全部资料吗？此操作无法撤销。建议先导出备份。"))return;
+ data=emptyData();save();
+}
+renderAll();
+</script>
+</body>
+</html>
