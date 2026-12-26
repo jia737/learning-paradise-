@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Study Dashboard V7.7</title>
+<style>
+:root{--bg:#f5f5fc;--ink:#30334b;--muted:#8589a0;--main:#796bd0;--soft:#efedff;--line:#e8e6f2;--green:#e8f6ed;--gold:#fff3d8;--pink:#fff0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7567bd,#aa8bd1);color:white;padding:27px 20px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:8px 0}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f5f3ff;padding:14px;border-radius:12px}
+.stat strong{display:block;font-size:25px;color:var(--main);margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:9px;background:#eeedf5;border-radius:20px;overflow:hidden;margin:9px 0}
+.fill{height:100%;background:#9a86d9;border-radius:20px}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:normal}
+.empty{text-align:center;padding:20px;color:var(--muted)}
+.good{color:#288653}.warn{color:#b17b2e}
+.barrow{display:grid;grid-template-columns:105px 1fr 55px;gap:9px;align-items:center;margin:12px 0;font-size:13px}
+.module{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.wrap{padding:11px}.stats{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.barrow{grid-template-columns:85px 1fr 45px}}
+@media(max-width:400px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📊 Study Dashboard</h1>
+<p>学习数据总览 · See your progress at a glance.</p>
+<span class="tag">V7.7</span><span class="tag">Learning Analytics</span>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+<div><h2>🌟 学习概况</h2><p class="muted" id="updated">等待读取数据……</p></div>
+<button onclick="refresh()">↻ 刷新数据</button>
+</div>
+<div class="stats">
+<div class="stat"><strong id="focus">0</strong><span class="muted">专注分钟</span></div>
+<div class="stat"><strong id="homework">0%</strong><span class="muted">作业完成率</span></div>
+<div class="stat"><strong id="notes">0</strong><span class="muted">学习笔记</span></div>
+<div class="stat"><strong id="questions">0</strong><span class="muted">题库题目</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📚 各科成绩概览</h2>
+<div id="grades"></div>
+<p class="muted" id="gradeInfo">成绩数据来自 Grade Tracker V7.2。</p>
+</section>
+
+<section class="grid">
+<div class="panel">
+<h2>📝 作业进度</h2>
+<div class="stats" style="grid-template-columns:repeat(2,1fr)">
+<div class="stat"><strong id="hwDone">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="hwPending">0</strong><span class="muted">未完成</span></div>
+</div>
+<div class="track"><div class="fill" id="hwBar"></div></div>
+<p class="muted" id="hwText">暂无作业记录。</p>
+</div>
+<div class="panel">
+<h2>⏱️ 专注学习</h2>
+<div class="stat"><strong id="focusHours">0h 0m</strong><span class="muted">累计专注时间</span></div>
+<p class="muted" id="focusSessions">专注次数：0</p>
+<p class="muted">数据来自 Focus Room V6.4。</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>🧠 学习资源统计</h2>
+<div class="cards">
+<div class="item"><h3>📖 笔记</h3><strong id="noteCount">0</strong><p class="muted">Notes Studio</p></div>
+<div class="item"><h3>🌳 思维导图</h3><strong id="mapCount">0</strong><p class="muted">Mind Map Studio</p></div>
+<div class="item"><h3>📚 词汇</h3><strong id="wordCount">0</strong><p class="muted">Dictionary</p></div>
+<div class="item"><h3>❌ 错题</h3><strong id="wrongCount">0</strong><p class="muted">Question Bank</p></div>
+<div class="item"><h3>🎯 学习目标</h3><strong id="goalCount">0</strong><p class="muted">Goal Garden</p></div>
+<div class="item"><h3>📅 复习章节</h3><strong id="revisionCount">0</strong><p class="muted">Revision Tracker</p></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📈 练习表现</h2>
+<div class="stats">
+<div class="stat"><strong id="attempts">0</strong><span class="muted">练习次数</span></div>
+<div class="stat"><strong id="correct">0</strong><span class="muted">答对次数</span></div>
+<div class="stat"><strong id="accuracy">0%</strong><span class="muted">正确率</span></div>
+<div class="stat"><strong id="projects">0</strong><span class="muted">学习项目</span></div>
+</div>
+<p class="muted">练习统计来自 Question Bank V5.7。不同题型的判分方式可能不同。</p>
+</section>
+
+<section class="panel">
+<h2>🔗 模块连接状态</h2>
+<p class="muted">绿色代表读取到对应模块的数据；灰色代表暂时没有找到数据或尚未创建记录。</p>
+<div id="modules"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据说明</h2>
+<p class="muted">本页面只读取同一浏览器中其他模块的 localStorage 数据，不会修改原模块资料，也不会自动上传到网络。</p>
+<div class="actions"><button class="secondary" onclick="refresh()">重新读取全部数据</button></div>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · Study Dashboard V7.7</footer>
+
+<script>
+const KEYS={
+ focus:"lp_focus_room_v64",
+ homework:"lp_homework_hub_v62",
+ notes:"lp_notes_studio_v55",
+ maps:"lp_mind_map_studio_v56",
+ questions:"lp_question_bank_v57",
+ dictionary:"lp_dictionary_v60",
+ goals:"lp_goal_garden_v67",
+ revision:"lp_revision_tracker_v71",
+ grades:"lp_grade_tracker_v72",
+ projects:"lp_project_studio_v63"
+};
+const $=id=>document.getElementById(id);
+const subjects=["Science","Mathematics","Sejarah","Bahasa Melayu","English","Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"];
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"null")}catch(e){return null}
+}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function array(v){return Array.isArray(v)?v:[]}
+function set(id,v){$(id).textContent=v}
+function renderGrades(data){
+ const records=array(data);
+ const list=subjects.map(s=>{
+  const rows=records.filter(r=>r.subject===s);
+  const scores=rows.filter(r=>num(r.maxScore)>0).map(r=>num(r.score)/num(r.maxScore)*100);
+  const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
+  return {s,avg,count:scores.length};
+ }).filter(x=>x.count);
+ $("grades").innerHTML=list.length?list.map(x=>`
+ <div class="barrow">
+ <span>${x.s}</span>
+ <div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,x.avg))}%"></div></div>
+ <strong>${Math.round(x.avg)}%</strong>
+ </div>`).join(""):'<div class="empty">还没有成绩记录。可以先到 Grade Tracker 添加考试成绩。</div>';
+ $("gradeInfo").textContent="已读取 "+records.length+" 条成绩记录。图表显示各科记录的平均百分比。";
+}
+function renderHomework(data){
+ const tasks=array(data);
+ const done=tasks.filter(t=>t.status==="done"||t.done===true).length;
+ const pending=tasks.length-done;
+ const pct=tasks.length?Math.round(done/tasks.length*100):0;
+ set("hwDone",done);set("hwPending",pending);set("homework",pct+"%");
+ $("hwBar").style.width=pct+"%";
+ $("hwText").textContent=tasks.length?`共 ${tasks.length} 项作业，完成 ${done} 项。`:"暂无作业记录。";
+}
+function renderFocus(data){
+ const total=num(data?.totalMinutes??data?.totalFocusMinutes??data?.totalTime);
+ const sessions=num(data?.sessions??data?.totalSessions??array(data?.history).length);
+ set("focus",Math.round(total));
+ set("focusHours",Math.floor(total/60)+"h "+Math.round(total%60)+"m");
+ set("focusSessions","专注次数："+sessions);
+}
+function renderModules(entries){
+ $("modules").innerHTML=entries.map(x=>`
+ <div class="module"><span>${x.name}</span><strong class="${x.ok?"good":"warn"}">${x.ok?"✓ 已读取":"○ 暂无数据"}</strong></div>`).join("");
+}
+function refresh(){
+ const f=read(KEYS.focus),h=read(KEYS.homework),n=read(KEYS.notes),m=read(KEYS.maps),
+ q=read(KEYS.questions),d=read(KEYS.dictionary),g=read(KEYS.goals),
+ r=read(KEYS.revision),gr=read(KEYS.grades),p=read(KEYS.projects);
+ const notes=array(n),maps=array(m),words=array(d),goals=array(g),revisions=array(r),
+ grades=array(gr),projects=array(p);
+ const questions=array(q?.questions),wrong=array(q?.wrong);
+ const attempts=num(q?.attempts),correct=num(q?.correct);
+ renderFocus(f);
+ renderHomework(h);
+ renderGrades(grades);
+ set("notes",notes.length);set("noteCount",notes.length);
+ set("mapCount",maps.length);set("wordCount",words.length);
+ set("wrongCount",wrong.length);set("goalCount",goals.length);
+ set("revisionCount",revisions.length);set("questions",questions.length);
+ set("attempts",attempts);set("correct",correct);
+ set("accuracy",attempts?Math.round(correct/attempts*100)+"%":"0%");
+ set("projects",projects.length);
+ const modules=[
+  ["Focus Room V6.4",!!f],["Homework Hub V6.2",!!h],
+  ["Notes Studio V5.5",!!n],["Mind Map Studio V5.6",!!m],
+  ["Question Bank V5.7",!!q],["Dictionary V6.0",!!d],
+  ["Goal Garden V6.7",!!g],["Revision Tracker V7.1",!!r],
+  ["Grade Tracker V7.2",!!gr],["Project Studio V6.3",!!p]
+ ];
+ renderModules(modules.map(([name,ok])=>({name,ok})));
+ $("updated").textContent="最后刷新时间："+new Date().toLocaleString();
+}
+refresh();
+</script>
+</body>
+</html>
