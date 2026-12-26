@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Chapter Progress Tracker</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--orange:#d69b54;--red:#ca7777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 31px;border-radius:0 0 24px 24px}
+.head,main{max-width:1100px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+.desc{font-size:11px;color:var(--muted);margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.bar{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:7px 0 13px}
+.bar span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.subject-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}
+.subject-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.subject-head b{font-size:13px}
+.chapter{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}
+.chapter h3{font-size:13px;margin:0 0 5px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.tag.green{background:#e8f5ee;color:#438968}
+.tag.orange{background:#fff3df;color:#a97635}
+.tag.red{background:#fff0f0;color:#b34b4b}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+.small{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>📚 KSSM 章节学习进度中心</h1>
+<p>Chapter Progress Tracker · Every chapter, one step forward.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 学习进度总览</h2>
+<div class="grid">
+<div>
+<label>当前年级</label>
+<select id="level">
+<option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option>
+</select>
+</div>
+<div>
+<label>当前科目</label>
+<select id="subjectFilter">
+<option value="">全部科目</option>
+<option>Bahasa Melayu</option><option>English</option><option>Mathematics</option>
+<option>Science</option><option>Sejarah</option><option>Geografi</option>
+<option>RBT</option><option>Bahasa Cina</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+</div>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><strong id="total">0</strong><span>章节总数</span></div>
+<div class="stat"><strong id="completed">0</strong><span>已掌握</span></div>
+<div class="stat"><strong id="learning">0</strong><span>学习中</span></div>
+<div class="stat"><strong id="overall">0%</strong><span>整体完成率</span></div>
+</div>
+<div style="margin-top:15px;font-size:12px;display:flex;justify-content:space-between">
+<b>当前年级学习进度</b><span id="progressText">0%</span>
+</div>
+<div class="bar"><span id="overallBar" style="width:0%"></span></div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加章节</h2>
+<p class="desc">根据自己的 KSSM 课本目录添加章节。本中心不会自动编造课本章节。</p>
+<div class="grid">
+<div>
+<label>年级</label>
+<select id="addLevel">
+<option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option>
+</select>
+</div>
+<div>
+<label>科目</label>
+<select id="addSubject">
+<option>Bahasa Melayu</option><option>English</option><option>Mathematics</option>
+<option>Science</option><option>Sejarah</option><option>Geografi</option>
+<option>RBT</option><option>Bahasa Cina</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label>章节编号</label>
+<input id="chapterNo" maxlength="30" placeholder="例如：1.1">
+</div>
+<div>
+<label>章节名称</label>
+<input id="chapterName" maxlength="150" placeholder="输入课本上的章节名称">
+</div>
+</div>
+<label>小节 / 知识点</label>
+<textarea id="subtopics" maxlength="3000" placeholder="每行填写一个小节或知识点"></textarea>
+<div class="actions">
+<button id="addChapter">＋ 保存章节</button>
+<button class="secondary" id="clearForm">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🗂️ 章节管理</h2>
+<div class="grid">
+<div>
+<label>搜索章节</label>
+<input id="search" placeholder="输入章节名称或编号">
+</div>
+<div>
+<label>进度筛选</label>
+<select id="statusFilter">
+<option value="">全部状态</option>
+<option value="not_started">尚未开始</option>
+<option value="previewed">已预习</option>
+<option value="learning">学习中</option>
+<option value="reviewing">复习中</option>
+<option value="mastered">已掌握</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button class="secondary" id="showAll">显示全部</button>
+<button class="secondary" id="showIncomplete">只看未掌握</button>
+</div>
+<div id="chapterList"></div>
+</section>
+
+<section class="panel">
+<h2>📈 科目完成情况</h2>
+<div id="subjectStats"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据备份</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clearAll">删除当前年级全部章节</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="message" aria-live="polite">数据保存在当前浏览器。建议定期备份。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.0</footer>
+
+<script>
+"use strict";
+const KEY="lp_chapter_progress_tracker_v150";
+const $=id=>document.getElementById(id);
+let chapters=[];
+let incompleteOnly=false;
+
+const statuses={
+not_started:"尚未开始",
+previewed:"已预习",
+learning:"学习中",
+reviewing:"复习中",
+mastered:"已掌握"
+};
+const statusWeight={
+not_started:0,
+previewed:20,
+learning:45,
+reviewing:75,
+mastered:100
+};
+
+function uid(){
+return Date.now()+"-"+Math.random().toString(36).slice(2,8);
+}
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function currentLevel(){
+return $("level").value;
+}
+function load(){
+try{
+const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(data))chapters=data;
+}catch(e){chapters=[]}
+}
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(chapters));
+render();
+}catch(e){
+$("message").textContent="保存失败，请导出备份。";
+}
+}
+function getVisible(){
+const level=currentLevel();
+const subject=$("subjectFilter").value;
+const query=$("search").value.trim().toLowerCase();
+const status=$("statusFilter").value;
+return chapters.filter(c=>
+c.level===level&&
+(!subject||c.subject===subject)&&
+(!status||c.status===status)&&
+(!incompleteOnly||c.status!=="mastered")&&
+(!query||(c.number+" "+c.name+" "+c.subject+" "+c.subtopics.join(" ")).toLowerCase().includes(query))
+);
+}
+function progressOf(list){
+if(!list.length)return 0;
+return Math.round(list.reduce((n,c)=>n+(statusWeight[c.status]||0),0)/list.length);
+}
+function renderOverview(){
+const list=chapters.filter(c=>c.level===currentLevel());
+const mastered=list.filter(c=>c.status==="mastered").length;
+const learning=list.filter(c=>["learning","reviewing"].includes(c.status)).length;
+const progress=progressOf(list);
+$("total").textContent=list.length;
+$("completed").textContent=mastered;
+$("learning").textContent=learning;
+$("overall").textContent=progress+"%";
+$("progressText").textContent=progress+"%";
+$("overallBar").style.width=progress+"%";
+}
+function renderChapters(){
+const list=getVisible().slice().sort((a,b)=>
+(a.subject.localeCompare(b.subject)||a.number.localeCompare(b.number,undefined,{numeric:true}))
+);
+$("chapterList").innerHTML=list.length?list.map(c=>{
+const percent=statusWeight[c.status]||0;
+const cls=c.status==="mastered"?"green":c.status==="learning"||c.status==="reviewing"?"orange":c.status==="not_started"?"red":"";
+return '<article class="chapter">'+
+'<h3>'+esc(c.number)+" · "+esc(c.name)+'</h3>'+
+'<span class="tag">'+esc(c.subject)+'</span>'+
+'<span class="tag">'+esc(c.level)+'</span>'+
+'<span class="tag '+cls+'">'+esc(statuses[c.status]||"尚未开始")+'</span>'+
+'<div class="bar"><span style="width:'+percent+'%;background:'+(c.status==="mastered"?"#65a783":"#657eb0")+'"></span></div>'+
+(c.subtopics.length?'<p class="small"><b>小节：</b><br>'+c.subtopics.map(esc).join(" · ")+'</p>':'')+
+(c.notes?'<p class="small"><b>学习笔记：</b><br>'+esc(c.notes)+'</p>':'')+
+(c.difficulties?'<p class="small"><b>遇到的困难：</b><br>'+esc(c.difficulties)+'</p>':'')+
+'<div class="grid"><div><label>更新学习状态</label><select data-status="'+esc(c.id)+'">'+Object.entries(statuses).map(([k,v])=>'<option value="'+k+'" '+(c.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></div>'+
+'<div><label>掌握程度</label><div class="small" style="padding:10px">'+percent+'%</div></div></div>'+
+'<div class="actions">'+
+'<button class="secondary" data-edit="'+esc(c.id)+'">编辑记录</button>'+
+'<button class="danger" data-delete="'+esc(c.id)+'">删除章节</button>'+
+'</div></article>';
+}).join(""):'<p class="empty">没有找到符合条件的章节。你可以先添加章节。</p>';
+}
+function renderSubjectStats(){
+const list=chapters.filter(c=>c.level===currentLevel());
+const subjects=[...new Set(list.map(c=>c.subject))];
+$("subjectStats").innerHTML=subjects.length?subjects.map(s=>{
+const group=list.filter(c=>c.subject===s);
+const p=progressOf(group);
+return '<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><b>'+esc(s)+'</b><span>'+p+'% · '+group.filter(c=>c.status==="mastered").length+'/'+group.length+' 已掌握</span></div><div class="bar"><span style="width:'+p+'%"></span></div></div>';
+}).join(""):'<p class="empty">添加章节后即可查看科目进度。</p>';
+}
+function render(){
+renderOverview();
+renderChapters();
+renderSubjectStats();
+}
+function addChapter(){
+const level=$("addLevel").value;
+const subject=$("addSubject").value;
+const number=$("chapterNo").value.trim();
+const name=$("chapterName").value.trim();
+if(!number||!name){
+alert("请填写章节编号和名称。");
+return;
+}
+if(chapters.some(c=>c.level===level&&c.subject===subject&&c.number.toLowerCase()===number.toLowerCase())){
+alert("这个章节编号已经存在。");
+return;
+}
+chapters.push({
+id:uid(),level,subject,number,name,
+subtopics:$("subtopics").value.split("\n").map(x=>x.trim()).filter(Boolean),
+status:"not_started",
+notes:"",
+difficulties:"",
+created:new Date().toISOString(),
+updated:new Date().toISOString()
+});
+$("chapterNo").value="";
+$("chapterName").value="";
+$("subtopics").value="";
+$("level").value=level;
+$("subjectFilter").value="";
+incompleteOnly=false;
+persist();
+$("message").textContent="章节已添加。";
+}
+function editChapter(id){
+const c=chapters.find(x=>x.id===id);
+if(!c)return;
+const name=prompt("修改章节名称：",c.name);
+if(name===null)return;
+const sub=prompt("修改小节内容，每行一个：",c.subtopics.join("\n"));
+if(sub===null)return;
+const notes=prompt("学习笔记：",c.notes||"");
+if(notes===null)return;
+const difficulties=prompt("遇到的困难：",c.difficulties||"");
+if(difficulties===null)return;
+c.name=name.trim()||c.name;
+c.subtopics=sub.split("\n").map(x=>x.trim()).filter(Boolean);
+c.notes=notes;
+c.difficulties=difficulties;
+c.updated=new Date().toISOString();
+persist();
+}
+$("addChapter").onclick=addChapter;
+$("clearForm").onclick=()=>{
+["chapterNo","chapterName","subtopics"].forEach(id=>$(id).value="");
+};
+$("level").onchange=()=>{incompleteOnly=false;render()};
+$("subjectFilter").onchange=()=>{incompleteOnly=false;renderChapters()};
+$("search").oninput=renderChapters;
+$("statusFilter").onchange=()=>{incompleteOnly=false;renderChapters()};
+$("showAll").onclick=()=>{incompleteOnly=false;$("statusFilter").value="";renderChapters()};
+$("showIncomplete").onclick=()=>{incompleteOnly=true;$("statusFilter").value="";renderChapters()};
+$("chapterList").addEventListener("change",e=>{
+const id=e.target.dataset.status;
+if(!id)return;
+const c=chapters.find(x=>x.id===id);
+if(!c)return;
+c.status=e.target.value;
+c.updated=new Date().toISOString();
+persist();
+});
+$("chapterList").addEventListener("click",e=>{
+const edit=e.target.dataset.edit;
+const del=e.target.dataset.delete;
+if(edit)editChapter(edit);
+if(del){
+if(!confirm("确定删除这个章节？"))return;
+chapters=chapters.filter(c=>c.id!==del);
+persist();
+}
+});
+$("export").onclick=()=>{
+const data={version:"15.0",chapters,exportedAt:new Date().toISOString()};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download="learning-paradise-chapter-progress-v150.json";a.click();
+URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const data=JSON.parse(await file.text());
+if(!Array.isArray(data.chapters))throw Error();
+if(!confirm("导入将替换现有章节记录，确定继续吗？"))return;
+chapters=data.chapters;
+persist();
+$("message").textContent="章节资料导入成功。";
+}catch(err){
+alert("文件格式不正确，无法导入。");
+}
+e.target.value="";
+};
+$("clearAll").onclick=()=>{
+const level=currentLevel();
+if(!confirm("确定删除 "+level+" 的全部章节记录？建议先导出备份。"))return;
+chapters=chapters.filter(c=>c.level!==level);
+persist();
+};
+load();
+render();
+</script>
+</body>
+</html>
