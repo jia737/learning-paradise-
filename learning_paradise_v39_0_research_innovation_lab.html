@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V39.0</title>
+<style>
+:root{--bg:#f1f5fa;--card:#fff;--ink:#293c53;--muted:#7b8da2;--main:#3976ad;--soft:#e8f1fa;--line:#dce6ef;--red:#ca6666}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 18px;color:white;background:linear-gradient(120deg,#244d76,#6a9bc5)}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+.nav button{white-space:nowrap;padding:11px 14px;border:0;border-radius:11px;background:white;color:var(--ink);cursor:pointer}
+.nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:10px 14px;margin:3px;cursor:pointer;font:inherit}
+.primary{background:var(--main);color:white}.secondary{background:var(--soft);color:var(--main)}.danger{background:#fff0f0;color:var(--red)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.stat{font-size:27px;font-weight:bold;color:var(--main)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.result{background:#edf4fb;padding:13px;border-radius:11px;margin-top:10px}
+.actions{margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🔬 Learning Paradise</h1>
+<p>V39.0 · 个人研究与创新实验室 · Think, Explore, Create</p>
+</header>
+<div class="wrap">
+<nav class="nav">
+<button class="active" data-page="home">研究首页</button>
+<button data-page="projects">研究项目</button>
+<button data-page="questions">问题探索</button>
+<button data-page="experiments">实验设计</button>
+<button data-page="observations">观察数据</button>
+<button data-page="conclusions">研究结论</button>
+<button data-page="innovation">创新方案</button>
+<button data-page="portfolio">研究作品集</button>
+<button data-page="report">学习报告</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="card">
+<h2>🧪 欢迎来到个人研究实验室</h2>
+<p>从一个问题开始，通过观察、思考、研究与验证，把想法变成真正的知识和作品。</p>
+<div class="grid">
+<div class="item"><span class="small">研究项目</span><div class="stat" id="sProjects">0</div></div>
+<div class="item"><span class="small">研究问题</span><div class="stat" id="sQuestions">0</div></div>
+<div class="item"><span class="small">实验记录</span><div class="stat" id="sExperiments">0</div></div>
+<div class="item"><span class="small">创新方案</span><div class="stat" id="sIdeas">0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>💡 今日研究灵感</h2>
+<p id="inspiration">一个好研究，不一定从复杂的问题开始，而是从一个值得探索的小问题开始。</p>
+<button class="primary" onclick="newInspiration()">换一个灵感</button>
+</div>
+<div class="card">
+<h2>🧭 研究流程</h2>
+<div class="grid">
+<div class="item"><h3>01 · 提出问题</h3><p class="small">发现值得研究的现象。</p></div>
+<div class="item"><h3>02 · 设计方法</h3><p class="small">制定研究步骤与记录方式。</p></div>
+<div class="item"><h3>03 · 收集资料</h3><p class="small">观察、整理数据与证据。</p></div>
+<div class="item"><h3>04 · 得出结论</h3><p class="small">分析结果，反思研究局限。</p></div>
+<div class="item"><h3>05 · 创新应用</h3><p class="small">把知识转化成新的方案。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="projects">
+<div class="card">
+<h2>📁 建立研究项目</h2>
+<input id="pName" placeholder="研究项目名称">
+<div class="grid">
+<div><label>研究领域</label><select id="pField"><option>科学</option><option>数学</option><option>地理</option><option>历史</option><option>环境</option><option>科技</option><option>语言</option><option>社会</option><option>艺术设计</option><option>其他</option></select></div>
+<div><label>项目状态</label><select id="pStatus"><option>构思中</option><option>研究中</option><option>待整理</option><option>已完成</option></select></div>
+</div>
+<label>研究目的</label><textarea id="pPurpose"></textarea>
+<label>预期成果</label><textarea id="pOutcome"></textarea>
+<label>开始日期</label><input type="date" id="pDate">
+<button class="primary" onclick="add('projects',{name:v('pName'),field:v('pField'),status:v('pStatus'),purpose:v('pPurpose'),outcome:v('pOutcome'),date:v('pDate')},['pName','pPurpose','pOutcome','pDate'])">创建研究项目</button>
+</div>
+<div class="card"><h2>📚 我的研究项目</h2><div id="projectList"></div></div>
+</section>
+
+<section class="page" id="questions">
+<div class="card">
+<h2>❓ 研究问题探索</h2>
+<input id="qTitle" placeholder="研究问题">
+<div class="grid">
+<div><label>所属项目</label><select id="qProject"></select></div>
+<div><label>探索状态</label><select id="qStatus"><option>待探索</option><option>资料收集中</option><option>分析中</option><option>已解答</option></select></div>
+</div>
+<textarea id="qReason" placeholder="为什么想研究这个问题？"></textarea>
+<textarea id="qKnown" placeholder="目前已经知道什么？"></textarea>
+<textarea id="qNeed" placeholder="还需要寻找哪些资料或证据？"></textarea>
+<button class="primary" onclick="addQuestion()">保存研究问题</button>
+</div>
+<div class="card"><h2>🔎 问题清单</h2><div id="questionList"></div></div>
+</section>
+
+<section class="page" id="experiments">
+<div class="card">
+<h2>⚗️ 实验与研究设计</h2>
+<input id="eName" placeholder="实验名称">
+<div class="grid">
+<div><label>关联项目</label><select id="eProject"></select></div>
+<div><label>研究方式</label><select id="eMethod"><option>观察研究</option><option>资料研究</option><option>问卷调查</option><option>数据分析</option><option>安全的课堂实验</option><option>模型设计</option><option>其他</option></select></div>
+</div>
+<label>研究假设</label><textarea id="eHypothesis"></textarea>
+<label>研究步骤</label><textarea id="eSteps"></textarea>
+<label>所需资料或工具（仅记录安全、合规的项目）</label><textarea id="eMaterials"></textarea>
+<label>安全注意事项</label><textarea id="eSafety"></textarea>
+<button class="primary" onclick="addExperiment()">保存研究设计</button>
+</div>
+<div class="card"><h2>🧫 实验设计库</h2><div id="experimentList"></div></div>
+</section>
+
+<section class="page" id="observations">
+<div class="card">
+<h2>📊 观察与数据记录</h2>
+<input id="oTitle" placeholder="观察主题">
+<div class="grid">
+<div><label>关联实验</label><select id="oExperiment"></select></div>
+<div><label>记录日期</label><input id="oDate" type="date"></div>
+</div>
+<input id="oValue" placeholder="观察数值或主要发现（选填）">
+<textarea id="oDetails" placeholder="观察到什么？记录过程、条件与证据..."></textarea>
+<textarea id="oReflection" placeholder="初步分析与疑问..."></textarea>
+<button class="primary" onclick="addObservation()">保存观察记录</button>
+</div>
+<div class="card"><h2>📈 观察数据中心</h2><div id="observationList"></div></div>
+</section>
+
+<section class="page" id="conclusions">
+<div class="card">
+<h2>📝 研究结论整理</h2>
+<input id="cTitle" placeholder="结论标题">
+<div class="grid">
+<div><label>关联项目</label><select id="cProject"></select></div>
+<div><label>结论状态</label><select id="cStatus"><option>初步结论</option><option>仍需验证</option><option>已完成整理</option></select></div>
+</div>
+<label>主要发现</label><textarea id="cFinding"></textarea>
+<label>证据与理由</label><textarea id="cEvidence"></textarea>
+<label>研究限制</label><textarea id="cLimit"></textarea>
+<label>下一步可以研究什么</label><textarea id="cNext"></textarea>
+<button class="primary" onclick="addConclusion()">保存研究结论</button>
+</div>
+<div class="card"><h2>📖 结论档案</h2><div id="conclusionList"></div></div>
+</section>
+
+<section class="page" id="innovation">
+<div class="card">
+<h2>💡 创新方案工作台</h2>
+<input id="iName" placeholder="创新方案名称">
+<div class="grid">
+<div><label>方案领域</label><select id="iField"><option>学习工具</option><option>科技应用</option><option>环境保护</option><option>生活改善</option><option>教育设计</option><option>艺术创作</option><option>其他</option></select></div>
+<div><label>发展状态</label><select id="iStatus"><option>灵感</option><option>构思中</option><option>设计中</option><option>待测试</option><option>已完成</option></select></div>
+</div>
+<label>想解决的问题</label><textarea id="iProblem"></textarea>
+<label>解决方案</label><textarea id="iSolution"></textarea>
+<label>创新之处</label><textarea id="iUnique"></textarea>
+<label>可能遇到的限制</label><textarea id="iLimit"></textarea>
+<button class="primary" onclick="addIdea()">保存创新方案</button>
+</div>
+<div class="card"><h2>🚀 创新方案库</h2><div id="ideaList"></div></div>
+</section>
+
+<section class="page" id="portfolio">
+<div class="card">
+<h2>🏆 研究作品集</h2>
+<input id="wName" placeholder="作品名称">
+<div class="grid">
+<div><label>作品类型</label><select id="wType"><option>研究报告</option><option>科学海报</option><option>数据分析</option><option>设计作品</option><option>演示文稿</option><option>学习笔记</option><option>其他</option></select></div>
+<div><label>关联项目</label><select id="wProject"></select></div>
+</div>
+<textarea id="wDescription" placeholder="作品内容、研究过程与成果简介..."></textarea>
+<input id="wLink" placeholder="作品链接（选填）">
+<button class="primary" onclick="addWork()">加入作品集</button>
+</div>
+<div class="card"><h2>🎨 我的研究成果</h2><div id="workList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="card">
+<h2>📊 个人研究报告</h2>
+<div class="grid">
+<div class="item"><span class="small">研究项目</span><div class="stat" id="rProjects">0</div></div>
+<div class="item"><span class="small">研究问题</span><div class="stat" id="rQuestions">0</div></div>
+<div class="item"><span class="small">实验设计</span><div class="stat" id="rExperiments">0</div></div>
+<div class="item"><span class="small">观察记录</span><div class="stat" id="rObservations">0</div></div>
+<div class="item"><span class="small">研究结论</span><div class="stat" id="rConclusions">0</div></div>
+<div class="item"><span class="small">创新方案</span><div class="stat" id="rIdeas">0</div></div>
+<div class="item"><span class="small">作品数量</span><div class="stat" id="rWorks">0</div></div>
+</div>
+<p id="reportMessage"></p>
+</div>
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<p class="small">所有研究资料保存在当前浏览器。建议定期导出 JSON 文件。</p>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<button class="danger" onclick="clearData()">清空本模块资料</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</section>
+<footer>Learning Paradise V39.0 · Research & Innovation Lab<br>Stay curious. Keep discovering.</footer>
+</div>
+
+<script>
+const KEY="lp_v390_research_lab";
+const blank=()=>({projects:[],questions:[],experiments:[],observations:[],conclusions:[],ideas:[],works:[]});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank()}}
+let db=load();
+const v=id=>document.getElementById(id).value.trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function clear(ids){ids.forEach(x=>document.getElementById(x).value="")}
+function add(group,obj,ids){
+ if(!obj.name&&!obj.title)return alert("请先填写名称或标题。");
+ db[group].push({id:uid(),...obj});clear(ids);save();
+}
+function remove(group,id){
+ if(!confirm("确定删除这条记录？"))return;
+ db[group]=db[group].filter(x=>x.id!==id);save();
+}
+function card(title,body,group,id){
+ return '<div class="item"><h3>'+esc(title)+'</h3>'+body+'<div class="actions"><button class="danger" onclick="remove(\''+group+'\',\''+id+'\')">删除</button></div></div>';
+}
+function list(group,target,fn){
+ document.getElementById(target).innerHTML=db[group].length?db[group].map(fn).join(""):'<div class="empty">目前还没有记录。</div>';
+}
+function options(group,selectId){
+ const el=document.getElementById(selectId),old=el.value;
+ el.innerHTML='<option value="">请选择关联项目</option>'+db[group].map(x=>'<option value="'+x.id+'">'+esc(x.name||x.title)+'</option>').join("");
+ el.value=old;
+}
+function projectName(id){
+ const x=db.projects.find(p=>p.id===id);return x?x.name:"未关联项目";
+}
+function experimentName(id){
+ const x=db.experiments.find(p=>p.id===id);return x?x.name:"未关联实验";
+}
+function addProject(){
+ const name=v("pName");if(!name)return alert("请填写项目名称。");
+ add("projects",{name,field:v("pField"),status:v("pStatus"),purpose:v("pPurpose"),outcome:v("pOutcome"),date:v("pDate")},["pName","pPurpose","pOutcome","pDate"]);
+}
+function renderProjects(){
+ list("projects","projectList",x=>card(x.name,'<span class="tag">'+esc(x.field)+'</span><span class="tag">'+esc(x.status)+'</span><p>开始日期：'+esc(x.date)+'</p><p><b>目的：</b>'+esc(x.purpose)+'</p><p><b>预期成果：</b>'+esc(x.outcome)+'</p>',"projects",x.id));
+}
+function addQuestion(){
+ const title=v("qTitle");if(!title)return alert("请填写研究问题。");
+ add("questions",{title,project:v("qProject"),status:v("qStatus"),reason:v("qReason"),known:v("qKnown"),need:v("qNeed")},["qTitle","qReason","qKnown","qNeed"]);
+}
+function renderQuestions(){
+ list("questions","questionList",x=>card(x.title,'<span class="tag">'+esc(x.status)+'</span><p>项目：'+esc(projectName(x.project))+'</p><p><b>研究原因：</b>'+esc(x.reason)+'</p><p><b>已知：</b>'+esc(x.known)+'</p><p><b>待寻找：</b>'+esc(x.need)+'</p>',"questions",x.id));
+}
+function addExperiment(){
+ const name=v("eName");if(!name)return alert("请填写实验名称。");
+ add("experiments",{name,project:v("eProject"),method:v("eMethod"),hypothesis:v("eHypothesis"),steps:v("eSteps"),materials:v("eMaterials"),safety:v("eSafety")},["eName","eHypothesis","eSteps","eMaterials","eSafety"]);
+}
+function renderExperiments(){
+ list("experiments","experimentList",x=>card(x.name,'<span class="tag">'+esc(x.method)+'</span><p>项目：'+esc(projectName(x.project))+'</p><p><b>假设：</b>'+esc(x.hypothesis)+'</p><p><b>步骤：</b>'+esc(x.steps)+'</p><p><b>资料或工具：</b>'+esc(x.materials)+'</p><p><b>安全注意：</b>'+esc(x.safety)+'</p>',"experiments",x.id));
+}
+function addObservation(){
+ const title=v("oTitle");if(!title)return alert("请填写观察主题。");
+ add("observations",{title,experiment:v("oExperiment"),date:v("oDate"),value:v("oValue"),details:v("oDetails"),reflection:v("oReflection")},["oTitle","oDate","oValue","oDetails","oReflection"]);
+}
+function renderObservations(){
+ list("observations","observationList",x=>card(x.title,'<p>实验：'+esc(experimentName(x.experiment))+'<br>日期：'+esc(x.date)+'</p><p>记录数值或发现：'+esc(x.value)+'</p><p>'+esc(x.details)+'</p><p><b>分析：</b>'+esc(x.reflection)+'</p>',"observations",x.id));
+}
+function addConclusion(){
+ const title=v("cTitle");if(!title)return alert("请填写结论标题。");
+ add("conclusions",{title,project:v("cProject"),status:v("cStatus"),finding:v("cFinding"),evidence:v("cEvidence"),limit:v("cLimit"),next:v("cNext")},["cTitle","cFinding","cEvidence","cLimit","cNext"]);
+}
+function renderConclusions(){
+ list("conclusions","conclusionList",x=>card(x.title,'<span class="tag">'+esc(x.status)+'</span><p>项目：'+esc(projectName(x.project))+'</p><p><b>发现：</b>'+esc(x.finding)+'</p><p><b>证据：</b>'+esc(x.evidence)+'</p><p><b>限制：</b>'+esc(x.limit)+'</p><p><b>下一步：</b>'+esc(x.next)+'</p>',"conclusions",x.id));
+}
+function addIdea(){
+ const name=v("iName");if(!name)return alert("请填写方案名称。");
+ add("ideas",{name,field:v("iField"),status:v("iStatus"),problem:v("iProblem"),solution:v("iSolution"),unique:v("iUnique"),limit:v("iLimit")},["iName","iProblem","iSolution","iUnique","iLimit"]);
+}
+function renderIdeas(){
+ list("ideas","ideaList",x=>card(x.name,'<span class="tag">'+esc(x.field)+'</span><span class="tag">'+esc(x.status)+'</span><p><b>问题：</b>'+esc(x.problem)+'</p><p><b>方案：</b>'+esc(x.solution)+'</p><p><b>创新点：</b>'+esc(x.unique)+'</p><p><b>限制：</b>'+esc(x.limit)+'</p>',"ideas",x.id));
+}
+function addWork(){
+ const name=v("wName");if(!name)return alert("请填写作品名称。");
+ add("works",{name,type:v("wType"),project:v("wProject"),description:v("wDescription"),link:v("wLink")},["wName","wDescription","wLink"]);
+}
+function renderWorks(){
+ list("works","workList",x=>card(x.name,'<span class="tag">'+esc(x.type)+'</span><p>项目：'+esc(projectName(x.project))+'</p><p>'+esc(x.description)+'</p>'+(x.link?'<p><a href="'+esc(x.link)+'" target="_blank" rel="noopener">打开作品链接</a></p>':""),"works",x.id));
+}
+function renderReport(){
+ const map=[["sProjects","projects"],["sQuestions","questions"],["sExperiments","experiments"],["sIdeas","ideas"],["rProjects","projects"],["rQuestions","questions"],["rExperiments","experiments"],["rObservations","observations"],["rConclusions","conclusions"],["rIdeas","ideas"],["rWorks","works"]];
+ map.forEach(([id,key])=>document.getElementById(id).textContent=db[key].length);
+ document.getElementById("reportMessage").textContent="你已建立 "+db.projects.length+" 个研究项目，留下 "+db.observations.length+" 条观察记录，并整理 "+db.works.length+" 项研究作品。";
+}
+function renderAll(){
+ renderProjects();options("projects","qProject");options("projects","eProject");options("experiments","oExperiment");options("projects","cProject");options("projects","wProject");
+ renderQuestions();renderExperiments();renderObservations();renderConclusions();renderIdeas();renderWorks();renderReport();
+}
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");document.getElementById(btn.dataset.page).classList.add("active");
+}));
+const ideas=[
+"观察日常生活中一个重复出现的小问题。",
+"尝试用图表整理一组有意义的数据。",
+"想一想怎样让学习过程更清楚、更有效。",
+"从环境问题出发，构思一个可持续的小方案。",
+"把不同学科的知识连接起来，寻找新的解释。",
+"设计一个能帮助同学理解知识的学习工具。"
+];
+function newInspiration(){
+ document.getElementById("inspiration").textContent=ideas[Math.floor(Math.random()*ideas.length)];
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v39_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const incoming=JSON.parse(reader.result),fresh=blank();
+ Object.keys(fresh).forEach(k=>{if(Array.isArray(incoming[k]))fresh[k]=incoming[k]});
+ if(!confirm("导入将覆盖本模块现有资料，确定继续吗？"))return;
+ db=fresh;save();alert("导入成功！");
+ }catch(e){alert("备份文件格式不正确。")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空 V39.0 全部研究资料吗？此操作无法撤销。"))return;
+ db=blank();save();
+}
+renderAll();
+</script>
+</body>
+</html>
