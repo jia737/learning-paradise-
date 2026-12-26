@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.24 全球平台用户社区与互动管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#485b9b,#8291d8);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary);border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>💬 V17.24 全球平台用户社区与互动管理中心</h1>
+<p>Global Community & Interaction Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">社区总览</button>
+<button data-tab="topics">话题管理</button>
+<button data-tab="posts">互动内容</button>
+<button data-tab="groups">学习小组</button>
+<button data-tab="events">社区活动</button>
+<button data-tab="moderation">内容管理</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">话题总数</div><div class="stat" id="topicCount">0</div></div>
+<div class="card"><div class="muted">互动内容</div><div class="stat" id="postCount">0</div></div>
+<div class="card"><div class="muted">学习小组</div><div class="stat" id="groupCount">0</div></div>
+<div class="card"><div class="muted">社区活动</div><div class="stat" id="eventCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 社区内容状态</h2>
+<div id="communityStats"></div>
+</div>
+<div class="card">
+<h2>🕘 最近互动</h2>
+<div id="recentPosts"></div>
+</div>
+<div class="card">
+<h2>社区使用说明</h2>
+<p class="muted">本模块是本地社区管理原型，所有内容保存在当前浏览器。不同用户、不同设备之间不会自动同步，也不是真正的线上论坛。请勿填写真实住址、电话号码、密码或其他私人资料。</p>
+</div>
+</section>
+
+<section class="panel" id="topics">
+<div class="card">
+<h2>➕ 创建社区话题</h2>
+<div class="field"><label>话题标题</label><input id="topicTitle" placeholder="例如：分享你的学习方法"></div>
+<div class="grid">
+<div class="field"><label>话题类别</label><select id="topicCategory"><option>学习交流</option><option>学习资源</option><option>考试讨论</option><option>兴趣分享</option><option>平台建议</option><option>其他</option></select></div>
+<div class="field"><label>话题状态</label><select id="topicStatus"><option>开放</option><option>置顶</option><option>已关闭</option></select></div>
+</div>
+<div class="field"><label>话题介绍</label><textarea id="topicDesc"></textarea></div>
+<button class="btn primary" onclick="addTopic()">创建话题</button>
+</div>
+<div class="card"><h2>话题列表</h2><div id="topicList"></div></div>
+</section>
+
+<section class="panel" id="posts">
+<div class="card">
+<h2>➕ 添加互动内容</h2>
+<div class="field"><label>发布标题</label><input id="postTitle" placeholder="输入内容标题"></div>
+<div class="grid">
+<div class="field"><label>发布者昵称</label><input id="postAuthor" placeholder="可使用虚构昵称"></div>
+<div class="field"><label>所属话题</label><select id="postTopic"></select></div>
+</div>
+<div class="field"><label>互动内容</label><textarea id="postBody" placeholder="分享学习心得、提问或交流想法"></textarea></div>
+<button class="btn primary" onclick="addPost()">发布内容</button>
+</div>
+<div class="card">
+<h2>社区互动列表</h2>
+<div class="grid">
+<div class="field"><label>搜索内容</label><input id="postSearch" oninput="renderPosts()" placeholder="搜索标题或内容"></div>
+<div class="field"><label>内容状态</label><select id="postFilter" onchange="renderPosts()"><option value="">全部</option><option>正常</option><option>待检查</option><option>已隐藏</option></select></div>
+</div>
+<div id="postList"></div>
+</div>
+</section>
+
+<section class="panel" id="groups">
+<div class="card">
+<h2>➕ 创建学习小组</h2>
+<div class="field"><label>小组名称</label><input id="groupName" placeholder="例如：F3科学学习小组"></div>
+<div class="grid">
+<div class="field"><label>学习科目</label><select id="groupSubject"><option>综合学习</option><option>数学</option><option>科学</option><option>英语</option><option>华文</option><option>马来文</option><option>历史</option><option>其他</option></select></div>
+<div class="field"><label>小组状态</label><select id="groupStatus"><option>开放加入</option><option>暂时关闭</option><option>已结束</option></select></div>
+</div>
+<div class="field"><label>小组介绍</label><textarea id="groupDesc"></textarea></div>
+<button class="btn primary" onclick="addGroup()">创建小组</button>
+</div>
+<div class="card"><h2>学习小组列表</h2><div id="groupList"></div></div>
+</section>
+
+<section class="panel" id="events">
+<div class="card">
+<h2>➕ 创建社区活动</h2>
+<div class="field"><label>活动名称</label><input id="eventName" placeholder="例如：每周学习分享日"></div>
+<div class="grid">
+<div class="field"><label>活动日期</label><input id="eventDate" type="date"></div>
+<div class="field"><label>活动类别</label><select id="eventType"><option>学习挑战</option><option>知识分享</option><option>阅读活动</option><option>创意活动</option><option>其他</option></select></div>
+<div class="field"><label>活动状态</label><select id="eventStatus"><option>计划中</option><option>报名开放</option><option>进行中</option><option>已结束</option><option>已取消</option></select></div>
+</div>
+<div class="field"><label>活动介绍</label><textarea id="eventDesc"></textarea></div>
+<button class="btn primary" onclick="addEvent()">创建活动</button>
+</div>
+<div class="card"><h2>社区活动列表</h2><div id="eventList"></div></div>
+</section>
+
+<section class="panel" id="moderation">
+<div class="card">
+<h2>🛡️ 社区内容管理</h2>
+<p class="muted">这里可以管理本地记录中的互动内容状态。不会自动检查其他网站或真实用户的内容。</p>
+<div id="moderationList"></div>
+</div>
+<div class="card">
+<h2>社区管理原则</h2>
+<ul>
+<li>尊重不同意见，不进行人身攻击。</li>
+<li>不发布个人住址、联系方式、密码等隐私。</li>
+<li>不传播未经证实的消息。</li>
+<li>不发布欺凌、骚扰或危险活动内容。</li>
+<li>遇到令人不安的内容，应寻求可信任的成年人协助。</li>
+</ul>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 社区资料备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.24 Global Community & Interaction Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_community_interaction_v1724";
+function fresh(){return{topics:[],posts:[],groups:[],events:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function topicName(id){
+ const x=data.topics.find(t=>String(t.id)===String(id));
+ return x?x.title:"未关联话题";
+}
+function addTopic(){
+ const title=val("topicTitle");
+ if(!title){notify("请填写话题标题");return}
+ data.topics.unshift({id:uid(),title,category:val("topicCategory"),status:val("topicStatus"),desc:val("topicDesc"),time:new Date().toLocaleString()});
+ save();notify("话题已创建");
+ ["topicTitle","topicDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function setTopic(id,status){
+ const x=data.topics.find(t=>t.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteTopic(id){
+ if(data.posts.some(p=>String(p.topicId)===String(id))){notify("该话题仍有互动内容，请先调整相关内容");return}
+ if(!confirm("确定删除该话题？"))return;
+ data.topics=data.topics.filter(t=>t.id!==id);save();
+}
+function addPost(){
+ const title=val("postTitle"),body=val("postBody");
+ if(!title||!body){notify("请填写标题和互动内容");return}
+ data.posts.unshift({id:uid(),title,body,author:val("postAuthor")||"访客",topicId:val("postTopic"),status:"正常",likes:0,time:new Date().toLocaleString()});
+ save();notify("互动内容已添加");
+ ["postTitle","postAuthor","postBody"].forEach(x=>document.getElementById(x).value="");
+}
+function likePost(id){
+ const x=data.posts.find(p=>p.id===id);if(!x)return;
+ x.likes=(x.likes||0)+1;save();
+}
+function setPostStatus(id,status){
+ const x=data.posts.find(p=>p.id===id);if(!x)return;
+ x.status=status;save();notify("内容状态已更新");
+}
+function deletePost(id){
+ if(!confirm("确定删除这条互动内容？"))return;
+ data.posts=data.posts.filter(p=>p.id!==id);save();
+}
+function addGroup(){
+ const name=val("groupName");
+ if(!name){notify("请填写小组名称");return}
+ data.groups.unshift({id:uid(),name,subject:val("groupSubject"),status:val("groupStatus"),desc:val("groupDesc"),time:new Date().toLocaleString()});
+ save();notify("学习小组已创建");
+ ["groupName","groupDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function setGroup(id,status){
+ const x=data.groups.find(g=>g.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteGroup(id){
+ if(!confirm("确定删除该学习小组？"))return;
+ data.groups=data.groups.filter(g=>g.id!==id);save();
+}
+function addEvent(){
+ const name=val("eventName"),date=val("eventDate");
+ if(!name||!date){notify("请填写活动名称和日期");return}
+ data.events.unshift({id:uid(),name,date,type:val("eventType"),status:val("eventStatus"),desc:val("eventDesc"),time:new Date().toLocaleString()});
+ save();notify("社区活动已创建");
+ ["eventName","eventDate","eventDesc"].forEach(x=>document.getElementById(x).value="");
+}
+function setEvent(id,status){
+ const x=data.events.find(e=>e.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteEvent(id){
+ if(!confirm("确定删除该活动？"))return;
+ data.events=data.events.filter(e=>e.id!==id);save();
+}
+function renderPosts(){
+ const q=val("postSearch").toLowerCase(),filter=val("postFilter");
+ const list=data.posts.filter(p=>
+ (!q||(p.title+" "+p.body+" "+p.author).toLowerCase().includes(q))&&
+ (!filter||p.status===filter)
+ );
+ document.getElementById("postList").innerHTML=list.map(p=>`
+ <div class="card">
+ <div class="row"><b>${esc(p.title)}</b><span class="tag ${p.status==="待检查"?"orange":p.status==="已隐藏"?"red":""}">${esc(p.status)}</span></div>
+ <p class="muted">${esc(p.author)} · ${esc(topicName(p.topicId))} · ${esc(p.time)}</p>
+ <p style="white-space:pre-wrap;line-height:1.6">${esc(p.body)}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="likePost(${p.id})">赞同 ${p.likes||0}</button>
+ <button class="btn orange" onclick="setPostStatus(${p.id},'待检查')">待检查</button>
+ <button class="btn neutral" onclick="setPostStatus(${p.id},'正常')">恢复正常</button>
+ <button class="btn danger" onclick="deletePost(${p.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无互动内容</div>';
+}
+function render(){
+ document.getElementById("topicCount").textContent=data.topics.length;
+ document.getElementById("postCount").textContent=data.posts.length;
+ document.getElementById("groupCount").textContent=data.groups.length;
+ document.getElementById("eventCount").textContent=data.events.length;
+ const normal=data.posts.filter(p=>p.status==="正常").length;
+ const pending=data.posts.filter(p=>p.status==="待检查").length;
+ const hidden=data.posts.filter(p=>p.status==="已隐藏").length;
+ document.getElementById("communityStats").innerHTML=`
+ <div class="row"><span>正常内容</span><b>${normal}</b></div>
+ <div class="row"><span>待检查内容</span><b>${pending}</b></div>
+ <div class="row"><span>已隐藏内容</span><b>${hidden}</b></div>
+ <div class="row"><span>开放话题</span><b>${data.topics.filter(t=>t.status==="开放"||t.status==="置顶").length}</b></div>`;
+ document.getElementById("recentPosts").innerHTML=data.posts.slice(0,6).map(p=>`
+ <div class="row"><div><b>${esc(p.title)}</b><small>${esc(p.author)} · ${esc(p.time)}</small></div><span class="tag">${esc(p.status)}</span></div>
+ `).join("")||'<div class="empty">暂无互动记录</div>';
+
+ const topicSelect=document.getElementById("postTopic"),oldTopic=topicSelect.value;
+ topicSelect.innerHTML='<option value="">不关联话题</option>'+data.topics.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("");
+ if(data.topics.some(t=>String(t.id)===oldTopic))topicSelect.value=oldTopic;
+
+ document.getElementById("topicList").innerHTML=data.topics.map(t=>`
+ <div class="card">
+ <div class="row"><b>${esc(t.title)}</b><span class="tag ${t.status==="已关闭"?"red":t.status==="置顶"?"orange":""}">${esc(t.status)}</span></div>
+ <p class="muted">${esc(t.category)} · ${esc(t.time)}</p>
+ <p>${esc(t.desc||"暂无介绍")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setTopic(${t.id},'开放')">开放</button>
+ <button class="btn orange" onclick="setTopic(${t.id},'置顶')">置顶</button>
+ <button class="btn neutral" onclick="setTopic(${t.id},'已关闭')">关闭</button>
+ <button class="btn danger" onclick="deleteTopic(${t.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无话题</div>';
+
+ document.getElementById("groupList").innerHTML=data.groups.map(g=>`
+ <div class="card">
+ <div class="row"><b>${esc(g.name)}</b><span class="tag ${g.status==="已结束"?"red":g.status==="暂时关闭"?"orange":""}">${esc(g.status)}</span></div>
+ <p class="muted">${esc(g.subject)} · ${esc(g.time)}</p>
+ <p>${esc(g.desc||"暂无介绍")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setGroup(${g.id},'开放加入')">开放加入</button>
+ <button class="btn orange" onclick="setGroup(${g.id},'暂时关闭')">暂时关闭</button>
+ <button class="btn neutral" onclick="setGroup(${g.id},'已结束')">结束</button>
+ <button class="btn danger" onclick="deleteGroup(${g.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无学习小组</div>';
+
+ document.getElementById("eventList").innerHTML=data.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`
+ <div class="card">
+ <div class="row"><b>${esc(e.name)}</b><span class="tag ${e.status==="已取消"?"red":e.status==="计划中"?"orange":""}">${esc(e.status)}</span></div>
+ <p class="muted">${esc(e.date)} · ${esc(e.type)}</p>
+ <p>${esc(e.desc||"暂无介绍")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setEvent(${e.id},'进行中')">进行中</button>
+ <button class="btn orange" onclick="setEvent(${e.id},'已结束')">已结束</button>
+ <button class="btn neutral" onclick="setEvent(${e.id},'已取消')">取消</button>
+ <button class="btn danger" onclick="deleteEvent(${e.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无社区活动</div>';
+
+ const flagged=data.posts.filter(p=>p.status==="待检查"||p.status==="已隐藏");
+ document.getElementById("moderationList").innerHTML=flagged.map(p=>`
+ <div class="card">
+ <div class="row"><b>${esc(p.title)}</b><span class="tag ${p.status==="已隐藏"?"red":"orange"}">${esc(p.status)}</span></div>
+ <p class="muted">${esc(p.author)} · ${esc(p.time)}</p>
+ <p>${esc(p.body)}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setPostStatus(${p.id},'正常')">恢复正常</button>
+ <button class="btn orange" onclick="setPostStatus(${p.id},'已隐藏')">隐藏内容</button>
+ <button class="btn danger" onclick="deletePost(${p.id})">删除记录</button>
+ </div></div>`).join("")||'<div class="empty">目前没有待处理内容</div>';
+ renderPosts();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.24",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="learning_paradise_v1724_community_backup.json";a.click();
+ URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["topics","posts","groups","events"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部社区资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
