@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | English Excellence Studio V10.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#35465a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#416c91,#82a9bd);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #29445c0c}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#8392a4;font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce5ec;border-radius:9px;font:14px Arial;color:#35465a;background:white}
+textarea{line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#527f9e;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf3f7;color:#416c91}
+button.danger{background:#fff0ef;color:#b65d5d}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf3f7;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#416c91}
+.muted{font-size:13px;color:#929eac;line-height:1.6}
+.item{border:1px solid #e3eaf0;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf3f7;color:#416c91;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9ba7b3}
+details{margin-top:10px}
+summary{cursor:pointer;color:#527f9e;font-size:13px}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌐 English Excellence Studio</h1>
+<p>Grammar · Vocabulary · Reading · Writing · Literature</p>
+<span class="tag">V10.5</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 English Learning Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="grammarCount">0</strong><span class="muted">Grammar</span></div>
+<div class="stat"><strong id="vocabCount">0</strong><span class="muted">Vocabulary</span></div>
+<div class="stat"><strong id="readingCount">0</strong><span class="muted">Reading</span></div>
+<div class="stat"><strong id="writingCount">0</strong><span class="muted">Writing</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 Grammar Notebook</h2>
+<div class="grid">
+<div><label>Grammar Topic</label><input id="gTitle" placeholder="e.g. Present Perfect Tense"></div>
+<div><label>Category</label><select id="gCategory">
+<option>Tenses</option><option>Parts of Speech</option><option>Subject-Verb Agreement</option><option>Articles</option><option>Prepositions</option><option>Conjunctions</option><option>Active and Passive Voice</option><option>Direct and Indirect Speech</option><option>Sentence Structure</option><option>Other</option>
+</select></div>
+</div>
+<label>Grammar Rules</label><textarea id="gRule" rows="3"></textarea>
+<label>中文解释</label><textarea id="gChinese" rows="2"></textarea>
+<label>Examples</label><textarea id="gExample" rows="3"></textarea>
+<label>Common Mistakes</label><textarea id="gMistake" rows="2"></textarea>
+<div class="actions"><button onclick="addGrammar()">Save Grammar Note</button></div>
+<div id="grammarList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 Vocabulary Builder</h2>
+<div class="grid">
+<div><label>Word / Phrase</label><input id="vWord"></div>
+<div><label>Word Class</label><select id="vType"><option>Noun</option><option>Verb</option><option>Adjective</option><option>Adverb</option><option>Phrase</option><option>Idiom</option><option>Other</option></select></div>
+</div>
+<label>English Definition</label><textarea id="vMeaning" rows="2"></textarea>
+<label>中文意思</label><input id="vChinese">
+<label>Example Sentence</label><textarea id="vExample" rows="2"></textarea>
+<label>Synonyms / Antonyms</label><input id="vSimilar">
+<div class="actions"><button onclick="addVocab()">Add Word</button></div>
+<input id="vSearch" placeholder="Search vocabulary..." oninput="renderVocab()">
+<div id="vocabList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 Reading Comprehension</h2>
+<label>Passage Title</label><input id="rTitle">
+<div class="grid">
+<div><label>Text Type</label><select id="rType"><option>Narrative</option><option>Descriptive</option><option>Informative</option><option>Argumentative</option><option>Article</option><option>Other</option></select></div>
+<div><label>Date</label><input type="date" id="rDate"></div>
+</div>
+<label>Reading Passage</label><textarea id="rPassage" rows="5"></textarea>
+<label>Question</label><textarea id="rQuestion" rows="3"></textarea>
+<label>My Answer</label><textarea id="rAnswer" rows="3"></textarea>
+<label>Suggested Answer</label><textarea id="rReference" rows="3"></textarea>
+<label>Explanation / 中文解析</label><textarea id="rExplanation" rows="3"></textarea>
+<div class="actions"><button onclick="addReading()">Save Reading Practice</button></div>
+<div id="readingList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ Writing Workshop</h2>
+<div class="grid">
+<div><label>Essay Title</label><input id="wTitle"></div>
+<div><label>Writing Type</label><select id="wType"><option>Essay</option><option>Article</option><option>Email</option><option>Informal Letter</option><option>Formal Letter</option><option>Story</option><option>Report</option><option>Speech</option><option>Other</option></select></div>
+</div>
+<label>Question / Task Requirements</label><textarea id="wTask" rows="3"></textarea>
+<label>Planning / Main Ideas</label><textarea id="wPlan" rows="3"></textarea>
+<label>Introduction</label><textarea id="wIntro" rows="3"></textarea>
+<label>Body Paragraphs</label><textarea id="wBody" rows="6"></textarea>
+<label>Conclusion</label><textarea id="wConclusion" rows="3"></textarea>
+<label>Useful Expressions</label><textarea id="wExpressions" rows="3"></textarea>
+<label>Self-reflection / Improvements</label><textarea id="wReflection" rows="3"></textarea>
+<div class="muted" id="wordCount">0 words</div>
+<div class="actions"><button class="secondary" onclick="countWords()">Count Words</button><button onclick="addWriting()">Save Writing</button></div>
+<div id="writingList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 Literature Notebook</h2>
+<label>Book / Text Title</label><input id="lTitle">
+<div class="grid">
+<div><label>Text Type</label><select id="lType"><option>Novel</option><option>Short Story</option><option>Poem</option><option>Drama</option><option>Other</option></select></div>
+<div><label>Author</label><input id="lAuthor"></div>
+</div>
+<label>Summary</label><textarea id="lSummary" rows="4"></textarea>
+<label>Characters and Character Traits</label><textarea id="lCharacters" rows="3"></textarea>
+<label>Themes</label><textarea id="lThemes" rows="2"></textarea>
+<label>Moral Values / Lessons</label><textarea id="lValues" rows="3"></textarea>
+<label>Important Events and Evidence</label><textarea id="lEvents" rows="4"></textarea>
+<label>Source / Textbook Page</label><input id="lSource">
+<div class="actions"><button onclick="addLiterature()">Save Literature Note</button></div>
+<div id="literatureList"></div>
+</section>
+
+<section class="panel">
+<h2>⚠️ Error Notebook</h2>
+<label>Question / Original Sentence</label><textarea id="eQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>Error Category</label><select id="eType"><option>Grammar</option><option>Vocabulary</option><option>Reading</option><option>Writing</option><option>Spelling</option><option>Literature</option><option>Other</option></select></div>
+<div><label>Review Status</label><select id="eStatus"><option>To Review</option><option>Reviewing</option><option>Mastered</option></select></div>
+</div>
+<label>My Incorrect Answer</label><textarea id="eWrong" rows="2"></textarea>
+<label>Correct Answer</label><textarea id="eCorrect" rows="2"></textarea>
+<label>Explanation / 中文解析</label><textarea id="eReason" rows="3"></textarea>
+<label>Reminder for Next Time</label><textarea id="eReminder" rows="2"></textarea>
+<div class="actions"><button onclick="addError()">Save Error</button></div>
+<div id="errorList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 Search All Notes</h2>
+<input id="search" placeholder="Search all your English materials..." oninput="searchAll()">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Clear All Data</button>
+</div>
+<p class="muted">Your information is stored in this browser. Export a backup regularly. Textbook literature and curriculum content should be checked against the prescribed KSSM textbook and teacher's materials.</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#929eac;font-size:12px">Learning Paradise · English Excellence Studio V10.5</footer>
+
+<script>
+const KEY="lp_english_excellence_studio_v105";
+const $=id=>document.getElementById(id);
+let data={grammar:[],vocab:[],readings:[],writing:[],literature:[],errors:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return $(id).value.trim()}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&["grammar","vocab","readings","writing","literature","errors"].every(k=>Array.isArray(d[k])))data=d}catch(e){}
+}
+function add(group,obj){
+ data[group].push({id:uid(),date:new Date().toISOString().slice(0,10),...obj});save();render();
+}
+function addGrammar(){
+ if(!val("gTitle")||!val("gRule"))return alert("Enter a topic and grammar rule.");
+ add("grammar",{title:val("gTitle"),category:$("gCategory").value,rule:val("gRule"),chinese:val("gChinese"),example:val("gExample"),mistake:val("gMistake")});
+ clear(["gTitle","gRule","gChinese","gExample","gMistake"]);
+}
+function addVocab(){
+ if(!val("vWord")||!val("vMeaning"))return alert("Enter a word and its meaning.");
+ add("vocab",{word:val("vWord"),type:$("vType").value,meaning:val("vMeaning"),chinese:val("vChinese"),example:val("vExample"),similar:val("vSimilar")});
+ clear(["vWord","vMeaning","vChinese","vExample","vSimilar"]);
+}
+function addReading(){
+ if(!val("rTitle")||!val("rQuestion"))return alert("Enter a passage title and question.");
+ add("readings",{title:val("rTitle"),type:$("rType").value,date:val("rDate")||new Date().toISOString().slice(0,10),passage:val("rPassage"),question:val("rQuestion"),answer:val("rAnswer"),reference:val("rReference"),explanation:val("rExplanation")});
+ clear(["rTitle","rDate","rPassage","rQuestion","rAnswer","rReference","rExplanation"]);
+}
+function countWords(){
+ const text=["wIntro","wBody","wConclusion"].map(val).join(" ");
+ $("wordCount").textContent=(text.match(/\b[\w'-]+\b/g)||[]).length+" words";
+}
+function addWriting(){
+ if(!val("wTitle")||!val("wBody"))return alert("Enter a title and writing content.");
+ const text=["wIntro","wBody","wConclusion"].map(val).join(" ");
+ add("writing",{title:val("wTitle"),type:$("wType").value,task:val("wTask"),plan:val("wPlan"),intro:val("wIntro"),body:val("wBody"),conclusion:val("wConclusion"),expressions:val("wExpressions"),reflection:val("wReflection"),words:(text.match(/\b[\w'-]+\b/g)||[]).length});
+ clear(["wTitle","wTask","wPlan","wIntro","wBody","wConclusion","wExpressions","wReflection"]);countWords();
+}
+function addLiterature(){
+ if(!val("lTitle"))return alert("Enter a text title.");
+ add("literature",{title:val("lTitle"),type:$("lType").value,author:val("lAuthor"),summary:val("lSummary"),characters:val("lCharacters"),themes:val("lThemes"),values:val("lValues"),events:val("lEvents"),source:val("lSource")});
+ clear(["lTitle","lAuthor","lSummary","lCharacters","lThemes","lValues","lEvents","lSource"]);
+}
+function addError(){
+ if(!val("eQuestion"))return alert("Enter the question or original sentence.");
+ add("errors",{question:val("eQuestion"),type:$("eType").value,status:$("eStatus").value,wrong:val("eWrong"),correct:val("eCorrect"),reason:val("eReason"),reminder:val("eReminder")});
+ clear(["eQuestion","eWrong","eCorrect","eReason","eReminder"]);
+}
+function remove(group,id){
+ if(!confirm("Delete this record?"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b>${body}<div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">Delete</button></div></div>`;
+}
+function renderGrammar(){
+ $("grammarList").innerHTML=data.grammar.length?[...data.grammar].reverse().map(x=>card(x.title,x.category,`<details><summary>View note</summary><p>${esc(x.rule)}</p><p><b>中文：</b>${esc(x.chinese)}</p><p><b>Examples:</b>${esc(x.example)}</p><p><b>Common mistakes:</b>${esc(x.mistake)}</p></details>`,x.id,"grammar")).join(""):'<div class="empty">No grammar notes yet.</div>';
+}
+function renderVocab(){
+ const q=$("vSearch").value.toLowerCase().trim();
+ const list=data.vocab.filter(x=>(x.word+x.meaning+x.chinese+x.example+x.similar).toLowerCase().includes(q));
+ $("vocabList").innerHTML=list.length?[...list].reverse().map(x=>card(x.word,x.type,`<p><b>Meaning:</b>${esc(x.meaning)}</p><p><b>中文：</b>${esc(x.chinese)}</p><p><b>Example:</b>${esc(x.example)}</p><p><b>Similar words:</b>${esc(x.similar)}</p>`,x.id,"vocab")).join(""):'<div class="empty">No vocabulary found.</div>';
+}
+function renderReadings(){
+ $("readingList").innerHTML=data.readings.length?[...data.readings].reverse().map(x=>card(x.title,x.type+" · "+x.date,`<details><summary>View practice</summary><p><b>Passage:</b><br>${esc(x.passage)}</p><p><b>Question:</b><br>${esc(x.question)}</p><p><b>My answer:</b><br>${esc(x.answer)}</p><p><b>Suggested answer:</b><br>${esc(x.reference)}</p><p><b>Explanation:</b><br>${esc(x.explanation)}</p></details>`,x.id,"readings")).join(""):'<div class="empty">No reading practice yet.</div>';
+}
+function renderWriting(){
+ $("writingList").innerHTML=data.writing.length?[...data.writing].reverse().map(x=>card(x.title,x.type+" · "+x.words+" words",`<details><summary>View writing</summary><p><b>Task:</b>${esc(x.task)}</p><p><b>Plan:</b>${esc(x.plan)}</p><p><b>Introduction:</b>${esc(x.intro)}</p><p><b>Body:</b>${esc(x.body)}</p><p><b>Conclusion:</b>${esc(x.conclusion)}</p><p><b>Expressions:</b>${esc(x.expressions)}</p><p><b>Reflection:</b>${esc(x.reflection)}</p></details>`,x.id,"writing")).join(""):'<div class="empty">No writing saved yet.</div>';
+}
+function renderLiterature(){
+ $("literatureList").innerHTML=data.literature.length?[...data.literature].reverse().map(x=>card(x.title,x.type+" · "+x.author,`<details><summary>View literature note</summary><p><b>Summary:</b>${esc(x.summary)}</p><p><b>Characters:</b>${esc(x.characters)}</p><p><b>Themes:</b>${esc(x.themes)}</p><p><b>Values:</b>${esc(x.values)}</p><p><b>Events:</b>${esc(x.events)}</p><p><b>Source:</b>${esc(x.source)}</p></details>`,x.id,"literature")).join(""):'<div class="empty">No literature notes yet.</div>';
+}
+function renderErrors(){
+ $("errorList").innerHTML=data.errors.length?[...data.errors].reverse().map(x=>card(x.question,x.type+" · "+x.status,`<details><summary>View error analysis</summary><p><b>My answer:</b>${esc(x.wrong)}</p><p><b>Correct answer:</b>${esc(x.correct)}</p><p><b>Explanation:</b>${esc(x.reason)}</p><p><b>Reminder:</b>${esc(x.reminder)}</p></details>`,x.id,"errors")).join(""):'<div class="empty">No errors recorded yet.</div>';
+}
+function renderStats(){
+ $("grammarCount").textContent=data.grammar.length;
+ $("vocabCount").textContent=data.vocab.length;
+ $("readingCount").textContent=data.readings.length;
+ $("writingCount").textContent=data.writing.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML="";return}
+ let out=[];
+ Object.entries(data).forEach(([group,arr])=>arr.forEach(x=>{
+  if(Object.values(x).join(" ").toLowerCase().includes(q))out.push(`<div class="item"><span class="tag">${esc(group)}</span><b>${esc(x.title||x.word||x.question)}</b><p>${esc(x.rule||x.meaning||x.passage||x.body||x.summary||x.correct||"")}</p></div>`);
+ }));
+ $("searchResults").innerHTML=out.length?out.join(""):'<div class="empty">No results found.</div>';
+}
+function render(){
+ renderStats();renderGrammar();renderVocab();renderReadings();renderWriting();renderLiterature();renderErrors();searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP English Excellence Studio",version:"V10.5",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_EnglishStudio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!["grammar","vocab","readings","writing","literature","errors"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("Import will replace all existing English data. Continue?"))return;
+   data={grammar:d.grammar,vocab:d.vocab,readings:d.readings,writing:d.writing,literature:d.literature,errors:d.errors};
+   save();render();alert("Import successful!");
+  }catch(err){alert("Invalid JSON file.")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("Delete all English Studio data? This cannot be undone."))return;
+ data={grammar:[],vocab:[],readings:[],writing:[],literature:[],errors:[]};save();render();
+}
+load();render();countWords();
+</script>
+</body>
+</html>
