@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.31 学生成长与个人作品集管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#43578f,#8797df);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.progress{height:9px;background:#eceef6;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--primary)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🏆 V17.31 全球平台学生成长与个人作品集管理中心</h1>
+<p>Global Student Growth & Portfolio Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">成长总览</button>
+<button data-tab="works">我的作品</button>
+<button data-tab="skills">能力成长</button>
+<button data-tab="milestones">成长里程碑</button>
+<button data-tab="reflection">成长反思</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">作品总数</div><div class="stat" id="workCount">0</div></div>
+<div class="card"><div class="muted">能力记录</div><div class="stat" id="skillCount">0</div></div>
+<div class="card"><div class="muted">成长里程碑</div><div class="stat" id="milestoneCount">0</div></div>
+<div class="card"><div class="muted">反思记录</div><div class="stat" id="reflectionCount">0</div></div>
+</div>
+<div class="card">
+<h2>🌱 我的成长轨迹</h2>
+<div id="growthSummary"></div>
+</div>
+<div class="card">
+<h2>最近完成的作品</h2>
+<div id="recentWorks"></div>
+</div>
+<div class="card">
+<h2>成长寄语</h2>
+<p>成长不只有考试成绩。你完成的一幅画、学会的一项技能、解决的一道难题，都是值得保存的进步。</p>
+</div>
+</section>
+
+<section class="panel" id="works">
+<div class="card">
+<h2>➕ 添加个人作品</h2>
+<div class="field"><label>作品名称</label><input id="workTitle" placeholder="例如：我的第一份科学笔记"></div>
+<div class="grid">
+<div class="field"><label>作品类别</label><select id="workCategory"><option>学习笔记</option><option>绘画设计</option><option>写作创作</option><option>科学项目</option><option>编程作品</option><option>语言学习</option><option>其他</option></select></div>
+<div class="field"><label>所属年级</label><select id="workGrade"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>课外</option></select></div>
+<div class="field"><label>完成日期</label><input type="date" id="workDate"></div>
+</div>
+<div class="field"><label>作品简介</label><textarea id="workDescription" placeholder="简单介绍作品内容、创作过程或学习成果"></textarea></div>
+<div class="field"><label>作品链接（可选）</label><input id="workUrl" placeholder="https://..."></div>
+<div class="field"><label>作品状态</label><select id="workStatus"><option>创作中</option><option>已完成</option><option>已展示</option></select></div>
+<button class="btn primary" onclick="addWork()">保存作品</button>
+</div>
+<div class="card">
+<h2>作品收藏夹</h2>
+<input id="workSearch" placeholder="搜索作品名称或内容" oninput="renderWorks()">
+<div class="field"><label>类别筛选</label><select id="workFilter" onchange="renderWorks()"><option value="">全部类别</option><option>学习笔记</option><option>绘画设计</option><option>写作创作</option><option>科学项目</option><option>编程作品</option><option>语言学习</option><option>其他</option></select></div>
+<div id="workList"></div>
+</div>
+</section>
+
+<section class="panel" id="skills">
+<div class="card">
+<h2>➕ 记录能力成长</h2>
+<div class="field"><label>能力名称</label><input id="skillName" placeholder="例如：逻辑思考、英语表达、绘画"></div>
+<div class="grid">
+<div class="field"><label>能力类别</label><select id="skillCategory"><option>学科学习</option><option>语言沟通</option><option>思考能力</option><option>创造能力</option><option>数字技能</option><option>生活技能</option><option>其他</option></select></div>
+<div class="field"><label>当前自我评估</label><select id="skillLevel"><option>刚开始接触</option><option>正在学习</option><option>基本掌握</option><option>能够独立运用</option><option>持续精进</option></select></div>
+</div>
+<div class="field"><label>已经学会的内容</label><textarea id="skillEvidence" placeholder="写下具体例子，说明自己学会了什么"></textarea></div>
+<div class="field"><label>下一步想尝试什么</label><textarea id="skillNext"></textarea></div>
+<button class="btn primary" onclick="addSkill()">保存能力记录</button>
+</div>
+<div class="card">
+<h2>能力成长档案</h2>
+<div id="skillList"></div>
+</div>
+</section>
+
+<section class="panel" id="milestones">
+<div class="card">
+<h2>➕ 添加成长里程碑</h2>
+<div class="field"><label>里程碑名称</label><input id="mileTitle" placeholder="例如：完成第一个编程项目"></div>
+<div class="grid">
+<div class="field"><label>所属领域</label><select id="mileCategory"><option>学习</option><option>兴趣</option><option>技能</option><option>生活</option><option>创作</option><option>其他</option></select></div>
+<div class="field"><label>达成日期</label><input type="date" id="mileDate"></div>
+</div>
+<div class="field"><label>为什么值得纪念？</label><textarea id="mileStory"></textarea></div>
+<button class="btn primary" onclick="addMilestone()">保存里程碑</button>
+</div>
+<div class="card">
+<h2>成长时间线</h2>
+<div id="milestoneList"></div>
+</div>
+</section>
+
+<section class="panel" id="reflection">
+<div class="card">
+<h2>✍️ 成长反思日记</h2>
+<div class="field"><label>记录日期</label><input type="date" id="reflectionDate"></div>
+<div class="field"><label>今天有什么值得肯定的地方？</label><textarea id="reflectionGood"></textarea></div>
+<div class="field"><label>今天学到了什么？</label><textarea id="reflectionLearned"></textarea></div>
+<div class="field"><label>遇到了什么困难？</label><textarea id="reflectionChallenge"></textarea></div>
+<div class="field"><label>下一次想怎样尝试？</label><textarea id="reflectionNext"></textarea></div>
+<div class="field"><label>今天给自己的评价</label><select id="reflectionMood"><option>很有收获</option><option>有一点进步</option><option>普通的一天</option><option>需要休息</option></select></div>
+<button class="btn primary" onclick="addReflection()">保存反思</button>
+</div>
+<div class="card">
+<h2>反思日记历史</h2>
+<div id="reflectionList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 作品集数据备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部成长档案</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.31 Student Portfolio Centre</footer>
+</main>
+<div id="toast"></div>
+<script>
+const KEY="lp_global_student_portfolio_v1731";
+function fresh(){return{works:[],skills:[],milestones:[],reflections:[]}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ const d=fresh();
+ return{works:Array.isArray(x.works)?x.works:[],skills:Array.isArray(x.skills)?x.skills:[],milestones:Array.isArray(x.milestones)?x.milestones:[],reflections:Array.isArray(x.reflections)?x.reflections:[]};
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function toast(s){const n=document.getElementById("toast");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function safeUrl(s){
+ if(!s)return "";
+ try{const u=new URL(s);return ["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return ""}
+}
+function addWork(){
+ const title=val("workTitle"),description=val("workDescription");
+ if(!title||!description){toast("请填写作品名称和简介");return}
+ const url=val("workUrl");
+ if(url&&!safeUrl(url)){toast("作品链接必须是有效的 HTTP 或 HTTPS 地址");return}
+ data.works.unshift({id:uid(),title,category:val("workCategory"),grade:val("workGrade"),date:val("workDate")||new Date().toISOString().slice(0,10),description,url:safeUrl(url),status:val("workStatus"),created:new Date().toLocaleString()});
+ save();["workTitle","workDescription","workUrl","workDate"].forEach(x=>document.getElementById(x).value="");toast("作品已保存");
+}
+function deleteWork(id){if(!confirm("确定删除这个作品？"))return;data.works=data.works.filter(x=>x.id!==id);save()}
+function renderWorks(){
+ const q=val("workSearch").toLowerCase(),f=val("workFilter");
+ const arr=data.works.filter(x=>(x.title+" "+x.description).toLowerCase().includes(q)&&(!f||x.category===f));
+ document.getElementById("workList").innerHTML=arr.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.title)}</b><span class="tag">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.category)} · ${esc(x.grade)} · ${esc(x.date)}</p>
+ <p>${esc(x.description)}</p>
+ ${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">打开作品链接</a></p>`:""}
+ <button class="btn danger" onclick="deleteWork(${x.id})">删除作品</button></div>
+ `).join("")||'<div class="empty">暂无作品</div>';
+}
+function addSkill(){
+ const name=val("skillName"),evidence=val("skillEvidence");
+ if(!name||!evidence){toast("请填写能力名称和具体成果");return}
+ data.skills.unshift({id:uid(),name,category:val("skillCategory"),level:val("skillLevel"),evidence,next:val("skillNext"),date:new Date().toLocaleDateString()});
+ save();["skillName","skillEvidence","skillNext"].forEach(x=>document.getElementById(x).value="");toast("能力记录已保存");
+}
+function deleteSkill(id){if(!confirm("确定删除能力记录？"))return;data.skills=data.skills.filter(x=>x.id!==id);save()}
+function addMilestone(){
+ const title=val("mileTitle"),story=val("mileStory");
+ if(!title||!story){toast("请填写里程碑名称和纪念内容");return}
+ data.milestones.unshift({id:uid(),title,category:val("mileCategory"),date:val("mileDate")||new Date().toISOString().slice(0,10),story});
+ save();["mileTitle","mileStory","mileDate"].forEach(x=>document.getElementById(x).value="");toast("里程碑已保存");
+}
+function deleteMilestone(id){if(!confirm("确定删除这个里程碑？"))return;data.milestones=data.milestones.filter(x=>x.id!==id);save()}
+function addReflection(){
+ const good=val("reflectionGood"),learned=val("reflectionLearned");
+ if(!good&&!learned&&!val("reflectionChallenge")&&!val("reflectionNext")){toast("至少填写一项反思内容");return}
+ data.reflections.unshift({id:uid(),date:val("reflectionDate")||new Date().toISOString().slice(0,10),good,learned,challenge:val("reflectionChallenge"),next:val("reflectionNext"),mood:val("reflectionMood")});
+ save();["reflectionGood","reflectionLearned","reflectionChallenge","reflectionNext","reflectionDate"].forEach(x=>document.getElementById(x).value="");toast("反思日记已保存");
+}
+function deleteReflection(id){if(!confirm("确定删除这篇反思？"))return;data.reflections=data.reflections.filter(x=>x.id!==id);save()}
+function render(){
+ document.getElementById("workCount").textContent=data.works.length;
+ document.getElementById("skillCount").textContent=data.skills.length;
+ document.getElementById("milestoneCount").textContent=data.milestones.length;
+ document.getElementById("reflectionCount").textContent=data.reflections.length;
+ const total=data.works.length+data.skills.length+data.milestones.length;
+ document.getElementById("growthSummary").innerHTML=`
+ <div class="row"><span>作品创作</span><b>${data.works.length} 项</b></div>
+ <div class="row"><span>能力探索</span><b>${data.skills.length} 项</b></div>
+ <div class="row"><span>成长里程碑</span><b>${data.milestones.length} 项</b></div>
+ <div class="progress"><span style="width:${Math.min(total/20*100,100)}%"></span></div>
+ <p class="muted">已记录 ${total} 项成长内容。这个进度只是档案记录数量，不代表个人价值或能力排名。</p>`;
+ document.getElementById("recentWorks").innerHTML=data.works.slice(0,5).map(x=>`<div class="row"><b>${esc(x.title)}</b><small>${esc(x.date)}</small></div>`).join("")||'<div class="empty">还没有作品记录</div>';
+ renderWorks();
+ document.getElementById("skillList").innerHTML=data.skills.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag">${esc(x.level)}</span></div>
+ <p class="muted">${esc(x.category)} · ${esc(x.date)}</p><p>${esc(x.evidence)}</p>
+ <p><b>下一步：</b>${esc(x.next||"暂未设定")}</p>
+ <button class="btn danger" onclick="deleteSkill(${x.id})">删除记录</button></div>
+ `).join("")||'<div class="empty">暂无能力记录</div>';
+ document.getElementById("milestoneList").innerHTML=data.milestones.map(x=>`
+ <div class="card"><div class="row"><b>🏅 ${esc(x.title)}</b><span class="tag">${esc(x.category)}</span></div>
+ <p class="muted">${esc(x.date)}</p><p>${esc(x.story)}</p>
+ <button class="btn danger" onclick="deleteMilestone(${x.id})">删除里程碑</button></div>
+ `).join("")||'<div class="empty">暂无成长里程碑</div>';
+ document.getElementById("reflectionList").innerHTML=data.reflections.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.date)}</b><span class="tag">${esc(x.mood)}</span></div>
+ <p><b>值得肯定：</b>${esc(x.good||"未填写")}</p>
+ <p><b>学到的内容：</b>${esc(x.learned||"未填写")}</p>
+ <p><b>遇到的困难：</b>${esc(x.challenge||"未填写")}</p>
+ <p><b>下次尝试：</b>${esc(x.next||"未填写")}</p>
+ <button class="btn danger" onclick="deleteReflection(${x.id})">删除日记</button></div>
+ `).join("")||'<div class="empty">暂无反思日记</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.31",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1731_portfolio_backup.json";a.click();URL.revokeObjectURL(url);toast("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.works)||!Array.isArray(d.skills)||!Array.isArray(d.milestones)||!Array.isArray(d.reflections))throw Error();
+ data={works:d.works,skills:d.skills,milestones:d.milestones,reflections:d.reflections};
+ save();toast("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){if(!confirm("确定清空全部成长档案？"))return;data=fresh();save();toast("资料已清空")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+const today=new Date().toISOString().slice(0,10);
+["workDate","mileDate","reflectionDate"].forEach(id=>document.getElementById(id).value=today);
+render();
+</script>
+</body>
+</html>
