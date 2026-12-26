@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V10.9 - Mock Exam Centre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#34445a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#425d91,#879bc5);color:white;padding:27px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}h1{margin:0;font-size:24px}
+.panel{background:white;padding:18px;border-radius:15px;margin:14px 0;box-shadow:0 4px 16px #243c590c}
+h2{font-size:18px;margin:0 0 13px}label{display:block;color:#8b97a8;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;font:14px Arial;color:#34445a}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5a75a8;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#536da5}button.danger{background:#fff0f0;color:#b45d65}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:12px;color:#98a3b1;line-height:1.6}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:13px;margin:10px 0}
+.question{background:#f7f8fc;padding:15px;border-radius:12px;margin:12px 0;line-height:1.7}
+.option{display:block;padding:10px;margin:7px 0;border:1px solid #e0e6ef;border-radius:9px;cursor:pointer}
+.option:has(input:checked){background:#edf2fa;border-color:#8298c4}
+.option input{width:auto;margin-right:8px}
+.timer{font-size:25px;font-weight:bold;color:#536da5}
+.nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.nav button{min-width:38px;padding:8px}
+.nav .answered{background:#4c9879}
+.nav .current{outline:3px solid #d7dfef}
+.hidden{display:none}
+.result{background:#eff5f1;padding:16px;border-radius:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏆 Mock Exam Centre</h1>
+<p>模拟考试 · 限时作答 · 自动评分 · 错题分析</p>
+<span class="tag">V10.9</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 Exam Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="examCount">0</strong><span class="muted">考试次数</span></div>
+<div class="stat"><strong id="avgScore">—</strong><span class="muted">平均成绩</span></div>
+<div class="stat"><strong id="bestScore">—</strong><span class="muted">最佳成绩</span></div>
+<div class="stat"><strong id="wrongCount">0</strong><span class="muted">累计错题</span></div>
+</div>
+</section>
+
+<section class="panel" id="setup">
+<h2>⚙️ Create Mock Exam</h2>
+<div class="grid">
+<div><label>考试名称</label><input id="examName" placeholder="例如：Form 3 Science Mock Exam"></div>
+<div><label>科目</label><select id="subject">
+<option>Mathematics</option><option>Science</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>考试时长（分钟）</label><input id="duration" type="number" min="1" max="300" value="30"></div>
+<div><label>题目数量</label><input id="count" type="number" min="1" max="200" value="20"></div>
+<div><label>章节筛选（留空为全部）</label><input id="chapter" placeholder="输入章节关键词"></div>
+<div><label>题目难度</label><select id="difficulty"><option>All</option><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+</div>
+<p class="muted">考试题目来自本地题库。请先在 Question Bank V5.7 添加题目，并填写标准答案。当前版本只自动评分选择题和判断题。</p>
+<div class="actions"><button onclick="startExam()">Start Exam</button></div>
+<div id="bankStatus" class="muted"></div>
+</section>
+
+<section class="panel hidden" id="examArea">
+<div class="grid">
+<div><span class="tag" id="examSubject"></span><h2 id="examTitle"></h2></div>
+<div style="text-align:right"><div class="muted">Remaining Time</div><div class="timer" id="timer">00:00</div></div>
+</div>
+<div class="muted" id="progressText"></div>
+<div class="nav" id="navigation"></div>
+<div id="questionArea"></div>
+<div class="actions">
+<button class="secondary" onclick="previousQuestion()">Previous</button>
+<button onclick="nextQuestion()">Next</button>
+<button class="danger" onclick="submitExam(false)">Submit Exam</button>
+</div>
+<p class="muted">交卷前请检查未作答题目。时间结束后会自动交卷。</p>
+</section>
+
+<section class="panel hidden" id="resultArea">
+<h2>📈 Exam Result</h2>
+<div class="result">
+<div class="stats">
+<div class="stat"><strong id="score">0</strong><span class="muted">得分</span></div>
+<div class="stat"><strong id="percentage">0%</strong><span class="muted">正确率</span></div>
+<div class="stat"><strong id="correct">0</strong><span class="muted">正确</span></div>
+<div class="stat"><strong id="incorrect">0</strong><span class="muted">错误 / 未答</span></div>
+</div>
+<p id="resultMessage"></p>
+</div>
+<h2 style="margin-top:20px">Answer Review</h2>
+<div id="reviewList"></div>
+<div class="actions"><button onclick="newExam()">Create Another Exam</button></div>
+</section>
+
+<section class="panel">
+<h2>📚 Exam History</h2>
+<div id="historyList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input type="file" id="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearHistory()">Clear History</button>
+</div>
+<p class="muted">考试记录保存在当前浏览器。题库数据不会被修改。定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#98a3b1;font-size:12px">Learning Paradise · Mock Exam Centre V10.9</footer>
+
+<script>
+const KEY="lp_mock_exam_centre_v109";
+const BANK_KEY="lp_question_bank_v57";
+const $=id=>document.getElementById(id);
+let history=[],paper=[],answers={},current=0,seconds=0,timerId=null,active=false,finished=false;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function loadHistory(){
+ try{const x=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(x))history=x}catch(e){}
+}
+function saveHistory(){localStorage.setItem(KEY,JSON.stringify(history))}
+function getBank(){
+ try{
+  const b=JSON.parse(localStorage.getItem(BANK_KEY)||"null");
+  return b&&Array.isArray(b.questions)?b.questions:[];
+ }catch(e){return []}
+}
+function updateBankStatus(){
+ const b=getBank();
+ $("bankStatus").textContent="当前题库共有 "+b.length+" 道题目。";
+}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function startExam(){
+ if(active)return;
+ const bank=getBank();
+ const subject=$("subject").value;
+ const chapter=$("chapter").value.trim().toLowerCase();
+ const difficulty=$("difficulty").value;
+ let pool=bank.filter(q=>q.subject===subject);
+ if(chapter)pool=pool.filter(q=>(q.chapter||"").toLowerCase().includes(chapter));
+ if(difficulty!=="All")pool=pool.filter(q=>(q.difficulty||"").toLowerCase()===difficulty.toLowerCase());
+ pool=pool.filter(q=>["mcq","multiple choice","truefalse","true/false"].includes((q.type||"").toLowerCase())&&q.answer!==undefined&&q.answer!=="");
+ if(!pool.length)return alert("没有符合条件的客观题。请先检查 Question Bank V5.7。");
+ const n=Math.min(Math.max(1,Number($("count").value)||20),pool.length);
+ const duration=Math.min(300,Math.max(1,Number($("duration").value)||30));
+ paper=shuffle(pool).slice(0,n).map(q=>({...q,options:Array.isArray(q.options)?q.options:[]}));
+ answers={};current=0;seconds=duration*60;active=true;finished=false;
+ $("setup").classList.add("hidden");$("resultArea").classList.add("hidden");$("examArea").classList.remove("hidden");
+ $("examTitle").textContent=$("examName").value.trim()||subject+" Mock Exam";
+ $("examSubject").textContent=subject;
+ renderExam();updateTimer();timerId=setInterval(tick,1000);
+}
+function tick(){
+ if(!active)return;
+ seconds--;updateTimer();
+ if(seconds<=0)submitExam(true);
+}
+function updateTimer(){
+ const m=Math.floor(Math.max(0,seconds)/60),s=Math.max(0,seconds)%60;
+ $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function renderExam(){
+ const q=paper[current];if(!q)return;
+ $("progressText").textContent="Question "+(current+1)+" / "+paper.length+" · Answered "+Object.keys(answers).length;
+ $("navigation").innerHTML=paper.map((x,i)=>`<button class="${i===current?"current":""} ${answers[x.id]!==undefined?"answered":""}" onclick="goQuestion(${i})">${i+1}</button>`).join("");
+ const type=(q.type||"").toLowerCase();
+ let options="";
+ if(type==="mcq"||type==="multiple choice"||type==="truefalse"||type==="true/false"){
+  options=q.options.map((o,i)=>{
+   const key=o.key||String.fromCharCode(65+i),text=o.text??o;
+   return `<label class="option"><input type="radio" name="answer" value="${esc(key)}" ${String(answers[q.id]??"")===String(key)?"checked":""} onchange="setAnswer(this.value)"> ${esc(key)}. ${esc(text)}</label>`;
+  }).join("");
+ }else{
+  options=`<textarea id="shortAnswer" rows="4" placeholder="Enter your answer..." oninput="setAnswer(this.value)">${esc(answers[q.id]??"")}</textarea>`;
+ }
+ $("questionArea").innerHTML=`<div class="question"><span class="tag">${esc(q.chapter||"")}</span><span class="tag">${esc(q.difficulty||"")}</span><h3>Q${current+1}. ${esc(q.text)}</h3>${options}</div>`;
+ $("progressText").textContent="Question "+(current+1)+" / "+paper.length+" · Answered "+Object.keys(answers).length;
+}
+function setAnswer(v){answers[paper[current].id]=v;renderNavOnly()}
+function renderNavOnly(){
+ $("navigation").innerHTML=paper.map((x,i)=>`<button class="${i===current?"current":""} ${answers[x.id]!==undefined?"answered":""}" onclick="goQuestion(${i})">${i+1}</button>`).join("");
+ $("progressText").textContent="Question "+(current+1)+" / "+paper.length+" · Answered "+Object.keys(answers).length;
+}
+function goQuestion(i){
+ if(!active)return;current=Math.max(0,Math.min(paper.length-1,i));renderExam();
+}
+function previousQuestion(){goQuestion(current-1)}
+function nextQuestion(){goQuestion(current+1)}
+function submitExam(auto){
+ if(!active||finished)return;
+ const unanswered=paper.filter(q=>answers[q.id]===undefined||answers[q.id]==="").length;
+ if(!auto&&!confirm("还有 "+unanswered+" 道题未作答。确定交卷吗？"))return;
+ active=false;finished=true;clearInterval(timerId);
+ let correct=0,wrong=0;
+ const review=paper.map(q=>{
+  const given=answers[q.id]??"";
+  const type=(q.type||"").toLowerCase();
+  const objective=["mcq","multiple choice","truefalse","true/false"].includes(type);
+  const ok=objective&&String(given).trim().toLowerCase()===String(q.answer).trim().toLowerCase();
+  if(ok)correct++;else wrong++;
+  return {id:q.id,text:q.text,given,answer:q.answer,explanation:q.explanation||"",options:q.options||[],ok,objective};
+ });
+ const percent=Math.round(correct/paper.length*100);
+ const record={id:uid(),name:$("examTitle").textContent,subject:$("examSubject").textContent,date:new Date().toISOString().slice(0,10),total:paper.length,correct,wrong,percent,used:Math.ceil((Number($("duration").value)*60-seconds)/60),review};
+ history.push(record);saveHistory();
+ $("examArea").classList.add("hidden");$("resultArea").classList.remove("hidden");
+ $("score").textContent=correct+"/"+paper.length;$("percentage").textContent=percent+"%";$("correct").textContent=correct;$("incorrect").textContent=wrong;
+ $("resultMessage").textContent=auto?"时间结束，系统已自动交卷。":percent>=80?"表现不错！继续巩固薄弱知识点。":"完成了一次练习，看看解析并整理错题吧。";
+ $("reviewList").innerHTML=review.map((x,i)=>`<div class="item"><span class="tag">${x.ok?"Correct":x.objective?"Incorrect":"Self-check required"}</span><b>Q${i+1}. ${esc(x.text)}</b><p>你的答案：${esc(x.given)||"未作答"}</p><p>参考答案：${esc(x.answer)}</p><p>解析：${esc(x.explanation)}</p></div>`).join("");
+ render();
+}
+function newExam(){
+ clearInterval(timerId);active=false;finished=false;paper=[];answers={};
+ $("resultArea").classList.add("hidden");$("examArea").classList.add("hidden");$("setup").classList.remove("hidden");updateBankStatus();
+}
+function renderHistory(){
+ $("historyList").innerHTML=history.length?[...history].reverse().map(x=>`<div class="item"><span class="tag">${esc(x.subject)}</span><b>${esc(x.name)}</b><p>${esc(x.date)} · ${x.correct}/${x.total} · ${x.percent}%</p><details><summary>查看考试错题</summary>${x.review.map((r,i)=>`<p>Q${i+1}. ${esc(r.text)}<br>你的答案：${esc(r.given)}<br>参考答案：${esc(r.answer)}</p>`).join("")}</details></div>`).join(""):'<div class="empty">还没有考试记录。</div>';
+}
+function renderStats(){
+ $("examCount").textContent=history.length;
+ $("avgScore").textContent=history.length?Math.round(history.reduce((s,x)=>s+x.percent,0)/history.length)+"%":"—";
+ $("bestScore").textContent=history.length?Math.max(...history.map(x=>x.percent))+"%":"—";
+ $("wrongCount").textContent=history.reduce((s,x)=>s+x.wrong,0);
+}
+function render(){renderStats();renderHistory()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Mock Exam Centre",version:"V10.9",history},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="LearningParadise_MockExams.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const o=JSON.parse(r.result),arr=o.history||o.data?.history;
+   if(!Array.isArray(arr))throw Error();
+   if(!confirm("导入将替换当前考试历史，继续吗？"))return;
+   history=arr;saveHistory();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearHistory(){
+ if(!confirm("确定删除所有考试历史？"))return;
+ history=[];saveHistory();render();
+}
+loadHistory();render();updateBankStatus();
+</script>
+</body>
+</html>
