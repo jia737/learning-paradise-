@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Finance Center V8.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f3;color:#34443d;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#367b68,#83b69b);color:white;padding:28px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #263e300b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#829087;font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e1eae3;border-radius:9px;font:14px Arial,"Microsoft YaHei";background:white;color:#34443d}
+button{border:0;border-radius:9px;padding:10px 14px;background:#4d9279;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf5ef;color:#4d9279}
+button.danger{background:#fff0ed;color:#c65c4e}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf5ef;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:22px;color:#43876d;display:block;overflow-wrap:anywhere}
+.muted{font-size:13px;color:#829087;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid #e5ece6;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf5ef;color:#43876d;font-size:12px;margin:2px}
+.bar{height:10px;background:#eaf0eb;border-radius:20px;overflow:hidden;margin:9px 0}
+.bar span{display:block;height:100%;background:#62a989;border-radius:20px}
+.empty{text-align:center;padding:18px;color:#9aa49d}
+.hidden{display:none}
+.good{color:#43876d}.bad{color:#c65c4e}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>💰 Personal Finance</h1>
+<p>财商学习中心 · Learn to manage money wisely.</p>
+<span class="tag">V8.4</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌱 我的财务概况</h2>
+<div class="stats">
+<div class="stat"><strong id="incomeTotal">RM 0.00</strong><span class="muted">模拟收入</span></div>
+<div class="stat"><strong id="expenseTotal">RM 0.00</strong><span class="muted">模拟支出</span></div>
+<div class="stat"><strong id="balance">RM 0.00</strong><span class="muted">模拟结余</span></div>
+<div class="stat"><strong id="savingTotal">RM 0.00</strong><span class="muted">目标储蓄</span></div>
+</div>
+<p class="muted">这里是学习用的个人财务模拟记录，不连接银行账户，也不代表真实账户余额。</p>
+</section>
+
+<section class="panel">
+<h2>🧾 收入与支出模拟</h2>
+<div class="grid">
+<div><label>记录类型</label><select id="type"><option value="income">收入</option><option value="expense">支出</option></select></div>
+<div><label>金额（RM）</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="例如：10.00"></div>
+</div>
+<div class="grid">
+<div><label>分类</label>
+<select id="category">
+<option>零用钱</option><option>礼物</option><option>学习用品</option>
+<option>书籍</option><option>交通</option><option>食物</option>
+<option>娱乐</option><option>储蓄转入</option><option>其他</option>
+</select></div>
+<div><label>日期</label><input id="date" type="date"></div>
+</div>
+<label>备注（选填）</label><input id="memo" maxlength="150" placeholder="这笔记录是什么？">
+<div class="actions"><button onclick="addTransaction()">添加记录</button></div>
+<div id="transactionList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 储蓄目标</h2>
+<div class="grid">
+<div><label>目标名称</label><input id="goalName" maxlength="100" placeholder="例如：购买一本书"></div>
+<div><label>目标金额（RM）</label><input id="goalAmount" type="number" min="0.01" step="0.01" placeholder="例如：50"></div>
+</div>
+<div class="grid">
+<div><label>目前已储蓄（RM）</label><input id="goalSaved" type="number" min="0" step="0.01" value="0"></div>
+<div><label>目标日期（选填）</label><input id="goalDate" type="date"></div>
+</div>
+<div class="actions"><button onclick="addGoal()">建立储蓄目标</button></div>
+<div id="goalList"></div>
+</section>
+
+<section class="panel">
+<h2>📊 预算分配练习</h2>
+<p class="muted">假设你有一笔 RM100 的模拟预算。尝试分配到不同用途，看看如何规划。</p>
+<label>学习与书籍（RM）</label><input id="budgetStudy" type="number" min="0" value="30" oninput="updateBudget()">
+<label>日常需要（RM）</label><input id="budgetNeeds" type="number" min="0" value="40" oninput="updateBudget()">
+<label>储蓄（RM）</label><input id="budgetSave" type="number" min="0" value="20" oninput="updateBudget()">
+<label>其他（RM）</label><input id="budgetOther" type="number" min="0" value="10" oninput="updateBudget()">
+<div class="stats">
+<div class="stat"><strong id="budgetSum">RM 100</strong><span class="muted">已分配</span></div>
+<div class="stat"><strong id="budgetLeft">RM 0</strong><span class="muted">剩余预算</span></div>
+</div>
+<p id="budgetMessage" class="muted">预算分配练习。</p>
+</section>
+
+<section class="panel">
+<h2>📚 财商知识笔记</h2>
+<label>知识主题</label><input id="knowledgeTitle" maxlength="120" placeholder="例如：需要与想要有什么分别？">
+<label>我的理解</label><textarea id="knowledgeContent" rows="4" maxlength="3000" placeholder="记录你学到的知识……"></textarea>
+<div class="actions"><button onclick="addKnowledge()">保存笔记</button></div>
+<div id="knowledgeList"></div>
+</section>
+
+<section class="panel">
+<h2>🏅 财商小挑战</h2>
+<p class="muted">完成小挑战，练习日常金钱管理与思考。</p>
+<div id="challengeList"></div>
+</section>
+
+<section class="panel">
+<h2>📅 月度总结</h2>
+<label>选择月份</label><input id="month" type="month" onchange="renderSummary()">
+<div class="stats">
+<div class="stat"><strong id="monthIncome">RM 0</strong><span class="muted">当月收入</span></div>
+<div class="stat"><strong id="monthExpense">RM 0</strong><span class="muted">当月支出</span></div>
+<div class="stat"><strong id="monthBalance">RM 0</strong><span class="muted">当月结余</span></div>
+<div class="stat"><strong id="monthCount">0</strong><span class="muted">记录数量</span></div>
+</div>
+<div id="monthDetails"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">所有金额均为手动输入的学习模拟数据。资料保存在当前浏览器。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#829087;font-size:12px">Learning Paradise · Personal Finance V8.4</footer>
+
+<script>
+const KEY="lp_finance_center_v84";
+const $=id=>document.getElementById(id);
+let data={transactions:[],goals:[],knowledge:[],challenges:[]};
+
+const challenges=[
+{id:"c1",title:"需要还是想要？",desc:"列出三样你想购买的东西，判断哪些是需要，哪些是想要。"},
+{id:"c2",title:"认识储蓄目标",desc:"设定一个合理的储蓄目标，并写下实现它的方法。"},
+{id:"c3",title:"比较价格",desc:"找出同类商品的两个价格，思考价格、品质和用途之间的关系。"},
+{id:"c4",title:"制作预算",desc:"用模拟 RM100 规划不同用途，并解释你的分配理由。"},
+{id:"c5",title:"防范网络诈骗",desc:"学习辨认可疑链接、虚假优惠和索取密码的信息。"},
+{id:"c6",title:"月度反思",desc:"回顾本月模拟记录，写下一个可以改善的理财习惯。"}
+];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return "RM "+Number(n||0).toFixed(2)}
+function validAmount(v,min=0){const n=Number(v);return Number.isFinite(n)&&n>=min&&n<=1000000?n:null}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)data={
+   transactions:Array.isArray(d.transactions)?d.transactions:[],
+   goals:Array.isArray(d.goals)?d.goals:[],
+   knowledge:Array.isArray(d.knowledge)?d.knowledge:[],
+   challenges:Array.isArray(d.challenges)?d.challenges:[]
+  };
+ }catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function addTransaction(){
+ const amount=validAmount($("amount").value,.01);
+ if(amount===null){alert("请输入有效金额。");return}
+ data.transactions.push({
+  id:uid(),type:$("type").value,amount,
+  category:$("category").value,date:$("date").value||new Date().toISOString().slice(0,10),
+  memo:$("memo").value.trim()
+ });
+ $("amount").value="";$("memo").value="";
+ save();render();
+}
+function deleteItem(type,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function addGoal(){
+ const name=$("goalName").value.trim(),target=validAmount($("goalAmount").value,.01),saved=validAmount($("goalSaved").value,0);
+ if(!name||target===null||saved===null){alert("请检查目标名称和金额。");return}
+ data.goals.push({id:uid(),name,target,saved:Math.min(saved,target),date:$("goalDate").value});
+ ["goalName","goalAmount","goalDate"].forEach(id=>$(id).value="");
+ $("goalSaved").value="0";save();render();
+}
+function updateGoal(id){
+ const g=data.goals.find(x=>x.id===id);if(!g)return;
+ const v=prompt("输入目前已储蓄金额（RM）：",g.saved);
+ if(v===null)return;
+ const n=validAmount(v,0);if(n===null){alert("金额无效。");return}
+ g.saved=Math.min(n,g.target);save();render();
+}
+function addKnowledge(){
+ const title=$("knowledgeTitle").value.trim(),content=$("knowledgeContent").value.trim();
+ if(!title||!content){alert("请填写主题和理解内容。");return}
+ data.knowledge.push({id:uid(),title,content,date:new Date().toISOString().slice(0,10)});
+ $("knowledgeTitle").value="";$("knowledgeContent").value="";
+ save();render();
+}
+function toggleChallenge(id){
+ if(data.challenges.includes(id))data.challenges=data.challenges.filter(x=>x!==id);
+ else data.challenges.push(id);
+ save();renderChallenges();
+}
+function renderStats(){
+ const inc=data.transactions.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0);
+ const exp=data.transactions.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0);
+ const saved=data.goals.reduce((a,x)=>a+x.saved,0);
+ $("incomeTotal").textContent=money(inc);
+ $("expenseTotal").textContent=money(exp);
+ $("balance").textContent=money(inc-exp);
+ $("savingTotal").textContent=money(saved);
+}
+function renderTransactions(){
+ const list=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ $("transactionList").innerHTML=list.length?list.map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.date)}</span>
+ <strong class="${x.type==="income"?"good":"bad"}">${x.type==="income"?"+":"−"}${money(x.amount)}</strong>
+ <p class="muted">${esc(x.memo)}</p>
+ <button class="danger small" onclick="deleteItem('transactions','${x.id}')">删除</button>
+ </div>`).join(""):'<div class="empty">还没有模拟记录。</div>';
+}
+function renderGoals(){
+ $("goalList").innerHTML=data.goals.length?data.goals.map(g=>{
+ const pct=Math.min(100,g.saved/g.target*100);
+ return `<div class="item">
+ <h3>${esc(g.name)}</h3>
+ <p class="muted">${money(g.saved)} / ${money(g.target)} ${g.date?" · 目标日期："+esc(g.date):""}</p>
+ <div class="bar"><span style="width:${pct}%"></span></div>
+ <p class="muted">${pct.toFixed(1)}% 完成</p>
+ <div class="actions">
+ <button class="secondary small" onclick="updateGoal('${g.id}')">更新储蓄</button>
+ <button class="danger small" onclick="deleteItem('goals','${g.id}')">删除</button>
+ </div></div>`;
+ }).join(""):'<div class="empty">还没有储蓄目标。</div>';
+}
+function renderKnowledge(){
+ $("knowledgeList").innerHTML=data.knowledge.length?[...data.knowledge].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.date)}</span><h3>${esc(x.title)}</h3>
+ <p class="muted" style="white-space:pre-wrap">${esc(x.content)}</p>
+ <button class="danger small" onclick="deleteItem('knowledge','${x.id}')">删除</button></div>`).join(""):'<div class="empty">还没有财商笔记。</div>';
+}
+function renderChallenges(){
+ $("challengeList").innerHTML=challenges.map(c=>{
+ const done=data.challenges.includes(c.id);
+ return `<div class="item">
+ <h3>${done?"✅ ":""}${esc(c.title)}</h3><p class="muted">${esc(c.desc)}</p>
+ <button class="${done?"secondary":""} small" onclick="toggleChallenge('${c.id}')">${done?"取消完成":"完成挑战"}</button>
+ </div>`;
+ }).join("");
+}
+function updateBudget(){
+ const ids=["budgetStudy","budgetNeeds","budgetSave","budgetOther"];
+ const vals=ids.map(id=>Math.max(0,Number($(id).value)||0));
+ const total=vals.reduce((a,b)=>a+b,0),left=100-total;
+ $("budgetSum").textContent=money(total);
+ $("budgetLeft").textContent=money(left);
+ $("budgetMessage").textContent=left>0?"还有 "+money(left)+" 尚未分配。":left===0?"预算刚好分配完毕！":"超出模拟预算 "+money(-left)+"，可以调整分配。";
+ $("budgetMessage").className="muted "+(left<0?"bad":left===0?"good":"");
+}
+function renderSummary(){
+ const month=$("month").value;
+ const list=data.transactions.filter(x=>x.date.startsWith(month));
+ const inc=list.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0);
+ const exp=list.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0);
+ $("monthIncome").textContent=money(inc);
+ $("monthExpense").textContent=money(exp);
+ $("monthBalance").textContent=money(inc-exp);
+ $("monthCount").textContent=list.length;
+ const categories={};
+ list.filter(x=>x.type==="expense").forEach(x=>categories[x.category]=(categories[x.category]||0)+x.amount);
+ const entries=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
+ $("monthDetails").innerHTML=entries.length?`<h3>支出分类</h3>`+entries.map(([k,v])=>`<div class="item">${esc(k)}：<strong>${money(v)}</strong></div>`).join(""):'<p class="empty">这个月份还没有支出记录。</p>';
+}
+function render(){renderStats();renderTransactions();renderGoals();renderKnowledge();renderChallenges();renderSummary()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Finance Center",version:"V8.4",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Finance.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!["transactions","goals","knowledge","challenges"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖现有资料，确定继续吗？"))return;
+   data={transactions:d.transactions,goals:d.goals,knowledge:d.knowledge,challenges:d.challenges};
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部财商学习资料吗？"))return;
+ data={transactions:[],goals:[],knowledge:[],challenges:[]};save();render();
+}
+$("date").value=new Date().toISOString().slice(0,10);
+$("month").value=new Date().toISOString().slice(0,7);
+load();updateBudget();render();
+</script>
+</body>
+</html>
