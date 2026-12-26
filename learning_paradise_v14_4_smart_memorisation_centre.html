@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Smart Memorisation Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--border:#e1e8f1;--green:#64a58a;--gold:#d4a45c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:28px 18px 35px;border-radius:0 0 25px 25px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:18px 0 4px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{padding:20px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 5px 22px #344c7010}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:80px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#43846a}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.flashcard{background:linear-gradient(145deg,#edf2fb,#fff);border:1px solid var(--border);border-radius:17px;padding:28px 20px;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.flashcard h3{font-size:19px;margin:8px 0}
+.flashcard p{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--primary);border-radius:20px;font-size:10px;margin:3px}
+.item{border:1px solid var(--border);border-radius:13px;padding:14px;margin:10px 0}
+.item h3{font-size:14px;margin:0 0 6px}
+.item p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--soft);border-radius:20px;overflow:hidden;margin:7px 0 12px}
+.bar span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.notice{background:var(--soft);padding:13px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🧠 智能背书中心</h1>
+<p>Smart Memorisation Centre · Recall, remember, master.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📊 我的记忆进度</h2>
+<p class="desc">记录自己的记忆卡收藏和复习情况。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>记忆卡总数</span></div>
+<div class="stat"><strong id="due">0</strong><span>待复习卡片</span></div>
+<div class="stat"><strong id="mastered">0</strong><span>熟练掌握</span></div>
+<div class="stat"><strong id="reviews">0</strong><span>累计复习次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 创建记忆卡</h2>
+<p class="desc">把需要记住的知识拆分成一个个小问题。</p>
+<label for="question">正面：问题 / 提示</label>
+<textarea id="question" maxlength="2000" placeholder="例如：What is the function of the cerebrum?"></textarea>
+<label for="answer">背面：答案 / 解释</label>
+<textarea id="answer" maxlength="3000" placeholder="写下答案，也可以附上华文解释。"></textarea>
+<div class="grid">
+<div>
+<label for="subject">科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="chapter">章节</label>
+<input id="chapter" maxlength="100" placeholder="例如：Chapter 1.1">
+</div>
+</div>
+<label for="tags">标签</label>
+<input id="tags" maxlength="200" placeholder="例如：重要、考试、定义">
+<div class="actions">
+<button id="add">保存记忆卡</button>
+<button class="secondary" id="reset">清空输入</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🎴 记忆训练室</h2>
+<p class="desc">先看问题，尝试自己回忆，再翻开答案。</p>
+<div class="grid">
+<div>
+<label for="practiceSubject">选择科目</label>
+<select id="practiceSubject">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="practiceMode">训练模式</label>
+<select id="practiceMode">
+<option value="all">全部卡片</option>
+<option value="due">只复习待复习卡片</option>
+<option value="new">优先未复习卡片</option>
+<option value="weak">优先需要加强的卡片</option>
+</select>
+</div>
+</div>
+<div id="card" class="flashcard">
+<span class="tag">准备开始</span>
+<h3>你的下一张记忆卡</h3>
+<p class="empty">点击下方按钮开始训练。</p>
+</div>
+<div class="actions">
+<button id="start">开始 / 下一张</button>
+<button class="secondary" id="flip" disabled>翻开答案</button>
+</div>
+<div id="rating" class="actions" style="display:none">
+<button class="danger" data-rate="1">完全不会</button>
+<button class="secondary" data-rate="2">有点困难</button>
+<button class="secondary" data-rate="3">基本记得</button>
+<button class="green" data-rate="4">熟练掌握</button>
+</div>
+<p class="desc" id="practiceMessage" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h2>🔎 我的记忆卡</h2>
+<div class="grid">
+<div><label for="search">搜索内容</label><input id="search" placeholder="输入关键词……"></div>
+<div>
+<label for="filter">科目筛选</label>
+<select id="filter">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>📈 科目记忆分析</h2>
+<div id="analysis"></div>
+</section>
+
+<section class="panel">
+<h2>📦 数据备份</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importButton">导入 JSON</button>
+<button class="danger" id="clear">清空全部记忆卡</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="message" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>高效背书小技巧</strong><br>
+① 不要一开始就看答案，先主动回忆。<br>
+② 把大段知识拆成小问题。<br>
+③ 不熟悉的卡片可以多复习几次。<br>
+④ 熟悉后也可以隔一段时间再次检查。<br>
+⑤ 记忆卡是辅助工具，理解知识同样重要。
+</div>
+</main>
+
+<footer>Learning Paradise · Smart Memorisation Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_smart_memorisation_centre_v144";
+const $=id=>document.getElementById(id);
+let cards=[];
+let current=null;
+let revealed=false;
+
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function today(){
+const d=new Date();
+return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(x))cards=x;
+}catch(e){cards=[];}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(cards));
+render();
+}catch(e){$("message").textContent="保存失败，请检查浏览器储存空间。";}
+}
+function resetForm(){
+["question","answer","chapter","tags"].forEach(id=>$(id).value="");
+}
+function addCard(){
+const question=$("question").value.trim();
+const answer=$("answer").value.trim();
+if(!question||!answer){alert("请填写问题和答案。");return;}
+cards.push({
+id:Date.now()+"-"+Math.random(),
+question,answer,
+subject:$("subject").value,
+chapter:$("chapter").value.trim(),
+tags:$("tags").value.split(",").map(x=>x.trim()).filter(Boolean),
+reviews:0,
+level:0,
+mastered:false,
+lastReview:null,
+nextReview:null,
+created:today()
+});
+resetForm();
+save();
+$("message").textContent="记忆卡已保存。";
+}
+function renderStats(){
+$("total").textContent=cards.length;
+$("due").textContent=cards.filter(x=>!x.nextReview||x.nextReview<=today()).length;
+$("mastered").textContent=cards.filter(x=>x.mastered).length;
+$("reviews").textContent=cards.reduce((n,x)=>n+(x.reviews||0),0);
+}
+function cardHTML(x){
+return '<article class="item">'+
+'<h3>'+esc(x.question)+'</h3>'+
+'<span class="tag">'+esc(x.subject)+'</span>'+
+'<span class="tag">'+esc(x.chapter||"未填写章节")+'</span>'+
+'<span class="tag">'+(x.mastered?"熟练掌握":"继续练习")+'</span>'+
+'<p><b>答案：</b><br>'+esc(x.answer)+'</p>'+
+'<p class="empty">复习次数：'+(x.reviews||0)+' · 熟练程度：'+(x.level||0)+'/4 · 下次复习：'+esc(x.nextReview||"尚未安排")+'</p>'+
+'<div class="actions">'+
+'<button class="secondary" data-practice="'+esc(x.id)+'">立即复习</button>'+
+'<button class="secondary" data-edit="'+esc(x.id)+'">编辑</button>'+
+'<button class="danger" data-delete="'+esc(x.id)+'">删除</button>'+
+'</div></article>';
+}
+function renderList(){
+const q=$("search").value.trim().toLowerCase();
+const subject=$("filter").value;
+const list=cards.filter(x=>
+(!subject||x.subject===subject)&&
+(!q||(x.question+" "+x.answer+" "+x.chapter+" "+x.tags.join(" ")).toLowerCase().includes(q))
+).sort((a,b)=>a.question.localeCompare(b.question));
+$("list").innerHTML=list.length?list.map(cardHTML).join(""):'<p class="empty">还没有符合条件的记忆卡。</p>';
+}
+function renderAnalysis(){
+const map={};
+cards.forEach(x=>{
+if(!map[x.subject])map[x.subject]={total:0,mastered:0,reviews:0};
+map[x.subject].total++;
+if(x.mastered)map[x.subject].mastered++;
+map[x.subject].reviews+=x.reviews||0;
+});
+const entries=Object.entries(map);
+if(!entries.length){$("analysis").innerHTML='<p class="empty">添加记忆卡后显示科目统计。</p>';return;}
+$("analysis").innerHTML=entries.map(([name,v])=>{
+const pct=Math.round(v.mastered/v.total*100);
+return '<div><b style="font-size:12px">'+esc(name)+'</b>'+
+'<span class="empty"> · '+v.mastered+'/'+v.total+' 张已掌握 · '+v.reviews+'次复习</span>'+
+'<div class="bar"><span style="width:'+pct+'%"></span></div></div>';
+}).join("");
+}
+function render(){
+renderStats();renderList();renderAnalysis();
+}
+function selectNext(){
+const subject=$("practiceSubject").value;
+const mode=$("practiceMode").value;
+let pool=cards.filter(x=>!subject||x.subject===subject);
+if(mode==="due")pool=pool.filter(x=>!x.nextReview||x.nextReview<=today());
+if(mode==="new")pool=pool.filter(x=>(x.reviews||0)===0);
+if(mode==="weak")pool=pool.filter(x=>!x.mastered||x.level<3);
+if(!pool.length){
+current=null;
+$("card").innerHTML='<h3>🎉 暂时没有符合条件的卡片</h3><p class="empty">可以新增记忆卡，或更换训练模式。</p>';
+$("flip").disabled=true;
+$("rating").style.display="none";
+return;
+}
+pool.sort((a,b)=>(a.level||0)-(b.level||0));
+const first=Math.floor(Math.random()*Math.min(pool.length,Math.max(1,Math.ceil(pool.length/3))));
+current=pool[first];
+revealed=false;
+$("card").innerHTML='<span class="tag">'+esc(current.subject)+'</span>'+
+'<h3>'+esc(current.question)+'</h3>'+
+'<p class="empty">先尝试独立回忆，再翻开答案。</p>';
+$("flip").disabled=false;
+$("flip").textContent="翻开答案";
+$("rating").style.display="none";
+}
+function flipCard(){
+if(!current)return;
+revealed=true;
+$("card").innerHTML='<span class="tag">'+esc(current.subject)+'</span>'+
+'<h3>'+esc(current.question)+'</h3>'+
+'<hr style="width:80%;border:0;border-top:1px solid #dce4f0;margin:15px">'+
+'<p><b>答案</b></p><p>'+esc(current.answer)+'</p>';
+$("flip").disabled=true;
+$("rating").style.display="flex";
+}
+function rate(level){
+if(!current||!revealed)return;
+const x=cards.find(v=>String(v.id)===String(current.id));
+if(!x)return;
+x.reviews=(x.reviews||0)+1;
+x.level=level;
+x.lastReview=today();
+x.mastered=level===4;
+const intervals={1:0,2:1,3:3,4:7};
+const next=new Date();
+next.setDate(next.getDate()+intervals[level]);
+x.nextReview=new Date(next-next.getTimezoneOffset()*60000).toISOString().slice(0,10);
+save();
+$("practiceMessage").textContent=
+level===1?"没关系，稍后再练习这张卡。":
+level===2?"继续巩固，明天再试一次。":
+level===3?"不错！建议几天后再回顾。":
+"很好！这张卡已标记为熟练掌握。";
+current=null;
+$("rating").style.display="none";
+$("flip").disabled=true;
+$("card").innerHTML='<h3>本次复习完成！</h3><p class="empty">点击「开始 / 下一张」继续。</p>';
+}
+$("add").addEventListener("click",addCard);
+$("reset").addEventListener("click",resetForm);
+$("start").addEventListener("click",selectNext);
+$("flip").addEventListener("click",flipCard);
+$("rating").addEventListener("click",e=>{
+const rate=e.target.dataset.rate;
+if(rate)rateCard(Number(rate));
+});
+function rateCard(n){rate(n);}
+$("search").addEventListener("input",renderList);
+$("filter").addEventListener("change",renderList);
+$("list").addEventListener("click",e=>{
+const id=e.target.dataset.practice||e.target.dataset.edit||e.target.dataset.delete;
+if(!id)return;
+const x=cards.find(v=>String(v.id)===id);
+if(!x)return;
+if(e.target.dataset.practice!==undefined){
+current=x;revealed=false;
+$("card").innerHTML='<span class="tag">'+esc(x.subject)+'</span><h3>'+esc(x.question)+'</h3><p class="empty">先回忆答案，再点击翻开。</p>';
+$("flip").disabled=false;
+$("rating").style.display="none";
+return;
+}
+if(e.target.dataset.edit!==undefined){
+const q=prompt("修改问题：",x.question);
+if(q===null)return;
+const a=prompt("修改答案：",x.answer);
+if(a===null)return;
+x.question=q.trim()||x.question;
+x.answer=a.trim()||x.answer;
+save();
+}
+if(e.target.dataset.delete!==undefined){
+if(!confirm("确定删除这张记忆卡？"))return;
+cards=cards.filter(v=>String(v.id)!==id);
+if(current&&String(current.id)===id)current=null;
+save();
+}
+});
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-memorisation-v144.json",JSON.stringify({
+version:"14.4",cards,exportedAt:new Date().toISOString()
+},null,2));
+$("message").textContent="记忆卡备份已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const x=JSON.parse(await file.text());
+if(!Array.isArray(x.cards))throw new Error("Invalid backup");
+if(!confirm("导入将替换目前的记忆卡，确定继续吗？"))return;
+cards=x.cards;current=null;save();
+$("message").textContent="记忆卡导入成功。";
+}catch(err){$("message").textContent="导入失败，请检查 JSON 文件。";}
+e.target.value="";
+});
+$("clear").addEventListener("click",()=>{
+if(!confirm("确定删除全部记忆卡？此操作无法自动恢复。"))return;
+cards=[];current=null;save();
+$("message").textContent="记忆卡已清空。";
+});
+load();
+render();
+</script>
+</body>
+</html>
