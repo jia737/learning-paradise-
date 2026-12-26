@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.23 全球平台内容管理与发布中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#485b9b,#8291d8);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:100px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary);border-radius:10px}
+.article{white-space:pre-wrap;line-height:1.7;background:#fafbff;padding:12px;border-radius:10px;max-height:220px;overflow:auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>📝 V17.23 全球平台内容管理与发布中心</h1>
+<p>Global Content Management & Publishing Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">内容总览</button>
+<button data-tab="create">内容创作</button>
+<button data-tab="library">内容库</button>
+<button data-tab="categories">分类管理</button>
+<button data-tab="schedule">发布计划</button>
+<button data-tab="reviews">审核管理</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">内容总数</div><div class="stat" id="totalCount">0</div></div>
+<div class="card"><div class="muted">已发布</div><div class="stat" id="publishedCount">0</div></div>
+<div class="card"><div class="muted">草稿</div><div class="stat" id="draftCount">0</div></div>
+<div class="card"><div class="muted">待审核</div><div class="stat" id="reviewCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 内容状态分布</h2>
+<div id="statusSummary"></div>
+</div>
+<div class="card">
+<h2>🕘 最近更新</h2>
+<div id="recentContent"></div>
+</div>
+<div class="card">
+<h2>内容管理说明</h2>
+<p class="muted">此中心用于整理平台文章、公告、学习资源说明及发布计划。发布状态仅代表本地记录，不会自动发布到 GitHub Pages 或其他网站。</p>
+</div>
+</section>
+
+<section class="panel" id="create">
+<div class="card">
+<h2>➕ 创建内容</h2>
+<div class="field"><label>内容标题</label><input id="aTitle" placeholder="输入标题"></div>
+<div class="grid">
+<div class="field"><label>内容类型</label><select id="aType"><option>平台公告</option><option>学习文章</option><option>学习资源</option><option>活动介绍</option><option>使用指南</option><option>更新说明</option><option>其他</option></select></div>
+<div class="field"><label>内容分类</label><select id="aCategory"></select></div>
+<div class="field"><label>内容状态</label><select id="aStatus"><option>草稿</option><option>待审核</option><option>已发布</option><option>已归档</option></select></div>
+<div class="field"><label>作者</label><input id="aAuthor" placeholder="作者名称"></div>
+</div>
+<div class="field"><label>摘要</label><textarea id="aSummary" style="min-height:60px" placeholder="简短介绍内容"></textarea></div>
+<div class="field"><label>正文内容</label><textarea id="aBody" placeholder="在这里编写内容……"></textarea></div>
+<div class="field"><label>相关链接（可选）</label><input id="aLink" placeholder="https://example.com"></div>
+<div class="actions">
+<button class="btn primary" onclick="addArticle()">保存内容</button>
+<button class="btn neutral" onclick="clearForm()">清空表单</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="library">
+<div class="card">
+<h2>📚 内容库</h2>
+<div class="grid">
+<div class="field"><label>搜索内容</label><input id="searchInput" placeholder="搜索标题、摘要或正文" oninput="renderLibrary()"></div>
+<div class="field"><label>状态筛选</label><select id="filterStatus" onchange="renderLibrary()"><option value="">全部状态</option><option>草稿</option><option>待审核</option><option>已发布</option><option>已归档</option></select></div>
+<div class="field"><label>类型筛选</label><select id="filterType" onchange="renderLibrary()"><option value="">全部类型</option><option>平台公告</option><option>学习文章</option><option>学习资源</option><option>活动介绍</option><option>使用指南</option><option>更新说明</option><option>其他</option></select></div>
+</div>
+</div>
+<div id="articleList"></div>
+</section>
+
+<section class="panel" id="categories">
+<div class="card">
+<h2>➕ 添加内容分类</h2>
+<div class="field"><label>分类名称</label><input id="catName" placeholder="例如：学习方法"></div>
+<div class="field"><label>分类说明</label><input id="catDesc" placeholder="简短说明"></div>
+<button class="btn primary" onclick="addCategory()">添加分类</button>
+</div>
+<div class="card">
+<h2>分类列表</h2>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section class="panel" id="schedule">
+<div class="card">
+<h2>📅 添加发布计划</h2>
+<div class="field"><label>选择内容</label><select id="sArticle"></select></div>
+<div class="grid">
+<div class="field"><label>计划日期</label><input id="sDate" type="date"></div>
+<div class="field"><label>计划状态</label><select id="sStatus"><option>计划中</option><option>准备中</option><option>已完成</option><option>已取消</option></select></div>
+</div>
+<div class="field"><label>发布备注</label><textarea id="sNote" style="min-height:65px"></textarea></div>
+<button class="btn primary" onclick="addSchedule()">保存计划</button>
+</div>
+<div class="card">
+<h2>发布日程</h2>
+<div id="scheduleList"></div>
+</div>
+</section>
+
+<section class="panel" id="reviews">
+<div class="card">
+<h2>🔎 内容审核管理</h2>
+<p class="muted">将内容状态设置为待审核后，可在这里进行审核记录。</p>
+<div id="reviewList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 内容数据备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.23 Global Content Management & Publishing Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_content_management_v1723";
+function fresh(){return{articles:[],categories:[{id:1,name:"平台资讯",desc:"平台公告及动态"},{id:2,name:"学习内容",desc:"学习文章与知识分享"},{id:3,name:"活动资源",desc:"活动及资源介绍"},{id:4,name:"使用帮助",desc:"平台使用指南"}],schedules:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:d[k]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function categoryName(id){
+ const x=data.categories.find(c=>String(c.id)===String(id));
+ return x?x.name:"未分类";
+}
+function addArticle(){
+ const title=val("aTitle");
+ if(!title){notify("请填写内容标题");return}
+ const link=val("aLink");
+ if(link&&!/^https?:\/\//i.test(link)){notify("链接格式不正确");return}
+ data.articles.unshift({
+ id:uid(),title,type:val("aType"),categoryId:val("aCategory"),
+ status:val("aStatus"),author:val("aAuthor"),summary:val("aSummary"),
+ body:val("aBody"),link,created:new Date().toLocaleString(),
+ updated:new Date().toLocaleString()
+ });
+ save();clearForm();notify("内容已保存");
+}
+function clearForm(){
+ ["aTitle","aAuthor","aSummary","aBody","aLink"].forEach(x=>document.getElementById(x).value="");
+ document.getElementById("aStatus").value="草稿";
+}
+function updateArticle(id,field,value){
+ const x=data.articles.find(a=>a.id===id);if(!x)return;
+ x[field]=value;x.updated=new Date().toLocaleString();save();
+}
+function deleteArticle(id){
+ if(!confirm("确定删除这篇内容？"))return;
+ data.articles=data.articles.filter(x=>x.id!==id);
+ data.schedules=data.schedules.filter(x=>String(x.articleId)!==String(id));
+ save();
+}
+function editArticle(id){
+ const x=data.articles.find(a=>a.id===id);if(!x)return;
+ document.getElementById("aTitle").value=x.title;
+ document.getElementById("aType").value=x.type;
+ document.getElementById("aCategory").value=x.categoryId;
+ document.getElementById("aStatus").value=x.status;
+ document.getElementById("aAuthor").value=x.author||"";
+ document.getElementById("aSummary").value=x.summary||"";
+ document.getElementById("aBody").value=x.body||"";
+ document.getElementById("aLink").value=x.link||"";
+ data.articles=data.articles.filter(a=>a.id!==id);
+ save();
+ document.querySelector('[data-tab="create"]').click();
+ notify("内容已载入编辑表单，保存后生成更新记录");
+}
+function addCategory(){
+ const name=val("catName");
+ if(!name){notify("请填写分类名称");return}
+ if(data.categories.some(x=>x.name.toLowerCase()===name.toLowerCase())){notify("分类名称已存在");return}
+ data.categories.push({id:uid(),name,desc:val("catDesc")});
+ save();document.getElementById("catName").value="";document.getElementById("catDesc").value="";
+ notify("分类已添加");
+}
+function deleteCategory(id){
+ if(data.articles.some(a=>String(a.categoryId)===String(id))){notify("该分类仍有内容，请先调整内容分类");return}
+ if(!confirm("确定删除该分类？"))return;
+ data.categories=data.categories.filter(c=>c.id!==id);save();
+}
+function addSchedule(){
+ const articleId=val("sArticle");
+ if(!articleId){notify("请先选择内容");return}
+ const date=val("sDate");
+ if(!date){notify("请选择计划日期");return}
+ data.schedules.unshift({id:uid(),articleId,date,status:val("sStatus"),note:val("sNote"),created:new Date().toLocaleString()});
+ save();notify("发布计划已保存");
+ document.getElementById("sNote").value="";
+}
+function setSchedule(id,status){
+ const x=data.schedules.find(s=>s.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteSchedule(id){
+ if(!confirm("确定删除此发布计划？"))return;
+ data.schedules=data.schedules.filter(s=>s.id!==id);save();
+}
+function reviewArticle(id,status){
+ const x=data.articles.find(a=>a.id===id);if(!x)return;
+ x.status=status;x.updated=new Date().toLocaleString();save();
+ notify("审核状态已更新");
+}
+function renderLibrary(){
+ const q=val("searchInput").toLowerCase();
+ const status=val("filterStatus"),type=val("filterType");
+ const list=data.articles.filter(a=>
+ (!q||(a.title+" "+a.summary+" "+a.body).toLowerCase().includes(q))&&
+ (!status||a.status===status)&&(!type||a.type===type)
+ );
+ document.getElementById("articleList").innerHTML=list.map(a=>`
+ <div class="card">
+ <div class="row"><b>${esc(a.title)}</b><span class="tag ${a.status==="待审核"?"orange":a.status==="草稿"?"red":""}">${esc(a.status)}</span></div>
+ <p class="muted">${esc(a.type)} · ${esc(categoryName(a.categoryId))} · ${esc(a.author||"未填写作者")}</p>
+ <p>${esc(a.summary||"暂无摘要")}</p>
+ <details><summary style="cursor:pointer;color:#6575ce">查看正文</summary><div class="article">${esc(a.body||"暂无正文")}</div></details>
+ ${a.link?`<p><a href="${esc(a.link)}" target="_blank" rel="noopener">打开相关链接</a></p>`:""}
+ <p class="muted">创建：${esc(a.created)} · 更新：${esc(a.updated)}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="editArticle(${a.id})">编辑</button>
+ <button class="btn orange" onclick="updateArticle(${a.id},'status','待审核')">送交审核</button>
+ <button class="btn neutral" onclick="updateArticle(${a.id},'status','已发布')">标记发布</button>
+ <button class="btn danger" onclick="deleteArticle(${a.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">没有找到内容</div>';
+}
+function render(){
+ document.getElementById("totalCount").textContent=data.articles.length;
+ document.getElementById("publishedCount").textContent=data.articles.filter(a=>a.status==="已发布").length;
+ document.getElementById("draftCount").textContent=data.articles.filter(a=>a.status==="草稿").length;
+ document.getElementById("reviewCount").textContent=data.articles.filter(a=>a.status==="待审核").length;
+ const states=["草稿","待审核","已发布","已归档"];
+ document.getElementById("statusSummary").innerHTML=states.map(s=>{
+  const n=data.articles.filter(a=>a.status===s).length;
+  const pct=data.articles.length?Math.round(n/data.articles.length*100):0;
+  return `<div style="margin:12px 0"><div class="row"><span>${s}</span><b>${n}</b></div><div class="progress"><div style="width:${pct}%"></div></div></div>`;
+ }).join("");
+ document.getElementById("recentContent").innerHTML=data.articles.slice(0,6).map(a=>`
+ <div class="row"><div><b>${esc(a.title)}</b><small>${esc(a.updated)}</small></div><span class="tag">${esc(a.status)}</span></div>
+ `).join("")||'<div class="empty">暂无内容</div>';
+
+ const catSelect=document.getElementById("aCategory");
+ const oldCat=catSelect.value;
+ catSelect.innerHTML=data.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+ if(data.categories.some(c=>String(c.id)===oldCat))catSelect.value=oldCat;
+
+ document.getElementById("categoryList").innerHTML=data.categories.map(c=>`
+ <div class="row"><div><b>${esc(c.name)}</b><small>${esc(c.desc||"暂无说明")}</small></div><button class="btn danger" onclick="deleteCategory(${c.id})">删除</button></div>
+ `).join("")||'<div class="empty">暂无分类</div>';
+
+ const articleSelect=document.getElementById("sArticle");
+ const oldArticle=articleSelect.value;
+ articleSelect.innerHTML='<option value="">请选择内容</option>'+data.articles.map(a=>`<option value="${a.id}">${esc(a.title)}</option>`).join("");
+ if(data.articles.some(a=>String(a.id)===oldArticle))articleSelect.value=oldArticle;
+
+ document.getElementById("scheduleList").innerHTML=data.schedules.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>{
+ const article=data.articles.find(a=>String(a.id)===String(s.articleId));
+ return `<div class="card">
+ <div class="row"><b>${esc(article?article.title:"内容已不存在")}</b><span class="tag ${s.status==="已完成"?"":s.status==="已取消"?"red":"orange"}">${esc(s.status)}</span></div>
+ <p>计划日期：${esc(s.date)}</p><p class="muted">${esc(s.note||"暂无备注")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setSchedule(${s.id},'已完成')">已完成</button>
+ <button class="btn orange" onclick="setSchedule(${s.id},'准备中')">准备中</button>
+ <button class="btn neutral" onclick="setSchedule(${s.id},'已取消')">取消</button>
+ <button class="btn danger" onclick="deleteSchedule(${s.id})">删除</button>
+ </div></div>`;
+ }).join("")||'<div class="empty">暂无发布计划</div>';
+
+ const pending=data.articles.filter(a=>a.status==="待审核");
+ document.getElementById("reviewList").innerHTML=pending.map(a=>`
+ <div class="card">
+ <b>${esc(a.title)}</b>
+ <p class="muted">${esc(a.type)} · ${esc(a.author||"未填写作者")} · ${esc(a.updated)}</p>
+ <p>${esc(a.summary||"暂无摘要")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="reviewArticle(${a.id},'已发布')">审核通过</button>
+ <button class="btn orange" onclick="reviewArticle(${a.id},'草稿')">退回草稿</button>
+ <button class="btn neutral" onclick="reviewArticle(${a.id},'已归档')">归档</button>
+ </div></div>`).join("")||'<div class="empty">目前没有待审核内容</div>';
+ renderLibrary();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.23",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="learning_paradise_v1723_content_backup.json";a.click();
+ URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["articles","categories","schedules"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部内容资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
