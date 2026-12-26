@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.21 全球部署与托管管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#43558f,#8291d8);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary);border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 V17.21 全球部署与托管管理中心</h1>
+<p>Global Deployment & Hosting Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">部署总览</button>
+<button data-tab="providers">托管服务商</button>
+<button data-tab="environments">环境管理</button>
+<button data-tab="deployments">部署记录</button>
+<button data-tab="domains">域名与证书</button>
+<button data-tab="incidents">运行事件</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">托管服务商</div><div class="stat" id="providerCount">0</div></div>
+<div class="card"><div class="muted">部署环境</div><div class="stat" id="envCount">0</div></div>
+<div class="card"><div class="muted">部署记录</div><div class="stat" id="deployCount">0</div></div>
+<div class="card"><div class="muted">运行事件</div><div class="stat" id="incidentCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 部署准备进度</h2>
+<div class="stat" id="progressText">0%</div>
+<div class="progress"><div id="progressBar" style="width:0%"></div></div>
+<p class="muted">根据部署清单中已完成的项目计算。</p>
+</div>
+<div class="card">
+<h2>最近部署记录</h2>
+<div id="recentDeployments"></div>
+</div>
+<div class="card">
+<h2>平台部署说明</h2>
+<p class="muted">此模块用于记录部署计划、托管服务、域名资料和运行事件，不会自动连接 GitHub、修改服务器、购买域名、续费证书或执行真实部署。</p>
+</div>
+</section>
+
+<section class="panel" id="providers">
+<div class="card">
+<h2>➕ 添加托管服务商</h2>
+<div class="field"><label>服务商名称</label><input id="pName" placeholder="例如：GitHub Pages"></div>
+<div class="grid">
+<div class="field"><label>服务类型</label><select id="pType"><option>静态网页托管</option><option>云服务器</option><option>数据库服务</option><option>对象储存</option><option>CDN服务</option><option>其他</option></select></div>
+<div class="field"><label>服务状态</label><select id="pStatus"><option>计划使用</option><option>使用中</option><option>暂停</option><option>已停用</option></select></div>
+</div>
+<div class="field"><label>官方网站</label><input id="pUrl" placeholder="https://example.com"></div>
+<div class="field"><label>备注</label><textarea id="pNote"></textarea></div>
+<button class="btn primary" onclick="addProvider()">保存服务商</button>
+</div>
+<div class="card"><h2>服务商列表</h2><div id="providerList"></div></div>
+</section>
+
+<section class="panel" id="environments">
+<div class="card">
+<h2>➕ 添加部署环境</h2>
+<div class="field"><label>环境名称</label><input id="eName" placeholder="例如：正式环境"></div>
+<div class="grid">
+<div class="field"><label>环境类型</label><select id="eType"><option>开发环境</option><option>测试环境</option><option>预发布环境</option><option>正式环境</option></select></div>
+<div class="field"><label>环境状态</label><select id="eStatus"><option>规划中</option><option>准备中</option><option>运行中</option><option>维护中</option><option>已停用</option></select></div>
+</div>
+<div class="field"><label>访问地址</label><input id="eUrl" placeholder="https://example.com"></div>
+<div class="field"><label>关联服务商</label><select id="eProvider"></select></div>
+<div class="field"><label>环境说明</label><textarea id="eNote"></textarea></div>
+<button class="btn primary" onclick="addEnvironment()">保存环境</button>
+</div>
+<div class="card"><h2>环境列表</h2><div id="environmentList"></div></div>
+</section>
+
+<section class="panel" id="deployments">
+<div class="card">
+<h2>➕ 创建部署记录</h2>
+<div class="field"><label>部署名称</label><input id="dName" placeholder="例如：学习天堂首页更新"></div>
+<div class="grid">
+<div class="field"><label>部署环境</label><select id="dEnv"></select></div>
+<div class="field"><label>部署状态</label><select id="dStatus"><option>计划中</option><option>准备中</option><option>部署成功</option><option>部署失败</option><option>已回滚</option></select></div>
+</div>
+<div class="field"><label>版本编号</label><input id="dVersion" placeholder="例如：V17.21"></div>
+<div class="field"><label>部署内容</label><textarea id="dContent"></textarea></div>
+<div class="field"><label>部署备注</label><textarea id="dNote"></textarea></div>
+<button class="btn primary" onclick="addDeployment()">保存部署记录</button>
+</div>
+<div class="card">
+<h2>部署清单</h2>
+<p class="muted">逐项检查部署前的准备工作。</p>
+<div id="deploymentChecklist"></div>
+<div class="actions">
+<input id="newTask" placeholder="添加新的部署检查项目">
+<button class="btn primary" onclick="addTask()">添加项目</button>
+</div>
+</div>
+<div class="card"><h2>部署历史</h2><div id="deploymentList"></div></div>
+</section>
+
+<section class="panel" id="domains">
+<div class="card">
+<h2>➕ 添加域名资料</h2>
+<div class="field"><label>域名</label><input id="dmName" placeholder="例如：example.com"></div>
+<div class="grid">
+<div class="field"><label>域名状态</label><select id="dmStatus"><option>规划中</option><option>已注册</option><option>使用中</option><option>待续费</option><option>已停用</option></select></div>
+<div class="field"><label>SSL证书状态</label><select id="dmSSL"><option>未配置</option><option>有效</option><option>即将到期</option><option>已过期</option><option>不适用</option></select></div>
+</div>
+<div class="field"><label>证书到期日期</label><input id="dmExpiry" type="date"></div>
+<div class="field"><label>域名备注</label><textarea id="dmNote"></textarea></div>
+<button class="btn primary" onclick="addDomain()">保存域名资料</button>
+</div>
+<div class="card"><h2>域名与证书列表</h2><div id="domainList"></div></div>
+</section>
+
+<section class="panel" id="incidents">
+<div class="card">
+<h2>➕ 记录运行事件</h2>
+<div class="field"><label>事件标题</label><input id="inName" placeholder="例如：页面无法正常访问"></div>
+<div class="grid">
+<div class="field"><label>事件类别</label><select id="inType"><option>页面异常</option><option>访问问题</option><option>部署问题</option><option>域名问题</option><option>服务商问题</option><option>其他</option></select></div>
+<div class="field"><label>事件等级</label><select id="inLevel"><option>低</option><option>中</option><option>高</option><option>严重</option></select></div>
+<div class="field"><label>处理状态</label><select id="inStatus"><option>新建</option><option>处理中</option><option>已解决</option><option>已关闭</option></select></div>
+</div>
+<div class="field"><label>事件描述</label><textarea id="inDesc"></textarea></div>
+<div class="field"><label>处理结果</label><textarea id="inResult"></textarea></div>
+<button class="btn primary" onclick="addIncident()">保存事件</button>
+</div>
+<div class="card"><h2>运行事件历史</h2><div id="incidentList"></div></div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<p class="muted">导出的 JSON 文件包含本模块的服务商、环境、部署、域名及事件记录。</p>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.21 Global Deployment & Hosting Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_deployment_hosting_v1721";
+function fresh(){return{providers:[],environments:[],deployments:[],domains:[],incidents:[],tasks:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function providerName(id){
+ const x=data.providers.find(p=>String(p.id)===String(id));
+ return x?x.name:"未关联服务商";
+}
+function environmentName(id){
+ const x=data.environments.find(p=>String(p.id)===String(id));
+ return x?x.name:"未关联环境";
+}
+function addProvider(){
+ const name=val("pName");
+ if(!name){notify("请填写服务商名称");return}
+ const url=val("pUrl");
+ if(url&&!/^https?:\/\//i.test(url)){notify("网址请以 http:// 或 https:// 开头");return}
+ data.providers.unshift({id:uid(),name,type:val("pType"),status:val("pStatus"),url,note:val("pNote"),time:new Date().toLocaleString()});
+ save();notify("服务商已添加");
+ ["pName","pUrl","pNote"].forEach(id=>document.getElementById(id).value="");
+}
+function setProvider(id,status){
+ const x=data.providers.find(p=>p.id===id);if(!x)return;
+ x.status=status;save();notify("服务状态已更新");
+}
+function deleteProvider(id){
+ if(data.environments.some(x=>String(x.providerId)===String(id))){notify("请先解除关联环境");return}
+ if(!confirm("确定删除该服务商？"))return;
+ data.providers=data.providers.filter(x=>x.id!==id);save();
+}
+function addEnvironment(){
+ const name=val("eName");
+ if(!name){notify("请填写环境名称");return}
+ const url=val("eUrl");
+ if(url&&!/^https?:\/\//i.test(url)){notify("访问地址格式不正确");return}
+ data.environments.unshift({id:uid(),name,type:val("eType"),status:val("eStatus"),url,providerId:val("eProvider"),note:val("eNote"),time:new Date().toLocaleString()});
+ save();notify("部署环境已添加");
+ ["eName","eUrl","eNote"].forEach(id=>document.getElementById(id).value="");
+}
+function setEnvironment(id,status){
+ const x=data.environments.find(e=>e.id===id);if(!x)return;
+ x.status=status;save();notify("环境状态已更新");
+}
+function deleteEnvironment(id){
+ if(data.deployments.some(x=>String(x.envId)===String(id))){notify("该环境仍有部署记录，暂时不能删除");return}
+ if(!confirm("确定删除该环境？"))return;
+ data.environments=data.environments.filter(x=>x.id!==id);save();
+}
+function addDeployment(){
+ const name=val("dName");
+ if(!name){notify("请填写部署名称");return}
+ data.deployments.unshift({id:uid(),name,envId:val("dEnv"),status:val("dStatus"),version:val("dVersion"),content:val("dContent"),note:val("dNote"),time:new Date().toLocaleString()});
+ save();notify("部署记录已保存");
+ ["dName","dVersion","dContent","dNote"].forEach(id=>document.getElementById(id).value="");
+}
+function setDeployment(id,status){
+ const x=data.deployments.find(d=>d.id===id);if(!x)return;
+ x.status=status;save();notify("部署状态已更新");
+}
+function deleteDeployment(id){
+ if(!confirm("确定删除这条部署记录？"))return;
+ data.deployments=data.deployments.filter(x=>x.id!==id);save();
+}
+function addTask(){
+ const name=val("newTask");
+ if(!name){notify("请填写检查项目");return}
+ data.tasks.push({id:uid(),name,done:false});
+ document.getElementById("newTask").value="";
+ save();notify("检查项目已添加");
+}
+function toggleTask(id){
+ const x=data.tasks.find(t=>t.id===id);if(!x)return;
+ x.done=!x.done;save();
+}
+function deleteTask(id){
+ data.tasks=data.tasks.filter(t=>t.id!==id);save();
+}
+function addDomain(){
+ const name=val("dmName");
+ if(!name){notify("请填写域名");return}
+ data.domains.unshift({id:uid(),name,status:val("dmStatus"),ssl:val("dmSSL"),expiry:val("dmExpiry"),note:val("dmNote"),time:new Date().toLocaleString()});
+ save();notify("域名资料已保存");
+ ["dmName","dmExpiry","dmNote"].forEach(id=>document.getElementById(id).value="");
+}
+function setDomain(id,status,ssl){
+ const x=data.domains.find(d=>d.id===id);if(!x)return;
+ if(status)x.status=status;
+ if(ssl)x.ssl=ssl;
+ save();notify("域名资料已更新");
+}
+function deleteDomain(id){
+ if(!confirm("确定删除该域名资料？"))return;
+ data.domains=data.domains.filter(x=>x.id!==id);save();
+}
+function addIncident(){
+ const name=val("inName");
+ if(!name){notify("请填写事件标题");return}
+ data.incidents.unshift({id:uid(),name,type:val("inType"),level:val("inLevel"),status:val("inStatus"),desc:val("inDesc"),result:val("inResult"),time:new Date().toLocaleString()});
+ save();notify("运行事件已保存");
+ ["inName","inDesc","inResult"].forEach(id=>document.getElementById(id).value="");
+}
+function setIncident(id,status){
+ const x=data.incidents.find(i=>i.id===id);if(!x)return;
+ x.status=status;save();notify("事件状态已更新");
+}
+function deleteIncident(id){
+ if(!confirm("确定删除该事件？"))return;
+ data.incidents=data.incidents.filter(x=>x.id!==id);save();
+}
+function render(){
+ document.getElementById("providerCount").textContent=data.providers.length;
+ document.getElementById("envCount").textContent=data.environments.length;
+ document.getElementById("deployCount").textContent=data.deployments.length;
+ document.getElementById("incidentCount").textContent=data.incidents.length;
+ const done=data.tasks.filter(x=>x.done).length;
+ const pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+ document.getElementById("progressText").textContent=pct+"%";
+ document.getElementById("progressBar").style.width=pct+"%";
+
+ document.getElementById("recentDeployments").innerHTML=data.deployments.slice(0,5).map(d=>`
+ <div class="row"><div><b>${esc(d.name)}</b><small>${esc(environmentName(d.envId))} · ${esc(d.time)}</small></div><span class="tag ${d.status==="部署失败"?"red":d.status==="计划中"?"orange":""}">${esc(d.status)}</span></div>
+ `).join("")||'<div class="empty">暂无部署记录</div>';
+
+ document.getElementById("providerList").innerHTML=data.providers.map(p=>`
+ <div class="card">
+ <div class="row"><b>${esc(p.name)}</b><span class="tag">${esc(p.status)}</span></div>
+ <p class="muted">${esc(p.type)} · ${esc(p.time)}</p>
+ <p>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>`:"未填写官方网站"}</p>
+ <p>${esc(p.note||"暂无备注")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setProvider(${p.id},'使用中')">使用中</button>
+ <button class="btn neutral" onclick="setProvider(${p.id},'暂停')">暂停</button>
+ <button class="btn danger" onclick="deleteProvider(${p.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无服务商资料</div>';
+
+ const providerSelect=document.getElementById("eProvider");
+ const oldProvider=providerSelect.value;
+ providerSelect.innerHTML='<option value="">不关联服务商</option>'+data.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ if(data.providers.some(p=>String(p.id)===oldProvider))providerSelect.value=oldProvider;
+
+ document.getElementById("environmentList").innerHTML=data.environments.map(e=>`
+ <div class="card">
+ <div class="row"><b>${esc(e.name)}</b><span class="tag ${e.status==="维护中"?"orange":e.status==="已停用"?"red":""}">${esc(e.status)}</span></div>
+ <p class="muted">${esc(e.type)} · ${esc(providerName(e.providerId))}</p>
+ <p>${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url)}</a>`:"未填写访问地址"}</p>
+ <p>${esc(e.note||"暂无说明")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setEnvironment(${e.id},'运行中')">运行中</button>
+ <button class="btn orange" onclick="setEnvironment(${e.id},'维护中')">维护中</button>
+ <button class="btn danger" onclick="deleteEnvironment(${e.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无部署环境</div>';
+
+ const envSelect=document.getElementById("dEnv");
+ const oldEnv=envSelect.value;
+ envSelect.innerHTML='<option value="">不关联环境</option>'+data.environments.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
+ if(data.environments.some(e=>String(e.id)===oldEnv))envSelect.value=oldEnv;
+
+ document.getElementById("deploymentChecklist").innerHTML=data.tasks.map(t=>`
+ <div class="row">
+ <label style="display:flex;align-items:center;gap:9px;margin:0;flex:1">
+ <input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+ <span style="${t.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(t.name)}</span>
+ </label>
+ <button class="btn danger" onclick="deleteTask(${t.id})">删除</button>
+ </div>`).join("")||'<div class="empty">暂无检查项目</div>';
+
+ document.getElementById("deploymentList").innerHTML=data.deployments.map(d=>`
+ <div class="card">
+ <div class="row"><b>${esc(d.name)}</b><span class="tag ${d.status==="部署失败"?"red":d.status==="计划中"?"orange":""}">${esc(d.status)}</span></div>
+ <p class="muted">${esc(environmentName(d.envId))} · ${esc(d.time)}</p>
+ <p>版本：${esc(d.version||"未填写")}</p>
+ <p>${esc(d.content||"暂无部署内容")}</p>
+ <p class="muted">${esc(d.note||"")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setDeployment(${d.id},'准备中')">准备中</button>
+ <button class="btn primary" onclick="setDeployment(${d.id},'部署成功')">部署成功</button>
+ <button class="btn danger" onclick="setDeployment(${d.id},'部署失败')">部署失败</button>
+ <button class="btn neutral" onclick="setDeployment(${d.id},'已回滚')">已回滚</button>
+ <button class="btn neutral" onclick="deleteDeployment(${d.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无部署历史</div>';
+
+ document.getElementById("domainList").innerHTML=data.domains.map(d=>`
+ <div class="card">
+ <div class="row"><b>${esc(d.name)}</b><span class="tag ${d.status==="待续费"||d.ssl==="已过期"?"red":d.ssl==="即将到期"?"orange":""}">${esc(d.status)}</span></div>
+ <p>SSL证书：${esc(d.ssl)}</p>
+ <p>证书到期日期：${esc(d.expiry||"未填写")}</p>
+ <p class="muted">${esc(d.note||"暂无备注")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setDomain(${d.id},'使用中','有效')">标记正常</button>
+ <button class="btn orange" onclick="setDomain(${d.id},null,'即将到期')">即将到期</button>
+ <button class="btn danger" onclick="deleteDomain(${d.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无域名资料</div>';
+
+ document.getElementById("incidentList").innerHTML=data.incidents.map(i=>`
+ <div class="card">
+ <div class="row"><b>${esc(i.name)}</b><span class="tag ${i.level==="严重"||i.level==="高"?"red":i.level==="中"?"orange":""}">${esc(i.level)} · ${esc(i.status)}</span></div>
+ <p class="muted">${esc(i.type)} · ${esc(i.time)}</p>
+ <p>${esc(i.desc||"暂无描述")}</p>
+ <p class="muted">处理结果：${esc(i.result||"尚未填写")}</p>
+ <div class="actions">
+ <button class="btn orange" onclick="setIncident(${i.id},'处理中')">处理中</button>
+ <button class="btn primary" onclick="setIncident(${i.id},'已解决')">已解决</button>
+ <button class="btn neutral" onclick="setIncident(${i.id},'已关闭')">已关闭</button>
+ <button class="btn danger" onclick="deleteIncident(${i.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无运行事件</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.21",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1721_deployment_backup.json";
+ a.click();URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["providers","environments","deployments","domains","incidents","tasks"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部部署资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
