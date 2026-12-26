@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Habit Tracker V7.6</title>
+<style>
+:root{--bg:#f5f5fc;--ink:#30334b;--muted:#8589a0;--main:#796bd0;--soft:#efedff;--line:#e8e6f2;--green:#e8f6ed;--pink:#fff0f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7567bd,#aa8bd1);color:white;padding:27px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:16px;margin:8px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:14px Arial,"Microsoft YaHei"}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f5f3ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:9px;background:#eeedf5;border-radius:20px;overflow:hidden;margin:9px 0}
+.fill{height:100%;background:#9a86d9;border-radius:20px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.day{background:#f7f6fb;border-radius:8px;text-align:center;padding:8px 2px;font-size:12px;min-height:42px}
+.day.done{background:#e5f5eb;color:#27794a}
+.day.today{outline:2px solid var(--main)}
+.day.mutedday{opacity:.35}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+@media(max-width:650px){.wrap{padding:11px}.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌱 Habit Tracker</h1>
+<p>学习习惯追踪器 · Small habits, steady growth.</p>
+<span class="tag">V7.6</span><span class="tag">Daily Habits</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 我的习惯总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部习惯</span></div>
+<div class="stat"><strong id="todayDone">0</strong><span class="muted">今日完成</span></div>
+<div class="stat"><strong id="checkins">0</strong><span class="muted">累计打卡</span></div>
+<div class="stat"><strong id="rate">0%</strong><span class="muted">今日完成率</span></div>
+</div>
+<p class="muted">习惯可以慢慢建立。休息日不代表失败，不需要为了连续记录而勉强自己。</p>
+</section>
+
+<section class="panel">
+<h2>➕ 创建新习惯</h2>
+<label>习惯名称</label>
+<input id="name" maxlength="80" placeholder="例如：复习 Science">
+<div class="grid">
+<div><label>习惯分类</label>
+<select id="category">
+<option>学习</option><option>阅读</option><option>语言</option><option>整理</option><option>运动</option><option>创作</option><option>生活</option><option>其他</option>
+</select></div>
+<div><label>每周目标次数</label>
+<select id="target"><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3" selected>每周 3 次</option><option value="4">每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每天</option></select></div>
+</div>
+<label>习惯说明（选填）</label>
+<input id="description" maxlength="200" placeholder="例如：复习当天课堂重点">
+<div class="actions"><button onclick="addHabit()">创建习惯</button><button class="secondary" onclick="clearForm()">清空</button></div>
+</section>
+
+<section class="panel">
+<h2>🔎 筛选习惯</h2>
+<div class="grid">
+<div><label>分类</label><select id="filterCategory" onchange="renderHabits()"><option value="">全部分类</option><option>学习</option><option>阅读</option><option>语言</option><option>整理</option><option>运动</option><option>创作</option><option>生活</option><option>其他</option></select></div>
+<div><label>状态</label><select id="filterStatus" onchange="renderHabits()"><option value="active">进行中的习惯</option><option value="paused">已暂停</option><option value="">全部</option></select></div>
+</div>
+<input id="search" placeholder="搜索习惯名称……" oninput="renderHabits()">
+</section>
+
+<section class="panel">
+<h2>🌿 我的习惯</h2>
+<div id="habits" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>📅 月历打卡</h2>
+<label>选择习惯</label>
+<select id="calendarHabit" onchange="renderCalendar()"></select>
+<div class="grid">
+<div><label>年份</label><select id="year" onchange="renderCalendar()"></select></div>
+<div><label>月份</label><select id="month" onchange="renderCalendar()"></select></div>
+</div>
+<div class="calendar" id="calendar"></div>
+<p class="muted">绿色日期代表已完成打卡。</p>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出记录</button>
+<button class="secondary" onclick="$('file').click()">导入记录</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部</button>
+</div>
+<p class="muted">资料保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · Habit Tracker V7.6</footer>
+
+<script>
+const KEY="lp_habit_tracker_v76";
+const $=id=>document.getElementById(id);
+let habits=[];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dateKey(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function today(){return dateKey(new Date())}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  habits=Array.isArray(d)?d:[];
+  habits.forEach(h=>{h.logs=Array.isArray(h.logs)?h.logs:[]});
+ }catch(e){habits=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(habits))}
+function clearForm(){
+ $("name").value="";$("description").value="";
+ $("category").value="学习";$("target").value="3";
+}
+function addHabit(){
+ const name=$("name").value.trim();
+ if(!name){alert("请填写习惯名称。");return}
+ habits.unshift({id:uid(),name,category:$("category").value,target:Number($("target").value),description:$("description").value.trim(),status:"active",created:today(),logs:[]});
+ save();clearForm();renderAll();
+}
+function getHabit(id){return habits.find(h=>h.id===id)}
+function toggleCheck(id){
+ const h=getHabit(id);if(!h||h.status!=="active")return;
+ const t=today(),i=h.logs.indexOf(t);
+ if(i>=0)h.logs.splice(i,1);else h.logs.push(t);
+ save();renderAll();
+}
+function pauseHabit(id){
+ const h=getHabit(id);if(!h)return;
+ h.status=h.status==="paused"?"active":"paused";
+ save();renderAll();
+}
+function editHabit(id){
+ const h=getHabit(id);if(!h)return;
+ const name=prompt("修改习惯名称：",h.name);if(name===null)return;
+ if(!name.trim()){alert("名称不能为空。");return}
+ const desc=prompt("修改习惯说明：",h.description||"");if(desc===null)return;
+ const target=prompt("每周目标次数（1–7）：",String(h.target));
+ if(target===null)return;
+ const n=Number(target);
+ if(!Number.isInteger(n)||n<1||n>7){alert("请输入 1–7 的整数。");return}
+ h.name=name.trim();h.description=desc.trim();h.target=n;
+ save();renderAll();
+}
+function deleteHabit(id){
+ if(!confirm("确定删除这个习惯及其打卡记录吗？"))return;
+ habits=habits.filter(h=>h.id!==id);save();renderAll();
+}
+function currentStreak(h){
+ const set=new Set(h.logs),d=new Date();
+ if(!set.has(today()))d.setDate(d.getDate()-1);
+ let count=0;
+ while(set.has(dateKey(d))&&count<5000){count++;d.setDate(d.getDate()-1)}
+ return count;
+}
+function weekCount(h){
+ const now=new Date(),day=(now.getDay()+6)%7;
+ const monday=new Date(now);monday.setDate(now.getDate()-day);monday.setHours(0,0,0,0);
+ const sunday=new Date(monday);sunday.setDate(monday.getDate()+7);
+ return h.logs.filter(s=>{const d=new Date(s+"T00:00:00");return d>=monday&&d<sunday}).length;
+}
+function renderStats(){
+ const active=habits.filter(h=>h.status==="active");
+ const done=active.filter(h=>h.logs.includes(today())).length;
+ $("total").textContent=habits.length;
+ $("todayDone").textContent=done;
+ $("checkins").textContent=habits.reduce((n,h)=>n+h.logs.length,0);
+ $("rate").textContent=(active.length?Math.round(done/active.length*100):0)+"%";
+}
+function renderHabits(){
+ const q=$("search").value.trim().toLowerCase();
+ const cat=$("filterCategory").value,status=$("filterStatus").value;
+ const arr=habits.filter(h=>(!q||h.name.toLowerCase().includes(q))&&(!cat||h.category===cat)&&(!status||h.status===status));
+ $("habits").innerHTML=arr.length?arr.map(h=>{
+  const done=h.logs.includes(today()),week=weekCount(h),streak=currentStreak(h);
+  const percent=Math.min(100,Math.round(week/h.target*100));
+  return `<div class="item">
+  <span class="tag">${esc(h.category)}</span><span class="tag">${h.status==="active"?"进行中":"已暂停"}</span>
+  <h3>${esc(h.name)}</h3>
+  <p class="muted">${esc(h.description||"没有添加说明")}</p>
+  <div class="muted">本周：${week}/${h.target} 次 · 连续打卡：${streak} 天</div>
+  <div class="track"><div class="fill" style="width:${percent}%"></div></div>
+  <div class="muted">本周目标完成度：${percent}%</div>
+  <div class="actions">
+  ${h.status==="active"?`<button onclick="toggleCheck('${h.id}')">${done?"取消今日打卡":"✓ 今日打卡"}</button>`:""}
+  <button class="secondary small" onclick="pauseHabit('${h.id}')">${h.status==="paused"?"恢复":"暂停"}</button>
+  <button class="secondary small" onclick="editHabit('${h.id}')">编辑</button>
+  <button class="danger small" onclick="deleteHabit('${h.id}')">删除</button>
+  </div></div>`;
+ }).join(""):'<div class="empty">没有符合条件的习惯。</div>';
+}
+function setupCalendar(){
+ const now=new Date(),year=$("year"),month=$("month");
+ const y=now.getFullYear();
+ year.innerHTML="";
+ for(let n=y-3;n<=y+1;n++)year.innerHTML+=`<option value="${n}">${n}</option>`;
+ year.value=y;
+ month.innerHTML="";
+ for(let n=1;n<=12;n++)month.innerHTML+=`<option value="${n}">${n} 月</option>`;
+ month.value=now.getMonth()+1;
+}
+function renderCalendarSelector(){
+ const old=$("calendarHabit").value;
+ $("calendarHabit").innerHTML=habits.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join("");
+ if(habits.some(h=>h.id===old))$("calendarHabit").value=old;
+}
+function renderCalendar(){
+ const h=getHabit($("calendarHabit").value);
+ const year=Number($("year").value),month=Number($("month").value);
+ if(!h||!year||!month){$("calendar").innerHTML='<div class="empty">先创建一个习惯。</div>';return}
+ const first=new Date(year,month-1,1),days=new Date(year,month,0).getDate();
+ const offset=(first.getDay()+6)%7;
+ const labels=["一","二","三","四","五","六","日"];
+ let html=labels.map(x=>`<div class="day"><strong>${x}</strong></div>`).join("");
+ for(let i=0;i<offset;i++)html+='<div class="day mutedday"></div>';
+ for(let n=1;n<=days;n++){
+  const d=new Date(year,month-1,n),key=dateKey(d);
+  const done=h.logs.includes(key),isToday=key===today();
+  html+=`<div class="day ${done?"done":""} ${isToday?"today":""}" title="${key}">${n}${done?" ✓":""}</div>`;
+ }
+ $("calendar").innerHTML=html;
+}
+function renderAll(){
+ renderStats();renderHabits();renderCalendarSelector();renderCalendar();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Habit Tracker",version:"V7.6",habits},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Habits.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result),list=Array.isArray(d)?d:d.habits;
+   if(!Array.isArray(list))throw Error();
+   const valid=list.every(h=>h&&typeof h.id==="string"&&typeof h.name==="string"&&Array.isArray(h.logs)&&Number.isInteger(Number(h.target))&&Number(h.target)>=1&&Number(h.target)<=7);
+   if(!valid)throw Error();
+   if(!confirm("导入将覆盖当前习惯和打卡记录，确定继续吗？"))return;
+   habits=list;habits.forEach(h=>h.logs=[...new Set(h.logs.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))]);
+   save();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空所有习惯及打卡记录吗？"))return;
+ habits=[];save();renderAll();
+}
+load();setupCalendar();renderAll();
+</script>
+</body>
+</html>
