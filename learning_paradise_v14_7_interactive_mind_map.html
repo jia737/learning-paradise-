@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Interactive Mind Map</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--line:#dfe6f0;--soft:#eaf0fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:25px 17px;background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;border-radius:0 0 24px 24px}
+.head,main{max-width:1150px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:16px 0 3px}
+header p{font-size:12px;margin:0}
+main{padding:18px 13px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+label{font-size:12px;font-weight:650;display:block;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;background:var(--primary);color:white;padding:10px 13px;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.toolbar button{flex:0 0 auto}
+#canvasWrap{height:570px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:13px;background-color:#fbfcff;background-image:radial-gradient(#d9e1ef 1px,transparent 1px);background-size:22px 22px;touch-action:pan-y}
+#world{position:absolute;left:0;top:0;width:2200px;height:1500px;transform-origin:0 0}
+#links{position:absolute;inset:0;width:2200px;height:1500px;pointer-events:none;overflow:visible}
+.node{position:absolute;width:155px;min-height:64px;border:2px solid var(--node);background:var(--node-bg);border-radius:13px;padding:10px 9px;text-align:center;cursor:grab;box-shadow:0 4px 12px #29364b12;user-select:none;touch-action:none}
+.node:active{cursor:grabbing}
+.node.selected{outline:3px solid #f3c96b;outline-offset:3px}
+.node strong{font-size:12px;display:block;overflow-wrap:anywhere}
+.node small{font-size:10px;color:#657080;display:block;margin-top:4px;overflow-wrap:anywhere}
+.node.center{width:180px;min-height:75px;border-radius:18px}
+.node.center strong{font-size:15px}
+.node .dot{width:7px;height:7px;border-radius:50%;background:var(--node);display:inline-block;margin-right:4px}
+.muted{color:var(--muted);font-size:11px}
+#nodeList{display:grid;gap:7px}
+.nodeRow{border:1px solid var(--line);border-radius:10px;padding:9px;font-size:12px}
+.nodeRow button{padding:6px 9px}
+.stat{background:var(--soft);padding:10px;border-radius:10px;text-align:center}
+.stat b{font-size:20px;color:var(--primary);display:block}
+.stat span{font-size:10px;color:var(--muted)}
+@media(max-width:600px){#canvasWrap{height:490px}.grid{grid-template-columns:1fr}}
+@media print{
+body{background:white}
+header,.no-print,footer{display:none!important}
+main{padding:0;max-width:none}
+.panel{border:0;padding:0}
+#canvasWrap{height:750px;border:0;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🧠 互动思维导图中心</h1>
+<p>Interactive Mind Map Studio · Visualise your knowledge.</p>
+</div>
+</header>
+
+<main>
+<section class="panel no-print">
+<h2>📊 导图概览</h2>
+<div class="grid">
+<div class="stat"><b id="mapCount">0</b><span>思维导图</span></div>
+<div class="stat"><b id="nodeCount">0</b><span>当前知识节点</span></div>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>📚 我的思维导图</h2>
+<div class="row">
+<select id="mapSelect"><option value="">选择思维导图</option></select>
+<button id="newMap">＋ 新建</button>
+<button class="secondary" id="renameMap">重命名</button>
+<button class="danger" id="deleteMap">删除导图</button>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>🎨 画布工具</h2>
+<div class="toolbar">
+<button class="secondary" id="zoomOut">－ 缩小</button>
+<button class="secondary" id="zoomIn">＋ 放大</button>
+<button class="secondary" id="resetView">重置视角</button>
+<button class="secondary" id="autoArrange">自动排列</button>
+<button class="secondary" id="printMap">打印导图</button>
+</div>
+<p class="muted">在画布上拖动节点调整位置。点击节点即可选择。手机上可用手指拖动节点。</p>
+</section>
+
+<section class="panel">
+<h2>🌈 思维导图画布</h2>
+<div id="canvasWrap">
+<div id="world">
+<svg id="links"></svg>
+<div id="nodes"></div>
+</div>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>✏️ 知识节点编辑器</h2>
+<p class="muted">先选择一个节点，再编辑或添加分支。</p>
+<div class="grid">
+<div>
+<label>节点标题</label>
+<input id="nodeTitle" maxlength="100" placeholder="例如：Human Nervous System">
+</div>
+<div>
+<label>节点颜色</label>
+<select id="nodeColor">
+<option value="blue">蓝色</option>
+<option value="purple">紫色</option>
+<option value="green">绿色</option>
+<option value="orange">橙色</option>
+<option value="pink">粉色</option>
+<option value="yellow">黄色</option>
+</select>
+</div>
+</div>
+<label>知识解释 / 补充内容</label>
+<textarea id="nodeDesc" maxlength="1000" placeholder="填写这个知识点的解释、例子或记忆方法……"></textarea>
+<div class="toolbar">
+<button id="addChild">＋ 添加子分支</button>
+<button class="secondary" id="updateNode">保存修改</button>
+<button class="danger" id="deleteNode">删除节点</button>
+<button class="secondary" id="clearEditor">清空编辑器</button>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>📋 节点列表</h2>
+<div id="nodeList"></div>
+</section>
+
+<section class="panel no-print">
+<h2>💾 数据备份</h2>
+<div class="toolbar">
+<button id="export">导出全部导图</button>
+<button class="secondary" id="importButton">导入导图</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted" id="message" aria-live="polite">数据保存在当前浏览器。清除浏览器数据可能导致记录丢失，请定期备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V14.7</footer>
+
+<script>
+"use strict";
+const KEY="lp_interactive_mind_map_v147";
+const $=id=>document.getElementById(id);
+const colors={
+blue:["#dceaff","#668bc6"],
+purple:["#eee4ff","#9872c7"],
+green:["#e1f5e8","#64a77b"],
+orange:["#fff0dd","#d99a51"],
+pink:["#ffe6ee","#ce7e9c"],
+yellow:["#fff5ce","#c5a443"]
+};
+let maps=[],currentId=null,selectedId=null,zoom=1;
+let drag=null;
+
+function uid(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function current(){return maps.find(m=>m.id===currentId)}
+function defaultMap(name){
+const center={id:uid(),parent:null,title:name,desc:"中心主题",color:"purple",x:1010,y:680};
+return {id:uid(),name,nodes:[center],centerId:center.id,created:new Date().toISOString()};
+}
+function load(){
+try{
+const data=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(data))maps=data;
+}catch(e){maps=[]}
+if(!maps.length)maps=[defaultMap("我的第一个思维导图")];
+currentId=maps[0].id;
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(maps));
+$("message").textContent="已自动保存。";
+}catch(e){$("message").textContent="保存失败，请导出备份。"}
+renderAll();
+}
+function nodeById(id){return current()?.nodes.find(n=>n.id===id)}
+function renderMapSelect(){
+$("mapSelect").innerHTML=maps.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join("");
+$("mapSelect").value=currentId||"";
+$("mapCount").textContent=maps.length;
+}
+function renderCanvas(){
+const map=current();
+if(!map)return;
+$("nodes").innerHTML=map.nodes.map(n=>{
+const color=colors[n.color]||colors.blue;
+return '<div class="node '+(n.id===map.centerId?"center ":"")+(n.id===selectedId?"selected":"")+'" data-id="'+esc(n.id)+'" style="left:'+n.x+'px;top:'+n.y+'px;--node:'+color[1]+';--node-bg:'+color[0]+'">'+
+'<strong><span class="dot"></span>'+esc(n.title)+'</strong>'+
+(n.desc?'<small>'+esc(n.desc.slice(0,55))+(n.desc.length>55?"…":"")+'</small>':'')+
+'</div>';
+}).join("");
+$("links").innerHTML=map.nodes.filter(n=>n.parent).map(n=>{
+const p=nodeById(n.parent);
+if(!p)return "";
+const x1=p.x+77,y1=p.y+35,x2=n.x+77,y2=n.y+30;
+const mid=(x1+x2)/2;
+return '<path d="M '+x1+' '+y1+' C '+mid+' '+y1+', '+mid+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="'+(colors[n.color]||colors.blue)[1]+'" stroke-width="3" stroke-linecap="round"/>';
+}).join("");
+$("nodeCount").textContent=map.nodes.length;
+$("world").style.transform="scale("+zoom+")";
+}
+function renderList(){
+const map=current();
+if(!map)return;
+$("nodeList").innerHTML=map.nodes.map(n=>
+'<div class="nodeRow"><b>'+esc(n.title)+'</b> <span class="muted">('+ (n.parent?"分支":"中心主题") +')</span>'+
+'<div class="row" style="margin-top:6px"><button class="secondary" data-select="'+esc(n.id)+'">选择</button></div></div>'
+).join("");
+}
+function renderAll(){
+renderMapSelect();renderCanvas();renderList();
+}
+function selectNode(id){
+const n=nodeById(id);
+if(!n)return;
+selectedId=id;
+$("nodeTitle").value=n.title;
+$("nodeDesc").value=n.desc||"";
+$("nodeColor").value=n.color||"blue";
+renderCanvas();
+}
+function clearEditor(){
+$("nodeTitle").value="";
+$("nodeDesc").value="";
+$("nodeColor").value="blue";
+}
+function addChild(){
+const map=current(),parent=nodeById(selectedId);
+if(!map||!parent){alert("请先选择一个父节点。");return}
+const title=$("nodeTitle").value.trim();
+if(!title){alert("请先填写新分支的标题。");return}
+const child={
+id:uid(),parent:parent.id,title,
+desc:$("nodeDesc").value.trim(),
+color:$("nodeColor").value,
+x:parent.x+(map.nodes.filter(n=>n.parent===parent.id).length%2===0?240:-240),
+y:parent.y+110+map.nodes.filter(n=>n.parent===parent.id).length*30
+};
+map.nodes.push(child);
+selectedId=child.id;
+save();
+selectNode(child.id);
+}
+function updateNode(){
+const n=nodeById(selectedId);
+if(!n){alert("请先选择要修改的节点。");return}
+const title=$("nodeTitle").value.trim();
+if(!title){alert("节点标题不能为空。");return}
+n.title=title;n.desc=$("nodeDesc").value.trim();n.color=$("nodeColor").value;
+save();
+}
+function descendants(id){
+const map=current(),result=[];
+function walk(parent){
+map.nodes.filter(n=>n.parent===parent).forEach(n=>{
+result.push(n.id);walk(n.id);
+});
+}
+walk(id);return result;
+}
+function deleteNode(){
+const map=current(),n=nodeById(selectedId);
+if(!n){alert("请先选择节点。");return}
+if(n.id===map.centerId){alert("中心主题不能删除。");return}
+if(!confirm("删除这个节点及其所有子分支？"))return;
+const remove=new Set([n.id,...descendants(n.id)]);
+map.nodes=map.nodes.filter(x=>!remove.has(x.id));
+selectedId=null;clearEditor();save();
+}
+function autoArrange(){
+const map=current();if(!map)return;
+const center=nodeById(map.centerId);
+const roots=map.nodes.filter(n=>n.parent===center.id);
+const radius=Math.max(300,roots.length*115);
+roots.forEach((root,i)=>{
+const angle=(2*Math.PI*i/Math.max(roots.length,1))-Math.PI/2;
+root.x=center.x+Math.cos(angle)*radius;
+root.y=center.y+Math.sin(angle)*radius;
+const children=map.nodes.filter(n=>n.parent===root.id);
+children.forEach((child,j)=>{
+const a=angle+(j-(children.length-1)/2)*.45;
+child.x=root.x+Math.cos(a)*220;
+child.y=root.y+Math.sin(a)*220;
+});
+});
+save();
+}
+$("newMap").onclick=()=>{
+const name=prompt("请输入新思维导图名称：");
+if(!name?.trim())return;
+const m=defaultMap(name.trim());
+maps.push(m);currentId=m.id;selectedId=m.centerId;save();selectNode(selectedId);
+};
+$("mapSelect").onchange=e=>{
+currentId=e.target.value;selectedId=current()?.centerId||null;clearEditor();renderAll();
+};
+$("renameMap").onclick=()=>{
+const m=current();if(!m)return;
+const name=prompt("修改导图名称：",m.name);
+if(name?.trim()){m.name=name.trim();save();}
+};
+$("deleteMap").onclick=()=>{
+if(maps.length===1){alert("至少保留一个思维导图。");return}
+if(!confirm("确定删除当前思维导图？"))return;
+maps=maps.filter(m=>m.id!==currentId);
+currentId=maps[0].id;selectedId=current().centerId;save();clearEditor();
+};
+$("addChild").onclick=addChild;
+$("updateNode").onclick=updateNode;
+$("deleteNode").onclick=deleteNode;
+$("clearEditor").onclick=clearEditor;
+$("autoArrange").onclick=autoArrange;
+$("zoomIn").onclick=()=>{zoom=Math.min(2,zoom+.1);renderCanvas()};
+$("zoomOut").onclick=()=>{zoom=Math.max(.4,zoom-.1);renderCanvas()};
+$("resetView").onclick=()=>{zoom=1;renderCanvas()};
+$("printMap").onclick=()=>window.print();
+$("nodeList").onclick=e=>{
+const id=e.target.dataset.select;
+if(id)selectNode(id);
+};
+$("nodes").addEventListener("pointerdown",e=>{
+const el=e.target.closest(".node");
+if(!el)return;
+const id=el.dataset.id;
+selectNode(id);
+const n=nodeById(id);
+const rect=$("world").getBoundingClientRect();
+drag={id,startX:e.clientX,startY:e.clientY,originX:n.x,originY:n.y};
+el.setPointerCapture?.(e.pointerId);
+e.preventDefault();
+});
+$("nodes").addEventListener("pointermove",e=>{
+if(!drag)return;
+const n=nodeById(drag.id);if(!n)return;
+n.x=Math.max(0,drag.originX+(e.clientX-drag.startX)/zoom);
+n.y=Math.max(0,drag.originY+(e.clientY-drag.startY)/zoom);
+const el=$("nodes").querySelector('[data-id="'+drag.id+'"]');
+if(el){el.style.left=n.x+"px";el.style.top=n.y+"px";}
+renderCanvas();
+});
+$("nodes").addEventListener("pointerup",()=>{
+if(!drag)return;
+drag=null;save();
+});
+$("nodes").addEventListener("pointercancel",()=>{drag=null;save()});
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"14.7",maps},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="learning-paradise-mindmaps-v147.json";a.click();
+URL.revokeObjectURL(url);
+};
+$("importButton").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const file=e.target.files[0];if(!file)return;
+try{
+const data=JSON.parse(await file.text());
+if(!Array.isArray(data.maps)||!data.maps.every(m=>m&&typeof m.name==="string"&&Array.isArray(m.nodes)))throw Error();
+if(!confirm("导入会替换现有思维导图，确定继续吗？"))return;
+maps=data.maps;
+if(!maps.length)maps=[defaultMap("导入后的新导图")];
+currentId=maps[0].id;selectedId=maps[0].centerId;save();
+}catch(err){alert("文件格式不正确，无法导入。")}
+e.target.value="";
+};
+load();
+selectedId=current().centerId;
+renderAll();
+selectNode(selectedId);
+</script>
+</body>
+</html>
