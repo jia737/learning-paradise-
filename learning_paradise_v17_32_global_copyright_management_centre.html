@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.32 学习资源授权与版权管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#43578f,#8797df);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.notice{padding:13px;background:#eef5ff;border-radius:10px;color:#4c6195;font-size:13px;line-height:1.7}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>©️ V17.32 全球平台学习资源授权与版权管理中心</h1>
+<p>Global Copyright & Resource Licensing Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">版权总览</button>
+<button data-tab="resources">资源登记</button>
+<button data-tab="licenses">授权管理</button>
+<button data-tab="permissions">使用权限</button>
+<button data-tab="issues">版权问题</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">登记资源</div><div class="stat" id="resourceCount">0</div></div>
+<div class="card"><div class="muted">授权记录</div><div class="stat" id="licenseCount">0</div></div>
+<div class="card"><div class="muted">权限记录</div><div class="stat" id="permissionCount">0</div></div>
+<div class="card"><div class="muted">版权问题</div><div class="stat" id="issueCount">0</div></div>
+</div>
+<div class="card">
+<h2>📚 版权管理原则</h2>
+<div class="row"><b>优先使用原创内容</b><span class="tag">原创</span></div>
+<div class="row"><b>尊重作者署名</b><span class="tag">署名</span></div>
+<div class="row"><b>确认使用许可</b><span class="tag">授权</span></div>
+<div class="row"><b>保留资源来源</b><span class="tag">来源记录</span></div>
+<div class="row"><b>收到版权疑虑及时检查</b><span class="tag orange">审核</span></div>
+</div>
+<div class="card">
+<h2>⚠️ 重要说明</h2>
+<div class="notice">本模块只负责登记与管理版权资料，不会自动判断某项资源是否合法，也不会自动取得授权。使用教材、图片、视频、音乐、字体或其他作品前，应核对原作者及实际授权条款。登记不等于获得使用许可。</div>
+</div>
+<div class="card">
+<h2>最近登记资源</h2>
+<div id="recentResources"></div>
+</div>
+</section>
+
+<section class="panel" id="resources">
+<div class="card">
+<h2>➕ 登记学习资源</h2>
+<div class="field"><label>资源名称</label><input id="resourceName" placeholder="输入资源名称"></div>
+<div class="grid">
+<div class="field"><label>资源类型</label><select id="resourceType"><option>原创笔记</option><option>原创图片</option><option>原创视频</option><option>教材内容</option><option>外部文章</option><option>音乐音频</option><option>字体设计</option><option>其他</option></select></div>
+<div class="field"><label>版权归属</label><select id="resourceOwner"><option>平台原创</option><option>个人原创</option><option>第三方作者</option><option>公共领域</option><option>尚未确认</option></select></div>
+<div class="field"><label>资源状态</label><select id="resourceStatus"><option>待核实</option><option>已核实</option><option>限制使用</option><option>停止使用</option></select></div>
+</div>
+<div class="field"><label>作者或来源</label><input id="resourceAuthor" placeholder="作者名称或来源机构"></div>
+<div class="field"><label>资源链接（可选）</label><input id="resourceUrl" placeholder="https://..."></div>
+<div class="field"><label>版权备注</label><textarea id="resourceNote" placeholder="记录版权来源、许可条件或需要确认的事项"></textarea></div>
+<button class="btn primary" onclick="addResource()">保存资源</button>
+</div>
+<div class="card">
+<h2>资源登记列表</h2>
+<input id="resourceSearch" placeholder="搜索资源名称、作者或类型" oninput="renderResources()">
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section class="panel" id="licenses">
+<div class="card">
+<h2>➕ 新增授权记录</h2>
+<div class="field"><label>关联资源</label><select id="licenseResource"></select></div>
+<div class="grid">
+<div class="field"><label>授权类型</label><select id="licenseType"><option>明确书面授权</option><option>Creative Commons</option><option>公共领域</option><option>平台官方许可</option><option>其他许可</option><option>尚未确认</option></select></div>
+<div class="field"><label>授权状态</label><select id="licenseStatus"><option>待确认</option><option>已确认</option><option>已过期</option><option>已撤销</option></select></div>
+</div>
+<div class="field"><label>授权方</label><input id="licenseOwner" placeholder="授权方或作者"></div>
+<div class="field"><label>授权范围</label><textarea id="licenseScope" placeholder="例如：仅限非商业教学用途，需注明作者"></textarea></div>
+<div class="grid">
+<div class="field"><label>开始日期</label><input type="date" id="licenseStart"></div>
+<div class="field"><label>到期日期（可选）</label><input type="date" id="licenseEnd"></div>
+</div>
+<div class="field"><label>许可证明或来源链接</label><input id="licenseEvidence" placeholder="https://..."></div>
+<button class="btn primary" onclick="addLicense()">保存授权记录</button>
+</div>
+<div class="card">
+<h2>授权记录列表</h2>
+<div id="licenseList"></div>
+</div>
+</section>
+
+<section class="panel" id="permissions">
+<div class="card">
+<h2>➕ 新增资源使用权限</h2>
+<div class="field"><label>关联资源</label><select id="permissionResource"></select></div>
+<div class="field"><label>使用场景</label><select id="permissionUse"><option>平台内部学习</option><option>公开网页展示</option><option>课堂教学</option><option>学生个人学习</option><option>社交媒体发布</option><option>其他</option></select></div>
+<div class="field"><label>使用权限状态</label><select id="permissionStatus"><option>待审核</option><option>允许使用</option><option>附条件允许</option><option>禁止使用</option></select></div>
+<div class="field"><label>使用条件</label><textarea id="permissionCondition" placeholder="记录署名、用途限制、转载限制等"></textarea></div>
+<button class="btn primary" onclick="addPermission()">保存权限记录</button>
+</div>
+<div class="card">
+<h2>使用权限列表</h2>
+<div id="permissionList"></div>
+</div>
+</section>
+
+<section class="panel" id="issues">
+<div class="card">
+<h2>📝 版权问题登记</h2>
+<div class="field"><label>问题标题</label><input id="issueTitle" placeholder="例如：资源来源需要核实"></div>
+<div class="grid">
+<div class="field"><label>问题类别</label><select id="issueCategory"><option>来源不明</option><option>授权不清楚</option><option>署名缺失</option><option>授权过期</option><option>版权投诉</option><option>其他</option></select></div>
+<div class="field"><label>处理状态</label><select id="issueStatus"><option>待检查</option><option>调查中</option><option>已处理</option><option>已关闭</option></select></div>
+</div>
+<div class="field"><label>问题详情</label><textarea id="issueDetail"></textarea></div>
+<button class="btn primary" onclick="addIssue()">保存问题</button>
+</div>
+<div class="card">
+<h2>问题处理记录</h2>
+<div id="issueList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 版权资料备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部版权资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.32 Copyright Management Centre</footer>
+</main>
+<div id="toast"></div>
+
+<script>
+const KEY="lp_global_copyright_management_v1732";
+function fresh(){return{resources:[],licenses:[],permissions:[],issues:[]}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ const d=fresh();
+ return{
+ resources:Array.isArray(x.resources)?x.resources:[],
+ licenses:Array.isArray(x.licenses)?x.licenses:[],
+ permissions:Array.isArray(x.permissions)?x.permissions:[],
+ issues:Array.isArray(x.issues)?x.issues:[]
+ };
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function toast(s){const n=document.getElementById("toast");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function safeUrl(s){
+ if(!s)return "";
+ try{const u=new URL(s);return ["http:","https:"].includes(u.protocol)?u.href:""}catch(e){return ""}
+}
+function resourceOptions(id){
+ const select=document.getElementById(id);
+ select.innerHTML='<option value="">请选择资源</option>'+data.resources.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+}
+function addResource(){
+ const name=val("resourceName");
+ if(!name){toast("请填写资源名称");return}
+ const url=val("resourceUrl");
+ if(url&&!safeUrl(url)){toast("请输入有效的 HTTP 或 HTTPS 链接");return}
+ data.resources.unshift({id:uid(),name,type:val("resourceType"),owner:val("resourceOwner"),status:val("resourceStatus"),author:val("resourceAuthor"),url:safeUrl(url),note:val("resourceNote"),date:new Date().toLocaleString()});
+ save();["resourceName","resourceAuthor","resourceUrl","resourceNote"].forEach(x=>document.getElementById(x).value="");toast("资源已登记");
+}
+function updateResource(id,status){const x=data.resources.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteResource(id){
+ if(data.licenses.some(x=>x.resourceId===id)||data.permissions.some(x=>x.resourceId===id)){
+ toast("该资源已有授权或权限记录，请先处理关联记录");return;
+ }
+ if(!confirm("确定删除此资源？"))return;
+ data.resources=data.resources.filter(x=>x.id!==id);save();
+}
+function renderResources(){
+ const q=val("resourceSearch").toLowerCase();
+ const arr=data.resources.filter(x=>(x.name+" "+x.author+" "+x.type).toLowerCase().includes(q));
+ document.getElementById("resourceList").innerHTML=arr.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="已核实"?"": "orange"}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.type)} · ${esc(x.owner)} · ${esc(x.author||"作者未填写")}</p>
+ <p>${esc(x.note||"暂无备注")}</p>
+ ${x.url?`<p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">查看资源来源</a></p>`:""}
+ <div class="actions"><button class="btn primary" onclick="updateResource(${x.id},'已核实')">标记已核实</button><button class="btn orange" onclick="updateResource(${x.id},'待核实')">待核实</button><button class="btn danger" onclick="deleteResource(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无资源登记</div>';
+}
+function addLicense(){
+ const resourceId=Number(val("licenseResource"));
+ if(!resourceId){toast("请先选择资源");return}
+ const scope=val("licenseScope");
+ if(!scope){toast("请填写授权范围");return}
+ const evidence=val("licenseEvidence");
+ if(evidence&&!safeUrl(evidence)){toast("证明链接必须是有效的 HTTP 或 HTTPS 地址");return}
+ data.licenses.unshift({id:uid(),resourceId,type:val("licenseType"),status:val("licenseStatus"),owner:val("licenseOwner"),scope,start:val("licenseStart"),end:val("licenseEnd"),evidence:safeUrl(evidence),date:new Date().toLocaleString()});
+ save();["licenseOwner","licenseScope","licenseStart","licenseEnd","licenseEvidence"].forEach(x=>document.getElementById(x).value="");toast("授权记录已保存");
+}
+function updateLicense(id,status){const x=data.licenses.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteLicense(id){if(!confirm("确定删除授权记录？"))return;data.licenses=data.licenses.filter(x=>x.id!==id);save()}
+function addPermission(){
+ const resourceId=Number(val("permissionResource"));
+ if(!resourceId){toast("请先选择资源");return}
+ data.permissions.unshift({id:uid(),resourceId,use:val("permissionUse"),status:val("permissionStatus"),condition:val("permissionCondition"),date:new Date().toLocaleString()});
+ save();document.getElementById("permissionCondition").value="";toast("权限记录已保存");
+}
+function updatePermission(id,status){const x=data.permissions.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deletePermission(id){if(!confirm("确定删除权限记录？"))return;data.permissions=data.permissions.filter(x=>x.id!==id);save()}
+function addIssue(){
+ const title=val("issueTitle"),detail=val("issueDetail");
+ if(!title||!detail){toast("请填写问题标题和详情");return}
+ data.issues.unshift({id:uid(),title,category:val("issueCategory"),status:val("issueStatus"),detail,date:new Date().toLocaleString()});
+ save();["issueTitle","issueDetail"].forEach(x=>document.getElementById(x).value="");toast("问题已登记");
+}
+function updateIssue(id,status){const x=data.issues.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteIssue(id){if(!confirm("确定删除问题记录？"))return;data.issues=data.issues.filter(x=>x.id!==id);save()}
+function resourceName(id){return data.resources.find(x=>x.id===id)?.name||"资源已不存在"}
+function render(){
+ document.getElementById("resourceCount").textContent=data.resources.length;
+ document.getElementById("licenseCount").textContent=data.licenses.length;
+ document.getElementById("permissionCount").textContent=data.permissions.length;
+ document.getElementById("issueCount").textContent=data.issues.length;
+ document.getElementById("recentResources").innerHTML=data.resources.slice(0,5).map(x=>`<div class="row"><b>${esc(x.name)}</b><small>${esc(x.date)}</small></div>`).join("")||'<div class="empty">暂无资源</div>';
+ renderResources();
+ resourceOptions("licenseResource");resourceOptions("permissionResource");
+ document.getElementById("licenseList").innerHTML=data.licenses.map(x=>`
+ <div class="card"><div class="row"><b>${esc(resourceName(x.resourceId))}</b><span class="tag ${x.status==="已确认"?"":"orange"}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.type)} · 授权方：${esc(x.owner||"未填写")}</p>
+ <p>${esc(x.scope)}</p><p class="muted">期限：${esc(x.start||"未填写")} 至 ${esc(x.end||"未设定")}</p>
+ ${x.evidence?`<p><a href="${esc(x.evidence)}" target="_blank" rel="noopener noreferrer">查看许可证明</a></p>`:""}
+ <div class="actions"><button class="btn primary" onclick="updateLicense(${x.id},'已确认')">确认授权</button><button class="btn orange" onclick="updateLicense(${x.id},'待确认')">待确认</button><button class="btn danger" onclick="deleteLicense(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无授权记录</div>';
+ document.getElementById("permissionList").innerHTML=data.permissions.map(x=>`
+ <div class="card"><div class="row"><b>${esc(resourceName(x.resourceId))}</b><span class="tag ${x.status==="禁止使用"?"red":x.status==="待审核"?"orange":""}">${esc(x.status)}</span></div>
+ <p class="muted">使用场景：${esc(x.use)}</p><p>${esc(x.condition||"未设定特别条件")}</p>
+ <div class="actions"><button class="btn primary" onclick="updatePermission(${x.id},'允许使用')">允许</button><button class="btn orange" onclick="updatePermission(${x.id},'附条件允许')">附条件允许</button><button class="btn danger" onclick="updatePermission(${x.id},'禁止使用')">禁止</button><button class="btn neutral" onclick="deletePermission(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无使用权限记录</div>';
+ document.getElementById("issueList").innerHTML=data.issues.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.title)}</b><span class="tag ${x.status==="已处理"||x.status==="已关闭"?"":"orange"}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.category)} · ${esc(x.date)}</p><p>${esc(x.detail)}</p>
+ <div class="actions"><button class="btn orange" onclick="updateIssue(${x.id},'调查中')">调查中</button><button class="btn primary" onclick="updateIssue(${x.id},'已处理')">已处理</button><button class="btn neutral" onclick="updateIssue(${x.id},'已关闭')">关闭</button><button class="btn danger" onclick="deleteIssue(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无版权问题</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.32",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v1732_copyright_backup.json";a.click();URL.revokeObjectURL(url);toast("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.resources)||!Array.isArray(d.licenses)||!Array.isArray(d.permissions)||!Array.isArray(d.issues))throw Error();
+ data={resources:d.resources,licenses:d.licenses,permissions:d.permissions,issues:d.issues};save();toast("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){if(!confirm("确定清空全部版权管理资料？"))return;data=fresh();save();toast("资料已清空")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+render();
+</script>
+</body>
+</html>
