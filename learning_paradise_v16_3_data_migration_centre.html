@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V16.3 | Data Migration Centre</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#252747;--muted:#777b99;--primary:#6968d9;--line:#e6e6f2;--green:#278b69;--red:#d95365}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(135deg,#5555c6,#a18be9);color:white}
+header h1{margin:0 0 7px;font-size:24px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:950px;margin:auto;padding:16px}
+.panel{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 4px 18px #3331}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 9px}
+.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f2f1ff;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+button,input,select{font:inherit}
+input[type=file],select{max-width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--primary);color:white;font-size:13px;cursor:pointer}
+button.secondary{background:#eeeefe;color:#5553a9}
+button.green{background:#e9f8f1;color:var(--green)}
+button.danger{background:#fff0f1;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;border-radius:10px;background:#fff8e9;color:#8b682d;font-size:12px;line-height:1.7}
+.good{background:#eaf8f1;color:#267653}
+.item{border:1px solid var(--line);padding:11px;border-radius:10px;margin:8px 0;display:flex;align-items:center;gap:9px}
+.item input{width:17px;height:17px}
+.item div{flex:1;min-width:0}
+.item strong{font-size:12px;overflow-wrap:anywhere;display:block}
+.item small{font-size:11px;color:var(--muted)}
+#status{font-size:12px;color:var(--green);white-space:pre-wrap;margin-top:12px}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+@media(max-width:500px){main{padding:11px}.panel{padding:13px}.stats{gap:5px}.stat{padding:10px 3px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔄 Data Migration Centre</h1>
+<p>V16.3 · Learning Paradise 全平台数据迁移中心</p>
+</header>
+<main>
+
+<section class="panel">
+<h2>📊 当前数据状态</h2>
+<div class="stats">
+<div class="stat"><strong id="localCount">0</strong><span>本地数据项目</span></div>
+<div class="stat"><strong id="totalSize">0 KB</strong><span>数据大小</span></div>
+<div class="stat"><strong id="historyCount">0</strong><span>迁移记录</span></div>
+</div>
+<p class="muted">扫描当前网站来源中以 lp_ 开头的 localStorage 项目。</p>
+<button onclick="scan()">重新扫描</button>
+</section>
+
+<section class="panel">
+<h2>📤 数据迁出</h2>
+<p class="muted">选择需要迁移的数据，生成可以保存或传送的 JSON 文件。</p>
+<div class="actions">
+<button onclick="exportSelected()">导出已选择数据</button>
+<button class="secondary" onclick="exportEverything()">导出全部数据</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📋 当前数据清单</h2>
+<div class="actions">
+<button class="secondary" onclick="chooseAll(true)">全选</button>
+<button class="secondary" onclick="chooseAll(false)">取消全选</button>
+</div>
+<div id="localList"></div>
+</section>
+
+<section class="panel">
+<h2>📥 数据迁入</h2>
+<input type="file" id="file" accept=".json,application/json">
+<div class="actions">
+<button class="green" onclick="inspectFile()">检查迁移文件</button>
+</div>
+<div id="preview" class="muted" style="margin-top:12px">尚未检查文件。</div>
+<div class="actions">
+<button onclick="mergeImport()">合并迁入</button>
+<button class="secondary" onclick="replaceImport()">覆盖迁入</button>
+</div>
+<p class="muted">合并：保留现有项目，使用文件中的同名项目覆盖。覆盖：先清除当前 lp_ 数据，再导入文件中的数据。两种方式都应先备份。</p>
+</section>
+
+<section class="panel">
+<h2>🧩 数据冲突检测</h2>
+<div id="conflicts" class="muted">请先检查迁移文件。</div>
+</section>
+
+<section class="panel">
+<h2>🛡️ 完整性检查</h2>
+<div class="notice">本工具会检查 JSON 格式、数据项目名称及数据值类型，但无法保证不同版本模块的数据结构完全兼容。</div>
+<div id="integrity" class="muted" style="margin-top:10px">等待检查。</div>
+</section>
+
+<section class="panel">
+<h2>🕘 迁移记录</h2>
+<div id="history" class="muted">暂无记录。</div>
+</section>
+
+<section class="panel">
+<h2>⚠️ 重要说明</h2>
+<div class="notice">
+迁移文件可能包含个人资料和学习记录，请妥善保存。迁移只作用于当前浏览器网站来源，不会自动同步其他设备。请勿导入来源不明的 JSON 文件。
+</div>
+</section>
+
+<div id="status"></div>
+</main>
+<footer>Learning Paradise · V16.3 · Data Migration Centre</footer>
+
+<script>
+const HISTORY="lp_data_migration_history_v163";
+let localItems=[];
+let imported=null;
+let conflicts=[];
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function sizeOf(s){return new Blob([s]).size}
+function formatSize(n){return n<1024?n+" B":(n/1024).toFixed(2)+" KB"}
+function setStatus(s){document.getElementById("status").textContent=s}
+function getHistory(){
+try{return JSON.parse(localStorage.getItem(HISTORY)||"[]")}
+catch(e){return []}
+}
+function saveHistory(action,count){
+const h=getHistory();
+h.unshift({action,count,time:new Date().toISOString()});
+localStorage.setItem(HISTORY,JSON.stringify(h.slice(0,20)));
+}
+function scan(){
+localItems=Object.keys(localStorage)
+.filter(k=>k.startsWith("lp_")&&k!==HISTORY)
+.sort()
+.map(key=>({key,size:sizeOf(localStorage.getItem(key)||"")}));
+document.getElementById("localCount").textContent=localItems.length;
+document.getElementById("totalSize").textContent=formatSize(localItems.reduce((a,b)=>a+b.size,0));
+document.getElementById("historyCount").textContent=getHistory().length;
+document.getElementById("localList").innerHTML=localItems.length?localItems.map(x=>`
+<label class="item">
+<input type="checkbox" class="pick" value="${esc(x.key)}" checked>
+<div><strong>${esc(x.key)}</strong><small>${formatSize(x.size)}</small></div>
+</label>`).join(""):"<p class='muted'>没有找到数据。</p>";
+renderHistory();
+}
+function chooseAll(v){document.querySelectorAll(".pick").forEach(x=>x.checked=v)}
+function selected(){return [...document.querySelectorAll(".pick:checked")].map(x=>x.value)}
+function makeFile(keys){
+const data={product:"Learning Paradise",version:"16.3",createdAt:new Date().toISOString(),data:{}};
+keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.data[k]=v});
+return data;
+}
+function download(obj,name){
+const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportSelected(){
+const keys=selected();
+if(!keys.length)return setStatus("请先选择数据。");
+download(makeFile(keys),"learning-paradise-migration-selected.json");
+saveHistory("导出所选数据",keys.length);scan();setStatus("已生成所选数据迁移文件。");
+}
+function exportEverything(){
+const keys=localItems.map(x=>x.key);
+if(!keys.length)return setStatus("没有可以导出的数据。");
+download(makeFile(keys),"learning-paradise-migration-full.json");
+saveHistory("导出全部数据",keys.length);scan();setStatus("已生成完整数据迁移文件。");
+}
+function inspectFile(){
+const f=document.getElementById("file").files[0];
+if(!f)return setStatus("请先选择 JSON 文件。");
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result);
+if(!obj||!obj.data||typeof obj.data!=="object"||Array.isArray(obj.data))throw Error("找不到有效的数据对象");
+const entries=Object.entries(obj.data);
+if(!entries.length)throw Error("文件没有数据项目");
+if(entries.some(([k,v])=>!k.startsWith("lp_")||k===HISTORY||typeof v!=="string"))throw Error("发现不符合规则的数据项目或非文字数据");
+imported=obj;
+conflicts=entries.filter(([k])=>localStorage.getItem(k)!==null).map(([k])=>k);
+document.getElementById("preview").innerHTML=`
+<div class="notice good">文件检查通过。<br>版本：${esc(obj.version||"未知")}<br>创建时间：${esc(obj.createdAt||"未知")}<br>项目数量：${entries.length}<br>文件大小：${formatSize(sizeOf(reader.result))}</div>`;
+document.getElementById("conflicts").innerHTML=conflicts.length?conflicts.map(k=>`<div class="item"><div><strong>${esc(k)}</strong><small>与当前数据同名</small></div></div>`).join(""):"没有发现同名冲突。";
+document.getElementById("integrity").textContent="基础格式检查通过；模块内部数据结构尚未验证。";
+setStatus("检查完成，可以选择迁入方式。");
+}catch(e){
+imported=null;
+document.getElementById("preview").textContent="检查失败："+e.message;
+document.getElementById("conflicts").textContent="无法检测。";
+document.getElementById("integrity").textContent="检查未通过。";
+setStatus("文件检查失败。");
+}
+};
+reader.readAsText(f);
+}
+function validImport(){
+if(!imported){setStatus("请先检查有效的迁移文件。");return false}
+return true;
+}
+function mergeImport(){
+if(!validImport())return;
+const entries=Object.entries(imported.data);
+if(!confirm(`确定迁入 ${entries.length} 项数据吗？同名项目会被文件内容覆盖。`))return;
+try{
+entries.forEach(([k,v])=>localStorage.setItem(k,v));
+saveHistory("合并迁入",entries.length);scan();
+setStatus(`迁入完成：${entries.length} 项。`);
+}catch(e){setStatus("迁入失败，可能是浏览器储存空间不足："+e.message)}
+}
+function replaceImport(){
+if(!validImport())return;
+const entries=Object.entries(imported.data);
+if(!confirm(`警告：将删除当前所有 lp_ 数据（迁移记录除外），然后导入 ${entries.length} 项数据。请确认已经备份。继续吗？`))return;
+try{
+const keys=Object.keys(localStorage).filter(k=>k.startsWith("lp_")&&k!==HISTORY);
+keys.forEach(k=>localStorage.removeItem(k));
+entries.forEach(([k,v])=>localStorage.setItem(k,v));
+saveHistory("覆盖迁入",entries.length);scan();
+setStatus(`覆盖迁入完成：${entries.length} 项。`);
+}catch(e){setStatus("迁入失败："+e.message+"。请检查数据是否仍然完整。")}
+}
+function renderHistory(){
+const h=getHistory();
+document.getElementById("history").innerHTML=h.length?h.map(x=>`
+<div class="item"><div><strong>${esc(x.action)}</strong><small>${esc(new Date(x.time).toLocaleString())} · ${x.count} 项</small></div></div>`).join(""):"暂无记录。";
+}
+scan();
+</script>
+</body>
+</html>
