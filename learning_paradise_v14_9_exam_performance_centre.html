@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Exam Performance Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#5b9f7c;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1100px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+.desc{font-size:11px;color:var(--muted);margin:0 0 13px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:21px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600}
+.tableWrap{overflow-x:auto}
+.grade{display:inline-block;padding:3px 8px;border-radius:15px;background:var(--soft);color:var(--primary);font-weight:700}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.bar{height:9px;background:var(--soft);border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--primary)}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}
+.empty{font-size:12px;color:var(--muted);padding:10px}
+canvas{width:100%;height:250px;display:block}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media print{header,.no-print,footer{display:none!important}body{background:white}main{padding:0}.panel{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>📊 考试成绩与进步分析中心</h1>
+<p>Exam Performance Centre · Track your progress, one exam at a time.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>📈 成绩总览</h2>
+<p class="desc">选择一场考试，查看该场考试的整体表现。</p>
+<div class="grid">
+<div>
+<label>当前考试</label>
+<select id="examSelect"></select>
+</div>
+<div>
+<label>成绩记录数量</label>
+<div class="stat"><strong id="examCount">0</strong><span>场考试</span></div>
+</div>
+</div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><strong id="totalMarks">—</strong><span>总分</span></div>
+<div class="stat"><strong id="average">—</strong><span>平均分</span></div>
+<div class="stat"><strong id="gradeCount">—</strong><span>A 科数量</span></div>
+<div class="stat"><strong id="best">—</strong><span>最高分</span></div>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>➕ 建立考试记录</h2>
+<div class="grid">
+<div><label>年级</label><select id="formLevel">
+<option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option>
+</select></div>
+<div><label>考试名称</label><input id="formName" maxlength="100" placeholder="例如：Ujian Pertengahan Tahun"></div>
+<div><label>考试日期</label><input id="formDate" type="date"></div>
+<div><label>学期 / 阶段</label><select id="formTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option><option>Final Examination</option><option>其他</option></select></div>
+</div>
+<p class="desc" style="margin-top:12px">先建立考试，再为这场考试添加科目成绩。</p>
+<button id="createExam">建立考试</button>
+</section>
+
+<section class="panel no-print">
+<h2>📝 添加科目成绩</h2>
+<div class="grid">
+<div><label>科目</label><select id="subject">
+<option>Bahasa Melayu</option><option>English</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>Bahasa Cina</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+<div><label>分数</label><input id="mark" type="number" min="0" max="100" step="0.01" placeholder="0–100"></div>
+<div><label>满分</label><input id="maxMark" type="number" min="1" max="1000" value="100"></div>
+<div><label>备注</label><input id="remark" maxlength="150" placeholder="例如：需要加强 KBAT"></div>
+</div>
+<div class="actions"><button id="addScore">保存科目成绩</button></div>
+<p class="desc" id="scoreMessage"></p>
+</section>
+
+<section class="panel no-print">
+<h2>⚙️ 等级分数线设置</h2>
+<p class="desc">默认采用 A≥82、B≥66、C≥50、D≥35、E≥20、其余为 F。可根据学校实际评分标准调整。</p>
+<div class="grid">
+<div><label>A 最低分</label><input id="cutA" type="number" min="0" max="100" value="82"></div>
+<div><label>B 最低分</label><input id="cutB" type="number" min="0" max="100" value="66"></div>
+<div><label>C 最低分</label><input id="cutC" type="number" min="0" max="100" value="50"></div>
+<div><label>D 最低分</label><input id="cutD" type="number" min="0" max="100" value="35"></div>
+<div><label>E 最低分</label><input id="cutE" type="number" min="0" max="100" value="20"></div>
+</div>
+<button id="saveCuts" class="secondary">保存等级设置</button>
+</section>
+
+<section class="panel">
+<h2>📚 当前考试成绩表</h2>
+<div class="tableWrap">
+<table>
+<thead><tr><th>科目</th><th>得分</th><th>百分比</th><th>等级</th><th>备注</th><th class="no-print">操作</th></tr></thead>
+<tbody id="scoreTable"></tbody>
+</table>
+</div>
+<p class="empty" id="tableEmpty">请先建立考试并添加成绩。</p>
+</section>
+
+<section class="panel">
+<h2>🏆 科目表现分析</h2>
+<div id="subjectAnalysis"></div>
+</section>
+
+<section class="panel">
+<h2>📉 考试平均分趋势</h2>
+<canvas id="trend" width="900" height="250"></canvas>
+<p class="desc">图表根据已保存考试的平均分绘制。考试数量不足时会显示有限数据。</p>
+</section>
+
+<section class="panel">
+<h2>🗂️ 历史考试记录</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel no-print">
+<h2>💾 备份与导出</h2>
+<div class="actions">
+<button id="exportJson">导出 JSON</button>
+<button class="secondary" id="exportCsv">导出 CSV</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="secondary" onclick="window.print()">打印报告</button>
+<button class="danger" id="clearAll">删除全部数据</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="message" aria-live="polite">成绩保存在当前浏览器，请定期备份。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V14.9</footer>
+
+<script>
+"use strict";
+const KEY="lp_exam_performance_centre_v149";
+const CUTKEY="lp_exam_performance_cuts_v149";
+const $=id=>document.getElementById(id);
+let exams=[];
+let currentId=null;
+let cuts={A:82,B:66,C:50,D:35,E:20};
+
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function current(){return exams.find(e=>e.id===currentId)}
+function percent(s){return s.max>0?s.mark/s.max*100:0}
+function grade(p){
+if(p>=cuts.A)return "A";
+if(p>=cuts.B)return "B";
+if(p>=cuts.C)return "C";
+if(p>=cuts.D)return "D";
+if(p>=cuts.E)return "E";
+return "F";
+}
+function average(e){
+if(!e||!e.scores.length)return null;
+return e.scores.reduce((a,s)=>a+percent(s),0)/e.scores.length;
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(x))exams=x;
+}catch(e){exams=[]}
+try{
+const c=JSON.parse(localStorage.getItem(CUTKEY)||"null");
+if(c)cuts=c;
+}catch(e){}
+if(exams.length)currentId=exams[0].id;
+}
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(exams));
+localStorage.setItem(CUTKEY,JSON.stringify(cuts));
+render();
+}catch(e){$("message").textContent="保存失败，请先导出备份。"}
+}
+function renderSelect(){
+$("examSelect").innerHTML=exams.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.level+" · "+e.name+" · "+e.term)+'</option>').join("");
+if(currentId)$("examSelect").value=currentId;
+$("examCount").textContent=exams.length;
+}
+function renderOverview(){
+const e=current();
+if(!e){
+["totalMarks","average","gradeCount","best"].forEach(id=>$(id).textContent="—");
+return;
+}
+const sum=e.scores.reduce((a,s)=>a+s.mark,0);
+const avg=average(e);
+$("totalMarks").textContent=e.scores.length?sum.toFixed(1):"—";
+$("average").textContent=avg===null?"—":avg.toFixed(1)+"%";
+$("gradeCount").textContent=e.scores.filter(s=>grade(percent(s))==="A").length;
+$("best").textContent=e.scores.length?Math.max(...e.scores.map(s=>percent(s))).toFixed(1)+"%":"—";
+}
+function renderTable(){
+const e=current();
+if(!e){$("scoreTable").innerHTML="";$("tableEmpty").style.display="block";return}
+$("scoreTable").innerHTML=e.scores.map(s=>{
+const p=percent(s);
+return '<tr><td><b>'+esc(s.subject)+'</b></td><td>'+s.mark+' / '+s.max+'</td><td>'+p.toFixed(1)+'%</td><td><span class="grade">'+grade(p)+'</span></td><td>'+esc(s.remark||"—")+'</td><td class="no-print"><button class="secondary" data-edit="'+esc(s.id)+'">修改</button> <button class="danger" data-delete="'+esc(s.id)+'">删除</button></td></tr>';
+}).join("");
+$("tableEmpty").style.display=e.scores.length?"none":"block";
+}
+function renderAnalysis(){
+const e=current();
+if(!e||!e.scores.length){$("subjectAnalysis").innerHTML='<p class="empty">添加成绩后即可查看科目表现。</p>';return}
+const sorted=e.scores.slice().sort((a,b)=>percent(b)-percent(a));
+$("subjectAnalysis").innerHTML=sorted.map(s=>{
+const p=percent(s);
+return '<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><b>'+esc(s.subject)+'</b><span>'+p.toFixed(1)+'% · '+grade(p)+'</span></div><div class="bar"><span style="width:'+Math.max(0,Math.min(100,p))+'%"></span></div></div>';
+}).join("")+
+'<div class="grid"><div class="stat"><strong>'+esc(sorted[0].subject)+'</strong><span>本场最高科目</span></div><div class="stat"><strong>'+esc(sorted[sorted.length-1].subject)+'</strong><span>本场待加强科目</span></div></div>';
+}
+function renderTrend(){
+const canvas=$("trend"),ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,canvas.width,canvas.height);
+const data=exams.slice().reverse().filter(e=>average(e)!==null).slice(-10);
+if(!data.length){
+ctx.fillStyle="#8290a4";ctx.font="16px sans-serif";ctx.fillText("暂无足够成绩数据",30,100);return;
+}
+const left=45,right=25,top=20,bottom=40,w=canvas.width-left-right,h=canvas.height-top-bottom;
+ctx.strokeStyle="#dfe6f0";ctx.lineWidth=1;
+for(let i=0;i<=4;i++){
+const y=top+h*i/4;
+ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(canvas.width-right,y);ctx.stroke();
+ctx.fillStyle="#8290a4";ctx.font="12px sans-serif";
+ctx.fillText(String(100-i*25),8,y+4);
+}
+const points=data.map((e,i)=>({x:left+(data.length===1?w/2:i*w/(data.length-1)),y:top+h*(1-average(e)/100),v:average(e),name:e.name}));
+ctx.strokeStyle="#657eb0";ctx.lineWidth=3;ctx.beginPath();
+points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+points.forEach(p=>{
+ctx.fillStyle="#657eb0";ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#526b9a";ctx.font="12px sans-serif";ctx.textAlign="center";
+ctx.fillText(p.v.toFixed(1)+"%",p.x,p.y-12);
+ctx.fillStyle="#8290a4";ctx.fillText(p.name.slice(0,9),p.x,canvas.height-12);
+});
+ctx.textAlign="left";
+}
+function renderHistory(){
+$("history").innerHTML=exams.length?exams.slice().reverse().map(e=>{
+const a=average(e);
+return '<div class="item"><b>'+esc(e.level+" · "+e.name)+'</b><p class="desc">'+esc(e.date||"未填写日期")+' · '+esc(e.term)+' · '+e.scores.length+' 科</p><div class="row"><div><b>'+(a===null?"暂无成绩":a.toFixed(1)+"%")+'</b><div class="desc">平均分</div></div><button class="secondary" data-open="'+esc(e.id)+'">查看</button><button class="danger" data-remove="'+esc(e.id)+'">删除</button></div></div>';
+}).join(""):'<p class="empty">还没有考试记录。</p>';
+}
+function render(){
+renderSelect();renderOverview();renderTable();renderAnalysis();renderTrend();renderHistory();
+}
+function createExam(){
+const name=$("formName").value.trim();
+if(!name){alert("请填写考试名称。");return}
+const e={id:uid(),level:$("formLevel").value,name,date:$("formDate").value,term:$("formTerm").value,scores:[]};
+exams.push(e);currentId=e.id;
+$("formName").value="";
+persist();
+$("message").textContent="考试记录已建立。";
+}
+function addScore(){
+const e=current();
+if(!e){alert("请先建立一场考试。");return}
+const mark=Number($("mark").value),max=Number($("maxMark").value);
+if($("mark").value===""||!Number.isFinite(mark)||!Number.isFinite(max)||max<=0||mark<0||mark>max){
+alert("请检查分数和满分。得分必须介于 0 和满分之间。");return;
+}
+const subject=$("subject").value;
+if(e.scores.some(s=>s.subject===subject)){
+alert("这场考试已经记录该科目。如需修改，请使用成绩表中的修改按钮。");return;
+}
+e.scores.push({id:uid(),subject,mark,max,remark:$("remark").value.trim()});
+$("mark").value="";$("remark").value="";
+persist();
+$("scoreMessage").textContent="科目成绩已保存。";
+}
+function editScore(id){
+const e=current(),s=e?.scores.find(x=>x.id===id);
+if(!s)return;
+const mark=prompt("修改得分：",s.mark);
+if(mark===null)return;
+const max=prompt("修改满分：",s.max);
+if(max===null)return;
+const m=Number(mark),mx=Number(max);
+if(!Number.isFinite(m)||!Number.isFinite(mx)||mx<=0||m<0||m>mx){alert("分数无效。");return}
+const remark=prompt("修改备注：",s.remark||"");
+if(remark===null)return;
+s.mark=m;s.max=mx;s.remark=remark;
+persist();
+}
+$("createExam").onclick=createExam;
+$("addScore").onclick=addScore;
+$("examSelect").onchange=e=>{currentId=e.target.value;render()};
+$("scoreTable").onclick=e=>{
+const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+if(edit)editScore(edit);
+if(del){
+if(!confirm("删除这条科目成绩？"))return;
+const exam=current();exam.scores=exam.scores.filter(s=>s.id!==del);persist();
+}
+};
+$("history").onclick=e=>{
+const open=e.target.dataset.open,remove=e.target.dataset.remove;
+if(open){currentId=open;render()}
+if(remove){
+if(!confirm("删除整场考试及其成绩？"))return;
+exams=exams.filter(x=>x.id!==remove);
+currentId=exams[0]?.id||null;persist();
+}
+};
+$("saveCuts").onclick=()=>{
+const values={A:Number($("cutA").value),B:Number($("cutB").value),C:Number($("cutC").value),D:Number($("cutD").value),E:Number($("cutE").value)};
+const arr=Object.values(values);
+if(arr.some(x=>!Number.isFinite(x)||x<0||x>100)||!(values.A>values.B&&values.B>values.C&&values.C>values.D&&values.D>values.E)){
+alert("请设置有效的等级分数线，且 A 必须高于 B，依此类推。");return;
+}
+cuts=values;persist();
+$("message").textContent="等级分数线已更新。";
+};
+function download(name,content,type){
+const blob=new Blob([content],{type});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("exportJson").onclick=()=>download("learning-paradise-exams-v149.json",JSON.stringify({version:"14.9",cuts,exams},null,2),"application/json");
+$("exportCsv").onclick=()=>{
+const rows=[["Level","Exam","Date","Term","Subject","Mark","Maximum","Percentage","Grade","Remark"]];
+exams.forEach(e=>e.scores.forEach(s=>rows.push([e.level,e.name,e.date,e.term,s.subject,s.mark,s.max,percent(s).toFixed(2),grade(percent(s)),s.remark])));
+const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+download("learning-paradise-exams-v149.csv",csv,"text/csv;charset=utf-8");
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const data=JSON.parse(await f.text());
+if(!Array.isArray(data.exams))throw Error();
+if(!confirm("导入将替换当前考试记录，确定继续吗？"))return;
+exams=data.exams;
+if(data.cuts)cuts=data.cuts;
+currentId=exams[0]?.id||null;
+persist();
+$("message").textContent="数据导入成功。";
+}catch(err){alert("文件格式不正确，无法导入。")}
+e.target.value="";
+};
+$("clearAll").onclick=()=>{
+if(!confirm("确定删除全部考试成绩和等级设置？建议先备份。"))return;
+exams=[];currentId=null;cuts={A:82,B:66,C:50,D:35,E:20};persist();
+};
+function syncCutInputs(){
+$("cutA").value=cuts.A;$("cutB").value=cuts.B;$("cutC").value=cuts.C;$("cutD").value=cuts.D;$("cutE").value=cuts.E;
+}
+load();syncCutInputs();render();
+</script>
+</body>
+</html>
