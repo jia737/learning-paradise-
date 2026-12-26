@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜Dictionary V6.0</title>
+<style>
+:root{--bg:#f5f4ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#38a780;--red:#df7181}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7768d6,#a18de9);color:white;padding:26px 20px}
+.wrap{max-width:950px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{margin:8px 0 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white;color:var(--ink)}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f1;color:#c65365}
+button.green{background:#e4f6ee;color:#23845f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f7f5ff;padding:12px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--main)}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.word{padding:15px 0;border-bottom:1px solid var(--line)}
+.word h3{margin:5px 0;font-size:19px}
+.hidden{display:none!important}
+.quiz-option{display:block;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.quiz-option.selected{background:var(--soft);border-color:var(--main)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>📖 Dictionary</h1>
+<p>Language Dictionary · 语言词汇学习中心</p>
+<span class="tag">V6.0</span><span class="tag">Vocabulary</span><span class="tag">Quiz</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 我的词汇库</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部词汇</span></div>
+<div class="stat"><strong id="favorites">0</strong><span class="muted">收藏词汇</span></div>
+<div class="stat"><strong id="languages">0</strong><span class="muted">使用语言</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加新词汇</h2>
+<div class="grid">
+<div><label>语言</label>
+<select id="language">
+<option>English</option><option>Bahasa Melayu</option><option>华文</option><option>其他</option>
+</select></div>
+<div><label>词汇分类</label>
+<select id="category">
+<option>日常生活</option><option>学校学习</option><option>科学</option><option>数学</option><option>历史</option><option>地理</option><option>情绪表达</option><option>其他</option>
+</select></div>
+</div>
+<label>单词 / 词语</label><input id="term" placeholder="输入单词或词语">
+<label>意思 / 定义</label><textarea id="meaning" rows="2" placeholder="填写词汇的解释"></textarea>
+<label>华文解释（可选）</label><textarea id="chinese" rows="2" placeholder="用华文帮助自己理解"></textarea>
+<label>例句（可选）</label><textarea id="example" rows="2" placeholder="写一个使用这个词汇的句子"></textarea>
+<label>例句华文翻译（可选）</label><textarea id="translation" rows="2" placeholder="例句的华文意思"></textarea>
+<div class="actions">
+<button onclick="addWord()">保存词汇</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索词汇</h2>
+<div class="grid">
+<div><label>语言筛选</label><select id="filterLang" onchange="renderWords()">
+<option value="">全部语言</option><option>English</option><option>Bahasa Melayu</option><option>华文</option><option>其他</option>
+</select></div>
+<div><label>分类筛选</label><select id="filterCategory" onchange="renderWords()">
+<option value="">全部分类</option><option>日常生活</option><option>学校学习</option><option>科学</option><option>数学</option><option>历史</option><option>地理</option><option>情绪表达</option><option>其他</option>
+</select></div>
+</div>
+<label>搜索单词或意思</label><input id="search" placeholder="输入关键词……" oninput="renderWords()">
+<div class="actions">
+<button class="secondary" onclick="randomWord()">🎲 随机抽词</button>
+<button class="secondary" onclick="startQuiz()">🧩 开始词汇测验</button>
+</div>
+<div id="randomBox" class="hidden panel" style="background:#f7f5ff"></div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<h2>🧩 词汇测验</h2>
+<div id="quizContent"></div>
+<div class="actions">
+<button onclick="nextQuiz()">下一题</button>
+<button class="secondary" onclick="endQuiz()">结束测验</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📚 我的词汇</h2>
+<div id="wordList"></div>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出词汇</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入词汇</button>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+</div>
+</section>
+</main>
+<footer>Learning Paradise · Dictionary V6.0</footer>
+
+<script>
+const KEY="lp_dictionary_v60";
+let words=[];
+let quizQueue=[],quizIndex=0,quizScore=0,quizAnswered=false;
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");words=Array.isArray(d)?d:[]}
+ catch(e){words=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(words))}
+function clearForm(){["term","meaning","chinese","example","translation"].forEach(id=>$(id).value="")}
+function addWord(){
+ const term=$("term").value.trim(),meaning=$("meaning").value.trim();
+ if(!term||!meaning){alert("请填写词汇和意思。");return}
+ words.unshift({
+ id:uid(),language:$("language").value,category:$("category").value,
+ term,meaning,chinese:$("chinese").value.trim(),
+ example:$("example").value.trim(),translation:$("translation").value.trim(),
+ favorite:false,created:Date.now()
+ });
+ save();clearForm();renderAll();alert("词汇已保存！");
+}
+function filtered(){
+ const lang=$("filterLang").value,cat=$("filterCategory").value,q=$("search").value.toLowerCase();
+ return words.filter(w=>
+ (!lang||w.language===lang)&&(!cat||w.category===cat)&&
+ (!q||(w.term+" "+w.meaning+" "+w.chinese+" "+w.example).toLowerCase().includes(q))
+ );
+}
+function renderWords(){
+ const arr=filtered();
+ $("wordList").innerHTML=arr.length?arr.map(w=>`
+ <div class="word">
+ <span class="tag">${esc(w.language)}</span><span class="tag">${esc(w.category)}</span>
+ <h3>${esc(w.term)} ${w.favorite?"⭐":""}</h3>
+ <div>${esc(w.meaning)}</div>
+ ${w.chinese?`<div class="muted">华文：${esc(w.chinese)}</div>`:""}
+ ${w.example?`<div style="margin-top:8px">例句：${esc(w.example)}</div>`:""}
+ ${w.translation?`<div class="muted">翻译：${esc(w.translation)}</div>`:""}
+ <div class="actions">
+ <button class="secondary" onclick="toggleFavorite('${w.id}')">${w.favorite?"取消收藏":"⭐ 收藏"}</button>
+ <button class="secondary" onclick="editWord('${w.id}')">编辑</button>
+ <button class="danger" onclick="deleteWord('${w.id}')">删除</button>
+ </div>
+ </div>`).join(""):'<p class="muted">还没有词汇，先添加你的第一个词语吧！</p>';
+}
+function renderStats(){
+ $("total").textContent=words.length;
+ $("favorites").textContent=words.filter(w=>w.favorite).length;
+ $("languages").textContent=new Set(words.map(w=>w.language)).size;
+}
+function renderAll(){renderStats();renderWords()}
+function toggleFavorite(id){
+ const w=words.find(x=>x.id===id);if(!w)return;
+ w.favorite=!w.favorite;save();renderAll();
+}
+function editWord(id){
+ const w=words.find(x=>x.id===id);if(!w)return;
+ const term=prompt("修改词汇：",w.term);if(term===null)return;
+ const meaning=prompt("修改意思：",w.meaning);if(meaning===null)return;
+ const chinese=prompt("修改华文解释：",w.chinese||"");if(chinese===null)return;
+ const example=prompt("修改例句：",w.example||"");if(example===null)return;
+ w.term=term.trim();w.meaning=meaning.trim();w.chinese=chinese.trim();w.example=example.trim();
+ save();renderAll();
+}
+function deleteWord(id){
+ if(!confirm("确定删除这个词汇吗？"))return;
+ words=words.filter(w=>w.id!==id);save();renderAll();
+}
+function randomWord(){
+ if(!words.length){alert("词汇库还是空的，请先添加词汇。");return}
+ const w=words[Math.floor(Math.random()*words.length)];
+ $("randomBox").classList.remove("hidden");
+ $("randomBox").innerHTML=`<span class="tag">${esc(w.language)}</span><h2>${esc(w.term)}</h2>
+ <p>${esc(w.meaning)}</p><p class="muted">${esc(w.chinese)}</p>
+ <p>${esc(w.example)}</p><p class="muted">${esc(w.translation)}</p>`;
+}
+function startQuiz(){
+ if(words.length<4){alert("至少需要 4 个词汇才能开始四选一测验。");return}
+ quizQueue=[...words].sort(()=>Math.random()-.5);
+ quizIndex=0;quizScore=0;
+ $("quiz").classList.remove("hidden");
+ showQuiz();$("quiz").scrollIntoView({behavior:"smooth"});
+}
+function showQuiz(){
+ if(quizIndex>=quizQueue.length){endQuiz();return}
+ quizAnswered=false;
+ const w=quizQueue[quizIndex];
+ let options=[w,...words.filter(x=>x.id!==w.id).sort(()=>Math.random()-.5).slice(0,3)];
+ options.sort(()=>Math.random()-.5);
+ $("quizContent").innerHTML=`
+ <p class="muted">第 ${quizIndex+1} / ${quizQueue.length} 题 · 当前答对 ${quizScore} 题</p>
+ <h3>以下哪个词汇符合这个意思？</h3>
+ <p style="font-size:17px;font-weight:bold">${esc(w.meaning)}</p>
+ ${options.map(o=>`<label class="quiz-option" onclick="chooseAnswer('${o.id}',this)">${esc(o.term)}</label>`).join("")}
+ <p id="quizFeedback" class="muted"></p>`;
+}
+function chooseAnswer(id,el){
+ if(quizAnswered)return;
+ quizAnswered=true;
+ const correct=quizQueue[quizIndex];
+ if(id===correct.id){quizScore++;el.style.background="#e4f6ee";el.style.borderColor="#38a780";$("quizFeedback").textContent="✓ 正确！"+(correct.chinese?" 华文解释："+correct.chinese:"")}
+ else{
+  el.style.background="#fff0f1";el.style.borderColor="#df7181";
+  $("quizFeedback").textContent="正确答案："+correct.term+"。"+correct.meaning;
+ }
+}
+function nextQuiz(){
+ if(!quizAnswered){alert("请先选择一个答案。");return}
+ quizIndex++;showQuiz();
+}
+function endQuiz(){
+ $("quizContent").innerHTML=`<h3>🎉 测验完成！</h3><p>答对 ${quizScore} / ${quizQueue.length} 题</p><p>正确率：${Math.round(quizScore/quizQueue.length*100)}%</p>`;
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(words,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Dictionary.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(!Array.isArray(d))throw Error();
+   const ids=new Set(words.map(w=>w.id));
+   d.forEach(w=>{if(w.term&&w.meaning&&!ids.has(w.id)){words.push({...w,id:w.id||uid()})}});
+   save();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+load();renderAll();
+</script>
+</body>
+</html>
