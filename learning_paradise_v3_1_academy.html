@@ -1,73 +1,333 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f0ff"><title>Learning Paradise · Magic Academy V4.2</title>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Academy V5.0</title>
 <style>
-:root{--ink:#45365f;--muted:#887d9d;--pink:#f6b4d0;--purple:#bba5f5;--blue:#bde7f5;--bg:#f6f0ff}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif;background:radial-gradient(circle at 10% 5%,#fff 0,transparent 28%),linear-gradient(135deg,#f7eaff,#eaf6ff 55%,#fff1e9);min-height:100vh}button{font:inherit;color:inherit;cursor:pointer;border:0}.top{padding:17px clamp(16px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:900}.top-pill,.tag{border-radius:99px;background:#ffffffc9;padding:8px 13px;font-size:12px}main{max-width:1080px;margin:auto;padding:12px clamp(16px,4vw,44px) 48px}.hero{padding:25px;border-radius:27px;background:linear-gradient(115deg,#fffdf6dd,#f3eaffdd);border:1px solid white;box-shadow:0 14px 38px #78669b17;display:flex;align-items:center;justify-content:space-between;gap:18px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:900;color:#9a80c7}.hero h1{font-size:clamp(30px,5vw,44px);margin:7px 0}.hero p{line-height:1.7;color:var(--muted);margin:0}.owl{font-size:70px}.stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.stat{background:#fff;border-radius:15px;padding:9px 14px;min-width:95px}.stat b{display:block;font-size:21px}.stat small{color:var(--muted)}.head{display:flex;align-items:end;justify-content:space-between;margin:28px 2px 13px;gap:10px}.head h2{font-size:21px;margin:0}.head small{color:var(--muted)}.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.subject{background:#ffffffdb;border:1px solid white;border-radius:20px;padding:16px;text-align:left;box-shadow:0 7px 22px #78669b10}.subject .emoji{font-size:29px}.subject h3{margin:8px 0 3px}.subject p{font-size:12px;color:var(--muted);margin:0}.subject .tag{display:inline-block;margin-top:11px;background:#f1eaff}.panel{display:none;background:#fffdfd;border:1px solid white;border-radius:23px;padding:20px;margin-top:20px;box-shadow:0 10px 30px #78669b12}.panel.active{display:block}.back{background:#f1eaff;border-radius:99px;padding:8px 13px;margin-bottom:13px}.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin-top:16px}.level{background:#f8f4ff;border:1px solid #eee5ff;border-radius:17px;padding:15px;text-align:left}.level strong{display:block;margin-bottom:6px}.level small{color:var(--muted)}.level.done{background:#effbf5;border-color:#c7efd9}.progressline{height:9px;background:#eee8f8;border-radius:99px;overflow:hidden;margin:12px 0}.progressline span{display:block;height:100%;width:0;background:linear-gradient(90deg,#b7a0f4,#f4b0ce);border-radius:99px;transition:.25s}.gamebox{background:#fff6fb;border-radius:19px;padding:18px;margin-top:15px}.game-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.prompt{font-size:19px;font-weight:850;line-height:1.6;margin:17px 0}.choices{display:grid;gap:9px}.choice{background:white;border:1px solid #eadff4;border-radius:13px;padding:12px;text-align:left;line-height:1.5}.choice.selected{border-color:#a78be8;background:#f3edff}.choice.good{border-color:#82cda7;background:#effcf4}.choice.bad{border-color:#ee9eb6;background:#fff0f4}.choice:disabled{cursor:default}.feedback{min-height:54px;font-weight:700;margin-top:12px;line-height:1.7;white-space:pre-line}.action{background:linear-gradient(100deg,#b49cf2,#f3a9c9);color:white;padding:11px 18px;border-radius:99px;font-weight:850;margin-top:12px}.action:disabled{opacity:.45;cursor:not-allowed}.notice{font-size:12px;color:var(--muted);line-height:1.7;margin-top:20px}.subnote{background:#f5f0ff;border-radius:14px;padding:12px;line-height:1.7;color:#695b83;font-size:13px}@media(max-width:560px){.hero{padding:19px}.owl{font-size:52px}.top{align-items:flex-start}.panel{padding:15px}}
-</style></head><body>
-<header class="top"><div class="brand">🌈 Learning Paradise</div><div class="top-pill">✨ Magic Academy · V4.2</div></header><main>
-<section class="hero"><div><div class="eyebrow">YOUR LITTLE LEARNING WORLD</div><h1>魔法学院 ✦</h1><p>每一题都是一次升级！<br>答题后会显示正确答案与华文解析。</p><div class="stats"><div class="stat"><b id="stars">0 ⭐</b><small>累计星星</small></div><div class="stat"><b id="medals">0 🏅</b><small>小奖牌</small></div><div class="stat"><b id="cleared">0</b><small>完成小关卡</small></div></div></div><div class="owl">🦉</div></section>
-<div class="head"><h2>📚 选择科目</h2><small>F3 · Form 3</small></div><section class="subjects" id="subjects">
-<button class="subject" data-s="Science"><div class="emoji">🧪</div><h3>Science</h3><p>科学 · Chapter 1 题库已开放</p><span class="tag">进入科目 →</span></button>
-<button class="subject" data-s="Mathematics"><div class="emoji">➗</div><h3>Mathematics</h3><p>数学 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="Sejarah"><div class="emoji">🏛️</div><h3>Sejarah</h3><p>历史 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="Bahasa Melayu"><div class="emoji">📝</div><h3>Bahasa Melayu</h3><p>马来文 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="English"><div class="emoji">🔤</div><h3>English</h3><p>英语 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="Chinese"><div class="emoji">🖋️</div><h3>Chinese</h3><p>华文 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="Geography"><div class="emoji">🌍</div><h3>Geography</h3><p>地理 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="RBT"><div class="emoji">🛠️</div><h3>RBT</h3><p>设计与科技 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="Pendidikan Moral"><div class="emoji">💗</div><h3>Pendidikan Moral</h3><p>道德教育 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="PSV"><div class="emoji">🎨</div><h3>PSV</h3><p>美术 · 题库建设中</p><span class="tag">即将开放</span></button><button class="subject" data-s="PJPK"><div class="emoji">⚽</div><h3>PJPK</h3><p>体育与健康 · 题库建设中</p><span class="tag">即将开放</span></button></section>
-<section class="panel" id="chapterPanel"><button class="back" id="backSubjects">← 返回科目</button><div class="eyebrow">SCIENCE · FORM 3</div><h2 id="chapterHeading">选择章节</h2><p style="color:#887d9d">每个小节 10 道不同选择题。完成小节即可获得星星。</p><div id="chapterChoices" class="levels"></div><div id="sectionArea" style="display:none"><button class="back" id="backChapters">← 返回章节</button><div class="subnote" id="chapterDescription"></div><div class="progressline"><span id="chapterProgress"></span></div><small id="chapterStatus" style="color:#887d9d"></small><div class="levels" id="levels"></div></div></section>
-<section class="panel" id="gamePanel"><button class="back" id="backLevels">← 返回章节</button><div class="eyebrow">SCIENCE QUESTION CHALLENGE</div><h2 id="gameTitle">Science · Chapter 1</h2><div class="game-meta"><span id="gameType">选择题</span><span id="gameNumber">1 / 10</span></div><div class="progressline"><span id="questionProgress"></span></div><div class="gamebox"><div class="prompt" id="prompt"></div><div class="choices" id="gameArea"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="action" id="checkBtn">检查答案</button><button class="action" id="continueBtn" style="display:none">下一题 →</button></div></section>
-<p class="notice">学习记录保存在当前浏览器设备中，尚未接入账号云端同步。Science Chapter 1–2 已开放 9 个小节，每节 10 道题。其他科目暂不开放，避免使用未经课本核对的示范题冒充正式题库。</p></main>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5ff;color:#172554;font-family:Arial,sans-serif}
+header{background:#1e3a8a;color:white;padding:22px;text-align:center}
+main{max-width:900px;margin:auto;padding:16px}
+.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+button{border:0;border-radius:10px;padding:13px;background:#2563eb;color:white;font-size:15px;cursor:pointer}
+.subject{background:#eff6ff;color:#172554;border:1px solid #bfdbfe;text-align:left}
+.subject small{display:block;color:#64748b;margin-top:5px}
+.secondary{background:#e2e8f0;color:#172554}
+.option{display:block;width:100%;margin:8px 0;text-align:left;background:#f1f5f9;color:#172554}
+.correct{background:#dcfce7;color:#166534}
+.wrong{background:#fee2e2;color:#991b1b}
+.hidden{display:none}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px}
+</style>
+</head>
+<body>
+<header>
+<h1>✨ Magic Academy V5.0</h1>
+<p>Learning Paradise · Form 3</p>
+</header>
+
+<main>
+<section class="card">
+<h2>🏆 学习总览</h2>
+<p>完成小节：<b id="done">0</b></p>
+<p>累计星星：<b id="stars">0</b></p>
+<p>错题数量：<b id="wrongCount">0</b></p>
+</section>
+
+<section class="card" id="home">
+<h2>📚 选择科目</h2>
+<div class="grid" id="subjects"></div>
+</section>
+
+<section class="card hidden" id="chapters">
+<button class="secondary" onclick="backHome()">← 返回</button>
+<h2 id="subjectName"></h2>
+<div id="chapterList"></div>
+</section>
+
+<section class="card hidden" id="quiz">
+<button class="secondary" onclick="backChapter()">← 返回章节</button>
+<h2 id="question"></h2>
+<p id="number"></p>
+<div id="options"></div>
+<div id="explanation"></div>
+<button id="check" onclick="checkAnswer()">检查答案</button>
+<button id="next" class="hidden" onclick="nextQuestion()">下一题</button>
+</section>
+
+<section class="card">
+<h2>📥 批量导入题库</h2>
+<p>可以一次导入多科、多章节的 JSON 题库。</p>
+<input type="file" id="file" accept=".json">
+<br><br>
+<button onclick="importBank()">导入题库</button>
+<p id="message"></p>
+</section>
+
+<section class="card">
+<h2>📝 错题记录</h2>
+<div id="wrongList">暂无错题。</div>
+</section>
+</main>
+
 <script>
-const $=id=>document.getElementById(id);
-const banks=Object.assign({
-'1.1':[
-['Which part of the nervous system controls and coordinates body activities?',['Digestive system','Nervous system','Respiratory system'],1,'神经系统负责控制和协调身体活动，让身体能够对内外环境作出反应。'],
-['Which two organs form the central nervous system (CNS)?',['Brain and spinal cord','Heart and lungs','Eyes and ears'],0,'中枢神经系统（CNS）由脑和脊髓组成。'],
-['What is the main function of the spinal cord?',['To digest food','To transmit nerve impulses and coordinate reflex actions','To pump blood'],1,'脊髓负责传递神经冲动，也参与协调某些反射动作。'],
-['Which structure carries nerve impulses from receptors towards the central nervous system?',['Motor neurone','Sensory neurone','Effector'],1,'感觉神经元（sensory neurone）把来自感受器的信息传向中枢神经系统。'],
-['Which structure carries impulses from the central nervous system to an effector?',['Motor neurone','Sensory neurone','Receptor'],0,'运动神经元（motor neurone）把中枢神经系统发出的讯息传到效应器。'],
-['Which of the following is an effector?',['A muscle','A sensory receptor only','The stimulus'],0,'效应器（effector）通常是肌肉或腺体，会执行身体的反应。'],
-['What is the role of a receptor?',['To detect a stimulus','To produce a response','To carry out movement'],0,'感受器（receptor）负责侦测刺激，例如光、声音、温度或触碰。'],
-['Which sequence correctly shows the general pathway of a nervous response?',['Effector → receptor → brain','Stimulus → receptor → CNS → effector','CNS → stimulus → receptor'],1,'一般神经反应路径：刺激 → 感受器 → 中枢神经系统 → 效应器 → 反应。'],
-['Which action is usually under voluntary control?',['Writing with a pencil','Heartbeat','Digestion'],0,'写字通常属于随意动作，可以由意识控制；心跳和消化一般不由意识直接控制。'],
-['What is a nerve impulse?',['A message transmitted along a neurone','A type of hormone','A movement of a bone'],0,'神经冲动是沿神经元传递的讯息，帮助身体快速传达信息。']
-],
-'1.2':[
-['What is a stimulus?',['A change in the surroundings that can be detected','A muscle movement','A type of food'],0,'刺激（stimulus）是环境中能够被感受器侦测到的变化。'],
-['Which is an example of an external stimulus?',['Bright light','A change in blood glucose inside the body','A change in body temperature inside the body'],0,'强光来自身体外部，因此属于外界刺激（external stimulus）。'],
-['Which organ detects light?',['Eye','Ear','Tongue'],0,'眼睛中的感光细胞能够侦测光线。'],
-['Which part of the eye controls the amount of light entering?',['Iris','Retina','Optic nerve'],0,'虹膜（iris）改变瞳孔大小，以调节进入眼睛的光量。'],
-['What happens to the pupil in bright light?',['It becomes smaller','It becomes larger','It disappears'],0,'强光下瞳孔缩小，减少进入眼睛的光量，保护视网膜。'],
-['What is a reflex action?',['A rapid, automatic response to a stimulus','A slow action planned carefully','A response that always needs conscious thought'],0,'反射动作是快速、自动的反应，通常不需要先经过有意识的思考。'],
-['Why is withdrawing a hand from a hot object useful?',['It helps reduce injury','It increases the temperature','It stops all nerve impulses'],0,'把手迅速缩回有助于减少身体继续接触高温物体的时间。'],
-['In a simple reflex arc, which structure detects the stimulus first?',['Receptor','Effector','Motor neurone'],0,'反射弧开始时由感受器侦测刺激，再把讯息传入神经系统。'],
-['Which is the correct order in a simple reflex arc?',['Receptor → sensory neurone → CNS → motor neurone → effector','Effector → CNS → receptor → sensory neurone','CNS → effector → stimulus → receptor'],0,'简单反射弧的顺序：感受器 → 感觉神经元 → 中枢神经系统 → 运动神经元 → 效应器。'],
-['Which response helps the body react to a loud sudden sound?',['Turning towards the sound','Producing bile','Growing taller immediately'],0,'突然听到声音时，听觉感受器侦测声音，身体可作出转头等反应。']
-],
-'1.3':[
-['What is a plant response to a stimulus called?',['Tropism','Digestion','Respiration'],0,'植物对特定方向刺激产生的生长反应称为向性（tropism）。'],
-['What is phototropism?',['Plant growth response to light','Plant response to gravity','Plant response to touch'],0,'向光性（phototropism）是植物对光线方向产生的生长反应。'],
-['A shoot bends towards a window. Which response is shown?',['Positive phototropism','Negative phototropism','Positive geotropism'],0,'茎或芽朝向光源生长，属于正向光性（positive phototropism）。'],
-['What is geotropism?',['Growth response to gravity','Growth response to water','Growth response to chemicals'],0,'向地性（geotropism）是植物对重力方向产生的生长反应。'],
-['In general, roots grow downwards. This is an example of…',['Positive geotropism','Negative geotropism','Phototropism'],0,'根朝重力方向向下生长，属于正向地性（positive geotropism）。'],
-['A shoot grows upwards, away from gravity. This is…',['Negative geotropism','Positive geotropism','Hydrotropism'],0,'芽朝远离重力的方向生长，属于负向地性（negative geotropism）。'],
-['What is hydrotropism?',['Growth response to water','Growth response to light','Growth response to touch'],0,'向水性（hydrotropism）是植物对水分方向产生的生长反应。'],
-['Roots growing towards a moist area show…',['Positive hydrotropism','Negative phototropism','Thigmotropism'],0,'根朝较湿润的地方生长，属于正向水性（positive hydrotropism）。'],
-['A tendril coils around a support after touching it. Which response is shown?',['Thigmotropism','Phototropism','Geotropism'],0,'触向性（thigmotropism）是植物对触碰产生的生长反应，卷须可缠绕支撑物。'],
-['Why do plant shoots commonly grow towards light?',['To obtain light for photosynthesis','To avoid absorbing water','To stop growing'],0,'茎芽朝光生长，有助于叶片获得光线进行光合作用。']
-],
-'1.4':[["What is stereoscopic vision?",["Vision that uses both eyes to produce a three-dimensional image","Vision that uses only one eye","Hearing with both ears"],0,"立体视觉（stereoscopic vision）利用双眼视野重叠，形成三维影像，帮助判断物体的距离、大小和深度。"],["Where are the eyes of humans and most predators located?",["At the front of the head","On opposite sides of the head","At the back of the head"],0,"人类和多数捕食者的双眼位于头部前方，视野重叠较大，具有立体视觉。"],["What is one advantage of monocular vision?",["A wide field of vision","Accurate estimation of depth","A three-dimensional image from overlapping views"],0,"单眼视觉（monocular vision）通常具有较广的视野，有助于猎物察觉来自不同方向的天敌。"],["Which animals commonly have monocular vision?",["Rats and chickens","Humans and cats","Most predators with forward-facing eyes"],0,"老鼠和鸡等动物的双眼位于头部两侧，通常具有单眼视觉，视野较广。"],["Why is stereoscopic vision useful to predators?",["It helps estimate distance accurately when hunting","It allows them to see behind their heads","It detects sound direction"],0,"立体视觉能较准确估计猎物的距离、大小和深度，有助于捕食者狩猎。"],["Why is monocular vision useful to prey animals?",["It gives a wide field of vision to detect enemies","It produces a more accurate 3D image","It helps them hear higher frequencies"],0,"单眼视觉的视野较广，猎物较容易察觉周围不同方向出现的天敌。"],["What is stereophonic hearing?",["Hearing using both ears","Hearing using only the left ear","Seeing using both eyes"],0,"双耳听觉（stereophonic hearing）是同时使用两只耳朵听声音。"],["How does stereophonic hearing help locate a sound source?",["The nearer ear receives the sound earlier and louder","Both ears always receive sound at exactly the same time","The eyes detect the direction of sound"],0,"靠近声源的耳朵通常较早、较大声地接收到声音；大脑比较两耳接收声音的时间和响度差异，判断声源方向。"],["Which statement about the human hearing range is correct according to the textbook?",["About 20 Hz to 20 000 Hz","About 2 Hz to 200 Hz","About 20 000 Hz to 100 000 Hz"],0,"课本指出，人耳能够侦测的声音频率范围约为 20 Hz 至 20 000 Hz。"],["How can sensory organs help animals survive?",["They detect stimuli and help animals respond to danger or find food","They prevent animals from responding to the environment","They only help animals change body colour"],0,"感官能侦测环境刺激，帮助动物寻找食物、发现天敌或判断环境变化，从而提高生存机会。"]]},{"2.1":[["Which structure carries air from the larynx towards the bronchi?",["Trachea","Oesophagus","Alveolus"],0,"气管（trachea）把空气从喉部传向支气管。食道负责输送食物，不属于呼吸道。"],["Which is the correct pathway of air during inhalation?",["Nostrils → nasal cavity → pharynx → larynx → trachea → bronchus → bronchiole → alveolus","Nostrils → trachea → pharynx → alveolus → larynx","Nostrils → oesophagus → bronchus → alveolus"],0,"吸气时空气依次经过鼻孔、鼻腔、咽、喉、气管、支气管、细支气管，最后到达肺泡。"],["What is the main function of the alveoli?",["To exchange oxygen and carbon dioxide","To produce sound","To warm food"],0,"肺泡（alveoli）是气体交换的主要场所，氧气和二氧化碳在肺泡与周围毛细血管之间交换。"],["During inhalation, what happens to the diaphragm?",["It contracts and moves downwards","It relaxes and moves upwards","It remains completely still"],0,"吸气时横膈膜收缩并向下移动、变平，使胸腔容积增加。"],["During inhalation, how does the rib cage move?",["Upwards and outwards","Downwards and inwards","It does not move"],0,"吸气时肋间肌收缩，肋骨向上、向外移动，帮助扩大胸腔。"],["What happens to the volume of the thoracic cavity during inhalation?",["It increases","It decreases","It becomes zero"],0,"吸气时肋骨向上向外、横膈膜下降，胸腔容积增加，内部气压降低，空气进入肺部。"],["Why does air enter the lungs during inhalation?",["Air pressure inside the thoracic cavity becomes lower than outside","Air pressure inside becomes higher than outside","The lungs pull air in by producing oxygen"],0,"吸气时胸腔内气压降低，外界较高的气压把空气推入肺部。"],["During exhalation, what happens to the diaphragm?",["It relaxes and curves upwards","It contracts and moves downwards","It becomes larger and flatter"],0,"呼气时横膈膜放松并向上拱起，胸腔容积减少。"],["Which statement describes exhalation correctly?",["The rib cage moves downwards and inwards","The rib cage moves upwards and outwards","The thoracic cavity becomes larger"],0,"呼气时肋间肌放松，肋骨向下、向内移动，胸腔容积减少，肺内气压升高，空气排出。"],["Compared with inhaled air, exhaled air generally contains…",["Less oxygen and more carbon dioxide","More oxygen and less carbon dioxide","The same amounts of both gases"],0,"人体进行细胞呼吸时会使用氧气并产生二氧化碳，因此呼出气体的氧气较少、二氧化碳较多。"]],"2.2":[["What is diffusion?",["Movement of particles from a region of higher concentration to lower concentration","Movement of water only through a membrane","Movement of particles from lower to higher concentration using energy"],0,"扩散（diffusion）是粒子从高浓度区域移动到低浓度区域的过程。"],["In the lungs, oxygen diffuses from the…",["Alveoli into the blood capillaries","Blood capillaries into the alveoli","Trachea into the diaphragm"],0,"肺泡内氧气浓度较高，血液中的氧气浓度较低，因此氧气从肺泡扩散进入毛细血管。"],["Where does oxygen enter the blood during gaseous exchange?",["Across the wall of the alveolus into blood capillaries","Through the wall of the trachea into bones","Directly through the skin of the chest"],0,"氧气通过肺泡壁和毛细血管壁扩散进入血液。"],["Which feature helps alveoli exchange gases efficiently?",["A large total surface area","A thick, dry wall","A very small number of alveoli"],0,"大量肺泡提供很大的总表面积，有利于更快速地进行气体扩散。"],["Why are alveolar walls very thin?",["To shorten the diffusion distance","To prevent oxygen from entering blood","To store more food"],0,"肺泡壁只有很薄的一层细胞，能缩短扩散距离，使气体交换更有效率。"],["Why is the surface of an alveolus moist?",["Respiratory gases can dissolve before diffusing","It stops all diffusion","It makes the alveolus rigid"],0,"湿润表面让氧气和二氧化碳先溶解，再通过扩散穿过肺泡壁。"],["Which blood component combines with oxygen to form oxyhaemoglobin?",["Haemoglobin","Platelet","Plasma water only"],0,"红血球中的血红蛋白（haemoglobin）与氧气结合，形成氧合血红蛋白（oxyhaemoglobin）。"],["What happens to oxyhaemoglobin when it reaches body cells?",["It decomposes and releases oxygen","It changes into carbon dioxide","It becomes a white blood cell"],0,"氧合血红蛋白是不稳定的化合物，到达身体细胞附近时会分解，释放氧气供细胞使用。"],["Which equation represents cellular respiration in the textbook?",["Glucose + oxygen → carbon dioxide + water + energy","Carbon dioxide + water → glucose + oxygen + energy","Oxygen + water → glucose + nitrogen"],0,"细胞呼吸：葡萄糖 + 氧气 → 二氧化碳 + 水 + 能量。细胞利用释放的能量进行生命活动。"],["Why can gas exchange become less efficient at high altitude?",["The oxygen concentration in the air is lower","The air contains no nitrogen","The alveoli stop working permanently"],0,"高海拔地区空气中的氧气浓度较低，肺泡与血液之间的氧气浓度差可能变小，氧气扩散效率会受影响。"]],"2.3":[["Which substance in cigarette smoke can combine strongly with haemoglobin?",["Carbon monoxide","Oxygen","Water vapour"],0,"一氧化碳（carbon monoxide）会与血红蛋白结合，形成稳定的碳氧血红蛋白，减少血液运输氧气的能力。"],["What is one effect of carbon monoxide entering the blood?",["Less oxygen can be transported to body cells","More oxygen is produced by the lungs","The alveoli become larger immediately"],0,"一氧化碳占据血红蛋白的结合位置，使血液能运输的氧气减少，身体细胞可能无法获得足够氧气。"],["Which condition involves inflammation of the bronchi?",["Bronchitis","Emphysema","Myopia"],0,"支气管炎（bronchitis）是支气管发炎，可能出现持续咳嗽和呼吸困难等症状。"],["Which disease damages the alveoli?",["Emphysema","Asthma only","Tooth decay"],0,"肺气肿（emphysema）会损害肺泡，降低气体交换效率，患者可能容易气喘和疲倦。"],["Which substance in cigarette smoke is associated with lung cancer?",["Carcinogens such as tar","Oxygen","Nitrogen"],0,"香烟烟雾含有焦油及其他致癌物质（carcinogens），会增加患肺癌的风险。"],["Which is a common symptom of asthma stated in the textbook?",["Wheezing","Improved night vision","Stronger bones"],0,"哮喘常见症状包括呼吸急促、喘鸣（wheezing）和咳嗽。"],["What is a passive smoker?",["A person who does not smoke but inhales cigarette smoke","A person who only smokes outdoors","A person who produces oxygen"],0,"被动吸烟者（passive smoker）本身不吸烟，却吸入身边吸烟者释放的烟雾。"],["Which group contains examples of harmful gases to the respiratory system?",["Carbon monoxide, sulphur dioxide and nitrogen dioxide","Oxygen, helium and water vapour","Hydrogen and harmless water vapour only"],0,"课本列出一氧化碳、二氧化硫和二氧化氮等有害气体，它们会刺激或损害呼吸系统。"],["Why can pollen trigger breathing problems in some people with asthma?",["Pollen can irritate the respiratory system and trigger an attack","Pollen replaces oxygen in the blood","Pollen strengthens the alveolar wall"],0,"花粉可能刺激呼吸道，对部分哮喘患者而言会诱发哮喘发作。"],["Which action helps protect the respiratory system?",["Avoid cigarette smoke and polluted air","Stay in smoky places","Burn rubbish near homes"],0,"避免香烟烟雾、灰尘和空气污染，有助于保护呼吸系统健康。"]],"2.4":[["Which three features are common in efficient respiratory structures?",["Moist surface, thin wall and large surface area","Dry surface, thick wall and small surface area","Hard surface, no blood supply and small area"],0,"有效的呼吸结构通常具有湿润表面、薄壁和大表面积，帮助气体快速扩散。"],["Which respiratory structure can frogs use for gas exchange on land?",["Moist outer skin","Feathers","Spiracles only"],0,"青蛙除了用肺，也能通过湿润的外皮进行气体交换。"],["Why must a frog’s outer skin remain moist for gas exchange?",["Gases dissolve in moisture and diffuse across the skin","Moisture prevents all gases from moving","It makes the skin thicker"],0,"皮肤表面的黏液让气体容易溶解和扩散；皮肤下方的毛细血管也帮助运输气体。"],["Which respiratory structure is used by fish?",["Gills","Lungs only","Tracheoles"],0,"鱼类利用鳃（gills）从水中进行气体交换。"],["What do the many filaments and lamellae in fish gills provide?",["A large surface area for gas exchange","A place to digest food","A thick barrier against oxygen"],0,"鳃丝和鳃薄片数量多，增加气体交换的表面积，让氧气更有效地扩散进入血液。"],["Which structure allows air to enter or leave an insect’s tracheal system?",["Spiracle","Alveolus","Gill filament"],0,"昆虫通过气门（spiracle）让空气进入或离开气管系统。"],["What are tracheoles?",["Fine branches of the trachea","Blood chambers in the heart","Openings in fish gills"],0,"气管细支（tracheoles）是气管系统的细小分支，能把气体直接输送到身体细胞附近。"],["Why do tracheoles have thin and moist walls?",["To improve diffusion of respiratory gases","To stop air from entering","To store blood cells"],0,"气管细支的壁薄而湿润，有助于气体溶解并扩散，提高气体交换效率。"],["How do air sacs help some insects during energetic activities?",["They increase the rate of respiratory gas exchange","They pump blood through the heart","They digest stored food"],0,"部分昆虫的气管系统有气囊，里面充满空气，可在活动量大时提高呼吸气体交换速率。"],["Which statement compares the respiratory systems correctly?",["Fish use gills, insects use tracheae, and frogs can use moist skin","Fish use spiracles, insects use gills, and frogs use feathers","All three organisms use human alveoli"],0,"课本比较不同生物的呼吸结构：鱼类用鳃、昆虫用气管系统，两栖动物如青蛙可用湿润外皮进行气体交换。"]],"2.5":[["Which structures are involved in gaseous exchange in many plants?",["Leaves, stems and roots","Flowers only","Seeds only"],0,"许多植物通过叶、茎和根与周围环境进行气体交换；这些部位提供气体交换的表面积。"],["What is the opening in a leaf that allows gases to diffuse in and out?",["Stoma","Xylem vessel","Root hair"],0,"气孔（stoma）是叶片表面让气体进出的位置，复数为 stomata。"],["What are guard cells?",["A pair of cells surrounding a stomatal pore","Cells that carry blood","Cells found only in animal lungs"],0,"一对保卫细胞（guard cells）围绕气孔，负责调节气孔的开合。"],["When do stomata generally open for photosynthesis?",["When there is light","Only at midnight","Only when the plant is completely dry"],0,"有光时，保卫细胞通常吸水变得饱满并弯曲，使气孔打开，方便二氧化碳进入进行光合作用。"],["What happens to guard cells when water enters by osmosis?",["They become turgid and curved","They become flaccid and straight","They disappear"],0,"水通过渗透作用进入保卫细胞后，细胞变得饱满并弯曲，气孔因此打开。"],["What usually happens to stomata at night?",["They close as guard cells lose water","They open wider because there is no light","They turn into roots"],0,"夜晚保卫细胞通常通过渗透作用失水，变得松弛，气孔关闭。"],["Why may stomata close on a hot day?",["To reduce excessive water loss","To absorb more dust","To increase water loss"],0,"炎热天气可能使植物失去大量水分，气孔关闭有助于减少水分散失。"],["During photosynthesis, why does carbon dioxide diffuse into leaf cells?",["Carbon dioxide is used, lowering its concentration in the cells","The cells produce large amounts of carbon dioxide","The stoma actively pumps carbon dioxide using muscles"],0,"光合作用消耗二氧化碳，使叶片细胞内二氧化碳浓度降低，空气中的二氧化碳便沿浓度差扩散进入。"],["How can dust covering stomata affect a plant?",["It can block gaseous exchange","It increases the number of stomata","It makes photosynthesis unlimited"],0,"灰尘堵住气孔会阻碍植物与环境进行气体交换，也可能减少光线到达叶片，影响光合作用。"],["How can acid rain harm plants?",["It can damage plant cells and make soil more acidic","It always increases soil fertility","It provides unlimited oxygen to roots"],0,"二氧化硫和二氧化氮等酸性气体可形成酸雨，伤害植物细胞并使土壤酸化，影响植物生长。"]]});
-const chapters=[
- {id:'1',name:'Stimuli and Responses',description:'1.1 Human Nervous System · 1.2 Stimuli and Responses in Humans · 1.3 Stimuli and Responses in Plants · 1.4 Importance of Responses to Stimuli in Animals',sections:[['1.1','Human Nervous System'],['1.2','Stimuli and Responses in Humans'],['1.3','Stimuli and Responses in Plants'],['1.4','Importance of Responses to Stimuli in Animals']]},
- {id:'2',name:'Respiration',description:'2.1 Human Respiratory System · 2.2 Movement and Exchange of Gases in the Human Body · 2.3 Health of Human Respiratory System · 2.4 Adaptations in Respiratory Systems · 2.5 Gaseous Exchange in Plants',sections:[['2.1','Human Respiratory System'],['2.2','Movement and Exchange of Gases in the Human Body'],['2.3','Health of Human Respiratory System'],['2.4','Adaptations in Respiratory Systems'],['2.5','Gaseous Exchange in Plants']]}
+const SUBJECTS=[
+['science','Science','科学'],
+['math','Mathematics','数学'],
+['sejarah','Sejarah','历史'],
+['bm','Bahasa Melayu','马来文'],
+['english','English','英文'],
+['chinese','Bahasa Cina','华文'],
+['geo','Geography','地理'],
+['rbt','RBT','设计与工艺'],
+['moral','Pendidikan Moral','道德教育'],
+['psv','PSV','视觉艺术'],
+['pjpk','PJPK','体育与健康']
 ];
-let chapter='1',section='1.1',qIndex=0,selected=-1,locked=false,score=0;
-function readProgress(){try{return JSON.parse(localStorage.getItem('lpAcademyV31')||'{"stars":0,"medals":0,"cleared":[]}')}catch(e){return {stars:0,medals:0,cleared:[]}}}
-function saveProgress(p){localStorage.setItem('lpAcademyV31',JSON.stringify(p));updateStats()}
-function updateStats(){let p=readProgress();$('stars').textContent=(p.stars||0)+' ⭐';$('medals').textContent=(p.medals||0)+' 🏅';$('cleared').textContent=(p.cleared||[]).filter(x=>/^Science-[12]\.[1-5]$/.test(x)).length}
-function show(id){['chapterPanel','gamePanel'].forEach(x=>$(x).classList.remove('active'));$(id).classList.add('active');$(id).scrollIntoView({behavior:'smooth',block:'start'})}
-function renderChapters(){$('chapterHeading').textContent='选择章节';$('chapterChoices').style.display='grid';$('sectionArea').style.display='none';$('chapterChoices').innerHTML='';chapters.forEach(c=>{let b=document.createElement('button');let p=readProgress();let done=c.sections.filter(s=>(p.cleared||[]).includes('Science-'+s[0])).length;b.className='level';b.innerHTML=`<strong>Chapter ${c.id} · ${c.name}</strong><small>${done} / ${c.sections.length} 小节完成 · ${c.sections.length*10} 道题</small>`;b.onclick=()=>openChapter(c.id);$('chapterChoices').appendChild(b)})}
-function openChapter(id){chapter=id;let c=chapters.find(x=>x.id===id);$('chapterHeading').textContent='Chapter '+id+' · '+c.name;$('chapterChoices').style.display='none';$('sectionArea').style.display='block';$('chapterDescription').textContent=c.description;renderLevels()}
-function renderLevels(){let c=chapters.find(x=>x.id===chapter),p=readProgress(),done=c.sections.filter(s=>(p.cleared||[]).includes('Science-'+s[0])).length;$('chapterProgress').style.width=(done/c.sections.length*100)+'%';$('chapterStatus').textContent=`本章进度：${done} / ${c.sections.length} 小节完成`;$('levels').innerHTML='';c.sections.forEach(([id,name])=>{let b=document.createElement('button');let isDone=(p.cleared||[]).includes('Science-'+id);b.className='level'+(isDone?' done':'');b.innerHTML=`<strong>${id} · ${name} ${isDone?'✓':''}</strong><small>${isDone?'已完成 · 可重复练习':'10 道独立题目 · 首次完成得 1 星'}</small>`;b.onclick=()=>startSection(id);$('levels').appendChild(b)})}
-function openSubject(s){if(s!=='Science'){alert('这个科目的正式题库正在按 Form 3 课本校对，完成后才会开放。');return}renderChapters();show('chapterPanel')}document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>openSubject(b.dataset.s)));
-function startSection(id){section=id;qIndex=0;score=0;renderQuestion();$('gameTitle').textContent='Science · '+id+' '+chapters.find(c=>c.id===chapter).sections.find(s=>s[0]===id)[1];show('gamePanel')}
-function renderQuestion(){$('gameNumber').textContent=`第 ${qIndex+1} / 10 题`;$('questionProgress').style.width=(qIndex/10*100)+'%';$('gameType').textContent='选择题 · 每题 1 分';$('prompt').textContent=banks[section][qIndex][0];$('feedback').textContent='';$('gameArea').innerHTML='';selected=-1;locked=false;$('checkBtn').style.display='inline-block';$('checkBtn').disabled=false;$('continueBtn').style.display='none';banks[section][qIndex][1].forEach((v,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>{if(locked)return;selected=i;document.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};$('gameArea').appendChild(b)})}
-$('checkBtn').onclick=()=>{if(locked)return;if(selected<0){$('feedback').textContent='先选择一个答案哦！';return}locked=true;let item=banks[section][qIndex],correct=item[2],ok=selected===correct;if(ok)score++;document.querySelectorAll('.choice').forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('good');if(i===selected&&!ok)b.classList.add('bad')});$('feedback').textContent=(ok?'答对啦！✨':'再记住这个知识点！')+'\n正确答案：'+String.fromCharCode(65+correct)+'. '+item[1][correct]+'\n华文解析：'+item[3];$('checkBtn').style.display='none';$('continueBtn').style.display='inline-block';$('continueBtn').textContent=qIndex===9?'查看成绩':'下一题 →';$('questionProgress').style.width=((qIndex+1)/10*100)+'%'};
-$('continueBtn').onclick=()=>{if(qIndex<9){qIndex++;renderQuestion()}else finishSection()};
-function finishSection(){let p=readProgress(),key='Science-'+section,isNew=!(p.cleared||[]).includes(key);if(!p.cleared)p.cleared=[];if(isNew){p.cleared.push(key);p.stars=(p.stars||0)+1}let c=chapters.find(x=>x.id===chapter),completed=c.sections.every(s=>p.cleared.includes('Science-'+s[0])),medalKey='Science-Chapter'+chapter+'-medal';if(completed&&!p.cleared.includes(medalKey)){p.cleared.push(medalKey);p.medals=(p.medals||0)+1}saveProgress(p);$('gameNumber').textContent='本小节完成';$('questionProgress').style.width='100%';$('prompt').textContent='🎉 '+section+' 完成！';$('gameArea').innerHTML='';$('feedback').textContent=`本次得分：${score} / 10\n${isNew?'首次完成，获得 1 颗星星 ⭐':'你已领取过本小节星星，再练习一次也很棒！'}${completed?'\nChapter '+chapter+' 全部完成！获得 1 枚奖牌 🏅':''}`;$('checkBtn').style.display='none';$('continueBtn').textContent='返回章节地图';$('continueBtn').style.display='inline-block';$('continueBtn').onclick=()=>{renderLevels();show('chapterPanel')}}
-$('backSubjects').onclick=()=>{$('chapterPanel').classList.remove('active');$('subjects').scrollIntoView({behavior:'smooth'})};$('backChapters').onclick=()=>renderChapters();$('backLevels').onclick=()=>{renderLevels();show('chapterPanel')};updateStats();
-</script></body></html>
+
+const BANK_KEY='lp_academy_v50';
+const PROGRESS_KEY='lp_academy_v50_progress';
+
+let bank=JSON.parse(localStorage.getItem(BANK_KEY)||'{"subjects":[]}');
+let progress=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{"done":[],"stars":0,"wrong":[]}');
+
+let currentSubject=null;
+let currentQuestions=[];
+let currentIndex=0;
+let selected=null;
+let score=0;
+let answered=false;
+
+function save(){
+ localStorage.setItem(BANK_KEY,JSON.stringify(bank));
+ localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));
+ updateStats();
+}
+
+function updateStats(){
+ document.getElementById('done').textContent=progress.done.length;
+ document.getElementById('stars').textContent=progress.stars;
+ document.getElementById('wrongCount').textContent=progress.wrong.length;
+ renderWrong();
+}
+
+function renderSubjects(){
+ document.getElementById('subjects').innerHTML=SUBJECTS.map(s=>`
+ <button class="subject" onclick="openSubject('${s[0]}')">
+ <b>${s[1]}</b><small>${s[2]}</small>
+ </button>`).join('');
+}
+
+function openSubject(id){
+ currentSubject=id;
+ const subject=SUBJECTS.find(s=>s[0]===id);
+ const data=bank.subjects.find(s=>s.id===id);
+
+ document.getElementById('home').classList.add('hidden');
+ document.getElementById('chapters').classList.remove('hidden');
+ document.getElementById('quiz').classList.add('hidden');
+ document.getElementById('subjectName').textContent=subject[1];
+
+ const list=document.getElementById('chapterList');
+
+ if(!data||!data.chapters.length){
+  list.innerHTML='<p>此科目尚未导入课本章节和题库。</p>';
+  return;
+ }
+
+ list.innerHTML=data.chapters.map(ch=>`
+ <div class="card">
+ <h3>${escapeHTML(ch.title)}</h3>
+ ${(ch.sections||[]).map(sec=>`
+ <button style="margin:5px"
+ onclick="startQuiz('${id}','${ch.id}','${sec.id}')"
+ ${!sec.questions?.length?'disabled':''}>
+ ${escapeHTML(sec.title)} (${(sec.questions||[]).length}题)
+ </button>`).join('')}
+ </div>`).join('');
+}
+
+function startQuiz(sid,cid,secid){
+ const subject=bank.subjects.find(s=>s.id===sid);
+ const chapter=subject.chapters.find(c=>c.id===cid);
+ const section=chapter.sections.find(s=>s.id===secid);
+
+ currentQuestions=section.questions||[];
+ if(!currentQuestions.length)return;
+
+ currentIndex=0;
+ score=0;
+ currentSection=sid+':'+secid;
+
+ document.getElementById('chapters').classList.add('hidden');
+ document.getElementById('quiz').classList.remove('hidden');
+
+ showQuestion();
+}
+
+function showQuestion(){
+ selected=null;
+ answered=false;
+
+ const q=currentQuestions[currentIndex];
+
+ document.getElementById('question').textContent=q.question;
+ document.getElementById('number').textContent=
+ 'Question '+(currentIndex+1)+' / '+currentQuestions.length;
+
+ document.getElementById('options').innerHTML=q.options.map((o,i)=>`
+ <button class="option" id="option${i}" onclick="choose(${i})">
+ ${String.fromCharCode(65+i)}. ${escapeHTML(o)}
+ </button>`).join('');
+
+ document.getElementById('explanation').innerHTML='';
+ document.getElementById('check').classList.remove('hidden');
+ document.getElementById('next').classList.add('hidden');
+}
+
+function choose(i){
+ if(answered)return;
+ selected=i;
+ document.querySelectorAll('.option').forEach((b,n)=>{
+  b.style.border=n===i?'2px solid #2563eb':'';
+ });
+}
+
+function checkAnswer(){
+ if(selected===null){
+  alert('请先选择答案！');
+  return;
+ }
+
+ const q=currentQuestions[currentIndex];
+ const correct=Number(q.answer);
+ answered=true;
+
+ if(selected===correct){
+  score++;
+ }else{
+  progress.wrong.unshift({
+   question:q.question,
+   yourAnswer:q.options[selected],
+   correctAnswer:q.options[correct],
+   explanation:q.explanation||''
+  });
+ }
+
+ q.options.forEach((o,i)=>{
+  const b=document.getElementById('option'+i);
+  if(i===correct)b.classList.add('correct');
+  else if(i===selected)b.classList.add('wrong');
+  b.disabled=true;
+ });
+
+ document.getElementById('explanation').innerHTML=`
+ <div class="card">
+ <b>${selected===correct?'答对了！':'再复习一下！'}</b>
+ <p>正确答案：${escapeHTML(q.options[correct])}</p>
+ <p>${escapeHTML(q.explanation||'暂无解析')}</p>
+ </div>`;
+
+ document.getElementById('check').classList.add('hidden');
+ document.getElementById('next').classList.remove('hidden');
+ save();
+}
+
+function nextQuestion(){
+ currentIndex++;
+
+ if(currentIndex>=currentQuestions.length){
+  if(!progress.done.includes(currentSection)){
+   progress.done.push(currentSection);
+   progress.stars+=Math.max(1,Math.round(score/currentQuestions.length*3));
+  }
+
+  save();
+  alert('本节完成！答对 '+score+'/'+currentQuestions.length+' 题。');
+  backChapter();
+  return;
+ }
+
+ showQuestion();
+}
+
+function importBank(){
+ const file=document.getElementById('file').files[0];
+ if(!file){
+  document.getElementById('message').textContent='请先选择 JSON 文件。';
+  return;
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try{
+   const incoming=JSON.parse(reader.result);
+
+   if(!Array.isArray(incoming.subjects))
+    throw new Error('缺少 subjects 数组');
+
+   incoming.subjects.forEach(s=>{
+    if(!SUBJECTS.some(x=>x[0]===s.id))
+     throw new Error('未知科目：'+s.id);
+
+    const index=bank.subjects.findIndex(x=>x.id===s.id);
+
+    if(index>=0)bank.subjects[index]=s;
+    else bank.subjects.push(s);
+   });
+
+   save();
+   document.getElementById('message').textContent='导入成功！';
+   if(currentSubject)openSubject(currentSubject);
+
+  }catch(e){
+   document.getElementById('message').textContent='导入失败：'+e.message;
+  }
+ };
+
+ reader.readAsText(file,'UTF-8');
+}
+
+function renderWrong(){
+ const el=document.getElementById('wrongList');
+
+ if(!progress.wrong.length){
+  el.textContent='暂无错题。';
+  return;
+ }
+
+ el.innerHTML=progress.wrong.slice(0,50).map(w=>`
+ <div class="card">
+ <b>${escapeHTML(w.question)}</b>
+ <p>你的答案：${escapeHTML(w.yourAnswer)}</p>
+ <p>正确答案：${escapeHTML(w.correctAnswer)}</p>
+ <p>${escapeHTML(w.explanation)}</p>
+ </div>`).join('');
+}
+
+function backHome(){
+ document.getElementById('home').classList.remove('hidden');
+ document.getElementById('chapters').classList.add('hidden');
+ document.getElementById('quiz').classList.add('hidden');
+}
+
+function backChapter(){
+ document.getElementById('chapters').classList.remove('hidden');
+ document.getElementById('quiz').classList.add('hidden');
+ openSubject(currentSubject);
+}
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+renderSubjects();
+updateStats();
+</script>
+</body>
+</html>
