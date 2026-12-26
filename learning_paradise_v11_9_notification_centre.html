@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.9 - Notification Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5977a8;--border:#e2e8f1;--soft:#edf1f7;--green:#32866a;--red:#bd6570;--orange:#bd8b48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--card);padding:17px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:18px}
+.hero{background:linear-gradient(120deg,#526d9c,#91a4c9);color:white;padding:23px;border-radius:18px}
+.hero h2{margin:0 0 8px}
+.hero p{margin:0;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:25px;margin-top:6px}
+.panel{margin-top:14px}
+.panel h3{margin:0 0 12px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer;min-height:41px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9a5c6;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolbar{display:grid;grid-template-columns:1fr 180px;gap:10px}
+.notice{padding:14px;border:1px solid var(--border);border-radius:12px;margin:9px 0;background:var(--card)}
+.notice.unread{border-left:4px solid var(--primary);background:#f8faff}
+.notice-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.notice-title{font-weight:700}
+.notice p{margin:8px 0;color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice small{color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);font-size:11px;color:var(--primary)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+.checkrow{display:flex;align-items:center;gap:10px;padding:9px 0}
+.checkrow input{width:auto}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.notice-top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔔 Learning Paradise</h1>
+<p>V11.9 · Notification Centre</p>
+</header>
+
+<main>
+<section class="hero">
+<h2>重要的学习消息，不再错过。</h2>
+<p>集中查看任务、复习、考试和奖励通知。提醒是为了帮助安排学习，不是制造压力。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>全部通知</small><strong id="total">0</strong></div>
+<div class="stat"><small>未读通知</small><strong id="unread">0</strong></div>
+<div class="stat"><small>今日通知</small><strong id="today">0</strong></div>
+<div class="stat"><small>已完成提醒</small><strong id="done">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>➕ 创建通知</h3>
+<label for="title">通知标题</label>
+<input id="title" maxlength="80" placeholder="例如：Science Chapter 1 复习">
+<label for="type">通知类别</label>
+<select id="type">
+<option value="作业">📚 作业</option>
+<option value="复习">🔁 复习</option>
+<option value="考试">📝 考试</option>
+<option value="成就">🏆 成就</option>
+<option value="奖励">⭐ 奖励</option>
+<option value="系统">⚙️ 系统</option>
+<option value="其他">📌 其他</option>
+</select>
+<label for="date">提醒日期</label>
+<input id="date" type="date">
+<label for="time">提醒时间（可选）</label>
+<input id="time" type="time">
+<label for="description">通知内容</label>
+<textarea id="description" maxlength="500" placeholder="填写需要记住的内容……"></textarea>
+<div class="actions">
+<button onclick="addNotice()">创建通知</button>
+<button class="secondary" onclick="clearForm()">清空表格</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>📬 通知收件箱</h3>
+<div class="toolbar">
+<input id="search" placeholder="搜索通知标题或内容……" oninput="render()">
+<select id="filter" onchange="render()">
+<option value="全部">全部通知</option>
+<option value="未读">未读</option>
+<option value="已读">已读</option>
+<option value="待处理">待处理</option>
+<option value="已完成">已完成</option>
+<option value="作业">作业</option>
+<option value="复习">复习</option>
+<option value="考试">考试</option>
+<option value="成就">成就</option>
+<option value="奖励">奖励</option>
+<option value="系统">系统</option>
+<option value="其他">其他</option>
+</select>
+</div>
+<div class="actions">
+<button class="secondary" onclick="markAllRead()">全部标记为已读</button>
+<button class="secondary" onclick="completeRead()">完成已读通知</button>
+<button class="danger" onclick="clearCompleted()">清除已完成通知</button>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h3>⚙️ 通知偏好</h3>
+<p class="note">以下设置控制本页面的提醒显示方式，不会自动修改其他模块的通知设置。</p>
+<div class="checkrow"><input type="checkbox" id="showCompleted"><label for="showCompleted" style="margin:0">显示已完成通知</label></div>
+<div class="checkrow"><input type="checkbox" id="dailySummary"><label for="dailySummary" style="margin:0">在页面显示今日通知摘要</label></div>
+<button onclick="savePreferences()">保存偏好</button>
+<p id="summary" class="note" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>💾 备份与恢复</h3>
+<p class="note">通知保存在当前浏览器中。导出 JSON 可用于手动备份。</p>
+<div class="actions">
+<button onclick="exportData()">导出通知</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入通知</button>
+<button class="danger" onclick="resetAll()">清空全部通知</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<p id="message" class="note" aria-live="polite"></p>
+</section>
+</main>
+
+<footer>Learning Paradise · V11.9 · Notification Centre</footer>
+
+<script>
+(function(){
+"use strict";
+const KEY="lp_notification_centre_v119";
+const PREF="lp_notification_preferences_v119";
+let notices=[];
+let preferences={showCompleted:true,dailySummary:true};
+
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const todayKey=()=>localDate(new Date());
+function localDate(d){
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(Array.isArray(d))notices=d.filter(x=>x&&typeof x.title==="string"&&typeof x.id==="string");
+ }catch(e){}
+ try{
+  const p=JSON.parse(localStorage.getItem(PREF)||"null");
+  if(p&&typeof p==="object")preferences={...preferences,...p};
+ }catch(e){}
+ $("showCompleted").checked=preferences.showCompleted;
+ $("dailySummary").checked=preferences.dailySummary;
+ render();
+}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(notices));
+  return true;
+ }catch(e){message("保存失败，请检查浏览器储存空间。");return false}
+}
+function savePref(){
+ try{localStorage.setItem(PREF,JSON.stringify(preferences));return true}
+ catch(e){message("偏好保存失败。");return false}
+}
+function message(t){$("message").textContent=t}
+function addNotice(){
+ const title=$("title").value.trim();
+ if(!title){message("请先填写通知标题。");return}
+ const date=$("date").value;
+ const time=$("time").value;
+ if(time&&!date){message("选择提醒时间时，请同时选择日期。");return}
+ if(date&&time&&new Date(date+"T"+time).getTime()<Date.now()){
+  if(!confirm("提醒时间已经过去，仍然创建吗？"))return;
+ }
+ notices.unshift({
+  id:uid(),
+  title:title.slice(0,80),
+  type:$("type").value,
+  date:date||"",
+  time:time||"",
+  description:$("description").value.trim().slice(0,500),
+  read:false,
+  completed:false,
+  created:new Date().toISOString()
+ });
+ if(save()){clearForm();render();message("通知创建成功。")}
+}
+function clearForm(){
+ ["title","date","time","description"].forEach(id=>$(id).value="");
+ $("type").value="作业";
+}
+function update(id,fn){
+ const n=notices.find(x=>x.id===id);if(!n)return;
+ fn(n);if(save())render();
+}
+function markRead(id){update(id,n=>n.read=true)}
+function markAllRead(){notices.forEach(n=>n.read=true);if(save())render()}
+function toggleComplete(id){update(id,n=>{n.completed=!n.completed;n.read=true})}
+function removeNotice(id){
+ if(!confirm("确定删除这条通知？"))return;
+ notices=notices.filter(n=>n.id!==id);if(save())render();
+}
+function completeRead(){
+ notices.forEach(n=>{if(n.read)n.completed=true});
+ if(save())render();
+}
+function clearCompleted(){
+ const count=notices.filter(n=>n.completed).length;
+ if(!count){message("目前没有已完成通知。");return}
+ if(!confirm("确定删除全部已完成通知？"))return;
+ notices=notices.filter(n=>!n.completed);
+ if(save())render();
+}
+function savePreferences(){
+ preferences={
+  showCompleted:$("showCompleted").checked,
+  dailySummary:$("dailySummary").checked
+ };
+ if(savePref()){render();message("通知偏好已保存。")}
+}
+function render(){
+ const q=$("search").value.toLowerCase();
+ const filter=$("filter").value;
+ const visible=notices.filter(n=>{
+  if(!preferences.showCompleted&&n.completed)return false;
+  const matches=(n.title+" "+n.description+" "+n.type).toLowerCase().includes(q);
+  let state=true;
+  if(filter==="未读")state=!n.read;
+  else if(filter==="已读")state=n.read;
+  else if(filter==="待处理")state=!n.completed;
+  else if(filter==="已完成")state=n.completed;
+  else if(filter!=="全部")state=n.type===filter;
+  return matches&&state;
+ });
+ const unread=notices.filter(n=>!n.read).length;
+ const today=notices.filter(n=>n.created&&localDate(new Date(n.created))===todayKey()).length;
+ const done=notices.filter(n=>n.completed).length;
+ $("total").textContent=notices.length;
+ $("unread").textContent=unread;
+ $("today").textContent=today;
+ $("done").textContent=done;
+ $("list").innerHTML=visible.length?visible.map(n=>{
+  const dateText=n.date?`提醒：${esc(n.date)} ${esc(n.time||"")}`:"没有设置提醒日期";
+  return `<article class="notice ${n.read?"":"unread"}">
+   <div class="notice-top">
+    <div class="notice-title">${esc(n.title)}</div>
+    <span class="tag">${esc(n.type)}</span>
+   </div>
+   <p>${esc(n.description||"没有附加内容")}</p>
+   <small>${dateText} · ${n.read?"已读":"未读"} · ${n.completed?"已完成":"待处理"}</small>
+   <div class="actions">
+    ${n.read?"":`<button class="secondary" onclick="window.lpNotice.markRead('${n.id}')">标记已读</button>`}
+    <button onclick="window.lpNotice.toggleComplete('${n.id}')">${n.completed?"恢复待处理":"标记完成"}</button>
+    <button class="danger" onclick="window.lpNotice.removeNotice('${n.id}')">删除</button>
+   </div>
+  </article>`;
+ }).join(""):'<div class="empty">目前没有符合条件的通知。</div>';
+
+ $("summary").textContent=preferences.dailySummary?
+  `今日创建 ${today} 条通知，尚有 ${unread} 条未读，${done} 条已完成。`:
+  "今日通知摘要已关闭。";
+}
+function exportData(){
+ const payload={format:"LP_NOTIFICATION_CENTRE",version:119,notices,preferences,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="learning_paradise_notifications_v119.json";a.click();
+ URL.revokeObjectURL(url);message("通知备份已导出。");
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(!d||d.format!=="LP_NOTIFICATION_CENTRE"||d.version!==119||!Array.isArray(d.notices))throw Error();
+   const valid=d.notices.every(n=>n&&typeof n.id==="string"&&typeof n.title==="string"&&typeof n.type==="string");
+   if(!valid)throw Error();
+   if(!confirm("导入会替换目前的通知，确定继续？"))return;
+   notices=d.notices;
+   preferences={...preferences,...(d.preferences||{})};
+   if(!save()||!savePref())throw Error();
+   $("showCompleted").checked=preferences.showCompleted;
+   $("dailySummary").checked=preferences.dailySummary;
+   render();message("通知备份导入成功。");
+  }catch(err){message("文件格式错误或版本不兼容。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function resetAll(){
+ if(!confirm("确定清空本中心所有通知？此操作无法撤销。"))return;
+ notices=[];if(save())render();message("通知已清空。");
+}
+window.lpNotice={markRead,toggleComplete,removeNotice};
+window.addNotice=addNotice;
+window.clearForm=clearForm;
+window.markAllRead=markAllRead;
+window.completeRead=completeRead;
+window.clearCompleted=clearCompleted;
+window.savePreferences=savePreferences;
+window.exportData=exportData;
+window.importData=importData;
+window.resetAll=resetAll;
+load();
+})();
+</script>
+</body>
+</html>
