@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.30 学生安全与数字福祉管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e7eaf2;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#43578f,#8797df);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.notice{padding:13px;background:#eef5ff;border-radius:10px;color:#4c6195;font-size:13px;line-height:1.7}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🌱 V17.30 全球平台学生安全与数字福祉管理中心</h1>
+<p>Global Student Safety & Digital Wellbeing Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">安全总览</button>
+<button data-tab="guides">安全知识库</button>
+<button data-tab="screen">数字健康</button>
+<button data-tab="report">问题记录</button>
+<button data-tab="plans">改善计划</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">安全知识条目</div><div class="stat" id="guideCount">0</div></div>
+<div class="card"><div class="muted">个人数字健康记录</div><div class="stat" id="screenCount">0</div></div>
+<div class="card"><div class="muted">问题记录</div><div class="stat" id="reportCount">0</div></div>
+<div class="card"><div class="muted">改善计划</div><div class="stat" id="planCount">0</div></div>
+</div>
+<div class="card">
+<h2>🛡️ 平台安全原则</h2>
+<div class="row"><b>保护个人资料</b><span class="tag">隐私</span></div>
+<div class="row"><b>尊重他人</b><span class="tag">友善交流</span></div>
+<div class="row"><b>合理使用设备</b><span class="tag">数字健康</span></div>
+<div class="row"><b>遇到问题及时求助</b><span class="tag">安全支持</span></div>
+<div class="row"><b>不以成绩衡量个人价值</b><span class="tag">身心平衡</span></div>
+</div>
+<div class="card">
+<h2>温柔提醒</h2>
+<p>学习很重要，但休息、睡眠、兴趣和现实生活同样重要。你可以按照自己的节奏前进，不需要为了完成任务而忽略身体和情绪的需要。</p>
+</div>
+<div class="card">
+<h2>需要帮助时</h2>
+<div class="notice">如果你在现实生活或网络上遇到让自己不舒服、不安全或难以处理的事情，可以向可信任的家长、老师、学校辅导员或其他可靠成年人求助。紧急危险时，请联系当地紧急服务。</div>
+</div>
+</section>
+
+<section class="panel" id="guides">
+<div class="card">
+<h2>➕ 新增安全知识</h2>
+<div class="field"><label>知识标题</label><input id="guideTitle" placeholder="例如：保护网络个人资料"></div>
+<div class="grid">
+<div class="field"><label>知识类别</label><select id="guideCategory"><option>网络隐私</option><option>账号安全</option><option>网络交流</option><option>学习平衡</option><option>情绪照顾</option><option>校园安全</option><option>其他</option></select></div>
+<div class="field"><label>适用对象</label><select id="guideAudience"><option>所有学生</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<div class="field"><label>知识内容</label><textarea id="guideContent" placeholder="写下简单、可靠、容易理解的安全知识"></textarea></div>
+<button class="btn primary" onclick="addGuide()">保存知识</button>
+</div>
+<div class="card">
+<h2>安全知识库</h2>
+<input id="guideSearch" placeholder="搜索知识标题或内容" oninput="renderGuides()">
+<div id="guideList"></div>
+</div>
+</section>
+
+<section class="panel" id="screen">
+<div class="card">
+<h2>📱 数字健康记录</h2>
+<p class="muted">记录是为了了解自己的使用习惯，不用于排名，也不用于批评自己。</p>
+<div class="field"><label>记录日期</label><input type="date" id="screenDate"></div>
+<div class="grid">
+<div class="field"><label>学习使用设备的时间（分钟）</label><input type="number" min="0" max="1440" id="studyMinutes" placeholder="例如：60"></div>
+<div class="field"><label>娱乐使用设备的时间（分钟）</label><input type="number" min="0" max="1440" id="funMinutes" placeholder="例如：45"></div>
+<div class="field"><label>休息与活动情况</label><select id="breakStatus"><option>有适当休息</option><option>休息时间不足</option><option>今天没有特别记录</option></select></div>
+<div class="field"><label>今天的整体感受</label><select id="dayFeeling"><option>轻松</option><option>平衡</option><option>有点疲惫</option><option>需要多休息</option></select></div>
+</div>
+<div class="field"><label>备注</label><textarea id="screenNote" placeholder="记录今天的感受或想改善的习惯"></textarea></div>
+<button class="btn primary" onclick="addScreen()">保存记录</button>
+</div>
+<div class="card">
+<h2>数字健康记录历史</h2>
+<div id="screenList"></div>
+</div>
+</section>
+
+<section class="panel" id="report">
+<div class="card">
+<h2>📝 安全问题记录</h2>
+<p class="notice">请不要在这里填写密码、身份证号码、住址、电话号码或其他敏感个人资料。此页面只保存在当前浏览器，不会自动发送给老师或管理员。</p>
+<div class="field"><label>问题类别</label><select id="reportCategory"><option>页面功能问题</option><option>不友善内容</option><option>隐私疑虑</option><option>网络安全疑虑</option><option>学习压力与体验</option><option>其他</option></select></div>
+<div class="field"><label>问题描述</label><textarea id="reportContent" placeholder="简要描述问题，不要填写个人敏感资料"></textarea></div>
+<div class="field"><label>处理状态</label><select id="reportStatus"><option>待处理</option><option>处理中</option><option>已解决</option></select></div>
+<button class="btn primary" onclick="addReport()">保存记录</button>
+</div>
+<div class="card">
+<h2>问题记录列表</h2>
+<div id="reportList"></div>
+</div>
+</section>
+
+<section class="panel" id="plans">
+<div class="card">
+<h2>🌼 建立改善计划</h2>
+<div class="field"><label>计划名称</label><input id="planTitle" placeholder="例如：建立更规律的休息习惯"></div>
+<div class="grid">
+<div class="field"><label>计划类别</label><select id="planCategory"><option>数字健康</option><option>学习环境</option><option>网络安全</option><option>时间安排</option><option>个人成长</option><option>其他</option></select></div>
+<div class="field"><label>目标日期</label><input type="date" id="planDate"></div>
+</div>
+<div class="field"><label>具体行动</label><textarea id="planAction" placeholder="写下一个容易执行的小行动"></textarea></div>
+<div class="field"><label>完成状态</label><select id="planStatus"><option>尚未开始</option><option>进行中</option><option>已完成</option></select></div>
+<button class="btn primary" onclick="addPlan()">保存计划</button>
+</div>
+<div class="card">
+<h2>改善计划列表</h2>
+<div id="planList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.30 Student Safety & Digital Wellbeing</footer>
+</main>
+<div id="toast"></div>
+<script>
+const KEY="lp_global_student_wellbeing_v1730";
+function fresh(){return{guides:[],screens:[],reports:[],plans:[]}}
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ const d=fresh();
+ return{guides:Array.isArray(x.guides)?x.guides:[],screens:Array.isArray(x.screens)?x.screens:[],reports:Array.isArray(x.reports)?x.reports:[],plans:Array.isArray(x.plans)?x.plans:[]};
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function toast(s){const n=document.getElementById("toast");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function addGuide(){
+ const title=val("guideTitle"),content=val("guideContent");
+ if(!title||!content){toast("请填写标题和内容");return}
+ data.guides.unshift({id:uid(),title,category:val("guideCategory"),audience:val("guideAudience"),content,date:new Date().toLocaleString()});
+ save();["guideTitle","guideContent"].forEach(x=>document.getElementById(x).value="");toast("知识已保存");
+}
+function deleteGuide(id){if(!confirm("确定删除这条知识？"))return;data.guides=data.guides.filter(x=>x.id!==id);save()}
+function renderGuides(){
+ const q=val("guideSearch").toLowerCase();
+ const arr=data.guides.filter(x=>(x.title+" "+x.content+" "+x.category).toLowerCase().includes(q));
+ document.getElementById("guideList").innerHTML=arr.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.title)}</b><span class="tag">${esc(x.category)}</span></div>
+ <p class="muted">适用：${esc(x.audience)} · ${esc(x.date)}</p><p>${esc(x.content)}</p>
+ <button class="btn danger" onclick="deleteGuide(${x.id})">删除</button></div>
+ `).join("")||'<div class="empty">暂无安全知识</div>';
+}
+function addScreen(){
+ const date=val("screenDate")||new Date().toISOString().slice(0,10);
+ const study=Number(val("studyMinutes")||0),fun=Number(val("funMinutes")||0);
+ if(!Number.isFinite(study)||!Number.isFinite(fun)||study<0||fun<0||study>1440||fun>1440){toast("请输入有效的分钟数");return}
+ data.screens.unshift({id:uid(),date,study,fun,breakStatus:val("breakStatus"),feeling:val("dayFeeling"),note:val("screenNote")});
+ save();["studyMinutes","funMinutes","screenNote"].forEach(x=>document.getElementById(x).value="");toast("记录已保存");
+}
+function deleteScreen(id){if(!confirm("确定删除记录？"))return;data.screens=data.screens.filter(x=>x.id!==id);save()}
+function addReport(){
+ const content=val("reportContent");if(!content){toast("请填写问题描述");return}
+ data.reports.unshift({id:uid(),category:val("reportCategory"),content,status:val("reportStatus"),date:new Date().toLocaleString()});
+ save();document.getElementById("reportContent").value="";toast("问题记录已保存");
+}
+function updateReport(id,status){const x=data.reports.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deleteReport(id){if(!confirm("确定删除这条记录？"))return;data.reports=data.reports.filter(x=>x.id!==id);save()}
+function addPlan(){
+ const title=val("planTitle"),action=val("planAction");if(!title||!action){toast("请填写计划名称和行动");return}
+ data.plans.unshift({id:uid(),title,category:val("planCategory"),date:val("planDate"),action,status:val("planStatus"),created:new Date().toLocaleDateString()});
+ save();["planTitle","planAction","planDate"].forEach(x=>document.getElementById(x).value="");toast("计划已保存");
+}
+function updatePlan(id,status){const x=data.plans.find(x=>x.id===id);if(!x)return;x.status=status;save()}
+function deletePlan(id){if(!confirm("确定删除计划？"))return;data.plans=data.plans.filter(x=>x.id!==id);save()}
+function render(){
+ document.getElementById("guideCount").textContent=data.guides.length;
+ document.getElementById("screenCount").textContent=data.screens.length;
+ document.getElementById("reportCount").textContent=data.reports.length;
+ document.getElementById("planCount").textContent=data.plans.length;
+ renderGuides();
+ document.getElementById("screenList").innerHTML=data.screens.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.date)}</b><span class="tag">${esc(x.feeling)}</span></div>
+ <p>学习设备时间：${x.study} 分钟</p><p>娱乐设备时间：${x.fun} 分钟</p>
+ <p class="muted">${esc(x.breakStatus)} · ${esc(x.note||"无备注")}</p>
+ <button class="btn danger" onclick="deleteScreen(${x.id})">删除记录</button></div>
+ `).join("")||'<div class="empty">暂无数字健康记录</div>';
+ document.getElementById("reportList").innerHTML=data.reports.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.category)}</b><span class="tag ${x.status==="已解决"?"": "orange"}">${esc(x.status)}</span></div>
+ <p>${esc(x.content)}</p><small>${esc(x.date)}</small>
+ <div class="actions"><button class="btn neutral" onclick="updateReport(${x.id},'待处理')">待处理</button><button class="btn orange" onclick="updateReport(${x.id},'处理中')">处理中</button><button class="btn primary" onclick="updateReport(${x.id},'已解决')">已解决</button><button class="btn danger" onclick="deleteReport(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无问题记录</div>';
+ document.getElementById("planList").innerHTML=data.plans.map(x=>`
+ <div class="card"><div class="row"><b>${esc(x.title)}</b><span class="tag ${x.status==="已完成"?"": "orange"}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.category)} · 目标日期：${esc(x.date||"未设定")}</p><p>${esc(x.action)}</p>
+ <div class="actions"><button class="btn neutral" onclick="updatePlan(${x.id},'尚未开始')">未开始</button><button class="btn orange" onclick="updatePlan(${x.id},'进行中')">进行中</button><button class="btn primary" onclick="updatePlan(${x.id},'已完成')">已完成</button><button class="btn danger" onclick="deletePlan(${x.id})">删除</button></div></div>
+ `).join("")||'<div class="empty">暂无改善计划</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.30",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v1730_wellbeing_backup.json";a.click();URL.revokeObjectURL(url);toast("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const x=JSON.parse(reader.result),d=x.data||x;
+ if(!Array.isArray(d.guides)||!Array.isArray(d.screens)||!Array.isArray(d.reports)||!Array.isArray(d.plans))throw Error();
+ data={guides:d.guides,screens:d.screens,reports:d.reports,plans:d.plans};save();toast("资料导入成功");
+ }catch(e){alert("导入失败：文件格式不正确")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){if(!confirm("确定清空全部学生安全与数字健康资料？"))return;data=fresh();save();toast("资料已清空")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+}));
+document.getElementById("screenDate").value=new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
