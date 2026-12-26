@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#648c82">
+<title>Learning Paradise - Parent & Teacher Collaboration</title>
+<style>
+:root{
+--bg:#f3f7f5;--card:#fff;--text:#293832;--muted:#78877f;
+--primary:#648c82;--soft:#e8f2ee;--border:#e1ebe6;
+--shadow:0 5px 22px rgba(40,80,65,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 20px 36px;background:linear-gradient(135deg,#648c82,#91b6a7);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:960px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:22px 15px 50px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:21px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{font-size:12px;font-weight:650;display:block;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:#293832;font:inherit;font-size:13px}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#ffeded;color:#ad3434}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.record{padding:13px 0;border-bottom:1px solid var(--border)}
+.record:last-child{border:0}
+.record strong{font-size:13px}
+.record p{font-size:12px;color:var(--muted);margin:5px 0}
+.record small{font-size:10px;color:var(--muted)}
+.badge{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:3px 9px;font-size:10px;margin:3px}
+.empty{font-size:12px;color:var(--muted)}
+.notice{padding:13px;background:var(--soft);border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:570px){.grid{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px 5px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🤝 家长与教师协作中心</h1>
+<p>Parent & Teacher Collaboration Centre · Supporting every learner together.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>📊 协作概览</h2>
+<p class="desc">集中记录学习沟通与支持事项。当前版本仅在本设备保存资料。</p>
+<div class="stats">
+<div class="stat"><strong id="feedbackCount">0</strong><span>反馈记录</span></div>
+<div class="stat"><strong id="meetingCount">0</strong><span>会议记录</span></div>
+<div class="stat"><strong id="planCount">0</strong><span>支持计划</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📈 学习进度分享</h2>
+<p class="desc">制作一份可以自行查看或复制分享的学习摘要。</p>
+
+<div class="grid">
+<div>
+<label for="studentName">学生昵称</label>
+<input id="studentName" maxlength="30" placeholder="输入昵称">
+</div>
+<div>
+<label for="studentForm">年级</label>
+<select id="studentForm">
+<option value="">请选择</option>
+<option>Form 1</option><option>Form 2</option>
+<option>Form 3</option><option>Form 4</option>
+<option>Form 5</option>
+</select>
+</div>
+</div>
+
+<label for="progress">本阶段学习进展</label>
+<textarea id="progress" maxlength="1000" placeholder="例如：完成了科学某章节的复习……"></textarea>
+
+<label for="strengths">目前掌握得较好的内容</label>
+<textarea id="strengths" maxlength="500" placeholder="记录已经掌握的知识或学习习惯。"></textarea>
+
+<label for="challenges">希望获得帮助的内容</label>
+<textarea id="challenges" maxlength="500" placeholder="记录目前遇到的学习困难。"></textarea>
+
+<label for="nextSteps">下一阶段计划</label>
+<textarea id="nextSteps" maxlength="500" placeholder="写下接下来准备进行的学习活动。"></textarea>
+
+<div class="actions">
+<button id="generateReport">生成学习摘要</button>
+<button class="secondary" id="copyReport">复制摘要</button>
+</div>
+
+<div class="notice" id="reportPreview" style="margin-top:15px;white-space:pre-wrap">学习摘要尚未生成。</div>
+</section>
+
+<section class="panel">
+<h2>🧑‍🏫 教师反馈记录</h2>
+<p class="desc">记录老师对学习表现、作业或课堂参与的反馈。</p>
+
+<label for="feedbackSubject">科目</label>
+<input id="feedbackSubject" maxlength="50" placeholder="例如：Science">
+
+<label for="teacherFeedback">反馈内容</label>
+<textarea id="teacherFeedback" maxlength="1000" placeholder="记录老师提出的建议或鼓励。"></textarea>
+
+<label for="feedbackDate">日期</label>
+<input type="date" id="feedbackDate">
+
+<div class="actions">
+<button id="addFeedback">保存教师反馈</button>
+</div>
+<div id="feedbackList"></div>
+</section>
+
+<section class="panel">
+<h2>💌 家长鼓励留言</h2>
+<p class="desc">记录家长给予的鼓励、建议或值得纪念的话。</p>
+
+<label for="parentMessage">留言内容</label>
+<textarea id="parentMessage" maxlength="800" placeholder="写下一段鼓励的话……"></textarea>
+
+<label for="messageFrom">留言者称呼（可选）</label>
+<input id="messageFrom" maxlength="30" placeholder="例如：家长">
+
+<div class="actions">
+<button id="addMessage">保存留言</button>
+</div>
+<div id="messageList"></div>
+</section>
+
+<section class="panel">
+<h2>📅 学习会议记录</h2>
+<p class="desc">记录学生、家长与教师之间讨论的学习事项。</p>
+
+<label for="meetingTitle">会议主题</label>
+<input id="meetingTitle" maxlength="100" placeholder="例如：阶段学习情况交流">
+
+<div class="grid">
+<div>
+<label for="meetingDate">会议日期</label>
+<input type="date" id="meetingDate">
+</div>
+<div>
+<label for="meetingParticipants">参与者</label>
+<input id="meetingParticipants" maxlength="100" placeholder="例如：学生、家长、教师">
+</div>
+</div>
+
+<label for="meetingNotes">讨论内容</label>
+<textarea id="meetingNotes" maxlength="1500" placeholder="记录讨论重点、建议与决定。"></textarea>
+
+<div class="actions">
+<button id="addMeeting">保存会议记录</button>
+</div>
+<div id="meetingList"></div>
+</section>
+
+<section class="panel">
+<h2>🌱 学习支持计划</h2>
+<p class="desc">把需要协助的事项变成清晰、可调整的小计划。</p>
+
+<label for="planTitle">计划名称</label>
+<input id="planTitle" maxlength="100" placeholder="例如：加强科学概念理解">
+
+<label for="planAction">支持方式</label>
+<textarea id="planAction" maxlength="800" placeholder="例如：每周安排一次概念讲解和练习。"></textarea>
+
+<div class="grid">
+<div>
+<label for="planOwner">负责人员</label>
+<select id="planOwner">
+<option>学生</option>
+<option>家长</option>
+<option>教师</option>
+<option>共同协作</option>
+</select>
+</div>
+<div>
+<label for="planStatus">计划状态</label>
+<select id="planStatus">
+<option>尚未开始</option>
+<option>进行中</option>
+<option>已完成</option>
+<option>需要调整</option>
+</select>
+</div>
+</div>
+
+<div class="actions">
+<button id="addPlan">保存支持计划</button>
+</div>
+<div id="planList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<p class="desc">导出当前协作记录，或从备份文件恢复。</p>
+<div class="actions">
+<button id="exportData">导出全部记录</button>
+<button class="secondary" id="importButton">导入备份</button>
+<button class="danger" id="clearData">清空全部记录</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>隐私与使用说明</strong><br>
+1. 本页面不是学校官方系统。<br>
+2. 记录不会自动发送给家长或教师。<br>
+3. 若要真正实现多人协作，需要后端账号、权限管理和数据同步。<br>
+4. 不要记录身份证号码、住址、密码等敏感信息。<br>
+5. 学习支持应以鼓励和合作为主，不应把成绩作为责备或惩罚学生的理由。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Parent & Teacher Collaboration Centre</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_parent_teacher_collaboration_v135";
+
+const defaults={
+feedback:[],
+messages:[],
+meetings:[],
+plans:[]
+};
+
+let data={...defaults};
+
+function $(id){return document.getElementById(id)}
+
+function safeRead(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+Object.keys(defaults).forEach(key=>{
+if(Array.isArray(saved[key]))data[key]=saved[key];
+});
+}catch(e){}
+}
+
+function persist(){
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+$("status").textContent="资料已保存在当前浏览器。";
+render();
+}catch(e){
+$("status").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+
+function makeRecord(container,items,emptyText,removeCallback){
+const box=$(container);
+box.innerHTML="";
+
+if(!items.length){
+const p=document.createElement("p");
+p.className="empty";
+p.textContent=emptyText;
+box.appendChild(p);
+return;
+}
+
+[...items].reverse().forEach(item=>{
+const article=document.createElement("article");
+article.className="record";
+
+const title=document.createElement("strong");
+title.textContent=item.title||item.subject||item.from||"记录";
+
+const badge=document.createElement("span");
+badge.className="badge";
+badge.textContent=item.status||item.date||item.owner||"记录";
+
+const detail=document.createElement("p");
+detail.textContent=item.detail||"";
+
+const small=document.createElement("small");
+small.textContent=item.createdAt||"";
+
+const remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="删除";
+remove.style.marginTop="8px";
+remove.addEventListener("click",()=>removeCallback(item.id));
+
+article.append(title,badge,detail,small,document.createElement("br"),remove);
+box.appendChild(article);
+});
+}
+
+function removeItem(key,id){
+if(!confirm("确定删除这条记录吗？"))return;
+data[key]=data[key].filter(item=>item.id!==id);
+persist();
+}
+
+function render(){
+$("feedbackCount").textContent=data.feedback.length;
+$("meetingCount").textContent=data.meetings.length;
+$("planCount").textContent=data.plans.length;
+
+makeRecord("feedbackList",data.feedback,"还没有教师反馈。",id=>removeItem("feedback",id));
+makeRecord("messageList",data.messages,"还没有鼓励留言。",id=>removeItem("messages",id));
+makeRecord("meetingList",data.meetings,"还没有会议记录。",id=>removeItem("meetings",id));
+makeRecord("planList",data.plans,"还没有学习支持计划。",id=>removeItem("plans",id));
+}
+
+function addRecord(key,item){
+data[key].push({
+...item,
+id:Date.now().toString()+Math.random().toString(16).slice(2),
+createdAt:new Date().toLocaleString()
+});
+persist();
+}
+
+$("generateReport").addEventListener("click",()=>{
+const lines=[
+"Learning Paradise 学习进度摘要",
+"学生："+($("studentName").value.trim()||"未填写"),
+"年级："+($("studentForm").value||"未填写"),
+"",
+"本阶段学习进展：",
+$("progress").value.trim()||"未填写",
+"",
+"掌握较好的内容：",
+$("strengths").value.trim()||"未填写",
+"",
+"希望获得帮助：",
+$("challenges").value.trim()||"未填写",
+"",
+"下一阶段计划：",
+$("nextSteps").value.trim()||"未填写"
+];
+$("reportPreview").textContent=lines.join("\n");
+});
+
+$("copyReport").addEventListener("click",async()=>{
+const text=$("reportPreview").textContent;
+try{
+await navigator.clipboard.writeText(text);
+$("status").textContent="学习摘要已复制。";
+}catch(e){
+$("status").textContent="复制失败，请手动选择摘要文字复制。";
+}
+});
+
+$("addFeedback").addEventListener("click",()=>{
+const subject=$("feedbackSubject").value.trim();
+const detail=$("teacherFeedback").value.trim();
+if(!subject||!detail){alert("请填写科目和反馈内容。");return}
+addRecord("feedback",{
+subject,detail,
+date:$("feedbackDate").value||"未填写日期"
+});
+$("feedbackSubject").value="";
+$("teacherFeedback").value="";
+});
+
+$("addMessage").addEventListener("click",()=>{
+const detail=$("parentMessage").value.trim();
+if(!detail){alert("请填写留言内容。");return}
+addRecord("messages",{
+title:"鼓励留言",
+from:$("messageFrom").value.trim()||"家长",
+detail
+});
+$("parentMessage").value="";
+});
+
+$("addMeeting").addEventListener("click",()=>{
+const title=$("meetingTitle").value.trim();
+const notes=$("meetingNotes").value.trim();
+if(!title||!notes){alert("请填写会议主题和讨论内容。");return}
+addRecord("meetings",{
+title,
+detail:"参与者："+($("meetingParticipants").value.trim()||"未填写")+"；日期："+($("meetingDate").value||"未填写")+"；内容："+notes
+});
+$("meetingTitle").value="";
+$("meetingNotes").value="";
+$("meetingParticipants").value="";
+});
+
+$("addPlan").addEventListener("click",()=>{
+const title=$("planTitle").value.trim();
+const detail=$("planAction").value.trim();
+if(!title||!detail){alert("请填写计划名称和支持方式。");return}
+addRecord("plans",{
+title,detail,
+owner:$("planOwner").value,
+status:$("planStatus").value
+});
+$("planTitle").value="";
+$("planAction").value="";
+});
+
+$("exportData").addEventListener("click",()=>{
+const blob=new Blob(
+[JSON.stringify({version:"13.5",data,exportedAt:new Date().toISOString()},null,2)],
+{type:"application/json"}
+);
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning-paradise-collaboration-backup.json";
+a.click();
+URL.revokeObjectURL(url);
+});
+
+$("importButton").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const imported=parsed.data||parsed;
+Object.keys(defaults).forEach(key=>{
+if(Array.isArray(imported[key]))data[key]=imported[key];
+});
+persist();
+$("status").textContent="备份导入成功。";
+}catch(e){
+$("status").textContent="导入失败，请检查 JSON 文件。";
+}
+event.target.value="";
+});
+
+$("clearData").addEventListener("click",()=>{
+if(!confirm("确定清空所有协作记录吗？此操作无法自动恢复。"))return;
+data={...defaults};
+persist();
+});
+
+safeRead();
+render();
+</script>
+</body>
+</html>
