@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - 公告与更新日志中心</title>
+<style>
+:root{
+  --bg:#f5f4fb;--card:#fff;--text:#29283a;--muted:#77758b;
+  --primary:#7567d8;--soft:#eeebff;--border:#e9e6f2;
+  --green:#269b78;--orange:#d78b39;--shadow:0 5px 22px rgba(50,40,100,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:28px 20px 34px;background:linear-gradient(135deg,#7567d8,#a18eea);color:white;border-radius:0 0 28px 28px}
+.header-inner{max-width:1050px;margin:auto}
+.back{display:inline-block;color:white;text-decoration:none;opacity:.9;margin-bottom:22px}
+header h1{font-size:27px;margin:0 0 9px}
+header p{margin:0;opacity:.9;line-height:1.6}
+main{max-width:1050px;margin:24px auto;padding:0 16px 50px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--border);border-radius:15px;padding:16px;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:23px;color:var(--primary)}
+.stat span{font-size:12px;color:var(--muted)}
+.panel{background:white;border:1px solid var(--border);border-radius:17px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 2px 13px}
+.section-title h2{font-size:19px;margin:0}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.search{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:11px;font-size:14px;outline:none;background:#faf9ff}
+.search:focus,input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filter{border:1px solid var(--border);background:white;color:var(--muted);padding:9px 13px;border-radius:25px;cursor:pointer}
+.filter.active{background:var(--primary);color:white;border-color:var(--primary)}
+.entries{display:grid;gap:13px}
+.entry{background:white;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.entry-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.version{font-weight:800;color:var(--primary);font-size:17px}
+.date{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:var(--soft);color:var(--primary);margin:8px 5px 4px 0}
+.tag.green{background:#e8f7f0;color:var(--green)}
+.tag.orange{background:#fff3e5;color:var(--orange)}
+.entry h3{margin:8px 0;font-size:16px}
+.entry p{font-size:13px;line-height:1.7;color:var(--muted);margin:7px 0}
+.entry ul{padding-left:20px;margin:10px 0}
+.entry li{font-size:13px;line-height:1.8;margin:3px 0}
+.empty{text-align:center;background:white;padding:28px;border-radius:15px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;cursor:pointer;font-size:13px}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fff0f0;color:#c75d68}
+.btn.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+textarea,input,select{font:inherit}
+textarea{width:100%;min-height:95px;padding:12px;border:1px solid var(--border);border-radius:11px;background:#faf9ff;outline:none;resize:vertical}
+input[type=text],input[type=date],select{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:#faf9ff;outline:none}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{background:#f5f2ff;border:1px solid #e6e0ff;border-radius:13px;padding:14px;font-size:12px;line-height:1.8;color:#625b8a;margin-top:15px}
+.bookmark{border:0;background:transparent;color:var(--primary);cursor:pointer;font-size:19px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:650px){header h1{font-size:23px}.hero-stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+    <h1>📢 公告与更新日志中心</h1>
+    <p>每一次更新都有记录。查看平台版本、功能进度和重要公告。</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <strong id="versionCount">0</strong>
+      <span>版本记录</span>
+    </div>
+    <div class="stat">
+      <strong id="noticeCount">0</strong>
+      <span>平台公告</span>
+    </div>
+    <div class="stat">
+      <strong id="savedCount">0</strong>
+      <span>我的收藏</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <input class="search" id="search" type="search" placeholder="🔍 搜索版本、功能或公告内容……">
+    <div class="filters" id="filters">
+      <button class="filter active" data-type="全部">全部</button>
+      <button class="filter" data-type="版本更新">版本更新</button>
+      <button class="filter" data-type="功能进度">功能进度</button>
+      <button class="filter" data-type="重要公告">重要公告</button>
+      <button class="filter" data-type="我的记录">我的记录</button>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>🕒 更新记录</h2>
+    <span class="muted" id="resultCount">0 条记录</span>
+  </div>
+  <div class="entries" id="entries"></div>
+
+  <div class="section-title">
+    <h2>✍️ 我的更新记录</h2>
+  </div>
+  <div class="panel">
+    <p class="muted">这里可以记录你自己完成的修改、测试结果和开发想法。记录只保存在当前浏览器。</p>
+
+    <label for="customTitle">记录标题</label>
+    <input type="text" id="customTitle" maxlength="80" placeholder="例如：完成手机页面测试">
+
+    <div class="form-grid">
+      <div>
+        <label for="customDate">日期</label>
+        <input type="date" id="customDate">
+      </div>
+      <div>
+        <label for="customType">记录类型</label>
+        <select id="customType">
+          <option value="功能进度">功能进度</option>
+          <option value="版本更新">版本更新</option>
+          <option value="重要公告">重要公告</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="customBody">记录内容</label>
+    <textarea id="customBody" maxlength="2000" placeholder="写下这次完成了什么、遇到什么问题、下一步准备做什么……"></textarea>
+
+    <div class="actions">
+      <button class="btn" id="addRecord">保存记录</button>
+      <button class="btn secondary" id="clearForm">清空输入</button>
+    </div>
+    <p class="muted" id="formMessage" aria-live="polite"></p>
+  </div>
+
+  <div class="section-title">
+    <h2>⭐ 我的收藏</h2>
+  </div>
+  <div class="panel">
+    <p class="muted">点击更新记录旁边的星标，可以收藏重要版本或公告。</p>
+    <div id="savedList" class="entries"></div>
+  </div>
+
+  <div class="section-title">
+    <h2>💾 数据管理</h2>
+  </div>
+  <div class="panel">
+    <p class="muted">你添加的个人记录和收藏可以导出备份。平台内置的版本记录不会被个人记录修改。</p>
+    <div class="actions">
+      <button class="btn" id="exportData">导出我的记录</button>
+      <button class="btn secondary" id="importButton">导入备份</button>
+      <button class="btn danger" id="clearCustom">删除我的记录</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="muted" id="dataMessage" aria-live="polite"></p>
+  </div>
+
+  <div class="notice">
+    <strong>关于更新记录</strong><br>
+    1. 这里的版本记录是开发过程的整理，不代表所有功能已经完成整合。<br>
+    2. 各模块是否正常运行，仍需要在实际设备上测试。<br>
+    3. 个人记录和收藏保存在当前浏览器，不会自动上传云端。<br>
+    4. 平台公告需要开发者手动更新，本页面目前没有连接在线公告服务器。
+  </div>
+
+</main>
+
+<footer>
+  Learning Paradise · Announcement & Changelog Centre<br>
+  Every step forward deserves to be recorded.
+</footer>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "lp_announcement_changelog_v127";
+const BOOKMARK_KEY = "lp_announcement_bookmarks_v127";
+
+const builtInRecords = [
+{
+id:"v127",
+version:"V12.7",
+date:"2026-12-26",
+type:"版本更新",
+title:"公告与更新日志中心",
+body:"新增平台公告、版本记录、个人开发记录和收藏管理。",
+items:[
+"查看平台版本记录。",
+"按类型筛选和搜索更新内容。",
+"建立个人开发记录。",
+"收藏重要版本和公告。",
+"支持个人记录导入与导出。"
+],
+status:"本页面"
+},
+{
+id:"v126",
+version:"V12.6",
+date:"2026-12-26",
+type:"版本更新",
+title:"帮助与使用指南中心",
+body:"建立平台使用指南与常见问题页面。",
+items:[
+"使用指南分类与搜索。",
+"常见问题 FAQ。",
+"个人使用笔记。",
+"前往反馈与建议中心的入口。"
+],
+status:"已制作，需持续测试"
+},
+{
+id:"v125",
+version:"V12.5",
+date:"2026-12-26",
+type:"版本更新",
+title:"反馈与建议中心",
+body:"建立本机反馈记录工具。",
+items:[
+"功能建议、错误报告和内容纠正分类。",
+"反馈记录编辑与删除。",
+"筛选和排序。",
+"本机记录导入与导出。"
+],
+status:"已制作，本机记录"
+},
+{
+id:"v124",
+version:"V12.4",
+date:"2026-12-26",
+type:"版本更新",
+title:"发布准备中心",
+body:"整理发布前的准备事项和人工检查记录。",
+items:[
+"发布检查清单。",
+"设备测试记录。",
+"模块测试日志。",
+"版本更新记录与 JSON 导出。"
+],
+status:"已制作，人工检查"
+},
+{
+id:"v123",
+version:"V12.3",
+date:"2026-12-26",
+type:"版本更新",
+title:"安全与隐私中心",
+body:"建立本机资料检查、隐私设置和备份管理页面。",
+items:[
+"检查部分本机储存资料。",
+"隐私与安全检查清单。",
+"备份与恢复工具。",
+"清理指定平台本机资料。"
+],
+status:"已制作，非专业安全审计"
+},
+{
+id:"v122",
+version:"V12.2",
+date:"2026-12-26",
+type:"版本更新",
+title:"AI 娱乐中心",
+body:"建立创意写作与故事构思记录工具。",
+items:[
+"故事创作提示词。",
+"角色与世界观设定。",
+"漫画和场景构思。",
+"本机记录导入与导出。"
+],
+status:"提示词工具，未连接真实 AI"
+},
+{
+id:"v121",
+version:"V12.1",
+date:"2026-12-26",
+type:"版本更新",
+title:"AI 学习中心",
+body:"建立学习任务与提示词整理工具。",
+items:[
+"选择科目与学习任务。",
+"整理解释、笔记和思维导图需求。",
+"生成学习提示词。",
+"本机保存提示词记录。"
+],
+status:"提示词工具，未连接真实 AI"
+},
+{
+id:"v120",
+version:"V12.0",
+date:"2026-12-26",
+type:"版本更新",
+title:"总控制中心",
+body:"建立平台模块目录和本机资料管理入口。",
+items:[
+"平台模块目录。",
+"本机平台资料检查。",
+"备份与恢复入口。"
+],
+status:"已制作，模块连接需测试"
+},
+{
+id:"v117",
+version:"V11.7",
+date:"2026-12-25",
+type:"功能进度",
+title:"统一数据中心",
+body:"建立统一数据结构的初步接口。",
+items:[
+"学习记录。",
+"积分与徽章数据。",
+"数据导入与导出。",
+"提供统一数据接口的初步设计。"
+],
+status:"旧模块尚需逐一整合"
+},
+{
+id:"v113",
+version:"V11.3",
+date:"2026-12-25",
+type:"功能进度",
+title:"数据同步中心",
+body:"建立本机平台资料检查与备份工具。",
+items:[
+"检查部分平台储存项目。",
+"导出本机平台资料。",
+"从备份文件恢复资料。"
+],
+status:"本机备份，不是云端同步"
+},
+{
+id:"v112",
+version:"V11.2",
+date:"2026-12-25",
+type:"功能进度",
+title:"主城与模块入口",
+body:"持续整理学习天堂主城和各模块入口。",
+items:[
+"整理建筑入口。",
+"增加模块导航。",
+"后续需要检查各入口文件名称和链接。"
+],
+status:"入口仍需整合检查"
+}
+];
+
+let selectedType = "全部";
+let customRecords = [];
+let bookmarks = [];
+
+function byId(id){
+  return document.getElementById(id);
+}
+
+function loadData(){
+  try{
+    customRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    bookmarks = JSON.parse(localStorage.getItem(BOOKMARK_KEY) || "[]");
+
+    if(!Array.isArray(customRecords)) customRecords = [];
+    if(!Array.isArray(bookmarks)) bookmarks = [];
+  }catch(error){
+    customRecords = [];
+    bookmarks = [];
+  }
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(customRecords));
+    localStorage.setItem(BOOKMARK_KEY,JSON.stringify(bookmarks));
+    return true;
+  }catch(error){
+    byId("dataMessage").textContent = "储存失败，请检查浏览器储存空间。";
+    return false;
+  }
+}
+
+function allRecords(){
+  const custom = customRecords.map(record => ({
+    ...record,
+    version:"个人记录",
+    source:"custom"
+  }));
+
+  const builtIn = builtInRecords.map(record => ({
+    ...record,
+    source:"builtin"
+  }));
+
+  return [...custom,...builtIn];
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function render(){
+  const query = byId("search").value.trim().toLowerCase();
+
+  let records = allRecords().filter(record => {
+    const typeMatch =
+      selectedType === "全部" ||
+      (selectedType === "我的记录" && record.source === "custom") ||
+      record.type === selectedType;
+
+    const text = [
+      record.version,
+      record.title,
+      record.body,
+      record.type,
+      ...(record.items || [])
+    ].join(" ").toLowerCase();
+
+    return typeMatch && text.includes(query);
+  });
+
+  records.sort((a,b) => String(b.date).localeCompare(String(a.date)));
+
+  byId("resultCount").textContent = records.length + " 条记录";
+  byId("versionCount").textContent = builtInRecords.length;
+  byId("noticeCount").textContent =
+    allRecords().filter(r => r.type === "重要公告").length;
+  byId("savedCount").textContent = bookmarks.length;
+
+  byId("entries").innerHTML = records.length
+    ? records.map(record => renderEntry(record)).join("")
+    : '<div class="empty">没有找到相关记录。</div>';
+
+  renderBookmarks();
+}
+
+function renderEntry(record){
+  const saved = bookmarks.includes(record.id);
+  const statusClass =
+    record.status && record.status.includes("未连接") ? "orange" :
+    record.status && record.status.includes("需") ? "orange" : "green";
+
+  return `
+    <article class="entry">
+      <div class="entry-top">
+        <div>
+          <div class="version">${escapeHTML(record.version)}</div>
+          <span class="date">${escapeHTML(record.date || "未填写日期")}</span>
+        </div>
+        <button class="bookmark" data-bookmark="${escapeHTML(record.id)}"
+          title="${saved ? "取消收藏" : "收藏"}">
+          ${saved ? "★" : "☆"}
+        </button>
+      </div>
+      <span class="tag">${escapeHTML(record.type)}</span>
+      ${record.source === "custom" ? '<span class="tag orange">个人记录</span>' : ""}
+      <h3>${escapeHTML(record.title)}</h3>
+      <p>${escapeHTML(record.body)}</p>
+      ${(record.items || []).length ? `
+        <ul>
+          ${record.items.map(item => `<li>${escapeHTML(item)}</li>`).join("")}
+        </ul>
+      ` : ""}
+      ${record.status ? `<span class="tag ${statusClass}">${escapeHTML(record.status)}</span>` : ""}
+      ${record.source === "custom" ? `
+        <div class="actions">
+          <button class="btn danger small" data-delete="${escapeHTML(record.id)}">删除个人记录</button>
+        </div>
+      ` : ""}
+    </article>
+  `;
+}
+
+function renderBookmarks(){
+  const savedRecords = allRecords().filter(record =>
+    bookmarks.includes(record.id)
+  );
+
+  byId("savedList").innerHTML = savedRecords.length
+    ? savedRecords.map(record => `
+        <div class="entry">
+          <div class="entry-top">
+            <strong>${escapeHTML(record.version)} · ${escapeHTML(record.title)}</strong>
+            <button class="bookmark" data-bookmark="${escapeHTML(record.id)}">★</button>
+          </div>
+          <p>${escapeHTML(record.body)}</p>
+        </div>
+      `).join("")
+    : '<div class="empty">还没有收藏内容。</div>';
+}
+
+function setType(type){
+  selectedType = type;
+
+  document.querySelectorAll(".filter").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.type === type
+    );
+  });
+
+  render();
+}
+
+function addRecord(){
+  const title = byId("customTitle").value.trim();
+  const date = byId("customDate").value;
+  const type = byId("customType").value;
+  const body = byId("customBody").value.trim();
+
+  if(!title || !body){
+    byId("formMessage").textContent = "请填写记录标题和内容。";
+    return;
+  }
+
+  const record = {
+    id:"custom_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+    title,
+    date:date || new Date().toISOString().slice(0,10),
+    type,
+    body,
+    items:[]
+  };
+
+  customRecords.unshift(record);
+
+  if(saveData()){
+    byId("formMessage").textContent = "✓ 个人记录已保存。";
+    byId("customTitle").value = "";
+    byId("customDate").value = "";
+    byId("customBody").value = "";
+    selectedType = "全部";
+    updateFilterButtons();
+    render();
+  }
+}
+
+function updateFilterButtons(){
+  document.querySelectorAll(".filter").forEach(button => {
+    button.classList.toggle("active",button.dataset.type === selectedType);
+  });
+}
+
+function deleteRecord(id){
+  if(!confirm("确定删除这条个人记录吗？")) return;
+
+  customRecords = customRecords.filter(record => record.id !== id);
+  bookmarks = bookmarks.filter(bookmark => bookmark !== id);
+
+  saveData();
+  render();
+}
+
+function toggleBookmark(id){
+  if(bookmarks.includes(id)){
+    bookmarks = bookmarks.filter(item => item !== id);
+  }else{
+    bookmarks.push(id);
+  }
+
+  saveData();
+  render();
+}
+
+function exportData(){
+  const data = {
+    app:"Learning Paradise",
+    module:"V12.7 Announcement & Changelog Centre",
+    exportedAt:new Date().toISOString(),
+    customRecords,
+    bookmarks
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "learning_paradise_v12_7_backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+  byId("dataMessage").textContent = "个人记录备份已导出。";
+}
+
+function importData(file){
+  if(!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+    try{
+      const data = JSON.parse(reader.result);
+
+      if(!data || !Array.isArray(data.customRecords) ||
+         !Array.isArray(data.bookmarks)){
+        throw new Error("Invalid backup");
+      }
+
+      if(!confirm("导入备份会合并个人记录与收藏，是否继续？")) return;
+
+      const existingIds = new Set(customRecords.map(item => item.id));
+
+      data.customRecords.forEach(record => {
+        if(record && record.id && !existingIds.has(record.id)){
+          customRecords.push(record);
+        }
+      });
+
+      bookmarks = [...new Set([...bookmarks,...data.bookmarks])];
+
+      if(saveData()){
+        byId("dataMessage").textContent = "✓ 备份导入完成。";
+        render();
+      }
+    }catch(error){
+      byId("dataMessage").textContent = "导入失败：文件格式不正确。";
+    }
+
+    byId("importFile").value = "";
+  };
+
+  reader.readAsText(file);
+}
+
+function clearCustom(){
+  if(!customRecords.length){
+    byId("dataMessage").textContent = "目前没有个人记录。";
+    return;
+  }
+
+  if(!confirm("确定删除全部个人记录吗？内置版本记录不会被删除。")) return;
+
+  if(!confirm("再次确认：此操作无法自动恢复。")) return;
+
+  const removedIds = new Set(customRecords.map(item => item.id));
+
+  customRecords = [];
+  bookmarks = bookmarks.filter(id => !removedIds.has(id));
+
+  saveData();
+  render();
+
+  byId("dataMessage").textContent = "个人记录已清除。";
+}
+
+byId("search").addEventListener("input",render);
+
+byId("filters").addEventListener("click",event => {
+  const button = event.target.closest("[data-type]");
+  if(button) setType(button.dataset.type);
+});
+
+byId("entries").addEventListener("click",event => {
+  const bookmarkButton = event.target.closest("[data-bookmark]");
+  const deleteButton = event.target.closest("[data-delete]");
+
+  if(bookmarkButton){
+    toggleBookmark(bookmarkButton.dataset.bookmark);
+  }
+
+  if(deleteButton){
+    deleteRecord(deleteButton.dataset.delete);
+  }
+});
+
+byId("savedList").addEventListener("click",event => {
+  const button = event.target.closest("[data-bookmark]");
+  if(button) toggleBookmark(button.dataset.bookmark);
+});
+
+byId("addRecord").addEventListener("click",addRecord);
+
+byId("clearForm").addEventListener("click",() => {
+  byId("customTitle").value = "";
+  byId("customDate").value = "";
+  byId("customBody").value = "";
+  byId("formMessage").textContent = "输入内容已清空。";
+});
+
+byId("exportData").addEventListener("click",exportData);
+
+byId("importButton").addEventListener("click",() => {
+  byId("importFile").click();
+});
+
+byId("importFile").addEventListener("change",event => {
+  importData(event.target.files[0]);
+});
+
+byId("clearCustom").addEventListener("click",clearCustom);
+
+loadData();
+render();
+</script>
+
+</body>
+</html>
