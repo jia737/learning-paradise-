@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V10.6 - Mathematics Centre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#35445a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#536da5,#8b9dc8);color:white;padding:28px 18px}
+.wrap{max-width:1000px;margin:auto;padding:16px}h1{margin:0;font-size:25px}
+.panel{background:white;padding:18px;border-radius:15px;margin:14px 0;box-shadow:0 4px 15px #263c5810}
+h2{font-size:18px;margin:0 0 13px}label{display:block;color:#8996a8;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce3ee;border-radius:9px;font:14px Arial;color:#35445a}
+textarea{line-height:1.6}button{border:0;border-radius:9px;padding:10px 14px;background:#6079ac;color:white;cursor:pointer;font-weight:bold}
+button.secondary{background:#edf1f8;color:#536da5}button.danger{background:#fff0f0;color:#b45d65}
+button.small{padding:7px 10px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}.muted{font-size:12px;color:#99a3b1;line-height:1.6}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.empty{text-align:center;padding:18px;color:#9ba5b2}
+details{margin-top:9px}summary{cursor:pointer;color:#6079ac;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>📐 Mathematics Centre</h1><p>Formula Library · Problem Solving · Mistake Review</p><span class="tag">V10.6</span></div></header>
+<main class="wrap">
+<section class="panel">
+<h2>📊 My Mathematics Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="fc">0</strong><span class="muted">Formulas</span></div>
+<div class="stat"><strong id="pc">0</strong><span class="muted">Solved Problems</span></div>
+<div class="stat"><strong id="ec">0</strong><span class="muted">Mistakes</span></div>
+<div class="stat"><strong id="tc">0</strong><span class="muted">Test Records</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 Formula Library</h2>
+<div class="grid">
+<div><label>Topic / Chapter</label><input id="fTopic" placeholder="e.g. Algebra"></div>
+<div><label>Formula Name</label><input id="fName" placeholder="Formula title"></div>
+</div>
+<label>Formula</label><textarea id="fFormula" rows="2" placeholder="Enter formula using symbols or text"></textarea>
+<label>Explanation of Symbols</label><textarea id="fSymbols" rows="2"></textarea>
+<label>When to Use This Formula</label><textarea id="fUse" rows="2"></textarea>
+<label>Worked Example</label><textarea id="fExample" rows="3"></textarea>
+<div class="actions"><button onclick="add('formulas',['fTopic','fName','fFormula','fSymbols','fUse','fExample'],['topic','name','formula','symbols','use','example'])">Save Formula</button></div>
+<input id="formulaSearch" placeholder="Search formulas..." oninput="renderFormulas()">
+<div id="formulaList"></div>
+</section>
+
+<section class="panel">
+<h2>🧠 Problem-Solving Records</h2>
+<label>Question / Problem</label><textarea id="pQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>Chapter</label><input id="pChapter"></div>
+<div><label>Question Type</label><select id="pType"><option>Calculation</option><option>Algebra</option><option>Geometry</option><option>Statistics</option><option>Graphs</option><option>Word Problem</option><option>Other</option></select></div>
+</div>
+<label>Step 1 — Understand the Question</label><textarea id="pUnderstand" rows="2"></textarea>
+<label>Step 2 — Choose a Method / Formula</label><textarea id="pMethod" rows="2"></textarea>
+<label>Step 3 — Working Steps</label><textarea id="pWorking" rows="4"></textarea>
+<label>Final Answer</label><input id="pAnswer">
+<label>Explanation / Notes</label><textarea id="pNotes" rows="2"></textarea>
+<div class="actions"><button onclick="add('problems',['pQuestion','pChapter','pType','pUnderstand','pMethod','pWorking','pAnswer','pNotes'],['question','chapter','type','understand','method','working','answer','notes'])">Save Solution</button></div>
+<div id="problemList"></div>
+</section>
+
+<section class="panel">
+<h2>❌ Mistake Notebook</h2>
+<label>Original Question</label><textarea id="eQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>Chapter</label><input id="eChapter"></div>
+<div><label>Mistake Type</label><select id="eType"><option>Careless Mistake</option><option>Wrong Formula</option><option>Concept Not Understood</option><option>Calculation Error</option><option>Question Misunderstood</option><option>Cannot Solve</option><option>Other</option></select></div>
+</div>
+<label>My Incorrect Working / Answer</label><textarea id="eWrong" rows="3"></textarea>
+<label>Correct Working / Answer</label><textarea id="eCorrect" rows="3"></textarea>
+<label>Why Was I Wrong?</label><textarea id="eReason" rows="2"></textarea>
+<label>How Will I Avoid This Next Time?</label><textarea id="ePlan" rows="2"></textarea>
+<div class="actions"><button onclick="add('errors',['eQuestion','eChapter','eType','eWrong','eCorrect','eReason','ePlan'],['question','chapter','type','wrong','correct','reason','plan'])">Save Mistake</button></div>
+<div id="errorList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 Practice & Test Records</h2>
+<div class="grid">
+<div><label>Test / Practice Name</label><input id="tName"></div>
+<div><label>Date</label><input id="tDate" type="date"></div>
+<div><label>Chapter / Topic</label><input id="tChapter"></div>
+<div><label>Correct Questions</label><input id="tCorrect" type="number" min="0"></div>
+<div><label>Total Questions</label><input id="tTotal" type="number" min="1"></div>
+<div><label>Time Taken (minutes)</label><input id="tTime" type="number" min="0"></div>
+</div>
+<label>Reflection — What Went Well?</label><textarea id="tGood" rows="2"></textarea>
+<label>What Should I Improve?</label><textarea id="tImprove" rows="2"></textarea>
+<div class="actions"><button onclick="addTest()">Save Test Record</button></div>
+<div id="testList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 Search My Mathematics Records</h2>
+<input id="search" placeholder="Search chapter, formula, question..." oninput="searchAll()">
+<div id="searchList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Clear All Data</button>
+</div>
+<p class="muted">Data is saved in this browser. Export backups regularly. Formula and chapter content should be checked against the prescribed KSSM Mathematics textbook.</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#9ba5b2;font-size:12px">Learning Paradise · Mathematics Centre V10.6</footer>
+<script>
+const KEY="lp_mathematics_centre_v106";
+const $=id=>document.getElementById(id);
+let data={formulas:[],problems:[],errors:[],tests:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function add(group,ids,keys){
+ const values=ids.map(id=>$(id).value.trim());
+ if(!values[0])return alert("Please enter the required first field.");
+ const obj={id:uid(),date:new Date().toISOString().slice(0,10)};
+ keys.forEach((k,i)=>obj[k]=values[i]);
+ data[group].push(obj);save();ids.forEach(id=>$(id).value="");render();
+}
+function addTest(){
+ const total=Number($("tTotal").value),correct=Number($("tCorrect").value);
+ if(!$("tName").value.trim()||!total||total<1||$("tCorrect").value===""||correct<0||correct>total)return alert("Please check the test name and scores.");
+ data.tests.push({id:uid(),name:$("tName").value.trim(),date:$("tDate").value||new Date().toISOString().slice(0,10),chapter:$("tChapter").value,correct,total,time:$("tTime").value,good:$("tGood").value,improve:$("tImprove").value});
+ save();["tName","tDate","tChapter","tCorrect","tTotal","tTime","tGood","tImprove"].forEach(id=>$(id).value="");render();
+}
+function remove(group,id){
+ if(!confirm("Delete this record?"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b><details><summary>View details</summary>${body}</details><div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">Delete</button></div></div>`;
+}
+function renderFormulas(){
+ const q=$("formulaSearch").value.toLowerCase();
+ const arr=data.formulas.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));
+ $("formulaList").innerHTML=arr.length?[...arr].reverse().map(x=>card(x.name,x.topic,`<p><b>Formula:</b> ${esc(x.formula)}</p><p><b>Symbols:</b> ${esc(x.symbols)}</p><p><b>Usage:</b> ${esc(x.use)}</p><p><b>Example:</b><br>${esc(x.example)}</p>`,x.id,"formulas")).join(""):'<div class="empty">No formulas found.</div>';
+}
+function renderProblems(){
+ $("problemList").innerHTML=data.problems.length?[...data.problems].reverse().map(x=>card(x.question,x.chapter+" · "+x.type,`<p><b>Understand:</b>${esc(x.understand)}</p><p><b>Method:</b>${esc(x.method)}</p><p><b>Working:</b><br>${esc(x.working)}</p><p><b>Answer:</b>${esc(x.answer)}</p><p><b>Notes:</b>${esc(x.notes)}</p>`,x.id,"problems")).join(""):'<div class="empty">No solutions saved yet.</div>';
+}
+function renderErrors(){
+ $("errorList").innerHTML=data.errors.length?[...data.errors].reverse().map(x=>card(x.question,x.chapter+" · "+x.type,`<p><b>My answer:</b>${esc(x.wrong)}</p><p><b>Correct:</b>${esc(x.correct)}</p><p><b>Reason:</b>${esc(x.reason)}</p><p><b>Improvement:</b>${esc(x.plan)}</p>`,x.id,"errors")).join(""):'<div class="empty">No mistakes recorded.</div>';
+}
+function renderTests(){
+ $("testList").innerHTML=data.tests.length?[...data.tests].reverse().map(x=>card(x.name,x.date,`<p><b>Chapter:</b>${esc(x.chapter)}</p><p><b>Score:</b>${x.correct}/${x.total} (${(x.correct/x.total*100).toFixed(1)}%)</p><p><b>Time:</b>${esc(x.time)} minutes</p><p><b>Went well:</b>${esc(x.good)}</p><p><b>Improve:</b>${esc(x.improve)}</p>`,x.id,"tests")).join(""):'<div class="empty">No test records yet.</div>';
+}
+function renderStats(){
+ $("fc").textContent=data.formulas.length;$("pc").textContent=data.problems.length;$("ec").textContent=data.errors.length;$("tc").textContent=data.tests.length;
+}
+function searchAll(){
+ const q=$("search").value.toLowerCase().trim();if(!q){$("searchList").innerHTML="";return}
+ let out=[];
+ Object.entries(data).forEach(([group,arr])=>arr.forEach(x=>{
+  if(Object.values(x).join(" ").toLowerCase().includes(q))out.push(`<div class="item"><span class="tag">${esc(group)}</span><b>${esc(x.name||x.question)}</b><p>${esc(x.formula||x.working||x.reason||x.chapter||"")}</p></div>`);
+ }));
+ $("searchList").innerHTML=out.length?out.join(""):'<div class="empty">No matching records.</div>';
+}
+function render(){renderStats();renderFormulas();renderProblems();renderErrors();renderTests();searchAll()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Mathematics Centre",version:"V10.6",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="LearningParadise_Mathematics.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!["formulas","problems","errors","tests"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("Import will replace current Mathematics Centre data. Continue?"))return;
+   data={formulas:d.formulas,problems:d.problems,errors:d.errors,tests:d.tests};save();render();alert("Import successful!");
+  }catch(err){alert("Invalid JSON file.")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("Delete all Mathematics Centre data?"))return;
+ data={formulas:[],problems:[],errors:[],tests:[]};save();render();
+}
+try{const old=JSON.parse(localStorage.getItem(KEY)||"null");if(old&&["formulas","problems","errors","tests"].every(k=>Array.isArray(old[k])))data=old}catch(e){}
+render();
+</script>
+</body>
+</html>
