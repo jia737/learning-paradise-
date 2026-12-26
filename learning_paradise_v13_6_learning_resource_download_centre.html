@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8870c9">
+<title>Learning Paradise - Resource Download Centre</title>
+<style>
+:root{
+--bg:#f6f4fb;--card:#fff;--text:#302b40;--muted:#827b91;
+--primary:#8870c9;--soft:#f0ebff;--border:#e9e3f2;
+--shadow:0 5px 22px rgba(60,45,100,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 20px 36px;background:linear-gradient(135deg,#8870c9,#b09bdf);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:22px 15px 50px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:21px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{font-size:12px;font-weight:650;display:block;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:#302b40;font:inherit;font-size:13px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#ffeded;color:#ad3434}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.resource{padding:14px 0;border-bottom:1px solid var(--border)}
+.resource:last-child{border:0}
+.resource h3{font-size:14px;margin:0 0 5px}
+.resource p{font-size:12px;color:var(--muted);margin:4px 0}
+.badge{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:3px 9px;font-size:10px;margin:3px 4px 3px 0}
+.resource-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.resource-actions button{padding:7px 10px}
+.empty{font-size:12px;color:var(--muted);padding:10px 0}
+.notice{padding:13px;background:var(--soft);border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:570px){.grid{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px 5px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>📥 学习资源下载中心</h1>
+<p>Learning Resource Download Centre · Collect, organize and access your learning resources.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>📊 我的资源概览</h2>
+<p class="desc">统计当前浏览器中保存的资源资料。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>全部资源</span></div>
+<div class="stat"><strong id="favorites">0</strong><span>收藏资源</span></div>
+<div class="stat"><strong id="downloads">0</strong><span>下载记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索与筛选</h2>
+<input id="search" placeholder="搜索资源名称、科目或关键词……">
+<div class="grid">
+<div>
+<label for="filterCategory">资源类别</label>
+<select id="filterCategory">
+<option value="">全部类别</option>
+<option>笔记</option><option>练习题</option><option>思维导图</option>
+<option>PDF教材</option><option>视频</option><option>音频</option>
+<option>其他</option>
+</select>
+</div>
+<div>
+<label for="filterSubject">科目</label>
+<select id="filterSubject">
+<option value="">全部科目</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Mathematics</option><option>Science</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button class="secondary" id="showAll">全部资源</button>
+<button class="secondary" id="showFav">只看收藏</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加学习资源</h2>
+<p class="desc">可以保存本地文件或可信网站的资源链接。</p>
+
+<label for="resourceName">资源名称 *</label>
+<input id="resourceName" maxlength="100" placeholder="例如：Form 3 Science Chapter 1 Notes">
+
+<div class="grid">
+<div>
+<label for="subject">科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="category">资源类别</label>
+<select id="category">
+<option>笔记</option><option>练习题</option>
+<option>思维导图</option><option>PDF教材</option>
+<option>视频</option><option>音频</option><option>其他</option>
+</select>
+</div>
+</div>
+
+<label for="resourceUrl">资源链接（可选）</label>
+<input id="resourceUrl" type="url" placeholder="https://example.com/resource">
+
+<label for="resourceDesc">资源简介</label>
+<textarea id="resourceDesc" maxlength="500" placeholder="介绍资源内容、适用章节或使用方法……"></textarea>
+
+<label for="resourceTags">关键词</label>
+<input id="resourceTags" maxlength="200" placeholder="例如：KSSM、Form 3、Chapter 1">
+
+<div class="actions">
+<button id="addResource">添加资源</button>
+</div>
+<p class="desc" id="addStatus" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h2>📂 我的资源库</h2>
+<p class="desc">资源保存在本地。点击链接可打开资源来源。</p>
+<div id="resourceList"><p class="empty">目前还没有资源，先添加一项吧！</p></div>
+</section>
+
+<section class="panel">
+<h2>⭐ 收藏夹</h2>
+<div id="favoriteList"><p class="empty">还没有收藏资源。</p></div>
+</section>
+
+<section class="panel">
+<h2>📜 最近访问记录</h2>
+<div id="historyList"><p class="empty">暂时没有访问记录。</p></div>
+</section>
+
+<section class="panel">
+<h2>💾 资源库备份</h2>
+<p class="desc">导出资源目录或导入以前保存的 JSON 备份。</p>
+<div class="actions">
+<button id="exportData">导出资源库</button>
+<button class="secondary" id="importButton">导入资源库</button>
+<button class="danger" id="clearData">清空资源库</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="dataStatus" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>资源使用提醒</strong><br>
+1. 请优先使用学校、出版社或可信教育平台提供的资源。<br>
+2. 添加资源链接前，确认网站来源可靠。<br>
+3. 不要上传或分享未经允许传播的教材、付费资料或他人作品。<br>
+4. 本中心目前只管理资源目录，不提供云端文件储存。<br>
+5. 外部链接的有效性和安全性需要自行确认。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Resource Download Centre</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_resource_download_centre_v136";
+let resources=[];
+let favoriteOnly=false;
+
+function $(id){return document.getElementById(id)}
+
+function load(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(saved))resources=saved;
+}catch(e){resources=[]}
+}
+
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(resources));
+render();
+}catch(e){
+$("dataStatus").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+
+function escapeHTML(value){
+return String(value||"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
+
+function validURL(value){
+try{
+const url=new URL(value);
+return url.protocol==="https:"||url.protocol==="http:";
+}catch(e){return false}
+}
+
+function filtered(){
+const q=$("search").value.trim().toLowerCase();
+const category=$("filterCategory").value;
+const subject=$("filterSubject").value;
+
+return resources.filter(item=>{
+const text=[item.name,item.subject,item.category,item.description,item.tags].join(" ").toLowerCase();
+return (!q||text.includes(q))&&
+(!category||item.category===category)&&
+(!subject||item.subject===subject)&&
+(!favoriteOnly||item.favorite);
+});
+}
+
+function makeCard(item){
+const card=document.createElement("article");
+card.className="resource";
+
+const title=document.createElement("h3");
+title.textContent="📘 "+item.name;
+
+const badges=document.createElement("div");
+badges.innerHTML=
+'<span class="badge">'+escapeHTML(item.subject)+'</span>'+
+'<span class="badge">'+escapeHTML(item.category)+'</span>'+
+(item.favorite?'<span class="badge">⭐ 已收藏</span>':"");
+
+const description=document.createElement("p");
+description.textContent=item.description||"暂无简介";
+
+const tags=document.createElement("p");
+tags.textContent=item.tags?"关键词："+item.tags:"";
+
+const date=document.createElement("p");
+date.textContent="添加时间："+item.createdAt;
+
+card.append(title,badges,description,tags,date);
+
+const actions=document.createElement("div");
+actions.className="resource-actions";
+
+if(item.url){
+const open=document.createElement("button");
+open.textContent="打开资源";
+open.addEventListener("click",()=>{
+if(!validURL(item.url)){
+alert("资源链接无效。");
+return;
+}
+window.open(item.url,"_blank","noopener,noreferrer");
+item.lastOpened=new Date().toLocaleString();
+item.downloadCount=(item.downloadCount||0)+1;
+save();
+});
+actions.appendChild(open);
+}
+
+const favorite=document.createElement("button");
+favorite.className="secondary";
+favorite.textContent=item.favorite?"取消收藏":"⭐ 收藏";
+favorite.addEventListener("click",()=>{
+item.favorite=!item.favorite;
+save();
+});
+actions.appendChild(favorite);
+
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="编辑";
+edit.addEventListener("click",()=>editResource(item.id));
+actions.appendChild(edit);
+
+const remove=document.createElement("button");
+remove.className="danger";
+remove.textContent="删除";
+remove.addEventListener("click",()=>{
+if(!confirm("确定删除这项资源吗？"))return;
+resources=resources.filter(x=>x.id!==item.id);
+save();
+});
+actions.appendChild(remove);
+
+card.appendChild(actions);
+return card;
+}
+
+function fillList(elementId,items,emptyText){
+const box=$(elementId);
+box.innerHTML="";
+if(!items.length){
+const p=document.createElement("p");
+p.className="empty";
+p.textContent=emptyText;
+box.appendChild(p);
+return;
+}
+items.forEach(item=>box.appendChild(makeCard(item)));
+}
+
+function render(){
+$("total").textContent=resources.length;
+$("favorites").textContent=resources.filter(x=>x.favorite).length;
+$("downloads").textContent=resources.reduce((sum,x)=>sum+(x.downloadCount||0),0);
+
+fillList("resourceList",filtered(),"没有找到符合条件的资源。");
+
+fillList("favoriteList",
+resources.filter(x=>x.favorite),
+"还没有收藏资源。");
+
+const history=resources
+.filter(x=>x.lastOpened)
+.sort((a,b)=>String(b.lastOpened).localeCompare(String(a.lastOpened)));
+
+fillList("historyList",history.slice(0,8),"暂时没有访问记录。");
+}
+
+function addResource(){
+const name=$("resourceName").value.trim();
+const url=$("resourceUrl").value.trim();
+
+if(!name){
+$("addStatus").textContent="请填写资源名称。";
+return;
+}
+if(url&&!validURL(url)){
+$("addStatus").textContent="请输入有效的 HTTP 或 HTTPS 链接。";
+return;
+}
+
+resources.push({
+id:Date.now().toString()+Math.random().toString(16).slice(2),
+name,
+subject:$("subject").value,
+category:$("category").value,
+url,
+description:$("resourceDesc").value.trim(),
+tags:$("resourceTags").value.trim(),
+favorite:false,
+downloadCount:0,
+createdAt:new Date().toLocaleString()
+});
+
+save();
+
+["resourceName","resourceUrl","resourceDesc","resourceTags"].forEach(id=>$(id).value="");
+$("addStatus").textContent="资源已添加。";
+}
+
+function editResource(id){
+const item=resources.find(x=>x.id===id);
+if(!item)return;
+
+const name=prompt("修改资源名称：",item.name);
+if(name===null)return;
+if(!name.trim()){alert("资源名称不能为空。");return}
+
+const url=prompt("修改资源链接（可留空）：",item.url||"");
+if(url===null)return;
+if(url.trim()&&!validURL(url.trim())){
+alert("链接格式无效。");
+return;
+}
+
+const description=prompt("修改资源简介：",item.description||"");
+if(description===null)return;
+
+item.name=name.trim();
+item.url=url.trim();
+item.description=description.trim();
+save();
+}
+
+["search","filterCategory","filterSubject"].forEach(id=>{
+$(id).addEventListener("input",render);
+$(id).addEventListener("change",render);
+});
+
+$("showAll").addEventListener("click",()=>{
+favoriteOnly=false;
+render();
+});
+
+$("showFav").addEventListener("click",()=>{
+favoriteOnly=true;
+render();
+});
+
+$("addResource").addEventListener("click",addResource);
+
+$("exportData").addEventListener("click",()=>{
+const blob=new Blob([
+JSON.stringify({
+version:"13.6",
+resources,
+exportedAt:new Date().toISOString()
+},null,2)
+],{type:"application/json"});
+
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning-paradise-resources.json";
+a.click();
+URL.revokeObjectURL(url);
+$("dataStatus").textContent="资源库已导出。";
+});
+
+$("importButton").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=Array.isArray(parsed)?parsed:parsed.resources;
+if(!Array.isArray(incoming))throw new Error("Invalid data");
+
+const clean=incoming.filter(x=>
+x&&typeof x.name==="string"&&typeof x.subject==="string"
+).map(x=>({
+id:String(x.id||Date.now()+Math.random()),
+name:x.name.slice(0,100),
+subject:x.subject.slice(0,50),
+category:String(x.category||"其他").slice(0,50),
+url:validURL(x.url||"")?x.url:"",
+description:String(x.description||"").slice(0,500),
+tags:String(x.tags||"").slice(0,200),
+favorite:Boolean(x.favorite),
+downloadCount:Number.isFinite(x.downloadCount)?Math.max(0,x.downloadCount):0,
+createdAt:String(x.createdAt||"导入记录"),
+lastOpened:String(x.lastOpened||"")
+}));
+
+if(!confirm("导入 "+clean.length+" 项资源？这会替换当前资源库。"))return;
+resources=clean;
+save();
+$("dataStatus").textContent="资源库导入成功。";
+}catch(e){
+$("dataStatus").textContent="导入失败，请检查 JSON 文件格式。";
+}
+event.target.value="";
+});
+
+$("clearData").addEventListener("click",()=>{
+if(!confirm("确定清空全部资源吗？此操作无法自动恢复。"))return;
+resources=[];
+save();
+$("dataStatus").textContent="资源库已清空。";
+});
+
+load();
+render();
+</script>
+</body>
+</html>
