@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球系统监控中心 V17.2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#506bd2,#9982e7);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#687add;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#df6877}
+.card{background:white;border:1px solid #e7eaf3;border-radius:15px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:#687add;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:12px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small,.muted{color:#81899e}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#edf0ff}
+.good{background:#e4f6ed;color:#287c53}
+.warn{background:#fff2d9;color:#946500}
+.bad{background:#ffe8e9;color:#a33d4b}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>🖥️ 全球系统状态监控中心</h1>
+<p>Learning Paradise · Global System Monitor · V17.2</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">监控总览</button>
+<button class="secondary" onclick="show('checks')">系统检查</button>
+<button class="secondary" onclick="show('modules')">模块检查</button>
+<button class="secondary" onclick="show('issues')">问题管理</button>
+<button class="secondary" onclick="show('history')">监控历史</button>
+<button class="secondary" onclick="show('settings')">监控设置</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>系统监控总览</h2>
+<p>查看当前浏览器中的基本运行状态和本地登记模块情况。</p>
+<div class="notice">监控范围：当前页面、本地储存、模块登记目录及手动检查结果。不会扫描 GitHub 服务器或其他用户设备。</div>
+<div class="actions"><button onclick="runChecks()">立即执行检查</button><button class="secondary" onclick="show('checks')">查看检查详情</button></div>
+<p id="lastCheck" class="muted">尚未执行检查</p>
+</div>
+<div class="grid">
+<div class="card">检查项目<div class="stat" id="countAll">0</div></div>
+<div class="card">正常项目<div class="stat" id="countGood">0</div></div>
+<div class="card">警告项目<div class="stat" id="countWarn">0</div></div>
+<div class="card">异常项目<div class="stat" id="countBad">0</div></div>
+</div>
+<div class="card"><h3>最近检查结果</h3><div id="summary"></div></div>
+<div class="card"><h3>本地环境</h3><div id="environment"></div></div>
+</section>
+
+<section id="checks" class="page">
+<div class="card">
+<h2>🔍 系统检查</h2>
+<p>点击按钮检查当前页面可读取的项目。</p>
+<button onclick="runChecks()">重新检查</button>
+<div id="checkList"></div>
+</div>
+</section>
+
+<section id="modules" class="page">
+<div class="card">
+<h2>🧩 模块检查</h2>
+<p>读取本地 V17.1 模块目录中的登记资料，并检查文件名格式和登记状态。</p>
+<button onclick="checkModules()">检查模块目录</button>
+<div id="moduleResults"></div>
+</div>
+</section>
+
+<section id="issues" class="page">
+<div class="card">
+<h2>⚠️ 问题管理</h2>
+<label>问题标题</label><input id="issueTitle" placeholder="例如：某模块链接打不开">
+<label>问题类别</label><select id="issueType"><option>模块问题</option><option>页面问题</option><option>数据问题</option><option>显示问题</option><option>其他</option></select>
+<label>问题描述</label><textarea id="issueDesc" placeholder="描述遇到的问题"></textarea>
+<label>处理状态</label><select id="issueStatus"><option>待处理</option><option>处理中</option><option>已解决</option></select>
+<button onclick="addIssue()">登记问题</button>
+</div>
+<div class="card"><h3>问题记录</h3><div id="issueList"></div></div>
+</section>
+
+<section id="history" class="page">
+<div class="card">
+<h2>📜 监控历史</h2>
+<p>保存每次检查的结果摘要。</p>
+<div id="historyList"></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙️ 监控设置</h2>
+<label>监控中心名称</label><input id="monitorName">
+<label>检查备注</label><textarea id="monitorNote"></textarea>
+<label>历史记录保留数量</label><select id="historyLimit"><option value="10">10 条</option><option value="20">20 条</option><option value="50">50 条</option><option value="100">100 条</option></select>
+<button onclick="saveSettings()">保存设置</button>
+<p id="settingMessage" class="muted"></p>
+</div>
+</section>
+
+<footer>Learning Paradise · Global System Monitor · V17.2</footer>
+</main>
+<script>
+const KEY='lp_global_system_monitor_v172';
+const REGISTRY='lp_global_module_registry_v171';
+const fresh=()=>({checks:[],history:[],issues:[],settings:{name:'全球系统状态监控中心',note:'',limit:20}});
+let db=load();
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function statusBadge(s){return `<span class="badge ${s==='正常'?'good':s==='警告'?'warn':'bad'}">${s}</span>`}
+function getRegistry(){
+ try{
+ const x=JSON.parse(localStorage.getItem(REGISTRY)||'null');
+ return x&&Array.isArray(x.modules)?x.modules:null;
+ }catch(e){return null}
+}
+function runChecks(){
+ const results=[];
+ const add=(name,status,detail)=>results.push({name,status,detail});
+ try{
+ localStorage.setItem('__lp_monitor_test','ok');
+ const pass=localStorage.getItem('__lp_monitor_test')==='ok';
+ localStorage.removeItem('__lp_monitor_test');
+ add('本地储存',pass?'正常':'异常',pass?'可以写入和读取本地储存':'读写测试失败');
+ }catch(e){add('本地储存','异常','浏览器不允许本次储存测试：'+e.message)}
+ add('JavaScript运行环境',typeof document!=='undefined'?'正常':'异常','页面脚本运行环境检查');
+ add('页面基本结构',document.querySelector('header')&&document.querySelector('main')?'正常':'异常','检查主要页面结构');
+ add('当前网络状态',navigator.onLine?'正常':'警告',navigator.onLine?'浏览器报告当前处于联网状态':'浏览器报告当前处于离线状态；不代表服务器状态');
+ const registry=getRegistry();
+ add('模块目录连接',registry?'正常':'警告',registry?'读取到 V17.1 本地模块登记资料':'未找到 V17.1 本地模块目录数据');
+ add('本地数据容量', '正常','当前监控中心约 '+new Blob([JSON.stringify(db)]).size+' bytes');
+ db.checks=results;
+ const now=new Date().toLocaleString();
+ db.history.unshift({id:uid(),time:now,good:results.filter(x=>x.status==='正常').length,warn:results.filter(x=>x.status==='警告').length,bad:results.filter(x=>x.status==='异常').length,total:results.length});
+ db.history=db.history.slice(0,Number(db.settings.limit)||20);
+ db.lastCheck=now;
+ save();
+}
+function checkModules(){
+ const registry=getRegistry(),el=document.getElementById('moduleResults');
+ if(!registry){el.innerHTML='<div class="notice">未找到 V17.1 模块目录数据。请先在同一浏览器打开并登记模块。</div>';return}
+ if(!registry.length){el.innerHTML='<div class="empty">目录目前没有登记模块</div>';return}
+ el.innerHTML=registry.map(x=>{
+ const valid=/^[a-zA-Z0-9._-]+\.html$/i.test(x.file||'');
+ const state=valid?'正常':'异常';
+ return `<div class="item"><b>${esc(x.name)}</b> ${statusBadge(state)}<p>${esc(x.file||'未填写文件名')}</p><small>登记状态：${esc(x.status)} · ${esc(x.category)}</small><p class="muted">${valid?'文件名格式正确；尚未验证 GitHub 上的实际文件是否存在。':'文件名格式不正确。'}</p></div>`;
+ }).join('');
+}
+function addIssue(){
+ const title=val('issueTitle'),desc=val('issueDesc');
+ if(!title||!desc)return alert('请填写问题标题和描述');
+ db.issues.unshift({id:uid(),title,desc,type:val('issueType'),status:val('issueStatus'),time:new Date().toLocaleString()});
+ document.getElementById('issueTitle').value='';document.getElementById('issueDesc').value='';
+ save();
+}
+function changeIssue(id){
+ const x=db.issues.find(i=>i.id===id);if(!x)return;
+ const s=prompt('输入状态：待处理、处理中、已解决',x.status);
+ if(!['待处理','处理中','已解决'].includes(s))return alert('状态无效');
+ x.status=s;save();
+}
+function deleteIssue(id){
+ if(!confirm('确定删除问题记录吗？'))return;
+ db.issues=db.issues.filter(x=>x.id!==id);save();
+}
+function saveSettings(){
+ db.settings={name:val('monitorName'),note:val('monitorNote'),limit:Number(val('historyLimit'))||20};
+ db.history=db.history.slice(0,db.settings.limit);save();
+ document.getElementById('settingMessage').textContent='设置已保存。';
+}
+function render(){
+ const checks=db.checks||[];
+ const good=checks.filter(x=>x.status==='正常').length;
+ const warn=checks.filter(x=>x.status==='警告').length;
+ const bad=checks.filter(x=>x.status==='异常').length;
+ document.getElementById('countAll').textContent=checks.length;
+ document.getElementById('countGood').textContent=good;
+ document.getElementById('countWarn').textContent=warn;
+ document.getElementById('countBad').textContent=bad;
+ document.getElementById('lastCheck').textContent=db.lastCheck?'最近检查：'+db.lastCheck:'尚未执行检查';
+ document.getElementById('summary').innerHTML=checks.length?checks.map(x=>`<div class="item"><b>${esc(x.name)}</b> ${statusBadge(x.status)}<p>${esc(x.detail)}</p></div>`).join(''):'<div class="empty">尚未执行检查</div>';
+ document.getElementById('checkList').innerHTML=document.getElementById('summary').innerHTML;
+ document.getElementById('environment').innerHTML=`<div class="item">浏览器：${esc(navigator.userAgent)}</div><div class="item">语言：${esc(navigator.language||'未知')}</div><div class="item">网络状态：${navigator.onLine?'浏览器报告在线':'浏览器报告离线'}</div><div class="item">屏幕尺寸：${screen.width} × ${screen.height}</div>`;
+ document.getElementById('historyList').innerHTML=db.history.length?db.history.map(x=>`<div class="item"><b>${esc(x.time)}</b><p>总项目 ${x.total} · 正常 ${x.good} · 警告 ${x.warn} · 异常 ${x.bad}</p></div>`).join(''):'<div class="empty">暂无历史记录</div>';
+ document.getElementById('issueList').innerHTML=db.issues.length?db.issues.map(x=>`<div class="item"><b>${esc(x.title)}</b> <span class="badge">${esc(x.status)}</span><p>${esc(x.desc)}</p><small>${esc(x.type)} · ${esc(x.time)}</small><div class="actions"><button class="secondary" onclick="changeIssue('${x.id}')">更改状态</button><button class="danger" onclick="deleteIssue('${x.id}')">删除</button></div></div>`).join(''):'<div class="empty">目前没有登记问题</div>';
+ document.getElementById('monitorName').value=db.settings.name||'';
+ document.getElementById('monitorNote').value=db.settings.note||'';
+ document.getElementById('historyLimit').value=String(db.settings.limit||20);
+}
+render();
+</script>
+</body>
+</html>
