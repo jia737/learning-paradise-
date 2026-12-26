@@ -1,0 +1,600 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#438b9a">
+<title>Learning Paradise - Learning Data Analytics Centre</title>
+<style>
+:root{
+--bg:#f2f7f8;--card:#fff;--text:#26383e;--muted:#788b91;
+--primary:#438b9a;--soft:#e5f2f4;--border:#e1ebed;
+--shadow:0 5px 22px rgba(35,80,90,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 20px 36px;background:linear-gradient(135deg,#438b9a,#75b5bd);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:22px 15px 50px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:21px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{font-size:12px;font-weight:650;display:block;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:#26383e;font:inherit;font-size:13px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#ffeded;color:#ad3434}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.record{padding:12px 0;border-bottom:1px solid var(--border)}
+.record:last-child{border:0}
+.record strong{font-size:13px}
+.record small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.empty{font-size:12px;color:var(--muted)}
+.chart{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:105px 1fr 45px;align-items:center;gap:8px;font-size:12px}
+.bar-bg{height:13px;border-radius:20px;background:var(--soft);overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;background:var(--primary)}
+.subject-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.subject-chip{background:var(--soft);color:var(--primary);border-radius:20px;padding:5px 10px;font-size:11px}
+.notice{padding:13px;background:var(--soft);border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){.grid{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr 35px}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>📊 学习数据分析中心</h1>
+<p>Learning Data Analytics Centre · Understand your progress, one step at a time.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>📈 我的学习概览</h2>
+<p class="desc">统计你在本分析中心手动录入的学习记录。</p>
+<div class="stats">
+<div class="stat"><strong id="studyDays">0</strong><span>学习记录天数</span></div>
+<div class="stat"><strong id="studyHours">0</strong><span>累计学习小时</span></div>
+<div class="stat"><strong id="avgScore">—</strong><span>平均测验成绩</span></div>
+<div class="stat"><strong id="goalRate">0%</strong><span>目标完成率</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 新增学习记录</h2>
+<p class="desc">记录每天实际完成的学习活动，不需要追求很长的学习时间。</p>
+<div class="grid">
+<div>
+<label for="studyDate">学习日期</label>
+<input type="date" id="studyDate">
+</div>
+<div>
+<label for="studySubject">学习科目</label>
+<select id="studySubject">
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="studyMinutes">学习分钟数</label>
+<input type="number" id="studyMinutes" min="1" max="1440" placeholder="例如：30">
+</div>
+<div>
+<label for="studyType">学习类型</label>
+<select id="studyType">
+<option>预习</option><option>复习</option><option>做练习</option>
+<option>整理笔记</option><option>背诵</option><option>测验</option>
+<option>阅读</option><option>其他</option>
+</select>
+</div>
+</div>
+<label for="studyNote">学习内容</label>
+<textarea id="studyNote" maxlength="500" placeholder="今天学习了什么？有什么新发现？"></textarea>
+<div class="actions">
+<button id="addStudy">保存学习记录</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📚 科目学习时间分析</h2>
+<p class="desc">比较各科目在已录入记录中的学习时间。</p>
+<div class="chart" id="subjectChart"><p class="empty">还没有足够的数据。</p></div>
+</section>
+
+<section class="panel">
+<h2>📝 测验成绩记录</h2>
+<p class="desc">记录测验成绩，观察不同阶段的学习变化。</p>
+<div class="grid">
+<div>
+<label for="examSubject">科目</label>
+<select id="examSubject">
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="examDate">测验日期</label>
+<input type="date" id="examDate">
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="examScore">获得分数</label>
+<input type="number" id="examScore" min="0" placeholder="例如：75">
+</div>
+<div>
+<label for="examTotal">满分</label>
+<input type="number" id="examTotal" min="1" placeholder="例如：100">
+</div>
+</div>
+<label for="examNote">测验备注</label>
+<input id="examNote" maxlength="200" placeholder="例如：Chapter 1 Test">
+<div class="actions">
+<button id="addExam">保存成绩</button>
+</div>
+<div id="examList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 学习目标追踪</h2>
+<p class="desc">把大目标拆分成可以逐步完成的小目标。</p>
+<label for="goalTitle">目标名称</label>
+<input id="goalTitle" maxlength="100" placeholder="例如：完成 Science Chapter 1">
+
+<div class="grid">
+<div>
+<label for="goalCategory">目标类别</label>
+<select id="goalCategory">
+<option>学科成绩</option><option>知识掌握</option>
+<option>学习习惯</option><option>技能发展</option>
+<option>其他</option>
+</select>
+</div>
+<div>
+<label for="goalTarget">目标进度（%）</label>
+<input type="number" id="goalTarget" min="1" max="100" value="100">
+</div>
+</div>
+
+<div class="actions">
+<button id="addGoal">添加目标</button>
+</div>
+<div id="goalList"></div>
+</section>
+
+<section class="panel">
+<h2>📅 每周学习趋势</h2>
+<p class="desc">根据已保存的学习记录，统计最近七天的学习时间。</p>
+<div class="chart" id="weeklyChart"><p class="empty">暂无每周数据。</p></div>
+</section>
+
+<section class="panel">
+<h2>📋 学习记录列表</h2>
+<div class="grid">
+<div>
+<label for="historyFilter">科目筛选</label>
+<select id="historyFilter">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Sejarah</option><option>Geografi</option>
+<option>Bahasa Cina</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="historySearch">搜索记录</label>
+<input id="historySearch" placeholder="搜索学习内容">
+</div>
+</div>
+<div id="studyList"></div>
+</section>
+
+<section class="panel">
+<h2>📤 数据报告与备份</h2>
+<p class="desc">导出你的学习数据，方便保存或迁移到其他设备。</p>
+<div class="actions">
+<button id="exportJSON">导出 JSON</button>
+<button class="secondary" id="exportCSV">导出 CSV</button>
+<button class="secondary" id="importButton">导入备份</button>
+<button class="danger" id="clearAll">清空数据</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>数据说明</strong><br>
+本中心只统计这里手动录入的数据，不会自动读取其他学习模块的资料。因此统计结果不代表你在整个 Learning Paradise 的全部学习活动。成绩和目标数据仅供个人回顾，不应成为给自己施加压力的依据。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Learning Data Analytics Centre</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_learning_data_analytics_v137";
+let data={studies:[],exams:[],goals:[]};
+
+function $(id){return document.getElementById(id)}
+
+function load(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+["studies","exams","goals"].forEach(key=>{
+if(Array.isArray(saved[key]))data[key]=saved[key];
+});
+}catch(e){}
+}
+
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}catch(e){
+$("status").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function today(){
+const d=new Date();
+const offset=d.getTimezoneOffset()*60000;
+return new Date(d.getTime()-offset).toISOString().slice(0,10);
+}
+
+function sumMinutes(items){
+return items.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
+}
+
+function renderStats(){
+const dates=new Set(data.studies.map(x=>x.date));
+const minutes=sumMinutes(data.studies);
+const average=data.exams.length?
+data.exams.reduce((sum,x)=>sum+(x.score/x.total*100),0)/data.exams.length:0;
+const completed=data.goals.filter(x=>x.progress>=100).length;
+
+$("studyDays").textContent=dates.size;
+$("studyHours").textContent=(minutes/60).toFixed(1);
+$("avgScore").textContent=data.exams.length?average.toFixed(1)+"%":"—";
+$("goalRate").textContent=data.goals.length?
+Math.round(completed/data.goals.length*100)+"%":"0%";
+}
+
+function renderSubjectChart(){
+const totals={};
+data.studies.forEach(x=>{
+totals[x.subject]=(totals[x.subject]||0)+Number(x.minutes||0);
+});
+const entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+const box=$("subjectChart");
+box.innerHTML="";
+if(!entries.length){
+box.innerHTML='<p class="empty">还没有足够的数据。</p>';
+return;
+}
+const max=Math.max(...entries.map(x=>x[1]),1);
+entries.forEach(([name,value])=>{
+const row=document.createElement("div");
+row.className="bar-row";
+row.innerHTML=
+'<span>'+escapeHTML(name)+'</span>'+
+'<div class="bar-bg"><div class="bar-fill" style="width:'+(value/max*100)+'%"></div></div>'+
+'<strong>'+value+'m</strong>';
+box.appendChild(row);
+});
+}
+
+function renderWeekly(){
+const box=$("weeklyChart");
+box.innerHTML="";
+const days=[];
+for(let i=6;i>=0;i--){
+const d=new Date();
+d.setDate(d.getDate()-i);
+days.push(todayFromDate(d));
+}
+const values=days.map(date=>({
+date,
+minutes:sumMinutes(data.studies.filter(x=>x.date===date))
+}));
+const max=Math.max(...values.map(x=>x.minutes),1);
+values.forEach(item=>{
+const row=document.createElement("div");
+row.className="bar-row";
+row.innerHTML=
+'<span>'+item.date.slice(5)+'</span>'+
+'<div class="bar-bg"><div class="bar-fill" style="width:'+(item.minutes/max*100)+'%"></div></div>'+
+'<strong>'+item.minutes+'m</strong>';
+box.appendChild(row);
+});
+}
+
+function todayFromDate(d){
+const offset=d.getTimezoneOffset()*60000;
+return new Date(d.getTime()-offset).toISOString().slice(0,10);
+}
+
+function renderStudies(){
+const box=$("studyList");
+box.innerHTML="";
+const filter=$("historyFilter").value;
+const q=$("historySearch").value.trim().toLowerCase();
+const items=data.studies.filter(x=>
+(!filter||x.subject===filter)&&
+(!q||(x.note+" "+x.subject+" "+x.type).toLowerCase().includes(q))
+).sort((a,b)=>b.date.localeCompare(a.date));
+
+if(!items.length){
+box.innerHTML='<p class="empty">没有符合条件的记录。</p>';
+return;
+}
+items.forEach(item=>{
+const div=document.createElement("div");
+div.className="record";
+div.innerHTML=
+'<strong>'+escapeHTML(item.subject)+' · '+escapeHTML(item.type)+'</strong>'+
+'<small>'+escapeHTML(item.date)+' · '+item.minutes+' 分钟</small>'+
+'<p>'+escapeHTML(item.note||"没有填写备注")+'</p>'+
+'<button class="secondary" data-delete-study="'+escapeHTML(item.id)+'">删除记录</button>';
+box.appendChild(div);
+});
+}
+
+function renderExams(){
+const box=$("examList");
+box.innerHTML="";
+if(!data.exams.length){
+box.innerHTML='<p class="empty">暂时没有成绩记录。</p>';
+return;
+}
+[...data.exams].reverse().forEach(item=>{
+const div=document.createElement("div");
+div.className="record";
+div.innerHTML=
+'<strong>'+escapeHTML(item.subject)+' · '+item.score+'/'+item.total+'</strong>'+
+'<small>'+escapeHTML(item.date)+' · '+(item.score/item.total*100).toFixed(1)+'%</small>'+
+'<p>'+escapeHTML(item.note||"")+'</p>'+
+'<button class="secondary" data-delete-exam="'+escapeHTML(item.id)+'">删除</button>';
+box.appendChild(div);
+});
+}
+
+function renderGoals(){
+const box=$("goalList");
+box.innerHTML="";
+if(!data.goals.length){
+box.innerHTML='<p class="empty">还没有学习目标。</p>';
+return;
+}
+data.goals.forEach(item=>{
+const div=document.createElement("div");
+div.className="record";
+div.innerHTML=
+'<strong>'+escapeHTML(item.title)+'</strong>'+
+'<small>'+escapeHTML(item.category)+' · '+item.progress+'%</small>'+
+'<div class="bar-bg" style="margin:10px 0"><div class="bar-fill" style="width:'+item.progress+'%"></div></div>'+
+'<button class="secondary" data-progress="'+escapeHTML(item.id)+'">更新进度</button> '+
+'<button class="danger" data-delete-goal="'+escapeHTML(item.id)+'">删除</button>';
+box.appendChild(div);
+});
+}
+
+function render(){
+renderStats();
+renderSubjectChart();
+renderWeekly();
+renderStudies();
+renderExams();
+renderGoals();
+}
+
+$("addStudy").addEventListener("click",()=>{
+const minutes=Number($("studyMinutes").value);
+if(!Number.isInteger(minutes)||minutes<1||minutes>1440){
+alert("请输入 1 至 1440 之间的整数分钟数。");
+return;
+}
+if(!$("studyDate").value){
+alert("请选择学习日期。");
+return;
+}
+data.studies.push({
+id:Date.now()+"-"+Math.random(),
+date:$("studyDate").value,
+subject:$("studySubject").value,
+minutes,
+type:$("studyType").value,
+note:$("studyNote").value.trim()
+});
+$("studyMinutes").value="";
+$("studyNote").value="";
+save();
+});
+
+$("addExam").addEventListener("click",()=>{
+const score=Number($("examScore").value);
+const total=Number($("examTotal").value);
+if(!Number.isFinite(score)||!Number.isFinite(total)||total<=0||score<0||score>total){
+alert("请检查分数和满分。获得分数不能超过满分。");
+return;
+}
+if(!$("examDate").value){
+alert("请选择测验日期。");
+return;
+}
+data.exams.push({
+id:Date.now()+"-"+Math.random(),
+subject:$("examSubject").value,
+date:$("examDate").value,
+score,total,
+note:$("examNote").value.trim()
+});
+$("examScore").value="";
+$("examTotal").value="";
+$("examNote").value="";
+save();
+});
+
+$("addGoal").addEventListener("click",()=>{
+const title=$("goalTitle").value.trim();
+const target=Number($("goalTarget").value);
+if(!title||!Number.isInteger(target)||target<1||target>100){
+alert("请填写有效的目标名称和目标百分比。");
+return;
+}
+data.goals.push({
+id:Date.now()+"-"+Math.random(),
+title,
+category:$("goalCategory").value,
+target,
+progress:0
+});
+$("goalTitle").value="";
+save();
+});
+
+$("studyList").addEventListener("click",event=>{
+const id=event.target.dataset.deleteStudy;
+if(!id)return;
+if(!confirm("删除这条学习记录？"))return;
+data.studies=data.studies.filter(x=>String(x.id)!==id);
+save();
+});
+
+$("examList").addEventListener("click",event=>{
+const id=event.target.dataset.deleteExam;
+if(!id)return;
+if(!confirm("删除这条成绩记录？"))return;
+data.exams=data.exams.filter(x=>String(x.id)!==id);
+save();
+});
+
+$("goalList").addEventListener("click",event=>{
+const progressId=event.target.dataset.progress;
+const deleteId=event.target.dataset.deleteGoal;
+if(progressId){
+const goal=data.goals.find(x=>String(x.id)===progressId);
+if(!goal)return;
+const value=prompt("请输入当前完成进度（0–100）：",goal.progress);
+if(value===null)return;
+const number=Number(value);
+if(!Number.isInteger(number)||number<0||number>100){
+alert("请输入 0 至 100 的整数。");
+return;
+}
+goal.progress=number;
+save();
+}
+if(deleteId){
+if(!confirm("删除这个学习目标？"))return;
+data.goals=data.goals.filter(x=>String(x.id)!==deleteId);
+save();
+}
+});
+
+$("historyFilter").addEventListener("change",renderStudies);
+$("historySearch").addEventListener("input",renderStudies);
+
+function download(filename,content,type){
+const blob=new Blob([content],{type});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download=filename;
+a.click();
+URL.revokeObjectURL(url);
+}
+
+$("exportJSON").addEventListener("click",()=>{
+download("learning-paradise-analytics.json",
+JSON.stringify({version:"13.7",data,exportedAt:new Date().toISOString()},null,2),
+"application/json");
+$("status").textContent="JSON 数据已导出。";
+});
+
+$("exportCSV").addEventListener("click",()=>{
+const rows=[
+["Date","Subject","Minutes","Type","Note"],
+...data.studies.map(x=>[x.date,x.subject,x.minutes,x.type,x.note])
+];
+const csv=rows.map(row=>row.map(value=>
+'"'+String(value??"").replace(/"/g,'""')+'"'
+).join(",")).join("\r\n");
+download("learning-paradise-study-records.csv","\uFEFF"+csv,"text/csv;charset=utf-8");
+$("status").textContent="CSV 学习记录已导出。";
+});
+
+$("importButton").addEventListener("click",()=>$("importFile").click());
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=parsed.data||parsed;
+if(!incoming||!Array.isArray(incoming.studies)||
+!Array.isArray(incoming.exams)||!Array.isArray(incoming.goals)){
+throw new Error("Invalid backup");
+}
+if(!confirm("导入备份会替换当前分析数据，确定继续吗？"))return;
+data={
+studies:incoming.studies,
+exams:incoming.exams,
+goals:incoming.goals
+};
+save();
+$("status").textContent="数据导入成功。";
+}catch(e){
+$("status").textContent="导入失败，请检查备份文件。";
+}
+event.target.value="";
+});
+
+$("clearAll").addEventListener("click",()=>{
+if(!confirm("确定清空所有学习分析数据吗？此操作无法自动恢复。"))return;
+data={studies:[],exams:[],goals:[]};
+save();
+$("status").textContent="所有分析数据已清空。";
+});
+
+$("studyDate").value=today();
+$("examDate").value=today();
+
+load();
+render();
+</script>
+</body>
+</html>
