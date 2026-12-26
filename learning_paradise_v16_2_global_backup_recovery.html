@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V16.2 | Global Backup & Recovery</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#252747;--muted:#777b99;--primary:#6968d9;--line:#e6e6f2;--red:#d95365;--green:#278b69}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(135deg,#5555c6,#a18be9);color:white}
+header h1{margin:0 0 7px;font-size:24px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:950px;margin:auto;padding:16px}
+.panel{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 4px 18px #3331}
+h2{font-size:18px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 10px}
+p{line-height:1.6}
+.muted{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f2f1ff;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--primary);color:white;font-size:13px;cursor:pointer}
+button.secondary{background:#eeeefe;color:#5553a9}
+button.danger{background:#fff0f1;color:var(--red)}
+button.green{background:#e9f8f1;color:var(--green)}
+input{font:inherit}
+input[type=file]{max-width:100%;font-size:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:10px}
+.item input{width:18px;height:18px}
+.item div{flex:1;min-width:0}
+.item strong{font-size:13px;display:block;overflow-wrap:anywhere}
+.item small{color:var(--muted);font-size:11px}
+.notice{padding:12px;border-radius:10px;background:#fff8e9;color:#8b682d;font-size:12px;line-height:1.6}
+.success{background:#eaf8f1;color:#267653}
+.danger-note{background:#fff0f1;color:#a73d4c}
+#status{font-size:12px;color:var(--green);margin-top:10px;white-space:pre-wrap}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:500px){main{padding:11px}.panel{padding:13px}.stats{gap:6px}.stat{padding:10px 4px}}
+</style>
+</head>
+<body>
+<header>
+<h1>☁️ Global Backup & Recovery</h1>
+<p>V16.2 · Learning Paradise 全平台数据备份与恢复中心</p>
+</header>
+<main>
+
+<section class="panel">
+<h2>📊 本地数据概况</h2>
+<div class="stats">
+<div class="stat"><strong id="count">0</strong><span>数据项目</span></div>
+<div class="stat"><strong id="size">0 KB</strong><span>数据大小</span></div>
+<div class="stat"><strong id="last">暂无</strong><span>上次备份</span></div>
+</div>
+<p class="muted">这里只能读取当前网站地址、当前浏览器储存的 localStorage 数据。</p>
+<button onclick="refresh()">重新扫描</button>
+</section>
+
+<section class="panel">
+<h2>💾 一键备份</h2>
+<p class="muted">将当前浏览器中所有数据导出为 JSON 文件，方便以后保存和恢复。</p>
+<div class="actions">
+<button onclick="backupAll()">下载完整备份</button>
+<button class="secondary" onclick="backupSelected()">备份已选择项目</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📂 数据项目</h2>
+<div class="actions">
+<button class="secondary" onclick="selectAll(true)">全选</button>
+<button class="secondary" onclick="selectAll(false)">取消全选</button>
+</div>
+<div id="items"></div>
+</section>
+
+<section class="panel">
+<h2>♻️ 恢复数据</h2>
+<p class="muted">选择之前导出的 JSON 备份文件。</p>
+<input type="file" id="backupFile" accept=".json,application/json">
+<div class="actions" style="margin-top:12px">
+<button class="green" onclick="restoreBackup()">检查并恢复备份</button>
+</div>
+<div class="notice" style="margin-top:12px">
+恢复前建议先下载当前数据备份。恢复操作可能覆盖同名数据，请仔细检查。
+</div>
+</section>
+
+<section class="panel">
+<h2>🗑️ 数据管理</h2>
+<p class="muted">可以删除所选择的 localStorage 项目。删除前请先备份。</p>
+<button class="danger" onclick="deleteSelected()">删除已选择项目</button>
+</section>
+
+<section class="panel">
+<h2>🕘 备份记录</h2>
+<div id="history" class="muted">暂无备份记录。</div>
+</section>
+
+<section class="panel">
+<h2>🔒 数据安全说明</h2>
+<div class="notice">
+1. 备份只包含当前浏览器能读取的数据。<br>
+2. 不会自动连接其他设备或云端。<br>
+3. 不会读取浏览器无法访问的其他网站数据。<br>
+4. JSON 文件可能包含个人学习记录，不要随意分享。<br>
+5. 导入不可信的备份文件可能造成数据覆盖。
+</div>
+</section>
+
+<div id="status"></div>
+</main>
+<footer>Learning Paradise · V16.2 · Global Backup & Recovery Centre</footer>
+
+<script>
+const PREFIX="lp_";
+const META="lp_global_backup_meta_v162";
+let records=[];
+
+function getKeys(){
+return Object.keys(localStorage)
+.filter(k=>k.startsWith(PREFIX)&&k!==META)
+.sort();
+}
+function bytes(str){return new Blob([str]).size}
+function fmt(n){return n<1024?n+" B":(n/1024).toFixed(2)+" KB"}
+function getMeta(){
+try{return JSON.parse(localStorage.getItem(META)||'{"history":[]}')}
+catch(e){return {history:[]}}
+}
+function saveMeta(m){localStorage.setItem(META,JSON.stringify(m))}
+function status(s){document.getElementById("status").textContent=s}
+function refresh(){
+records=getKeys().map(key=>{
+const value=localStorage.getItem(key)||"";
+return {key,size:bytes(value)};
+});
+document.getElementById("count").textContent=records.length;
+document.getElementById("size").textContent=fmt(records.reduce((a,b)=>a+b.size,0));
+const h=getMeta().history||[];
+document.getElementById("last").textContent=h.length?new Date(h[0].time).toLocaleDateString():"暂无";
+document.getElementById("items").innerHTML=records.length?records.map((r,i)=>`
+<label class="item">
+<input type="checkbox" class="pick" value="${escapeHtml(r.key)}" checked>
+<div><strong>${escapeHtml(r.key)}</strong><small>${fmt(r.size)}</small></div>
+</label>`).join(""):'<p class="muted">暂时没有发现 lp_ 开头的数据。</p>';
+renderHistory();
+}
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function selected(){
+return [...document.querySelectorAll(".pick:checked")].map(x=>x.value);
+}
+function selectAll(value){
+document.querySelectorAll(".pick").forEach(x=>x.checked=value);
+}
+function createBackup(keys){
+const data={product:"Learning Paradise",version:"16.2",createdAt:new Date().toISOString(),data:{}};
+keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.data[k]=v});
+return data;
+}
+function download(obj,name){
+const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function logBackup(count){
+const m=getMeta();
+m.history=m.history||[];
+m.history.unshift({time:new Date().toISOString(),count});
+m.history=m.history.slice(0,15);
+saveMeta(m);
+}
+function backupAll(){
+const keys=getKeys();
+if(!keys.length){status("没有可备份的数据。");return}
+const obj=createBackup(keys);
+download(obj,"learning-paradise-full-backup.json");
+logBackup(keys.length);refresh();
+status("完整备份文件已生成。请确认浏览器已完成下载。");
+}
+function backupSelected(){
+const keys=selected();
+if(!keys.length){status("请先选择数据项目。");return}
+download(createBackup(keys),"learning-paradise-selected-backup.json");
+logBackup(keys.length);refresh();
+status("所选项目备份文件已生成。");
+}
+function restoreBackup(){
+const file=document.getElementById("backupFile").files[0];
+if(!file){status("请先选择备份文件。");return}
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result);
+if(!obj||!obj.data||typeof obj.data!=="object"||Array.isArray(obj.data))throw Error("备份格式不正确");
+const entries=Object.entries(obj.data);
+if(!entries.length)throw Error("备份中没有数据");
+if(entries.some(([k,v])=>!k.startsWith(PREFIX)||k===META||typeof v!=="string"))throw Error("包含不符合要求的数据项目");
+const preview=entries.slice(0,8).map(([k])=>k).join("\n");
+const more=entries.length>8?`\n……另有 ${entries.length-8} 项`:"";
+if(!confirm(`即将恢复 ${entries.length} 项数据：\n\n${preview}${more}\n\n同名数据可能被覆盖。是否继续？`))return;
+entries.forEach(([k,v])=>localStorage.setItem(k,v));
+refresh();
+status(`恢复完成：${entries.length} 项。`);
+}catch(e){status("恢复失败："+e.message)}
+};
+reader.readAsText(file);
+}
+function deleteSelected(){
+const keys=selected();
+if(!keys.length){status("请先选择要删除的数据。");return}
+if(!confirm(`确定删除 ${keys.length} 项数据吗？此操作无法直接撤销。建议先备份。`))return;
+keys.forEach(k=>localStorage.removeItem(k));
+refresh();status(`已删除 ${keys.length} 项数据。`);
+}
+function renderHistory(){
+const h=getMeta().history||[];
+document.getElementById("history").innerHTML=h.length?h.map(x=>`
+<div class="item"><div><strong>${new Date(x.time).toLocaleString()}</strong><small>${x.count} 项数据</small></div></div>`).join(""):"暂无备份记录。";
+}
+refresh();
+</script>
+</body>
+</html>
