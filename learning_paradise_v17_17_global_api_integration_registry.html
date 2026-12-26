@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.17 全球 API 与外部整合管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#5268c6,#8997e9);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+code{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔌 V17.17 全球 API 与外部整合管理中心</h1>
+<p>Global API & External Integration Registry · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">整合总览</button>
+<button data-tab="services">服务登记</button>
+<button data-tab="endpoints">接口目录</button>
+<button data-tab="environments">环境配置</button>
+<button data-tab="tests">测试记录</button>
+<button data-tab="docs">整合文档</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">外部服务总数</div><div class="stat" id="serviceCount">0</div></div>
+<div class="card"><div class="muted">接口登记数量</div><div class="stat" id="endpointCount">0</div></div>
+<div class="card"><div class="muted">已启用服务</div><div class="stat" id="activeCount">0</div></div>
+<div class="card"><div class="muted">测试记录数量</div><div class="stat" id="testCount">0</div></div>
+</div>
+<div class="card">
+<h2>📡 外部服务目录</h2>
+<div id="overviewServices"></div>
+</div>
+<div class="card">
+<h2>整合管理说明</h2>
+<p class="muted">本中心负责登记未来可能使用的外部服务、API 接口和整合计划。当前版本不会自动连接外部 API，不会执行真实接口请求。</p>
+</div>
+<div class="card">
+<h2>🔐 安全提醒</h2>
+<p class="muted">不要在此页面填写真实 API Key、密码、访问令牌或私人密钥。公开网页中的前端代码可能被其他人查看。正式连接服务时，应通过安全的服务器后端管理密钥。</p>
+</div>
+</section>
+
+<section class="panel" id="services">
+<div class="card">
+<h2>➕ 登记外部服务</h2>
+<div class="grid">
+<div class="field"><label>服务名称</label><input id="sName" placeholder="例如：学习 AI 服务"></div>
+<div class="field"><label>服务类别</label><select id="sCategory">
+<option>人工智能</option><option>身份认证</option><option>云端储存</option><option>数据库</option><option>分析统计</option><option>邮件通知</option><option>影音媒体</option><option>支付服务</option><option>其他</option>
+</select></div>
+<div class="field"><label>运行环境</label><select id="sEnv"><option>开发环境</option><option>测试环境</option><option>正式环境</option><option>尚未决定</option></select></div>
+<div class="field"><label>服务状态</label><select id="sStatus"><option>规划中</option><option>待整合</option><option>测试中</option><option>已启用</option><option>已停用</option></select></div>
+</div>
+<div class="field"><label>服务官网或文档网址（选填）</label><input id="sUrl" placeholder="https://example.com"></div>
+<div class="field"><label>服务用途</label><textarea id="sPurpose" placeholder="说明此服务将用于平台的哪个功能"></textarea></div>
+<div class="field"><label>备注</label><textarea id="sNote"></textarea></div>
+<button class="btn primary" onclick="addService()">保存服务</button>
+</div>
+<div class="card"><h2>服务管理列表</h2><div id="serviceList"></div></div>
+</section>
+
+<section class="panel" id="endpoints">
+<div class="card">
+<h2>➕ 登记 API 接口</h2>
+<div class="grid">
+<div class="field"><label>接口名称</label><input id="eName" placeholder="例如：生成学习摘要"></div>
+<div class="field"><label>所属服务</label><select id="eService"></select></div>
+<div class="field"><label>请求方法</label><select id="eMethod"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>其他</option></select></div>
+<div class="field"><label>接口状态</label><select id="eStatus"><option>规划中</option><option>待开发</option><option>测试中</option><option>已完成</option><option>已停用</option></select></div>
+</div>
+<div class="field"><label>接口路径或 URL</label><input id="ePath" placeholder="/api/v1/example"></div>
+<div class="field"><label>认证方式</label><select id="eAuth"><option>无认证</option><option>Bearer Token</option><option>API Key（后端管理）</option><option>OAuth 2.0</option><option>Session</option><option>其他</option></select></div>
+<div class="field"><label>接口用途</label><textarea id="ePurpose"></textarea></div>
+<div class="field"><label>请求参数说明（不要填写秘密）</label><textarea id="eParams" placeholder="记录参数名称、类型和用途"></textarea></div>
+<div class="field"><label>响应资料说明</label><textarea id="eResponse" placeholder="记录预期响应结构"></textarea></div>
+<button class="btn primary" onclick="addEndpoint()">保存接口</button>
+</div>
+<div class="card"><h2>接口目录</h2><div id="endpointList"></div></div>
+</section>
+
+<section class="panel" id="environments">
+<div class="card">
+<h2>🌐 环境配置登记</h2>
+<div class="grid">
+<div class="field"><label>配置名称</label><input id="envName" placeholder="例如：正式环境 API 地址"></div>
+<div class="field"><label>环境类型</label><select id="envType"><option>开发环境</option><option>测试环境</option><option>正式环境</option></select></div>
+<div class="field"><label>关联服务</label><select id="envService"></select></div>
+</div>
+<div class="field"><label>基础网址</label><input id="envUrl" placeholder="https://api.example.com"></div>
+<div class="field"><label>配置说明</label><textarea id="envDesc"></textarea></div>
+<button class="btn primary" onclick="addEnvironment()">保存环境配置</button>
+</div>
+<div class="card"><h2>环境配置列表</h2><div id="environmentList"></div></div>
+</section>
+
+<section class="panel" id="tests">
+<div class="card">
+<h2>🧪 接口测试记录</h2>
+<div class="grid">
+<div class="field"><label>选择接口</label><select id="testEndpoint"></select></div>
+<div class="field"><label>测试结果</label><select id="testResult"><option>通过</option><option>失败</option><option>待测试</option><option>未执行</option></select></div>
+<div class="field"><label>测试环境</label><select id="testEnv"><option>开发环境</option><option>测试环境</option><option>正式环境</option></select></div>
+</div>
+<div class="field"><label>测试说明</label><textarea id="testNote" placeholder="记录测试条件、预期结果和实际观察"></textarea></div>
+<button class="btn primary" onclick="addTest()">保存测试记录</button>
+<p class="muted">这里只记录人工测试结果，不会实际调用接口。</p>
+</div>
+<div class="card"><h2>测试历史</h2><div id="testList"></div></div>
+</section>
+
+<section class="panel" id="docs">
+<div class="card">
+<h2>📚 整合文档</h2>
+<div class="field"><label>文档标题</label><input id="dTitle" placeholder="例如：学习 AI 接口整合说明"></div>
+<div class="field"><label>所属服务</label><select id="dService"></select></div>
+<div class="field"><label>文档类别</label><select id="dType"><option>整合计划</option><option>接口说明</option><option>安全规范</option><option>故障排查</option><option>开发记录</option><option>其他</option></select></div>
+<div class="field"><label>文档内容</label><textarea id="dContent" style="min-height:160px" placeholder="记录整合步骤、注意事项和开发决定"></textarea></div>
+<button class="btn primary" onclick="addDoc()">保存文档</button>
+</div>
+<div class="card"><h2>文档资料库</h2><div id="docList"></div></div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<p class="muted">备份本模块的服务、接口、环境、测试和文档记录。</p>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<p class="muted">此操作会删除本页面保存的所有登记资料。建议先导出备份。</p>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.17 Global API & External Integration Registry</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_api_integration_v1717";
+
+function fresh(){
+ return {services:[],endpoints:[],environments:[],tests:[],docs:[]};
+}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function makeId(){return Date.now()+Math.floor(Math.random()*100000)}
+
+function serviceName(id){
+ const s=data.services.find(x=>String(x.id)===String(id));
+ return s?s.name:"未关联服务";
+}
+function endpointName(id){
+ const e=data.endpoints.find(x=>String(x.id)===String(id));
+ return e?e.name:"未关联接口";
+}
+
+function addService(){
+ const name=val("sName");
+ if(!name){notify("请填写服务名称");return}
+ const url=val("sUrl");
+ if(url&&!/^https?:\/\/\S+$/i.test(url)){
+  notify("网址格式不正确");return;
+ }
+ data.services.unshift({
+  id:makeId(),name,category:val("sCategory"),environment:val("sEnv"),
+  status:val("sStatus"),url,purpose:val("sPurpose"),note:val("sNote"),
+  created:new Date().toLocaleString()
+ });
+ save();notify("服务登记成功");
+ ["sName","sUrl","sPurpose","sNote"].forEach(id=>document.getElementById(id).value="");
+}
+
+function deleteService(id){
+ const linked=data.endpoints.some(x=>String(x.serviceId)===String(id));
+ if(linked){notify("该服务仍有关联接口，请先处理接口记录");return}
+ if(!confirm("确定删除这项服务？"))return;
+ data.services=data.services.filter(x=>x.id!==id);
+ save();notify("服务已删除");
+}
+
+function addEndpoint(){
+ const name=val("eName");
+ if(!name){notify("请填写接口名称");return}
+ if(!val("eService")){notify("请先选择所属服务");return}
+ data.endpoints.unshift({
+  id:makeId(),name,serviceId:val("eService"),method:val("eMethod"),
+  status:val("eStatus"),path:val("ePath"),auth:val("eAuth"),
+  purpose:val("ePurpose"),params:val("eParams"),
+  response:val("eResponse"),created:new Date().toLocaleString()
+ });
+ save();notify("接口登记成功");
+ ["eName","ePath","ePurpose","eParams","eResponse"].forEach(id=>document.getElementById(id).value="");
+}
+
+function deleteEndpoint(id){
+ if(!confirm("确定删除这项接口记录？"))return;
+ data.endpoints=data.endpoints.filter(x=>x.id!==id);
+ save();notify("接口记录已删除");
+}
+
+function addEnvironment(){
+ const name=val("envName");
+ if(!name){notify("请填写配置名称");return}
+ const url=val("envUrl");
+ if(!/^https?:\/\/\S+$/i.test(url)){notify("请输入有效的基础网址");return}
+ data.environments.unshift({
+  id:makeId(),name,type:val("envType"),serviceId:val("envService"),
+  url,desc:val("envDesc"),created:new Date().toLocaleString()
+ });
+ save();notify("环境配置已保存");
+ ["envName","envUrl","envDesc"].forEach(id=>document.getElementById(id).value="");
+}
+
+function deleteEnvironment(id){
+ if(!confirm("确定删除这项环境配置？"))return;
+ data.environments=data.environments.filter(x=>x.id!==id);
+ save();notify("环境配置已删除");
+}
+
+function addTest(){
+ if(!val("testEndpoint")){notify("请先选择接口");return}
+ data.tests.unshift({
+  id:makeId(),endpointId:val("testEndpoint"),result:val("testResult"),
+  environment:val("testEnv"),note:val("testNote"),
+  time:new Date().toLocaleString()
+ });
+ save();notify("测试记录已保存");
+ document.getElementById("testNote").value="";
+}
+
+function deleteTest(id){
+ if(!confirm("确定删除这条测试记录？"))return;
+ data.tests=data.tests.filter(x=>x.id!==id);
+ save();notify("测试记录已删除");
+}
+
+function addDoc(){
+ const title=val("dTitle");
+ if(!title){notify("请填写文档标题");return}
+ if(!val("dContent")){notify("请填写文档内容");return}
+ data.docs.unshift({
+  id:makeId(),title,serviceId:val("dService"),
+  type:val("dType"),content:val("dContent"),
+  time:new Date().toLocaleString()
+ });
+ save();notify("文档已保存");
+ ["dTitle","dContent"].forEach(id=>document.getElementById(id).value="");
+}
+
+function deleteDoc(id){
+ if(!confirm("确定删除这份文档？"))return;
+ data.docs=data.docs.filter(x=>x.id!==id);
+ save();notify("文档已删除");
+}
+
+function fillSelect(id,items,placeholder){
+ const el=document.getElementById(id);
+ const old=el.value;
+ el.innerHTML=`<option value="">${placeholder}</option>`+
+ items.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");
+ if(items.some(x=>String(x.id)===old))el.value=old;
+}
+
+function render(){
+ document.getElementById("serviceCount").textContent=data.services.length;
+ document.getElementById("endpointCount").textContent=data.endpoints.length;
+ document.getElementById("activeCount").textContent=data.services.filter(x=>x.status==="已启用").length;
+ document.getElementById("testCount").textContent=data.tests.length;
+
+ document.getElementById("overviewServices").innerHTML=
+ data.services.slice(0,8).map(s=>`
+ <div class="row">
+ <div><b>${esc(s.name)}</b><small>${esc(s.category)} · ${esc(s.environment)}</small></div>
+ <span class="tag ${s.status==="已启用"?"":s.status==="已停用"?"red":"orange"}">${esc(s.status)}</span>
+ </div>`).join("")||'<div class="empty">暂时还没有登记外部服务</div>';
+
+ document.getElementById("serviceList").innerHTML=
+ data.services.map(s=>`
+ <div class="card">
+ <div class="row"><b>${esc(s.name)}</b><span class="tag">${esc(s.status)}</span></div>
+ <p class="muted">${esc(s.category)} · ${esc(s.environment)}</p>
+ <p>${esc(s.purpose||"暂无用途说明")}</p>
+ ${s.url?`<p><code>${esc(s.url)}</code></p>`:""}
+ ${s.note?`<p class="muted">${esc(s.note)}</p>`:""}
+ <div class="actions"><button class="btn danger" onclick="deleteService(${s.id})">删除</button></div>
+ </div>`).join("")||'<div class="empty">暂无服务资料</div>';
+
+ fillSelect("eService",data.services,"请选择服务");
+ fillSelect("envService",data.services,"请选择服务");
+ fillSelect("dService",data.services,"可不选择服务");
+ fillSelect("testEndpoint",data.endpoints,"请选择接口");
+
+ document.getElementById("endpointList").innerHTML=
+ data.endpoints.map(e=>`
+ <div class="card">
+ <div class="row"><b>${esc(e.name)}</b><span class="tag">${esc(e.status)}</span></div>
+ <p class="muted">${esc(serviceName(e.serviceId))} · ${esc(e.method)} · ${esc(e.auth)}</p>
+ <p><code>${esc(e.path||"尚未填写接口路径")}</code></p>
+ <p>${esc(e.purpose||"暂无用途说明")}</p>
+ <details><summary>查看参数与响应说明</summary>
+ <p><b>参数：</b>${esc(e.params||"暂无")}</p>
+ <p><b>响应：</b>${esc(e.response||"暂无")}</p>
+ </details>
+ <div class="actions"><button class="btn danger" onclick="deleteEndpoint(${e.id})">删除接口</button></div>
+ </div>`).join("")||'<div class="empty">暂无接口登记</div>';
+
+ document.getElementById("environmentList").innerHTML=
+ data.environments.map(e=>`
+ <div class="card">
+ <div class="row"><b>${esc(e.name)}</b><span class="tag">${esc(e.type)}</span></div>
+ <p class="muted">${esc(serviceName(e.serviceId))}</p>
+ <p><code>${esc(e.url)}</code></p>
+ <p>${esc(e.desc||"暂无说明")}</p>
+ <button class="btn danger" onclick="deleteEnvironment(${e.id})">删除配置</button>
+ </div>`).join("")||'<div class="empty">暂无环境配置</div>';
+
+ document.getElementById("testList").innerHTML=
+ data.tests.map(t=>`
+ <div class="row">
+ <div><b>${esc(endpointName(t.endpointId))}</b>
+ <small>${esc(t.environment)} · ${esc(t.note||"无备注")}</small></div>
+ <div><span class="tag ${t.result==="失败"?"red":t.result==="待测试"?"orange":""}">${esc(t.result)}</span>
+ <small>${esc(t.time)}</small>
+ <button class="btn danger" onclick="deleteTest(${t.id})">删除</button></div>
+ </div>`).join("")||'<div class="empty">暂无测试记录</div>';
+
+ document.getElementById("docList").innerHTML=
+ data.docs.map(d=>`
+ <div class="card">
+ <div class="row"><b>${esc(d.title)}</b><span class="tag">${esc(d.type)}</span></div>
+ <p class="muted">${esc(serviceName(d.serviceId))} · ${esc(d.time)}</p>
+ <details><summary>展开文档内容</summary><p style="white-space:pre-wrap">${esc(d.content)}</p></details>
+ <div class="actions"><button class="btn danger" onclick="deleteDoc(${d.id})">删除文档</button></div>
+ </div>`).join("")||'<div class="empty">暂无整合文档</div>';
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify({
+  version:"17.17",exportedAt:new Date().toISOString(),data
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1717_api_backup.json";
+ a.click();URL.revokeObjectURL(url);
+ notify("备份已导出");
+}
+
+function importData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   const source=x.data||x;
+   const keys=["services","endpoints","environments","tests","docs"];
+   if(!keys.every(k=>Array.isArray(source[k])))throw Error("格式不正确");
+   data={};
+   keys.forEach(k=>data[k]=source[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：JSON 文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+
+function clearData(){
+ if(!confirm("确定清空本模块全部资料？此操作无法撤销。"))return;
+ data=fresh();save();notify("资料已清空");
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById(button.dataset.tab).classList.add("active");
+ });
+});
+
+render();
+</script>
+</body>
+</html>
