@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.5 - Feedback Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#34445a;--muted:#8491a5;--primary:#5877a5;--border:#e1e7f0;--soft:#edf1f7;--green:#39856a;--red:#b95e6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:white;padding:18px 20px;border-bottom:1px solid var(--border)}
+header h1{font-size:21px;margin:0}
+header p{font-size:13px;color:var(--muted);margin:6px 0 0}
+main{max-width:1000px;margin:auto;padding:16px}
+.hero{padding:24px;border-radius:18px;background:linear-gradient(120deg,#536f99,#91aebe);color:white}
+.hero h2{margin:0 0 8px}.hero p{line-height:1.7;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:15px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+.panel{margin-top:14px}.panel h3{margin:0 0 13px}
+label{font-size:13px;font-weight:bold;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:white;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.entry{border-bottom:1px solid var(--border);padding:13px 0}
+.entry:last-child{border:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);font-size:11px;margin:3px}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:650px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>💬 Learning Paradise</h1>
+<p>V12.5 · Feedback & Suggestions Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>每一个建议，都有机会让平台变得更好。</h2>
+<p>报告问题、分享想法、提出新功能建议。你的反馈可以帮助 Learning Paradise 持续进步。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>反馈总数</small><strong id="total">0</strong></div>
+<div class="stat"><small>功能建议</small><strong id="ideas">0</strong></div>
+<div class="stat"><small>问题报告</small><strong id="bugs">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>✍️ 提交新反馈</h3>
+<p class="note">目前此页面只会把反馈保存在当前浏览器，不会自动发送给平台开发者。</p>
+
+<label for="type">反馈类型</label>
+<select id="type">
+<option value="功能建议">💡 功能建议</option>
+<option value="问题报告">🐛 问题报告</option>
+<option value="内容纠错">📚 内容纠错</option>
+<option value="使用体验">⭐ 使用体验</option>
+<option value="其他">📝 其他</option>
+</select>
+
+<label for="module">相关模块</label>
+<select id="module">
+<option>整体平台</option>
+<option>学习中心</option>
+<option>AI 学习中心</option>
+<option>AI 娱乐中心</option>
+<option>笔记与思维导图</option>
+<option>练习题与考试</option>
+<option>学习计划</option>
+<option>个人资料</option>
+<option>其他模块</option>
+</select>
+
+<label for="title">反馈标题</label>
+<input id="title" maxlength="100" placeholder="简短描述你的反馈">
+
+<label for="detail">详细说明</label>
+<textarea id="detail" maxlength="3000" placeholder="发生了什么？你希望怎样改进？"></textarea>
+
+<label for="priority">重要程度</label>
+<select id="priority">
+<option>一般</option>
+<option>比较重要</option>
+<option>非常重要</option>
+</select>
+
+<div class="actions">
+<button onclick="submitFeedback()">保存反馈</button>
+<button class="secondary" onclick="clearForm()">清空表格</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>📋 我的反馈记录</h3>
+<div class="actions">
+<select id="filter" onchange="render()" style="max-width:220px">
+<option value="全部">全部类型</option>
+<option>功能建议</option>
+<option>问题报告</option>
+<option>内容纠错</option>
+<option>使用体验</option>
+<option>其他</option>
+</select>
+<select id="sort" onchange="render()" style="max-width:180px">
+<option value="new">最新优先</option>
+<option value="old">最早优先</option>
+</select>
+</div>
+<div id="records"></div>
+</section>
+
+<section class="panel">
+<h3>📦 反馈数据管理</h3>
+<p class="note">你可以导出自己的反馈记录，或从备份文件恢复。反馈可能包含个人信息，请勿随意公开分享。</p>
+<div class="actions">
+<button onclick="exportData()">导出反馈记录</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入反馈记录</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearAll()">删除全部记录</button>
+</div>
+<p class="note" id="message" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>📌 反馈处理说明</h3>
+<div class="entry">
+<strong>本机保存</strong>
+<p class="note">提交后，记录保存在当前浏览器。换设备或清除浏览器数据可能导致记录消失。</p>
+</div>
+<div class="entry">
+<strong>正式平台接入</strong>
+<p class="note">未来需要安全后端、数据库和管理后台，才能让开发团队真正收到反馈并更新处理状态。</p>
+</div>
+<div class="entry">
+<strong>隐私提醒</strong>
+<p class="note">请不要填写密码、身份证号码、住址、电话号码或其他敏感资料。未成年人也不应在反馈中公开个人联系方式。</p>
+</div>
+</section>
+</main>
+<footer>Learning Paradise · V12.5 · Feedback Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_feedback_suggestions_v125";
+let records=[];
+const $=id=>document.getElementById(id);
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(Array.isArray(d))records=d.filter(x=>x&&typeof x==="object");
+ }catch(e){records=[]}
+ render();
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(records));
+ render();
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function submitFeedback(){
+ const type=$("type").value;
+ const module=$("module").value;
+ const title=$("title").value.trim();
+ const detail=$("detail").value.trim();
+ const priority=$("priority").value;
+ if(!title||!detail){
+  alert("请填写反馈标题和详细说明。");
+  return;
+ }
+ records.unshift({
+  id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+  type,module,title,detail,priority,
+  status:"本机已保存",
+  createdAt:new Date().toISOString()
+ });
+ save();
+ clearForm();
+ $("message").textContent="反馈已保存在当前浏览器。";
+}
+function clearForm(){
+ $("title").value="";
+ $("detail").value="";
+ $("priority").value="一般";
+}
+function render(){
+ const filter=$("filter").value;
+ const sort=$("sort").value;
+ let list=records.filter(r=>filter==="全部"||r.type===filter);
+ list.sort((a,b)=>sort==="new"?b.createdAt.localeCompare(a.createdAt):a.createdAt.localeCompare(b.createdAt));
+ $("total").textContent=records.length;
+ $("ideas").textContent=records.filter(r=>r.type==="功能建议").length;
+ $("bugs").textContent=records.filter(r=>r.type==="问题报告").length;
+ if(!list.length){
+  $("records").innerHTML='<div class="empty">暂时没有反馈记录。</div>';
+  return;
+ }
+ $("records").innerHTML=list.map(r=>`
+ <div class="entry">
+ <strong>${esc(r.title)}</strong>
+ <div><span class="tag">${esc(r.type)}</span><span class="tag">${esc(r.module)}</span><span class="tag">${esc(r.priority)}</span></div>
+ <p>${esc(r.detail).replace(/\n/g,"<br>")}</p>
+ <p class="note">记录时间：${esc(new Date(r.createdAt).toLocaleString())} · 状态：${esc(r.status||"本机已保存")}</p>
+ <button class="secondary" onclick="editRecord('${esc(r.id)}')">编辑</button>
+ <button class="danger" onclick="deleteRecord('${esc(r.id)}')">删除</button>
+ </div>`).join("");
+}
+function editRecord(id){
+ const r=records.find(x=>x.id===id);
+ if(!r)return;
+ $("type").value=r.type;
+ $("module").value=r.module;
+ $("title").value=r.title;
+ $("detail").value=r.detail;
+ $("priority").value=r.priority;
+ records=records.filter(x=>x.id!==id);
+ save();
+ $("message").textContent="已载入编辑内容。修改后请重新保存反馈。";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteRecord(id){
+ if(!confirm("确定删除这条反馈？"))return;
+ records=records.filter(r=>r.id!==id);save();
+}
+function exportData(){
+ const data={format:"LP_FEEDBACK_BACKUP",version:125,records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_feedback_backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(d.format!=="LP_FEEDBACK_BACKUP"||!Array.isArray(d.records))throw Error();
+   const valid=d.records.every(r=>r&&typeof r.id==="string"&&typeof r.title==="string"&&typeof r.detail==="string"&&typeof r.type==="string"&&typeof r.module==="string"&&typeof r.createdAt==="string");
+   if(!valid)throw Error();
+   if(!confirm("导入记录将与现有记录合并，重复 ID 会跳过。继续吗？"))return;
+   const ids=new Set(records.map(r=>r.id));
+   d.records.forEach(r=>{if(!ids.has(r.id))records.push(r)});
+   save();
+   $("message").textContent="导入完成。";
+  }catch(err){$("message").textContent="文件格式不正确，无法导入。"}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定删除全部反馈记录？此操作无法撤销。"))return;
+ records=[];save();
+ $("message").textContent="全部反馈记录已删除。";
+}
+load();
+</script>
+</body>
+</html>
