@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V16.1 | Learning Paradise</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#252747;--muted:#777b99;--primary:#6968d9;--line:#e7e7f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(135deg,#6968d9,#a18be9);color:white}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;opacity:.9;font-size:13px}
+main{max-width:1000px;margin:auto;padding:18px}
+.panel{background:var(--card);border-radius:17px;padding:17px;margin-bottom:15px;box-shadow:0 4px 18px #3331}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f2f1ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--primary)}
+.stat span{font-size:12px;color:var(--muted)}
+input,select,button{font:inherit}
+input,select{padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);min-width:0}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1;min-width:180px}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--primary);color:white;cursor:pointer}
+button.secondary{background:#eeeefe;color:#5553a9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.module{border:1px solid var(--line);border-radius:13px;padding:14px;background:white}
+.module h3{font-size:15px;margin:0 0 7px}
+.module p{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+.module a{font-size:12px;color:var(--primary);text-decoration:none;font-weight:bold}
+.tag{display:inline-block;background:#f0efff;color:#625fc1;border-radius:20px;padding:4px 8px;font-size:10px;margin-bottom:9px}
+.empty{color:var(--muted);padding:20px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:500px){.stats{grid-template-columns:repeat(3,1fr)}main{padding:12px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🪐 Learning Paradise</h1>
+<p>V16.1 · Global Module Navigation Centre</p>
+</header>
+<main>
+<section class="panel">
+<h2>全平台模块导航</h2>
+<p style="font-size:13px;color:#777b99">在这里搜索、分类和管理学习天堂的模块入口。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>模块目录数量</span></div>
+<div class="stat"><strong id="shown">0</strong><span>当前显示</span></div>
+<div class="stat"><strong id="favorites">0</strong><span>收藏模块</span></div>
+</div>
+</section>
+
+<section class="panel">
+<div class="search">
+<input id="keyword" placeholder="搜索模块名称或关键词……">
+<select id="category">
+<option value="all">全部分类</option>
+<option value="study">学习工具</option>
+<option value="subject">科目课堂</option>
+<option value="growth">个人成长</option>
+<option value="system">系统管理</option>
+<option value="creative">创作娱乐</option>
+</select>
+<button onclick="render()">搜索</button>
+<button class="secondary" onclick="resetFilters()">重置</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>⭐ 我的收藏</h3>
+<div id="favoriteList" class="grid"></div>
+</section>
+
+<section class="panel">
+<h3>📚 全部模块</h3>
+<div id="modules" class="grid"></div>
+</section>
+
+<section class="panel">
+<h3>📝 模块管理</h3>
+<p style="font-size:12px;color:#777b99">可以添加自己已经上传到 GitHub Pages 的模块文件。文件名必须准确。</p>
+<input id="newName" placeholder="模块名称" style="width:100%;margin-bottom:8px">
+<input id="newFile" placeholder="HTML 文件名，例如 module.html" style="width:100%;margin-bottom:8px">
+<select id="newCategory" style="width:100%;margin-bottom:8px">
+<option value="study">学习工具</option>
+<option value="subject">科目课堂</option>
+<option value="growth">个人成长</option>
+<option value="system">系统管理</option>
+<option value="creative">创作娱乐</option>
+</select>
+<button onclick="addModule()">＋ 添加模块</button>
+<button class="secondary" onclick="exportData()">导出目录</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入目录</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</section>
+</main>
+<footer>Learning Paradise · V16.1 · 模块导航中心</footer>
+
+<script>
+const KEY="lp_global_module_navigation_v161";
+const defaults=[
+["个人控制面板","learning_paradise_v16_0_personal_command_dashboard.html","system","查看个人学习总览"],
+["学习计划中心","learning_paradise_v5_4_study_planner.html","study","安排每日学习任务"],
+["笔记工作室","learning_paradise_v5_5_notes_studio.html","study","创建和管理笔记"],
+["思维导图工作室","learning_paradise_v5_6_mind_map_studio.html","study","整理知识结构"],
+["题库中心","learning_paradise_v5_7_question_bank.html","study","建立和练习题目"],
+["考试中心","learning_paradise_v5_8_exam_hall.html","study","进行练习与测试"],
+["记忆训练中心","learning_paradise_v5_9_memory_trainer.html","study","使用闪卡复习"],
+["词典中心","learning_paradise_v6_0_dictionary.html","subject","管理语言词汇"],
+["语言实验室","learning_paradise_v6_1_language_lab.html","subject","练习语言技能"],
+["作业中心","learning_paradise_v6_2_homework_hub.html","study","管理作业任务"],
+["项目工作室","learning_paradise_v6_3_project_studio.html","creative","管理个人项目"],
+["专注空间","learning_paradise_v6_4_focus_room.html","study","专注学习与休息"],
+["学习分析","learning_paradise_v6_5_study_analytics.html","study","查看学习数据"],
+["学习日记","learning_paradise_v6_6_study_journal.html","growth","记录每日学习"],
+["目标花园","learning_paradise_v6_7_goal_garden.html","growth","管理个人目标"],
+["创意工作室","learning_paradise_v6_8_creative_studio.html","creative","保存创意作品"],
+["个人作品集","learning_paradise_v6_9_portfolio.html","growth","整理成长成果"],
+["考试日历","learning_paradise_v7_0_exam_calendar.html","study","安排考试日期"],
+["复习追踪器","learning_paradise_v7_1_revision_tracker.html","study","追踪复习进度"],
+["成绩追踪器","learning_paradise_v7_2_grade_tracker.html","study","记录考试成绩"],
+["学习挑战","learning_paradise_v7_3_study_challenge.html","growth","完成学习挑战"],
+["资源图书馆","learning_paradise_v7_4_resource_library.html","study","整理学习资源"],
+["学习小组","learning_paradise_v7_5_study_group.html","growth","记录小组学习"],
+["习惯追踪器","learning_paradise_v7_6_habit_tracker.html","growth","培养学习习惯"],
+["学习仪表板","learning_paradise_v7_7_study_dashboard.html","system","查看学习概况"],
+["学习日历","learning_paradise_v7_8_study_calendar.html","study","管理学习日程"],
+["学习报告","learning_paradise_v7_9_study_report.html","study","生成学习报告"],
+["时间表","learning_paradise_v8_0_study_timetable.html","study","管理每周时间表"],
+["校园生活","learning_paradise_v8_1_school_life.html","growth","记录校园活动"],
+["个人成长","learning_paradise_v8_2_personal_growth.html","growth","追踪个人成长"],
+["知识探索","learning_paradise_v8_3_knowledge_explorer.html","study","探索知识"],
+["财务学习","learning_paradise_v8_4_finance_center.html","growth","学习个人理财"],
+["写作工作室","learning_paradise_v8_5_writing_studio.html","creative","管理写作项目"],
+["未来职业","learning_paradise_v8_6_future_career.html","growth","探索职业方向"],
+["数字技能","learning_paradise_v8_7_digital_skills.html","study","学习数字技能"],
+["演讲工作室","learning_paradise_v8_8_presentation_studio.html","creative","练习表达与演讲"],
+["阅读天堂","learning_paradise_v8_9_reading_paradise.html","growth","管理阅读计划"],
+["科学实验室","learning_paradise_v9_0_science_lab.html","subject","记录科学学习"],
+["历史时光机","learning_paradise_v9_3_history_time_machine.html","subject","整理历史知识"],
+["文学中心","learning_paradise_v9_4_language_literature.html","subject","学习文学内容"],
+["RBT 创新实验室","learning_paradise_v9_5_rbt_innovation_lab.html","subject","设计与创新"],
+["道德教育中心","learning_paradise_v9_7_moral_values_lab.html","subject","学习道德价值"],
+["PJPK 学习中心","learning_paradise_v9_8_pjpk_learning_hub.html","subject","学习体育与健康理论"],
+["PSV 艺术设计室","learning_paradise_v9_9_psv_art_design_studio.html","subject","学习艺术与设计"],
+["BM 学习中心","learning_paradise_v10_3_bahasa_melayu_studio.html","subject","学习马来文"],
+["中文学习中心","learning_paradise_v10_4_chinese_language_studio.html","subject","学习华文"],
+["English 学习中心","learning_paradise_v10_5_english_excellence_studio.html","subject","学习英文"],
+["数学中心","learning_paradise_v10_6_mathematics_centre.html","subject","学习数学"],
+["地理数据中心","learning_paradise_v10_7_geography_data_studio.html","subject","学习地理"],
+["作业辅助中心","learning_paradise_v10_8_homework_assistant.html","study","整理作业疑问"],
+["模拟考试中心","learning_paradise_v10_9_mock_exam_centre.html","study","练习模拟考试"],
+["互动学习室","learning_paradise_v11_0_interactive_learning_room.html","study","创建互动课程"],
+["复习回忆中心","learning_paradise_v11_1_revision_recall_centre.html","study","主动回忆复习"],
+["学习 AI 中心","learning_paradise_v12_1_ai_learning_centre.html","system","管理学习 AI 提示词"],
+["娱乐 AI 中心","learning_paradise_v12_2_ai_entertainment_centre.html","creative","管理创作 AI 提示词"],
+["安全隐私中心","learning_paradise_v12_3_security_privacy_centre.html","system","查看隐私设置"],
+["发布准备中心","learning_paradise_v12_4_release_preparation_centre.html","system","管理发布准备"],
+["反馈建议中心","learning_paradise_v12_5_feedback_suggestions_centre.html","system","记录反馈"],
+["帮助指南中心","learning_paradise_v12_6_help_user_guide_centre.html","system","查看使用指南"],
+["公告更新中心","learning_paradise_v12_7_announcement_changelog_centre.html","system","查看版本更新"],
+["全局搜索中心","learning_paradise_v12_8_global_search_centre.html","system","搜索平台模块"],
+["个人消息中心","learning_paradise_v12_9_personal_message_centre.html","system","管理个人消息"],
+["平台总览中心","learning_paradise_v13_0_platform_overview_centre.html","system","查看平台总览"],
+["多语言管理中心","learning_paradise_v13_1_multilingual_management_centre.html","system","管理语言选项"],
+["无障碍辅助中心","learning_paradise_v13_2_accessibility_assistance_centre.html","system","调整阅读体验"],
+["学生资料中心","learning_paradise_v13_3_student_profile_centre.html","system","管理个人资料"],
+["学习安全中心","learning_paradise_v13_4_learning_safety_centre.html","system","学习安全知识"],
+["家校协作中心","learning_paradise_v13_5_parent_teacher_collaboration_centre.html","system","记录家校沟通"],
+["资源下载中心","learning_paradise_v13_6_learning_resource_download_centre.html","study","整理下载资源"],
+["学习数据分析中心","learning_paradise_v13_7_learning_data_analytics_centre.html","study","分析学习数据"],
+["学习日历规划中心","learning_paradise_v13_8_learning_calendar_planning_centre.html","study","规划学习日历"],
+["成长成就中心","learning_paradise_v13_9_learning_achievement_growth_centre.html","growth","管理成长成果"],
+["智能推荐中心","learning_paradise_v14_0_smart_recommendation_centre.html","study","查看学习建议"],
+["个人学习报告中心","learning_paradise_v14_3_personal_learning_report_centre.html","study","查看学习报告"],
+["智能记忆中心","learning_paradise_v14_4_smart_memorisation_centre.html","study","管理记忆复习"],
+["互动视频课堂","learning_paradise_v14_5_interactive_video_classroom.html","subject","学习视频课程"],
+["智能笔记生成器","learning_paradise_v14_6_smart_notes_generator.html","study","整理笔记内容"],
+["互动思维导图","learning_paradise_v14_7_interactive_mind_map_studio.html","study","建立知识地图"],
+["错题分析中心","learning_paradise_v14_8_wrong_answer_analysis_centre.html","study","分析错误原因"],
+["考试表现中心","learning_paradise_v14_9_exam_performance_centre.html","study","分析考试表现"],
+["智能错题复习规划器","learning_paradise_v15_2_smart_wrong_answer_revision_planner.html","study","安排错题复习"],
+["学习时间管理中心","learning_paradise_v15_3_smart_study_time_management_centre.html","study","管理学习时间"],
+["学习目标成长路径","learning_paradise_v15_4_smart_learning_goals_growth_pathways.html","growth","规划成长目标"],
+["每周学习反思中心","learning_paradise_v15_5_weekly_learning_reflection_centre.html","growth","记录每周反思"],
+["学习资源收藏中心","learning_paradise_v15_6_smart_learning_resource_collection_centre.html","study","收藏学习资源"],
+["知识漏洞地图","learning_paradise_v15_7_smart_knowledge_gap_mapping_centre.html","study","找出待加强知识点"],
+["考试倒计时准备中心","learning_paradise_v15_8_smart_exam_countdown_preparation_centre.html","study","安排考前准备"],
+["专注挑战中心","learning_paradise_v15_9_smart_focus_challenge_centre.html","study","进行专注挑战"]
+];
+let data=[];
+try{data=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+if(!Array.isArray(data)||!data.length)data=defaults.map((m,i)=>({id:i+1,name:m[0],file:m[1],category:m[2],description:m[3],favorite:false}));
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function card(m){return `<article class="module"><span class="tag">${esc(m.category)}</span><h3>${esc(m.name)}</h3><p>${esc(m.description||"自定义模块")}</p><div style="display:flex;justify-content:space-between;gap:8px"><a href="${esc(m.file)}">打开模块 ↗</a><button class="secondary" style="padding:5px 9px" onclick="toggleFavorite(${m.id})">${m.favorite?"★ 已收藏":"☆ 收藏"}</button></div></article>`}
+function render(){
+const q=document.getElementById("keyword").value.trim().toLowerCase(),cat=document.getElementById("category").value;
+const filtered=data.filter(m=>(cat==="all"||m.category===cat)&&[m.name,m.file,m.description].join(" ").toLowerCase().includes(q));
+document.getElementById("modules").innerHTML=filtered.length?filtered.map(card).join(""):'<div class="empty">没有找到相关模块</div>';
+const fav=data.filter(m=>m.favorite);
+document.getElementById("favoriteList").innerHTML=fav.length?fav.map(card).join(""):'<div class="empty">还没有收藏模块</div>';
+document.getElementById("total").textContent=data.length;
+document.getElementById("shown").textContent=filtered.length;
+document.getElementById("favorites").textContent=fav.length;
+}
+function toggleFavorite(id){const m=data.find(x=>x.id===id);if(m)m.favorite=!m.favorite;save();render()}
+function resetFilters(){document.getElementById("keyword").value="";document.getElementById("category").value="all";render()}
+function addModule(){
+const name=document.getElementById("newName").value.trim(),file=document.getElementById("newFile").value.trim(),category=document.getElementById("newCategory").value;
+if(!name||!file){alert("请填写模块名称和 HTML 文件名");return}
+if(!/^[a-zA-Z0-9_.-]+\.html$/.test(file)){alert("请输入有效的 HTML 文件名");return}
+if(data.some(m=>m.file===file)){alert("这个文件名已经存在");return}
+data.push({id:Date.now(),name,file,category,description:"自定义模块",favorite:false});save();render();
+document.getElementById("newName").value="";document.getElementById("newFile").value="";
+}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning-paradise-module-directory.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x))throw Error();if(!x.every(m=>m&&typeof m.name==="string"&&typeof m.file==="string"))throw Error();data=x;save();render();alert("导入完成")}catch(err){alert("文件格式不正确")}};r.readAsText(file);e.target.value=""}
+document.getElementById("keyword").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
