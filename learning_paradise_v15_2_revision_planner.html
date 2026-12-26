@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Revision Planner</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--orange:#d69b54;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:25px 17px 30px;border-radius:0 0 24px 24px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:24px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:#e8f5ee;color:#438968}
+button.danger{background:#fff0f0;color:#b34b4b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px;text-align:center}
+.stat strong{font-size:22px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}
+.item h3{font-size:14px;margin:0 0 6px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.tag.green{background:#e8f5ee;color:#438968}
+.tag.orange{background:#fff3df;color:#a97635}
+.tag.red{background:#fff0f0;color:#b34b4b}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🔁 学习错题复习计划中心</h1>
+<p>Smart Wrong-Answer Revision Planner · Review, remember, improve.</p>
+</div>
+</header>
+<main>
+<section class="panel">
+<h2>📊 复习总览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>错题记录</span></div>
+<div class="stat"><strong id="due">0</strong><span>今日待复习</span></div>
+<div class="stat"><strong id="overdue">0</strong><span>逾期未复习</span></div>
+<div class="stat"><strong id="mastered">0</strong><span>已掌握</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 添加错题</h2>
+<div class="grid">
+<div><label>年级</label><select id="grade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><select id="subject"><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>章节</label><input id="chapter" placeholder="例如：Chapter 1"></div>
+<div><label>下次复习日期</label><input id="date" type="date"></div>
+</div>
+<label>错题内容</label>
+<textarea id="question" placeholder="记录题目或知识点"></textarea>
+<label>正确答案 / 解题方法</label>
+<textarea id="answer" placeholder="写下正确答案和解题思路"></textarea>
+<div class="grid">
+<div><label>错误原因</label><select id="reason"><option>概念不理解</option><option>记忆不牢</option><option>审题错误</option><option>计算错误</option><option>粗心大意</option><option>不会应用 KBAT</option><option>词汇不理解</option><option>其他</option></select></div>
+<div><label>复习间隔</label><select id="interval"><option value="1">1 天后</option><option value="3" selected>3 天后</option><option value="7">7 天后</option><option value="14">14 天后</option><option value="30">30 天后</option></select></div>
+</div>
+<label>补充说明</label>
+<textarea id="notes" placeholder="例如：需要重新理解某个概念"></textarea>
+<div class="actions"><button id="add">保存错题</button><button class="secondary" id="clear">清空</button></div>
+</section>
+
+<section class="panel">
+<h2>📅 今日复习任务</h2>
+<div id="todayList"></div>
+</section>
+
+<section class="panel">
+<h2>📚 全部错题</h2>
+<div class="grid">
+<div><label>搜索</label><input id="search" placeholder="搜索题目或章节"></div>
+<div><label>筛选科目</label><select id="filterSubject"><option value="">全部科目</option><option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Sejarah</option><option>Geografi</option><option>Bahasa Cina</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+</div>
+<div class="actions">
+<button class="secondary" id="all">全部</button>
+<button class="secondary" id="pending">只看未掌握</button>
+<button class="secondary" id="done">只看已掌握</button>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>📈 错误原因分析</h2>
+<div id="analysis"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importBtn">导入 JSON</button>
+<button class="danger" id="clearAll">删除全部记录</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V15.2</footer>
+
+<script>
+"use strict";
+const KEY="lp_revision_planner_v152";
+const $=id=>document.getElementById(id);
+let records=[];
+let filterMode="all";
+
+function uid(){return Date.now()+"-"+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(date,n){const d=new Date(date+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");records=Array.isArray(d)?d:[]}catch(e){records=[]}}
+function dateState(r){
+if(r.mastered)return "mastered";
+if(r.nextDate<today())return "overdue";
+if(r.nextDate===today())return "due";
+return "upcoming";
+}
+function renderStats(){
+$("total").textContent=records.length;
+$("due").textContent=records.filter(r=>dateState(r)==="due").length;
+$("overdue").textContent=records.filter(r=>dateState(r)==="overdue").length;
+$("mastered").textContent=records.filter(r=>r.mastered).length;
+}
+function card(r){
+const state=dateState(r);
+const stateText={mastered:"已掌握",overdue:"已逾期",due:"今日复习",upcoming:"等待复习"}[state];
+const cls={mastered:"green",overdue:"red",due:"orange",upcoming:""}[state];
+return '<article class="item"><h3>'+esc(r.question)+'</h3>'+
+'<span class="tag">'+esc(r.grade)+'</span><span class="tag">'+esc(r.subject)+'</span><span class="tag">'+esc(r.chapter||"未分类")+'</span>'+
+'<span class="tag '+cls+'">'+stateText+'</span>'+
+'<p class="muted">下次复习：'+esc(r.nextDate)+' · 错误原因：'+esc(r.reason)+'</p>'+
+'<details><summary style="font-size:12px;cursor:pointer">查看答案与记录</summary>'+
+'<p class="muted"><b>正确答案：</b><br>'+esc(r.answer||"暂无")+'</p>'+
+'<p class="muted"><b>补充说明：</b><br>'+esc(r.notes||"暂无")+'</p></details>'+
+'<div class="actions"><button class="green" data-review="'+r.id+'">完成复习</button>'+
+'<button class="secondary" data-edit="'+r.id+'">编辑</button>'+
+'<button class="secondary" data-master="'+r.id+'">'+(r.mastered?"恢复未掌握":"标记已掌握")+'</button>'+
+'<button class="danger" data-delete="'+r.id+'">删除</button></div></article>';
+}
+function renderToday(){
+const list=records.filter(r=>["due","overdue"].includes(dateState(r)));
+$("todayList").innerHTML=list.length?list.map(card).join(""):'<p class="empty">今天没有到期的错题。可以安排一次轻松复习，或先休息。</p>';
+}
+function renderList(){
+const term=$("search").value.toLowerCase();
+const subject=$("filterSubject").value;
+let list=records.filter(r=>
+(!subject||r.subject===subject)&&
+(r.question+" "+r.chapter+" "+r.reason).toLowerCase().includes(term)
+);
+if(filterMode==="pending")list=list.filter(r=>!r.mastered);
+if(filterMode==="done")list=list.filter(r=>r.mastered);
+list.sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+$("list").innerHTML=list.length?list.map(card).join(""):'<p class="empty">没有符合条件的记录。</p>';
+}
+function renderAnalysis(){
+const map={};
+records.forEach(r=>map[r.reason]=(map[r.reason]||0)+1);
+const entries=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+$("analysis").innerHTML=entries.length?entries.map(([name,n])=>
+'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><b>'+esc(name)+'</b><span>'+n+' 题</span></div><div class="bar"><span style="width:'+Math.round(n/records.length*100)+'%"></span></div></div>'
+).join(""):'<p class="empty">记录错题后，这里会分析常见错误原因。</p>';
+}
+function render(){renderStats();renderToday();renderList();renderAnalysis()}
+$("add").onclick=()=>{
+const question=$("question").value.trim();
+if(!question){alert("请填写错题内容。");return}
+const base=today();
+records.push({
+id:uid(),grade:$("grade").value,subject:$("subject").value,
+chapter:$("chapter").value.trim(),question,
+answer:$("answer").value.trim(),reason:$("reason").value,
+nextDate:$("date").value||addDays(base,Number($("interval").value)),
+notes:$("notes").value.trim(),mastered:false,
+reviewCount:0,created:base
+});
+save();
+["chapter","question","answer","notes","date"].forEach(id=>$(id).value="");
+alert("错题已保存，复习日期已安排！");
+};
+$("clear").onclick=()=>["chapter","question","answer","notes","date"].forEach(id=>$(id).value="");
+
+function review(id){
+const r=records.find(x=>x.id===id);if(!r)return;
+if(!confirm("确认已完成这道错题的复习？"))return;
+r.reviewCount=(r.reviewCount||0)+1;
+r.lastReviewed=today();
+r.mastered=false;
+const intervals=[1,3,7,14,30];
+const next=intervals[Math.min(r.reviewCount,intervals.length-1)];
+r.nextDate=addDays(today(),next);
+save();
+}
+function edit(id){
+const r=records.find(x=>x.id===id);if(!r)return;
+const q=prompt("修改错题内容：",r.question);if(q===null)return;
+const a=prompt("修改正确答案：",r.answer||"");if(a===null)return;
+const n=prompt("修改下次复习日期（YYYY-MM-DD）：",r.nextDate);if(n===null)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(n)){alert("日期格式不正确。");return}
+r.question=q.trim()||r.question;r.answer=a;r.nextDate=n;
+save();
+}
+function handleClick(e){
+const t=e.target;
+if(t.dataset.review)review(t.dataset.review);
+if(t.dataset.edit)edit(t.dataset.edit);
+if(t.dataset.master){
+const r=records.find(x=>x.id===t.dataset.master);
+if(r){r.mastered=!r.mastered;save()}
+}
+if(t.dataset.delete){
+if(!confirm("确定删除这道错题？"))return;
+records=records.filter(r=>r.id!==t.dataset.delete);save();
+}
+}
+$("todayList").addEventListener("click",handleClick);
+$("list").addEventListener("click",handleClick);
+$("search").oninput=renderList;
+$("filterSubject").onchange=renderList;
+$("all").onclick=()=>{filterMode="all";renderList()};
+$("pending").onclick=()=>{filterMode="pending";renderList()};
+$("done").onclick=()=>{filterMode="done";renderList()};
+
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"15.2",records},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="learning-paradise-revision-v152.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!Array.isArray(d.records))throw Error();
+if(!confirm("导入会替换现有错题记录，确定吗？"))return;
+records=d.records;save();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clearAll").onclick=()=>{
+if(!confirm("确定删除全部错题记录？建议先备份。"))return;
+records=[];save();
+};
+$("date").value=addDays(today(),3);
+load();render();
+</script>
+</body>
+</html>
