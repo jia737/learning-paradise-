@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.10 全球数据管理与隐私中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 20px;background:linear-gradient(125deg,#5369c7,#8794e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1100px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{font-size:25px;font-weight:700;margin-top:8px}
+.muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row small{display:block;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#5c6579}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.warn{background:#fff3e5;color:#b77828}
+.tag.off{background:#f0f1f5;color:#737b8d}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🔐 V17.10 全球数据管理与隐私中心</h1>
+<p>Global Data Governance & Privacy Centre · 学习天堂系统管理系列</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">数据总览</button>
+<button data-tab="catalog">数据分类</button>
+<button data-tab="privacy">隐私设置</button>
+<button data-tab="retention">保留规则</button>
+<button data-tab="requests">数据请求</button>
+<button data-tab="checklist">隐私检查</button>
+<button data-tab="backup">备份管理</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">数据类别</div><div class="stat" id="sCategories">0</div></div>
+<div class="card"><div class="muted">隐私设置</div><div class="stat" id="sPrivacy">0</div></div>
+<div class="card"><div class="muted">数据请求</div><div class="stat" id="sRequests">0</div></div>
+<div class="card"><div class="muted">检查项目</div><div class="stat" id="sChecks">0</div></div>
+</div>
+<div class="card">
+<h2>📊 数据管理摘要</h2>
+<div id="overviewSummary"></div>
+</div>
+<div class="card">
+<h2>🛡️ 隐私保护原则</h2>
+<ul class="muted">
+<li>只收集实现功能所必需的数据。</li>
+<li>清楚说明数据用途，不把不同用途混在一起。</li>
+<li>不在公开页面放置密码、密钥或私人资料。</li>
+<li>允许用户了解、导出和管理自己的数据。</li>
+<li>对未成年人使用的数据功能采取更谨慎的设计。</li>
+</ul>
+</div>
+<div class="card">
+<h2>⚠️ 当前系统范围</h2>
+<p class="muted">此中心只在当前浏览器保存管理记录。它不会扫描其他模块的数据、不会自动删除其他页面的数据，也不代表平台已经完成法律合规审查。正式上线前仍需真实服务器权限、隐私政策和安全审查。</p>
+</div>
+</section>
+
+<section class="panel" id="catalog">
+<div class="card">
+<h2>🗂️ 数据分类目录</h2>
+<div class="grid">
+<div class="field"><label>数据名称</label><input id="catName" placeholder="例如：学习记录"></div>
+<div class="field"><label>数据类别</label><select id="catType"><option>学习数据</option><option>个人资料</option><option>系统设置</option><option>互动数据</option><option>技术数据</option><option>其他</option></select></div>
+<div class="field"><label>保存位置</label><select id="catLocation"><option>当前浏览器</option><option>平台服务器（规划中）</option><option>外部服务（规划中）</option><option>尚未确定</option></select></div>
+<div class="field"><label>敏感程度</label><select id="catSensitivity"><option>一般</option><option>需要谨慎处理</option><option>高度敏感</option></select></div>
+</div>
+<div class="field"><label>用途说明</label><textarea id="catPurpose" placeholder="说明为什么需要这项数据……"></textarea></div>
+<button class="btn primary" onclick="addCategory()">添加数据类别</button>
+</div>
+<div class="card">
+<h2>已登记的数据</h2>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section class="panel" id="privacy">
+<div class="card">
+<h2>⚙️ 隐私偏好记录</h2>
+<p class="muted">以下是本页面记录的偏好，不会自动改变其他模块或服务器的行为。</p>
+<div id="privacyList"></div>
+<button class="btn primary" onclick="savePrivacy()">保存隐私偏好</button>
+</div>
+</section>
+
+<section class="panel" id="retention">
+<div class="card">
+<h2>⏳ 数据保留规则</h2>
+<div class="grid">
+<div class="field"><label>规则名称</label><input id="ruleName" placeholder="例如：学习记录保留规则"></div>
+<div class="field"><label>适用数据</label><input id="ruleData" placeholder="例如：学习记录"></div>
+<div class="field"><label>计划保留期限</label><select id="rulePeriod"><option>由用户决定</option><option>30天</option><option>90天</option><option>180天</option><option>1年</option><option>长期保留</option><option>尚未确定</option></select></div>
+<div class="field"><label>规则状态</label><select id="ruleStatus"><option>规划中</option><option>待审核</option><option>已确认</option></select></div>
+</div>
+<div class="field"><label>补充说明</label><textarea id="ruleNote"></textarea></div>
+<button class="btn primary" onclick="addRule()">添加保留规则</button>
+</div>
+<div class="card">
+<h2>规则列表</h2>
+<div id="ruleList"></div>
+</div>
+</section>
+
+<section class="panel" id="requests">
+<div class="card">
+<h2>📨 数据管理请求登记</h2>
+<p class="muted">用于记录用户提出的数据相关请求。这里不会自动验证身份或执行服务器数据操作。</p>
+<div class="grid">
+<div class="field"><label>请求类型</label><select id="reqType"><option>查看数据</option><option>导出数据</option><option>更正数据</option><option>删除数据</option><option>撤回同意</option><option>其他</option></select></div>
+<div class="field"><label>请求状态</label><select id="reqStatus"><option>待处理</option><option>审核中</option><option>已处理</option><option>无法处理</option></select></div>
+<div class="field"><label>请求编号</label><input id="reqId" placeholder="例如：REQ-001"></div>
+</div>
+<div class="field"><label>请求说明</label><textarea id="reqDescription" placeholder="请勿填写密码、身份证号码等敏感资料。"></textarea></div>
+<button class="btn primary" onclick="addRequest()">登记请求</button>
+</div>
+<div class="card">
+<h2>请求记录</h2>
+<div id="requestList"></div>
+</div>
+</section>
+
+<section class="panel" id="checklist">
+<div class="card">
+<h2>✅ 隐私保护检查清单</h2>
+<p class="muted">逐项检查平台设计。勾选只代表已记录检查，不代表经过独立审计。</p>
+<div id="checkList"></div>
+<div class="actions"><button class="btn primary" onclick="saveChecks()">保存检查结果</button><button class="btn neutral" onclick="resetChecks()">重置检查</button></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据管理备份</h2>
+<p class="muted">导出本页面登记的分类、隐私偏好、保留规则、请求和检查结果。</p>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>🧹 清除本地管理数据</h2>
+<p class="muted">清除本页面保存的全部记录。不会清除其他学习模块的数据。</p>
+<button class="btn danger" onclick="clearAll()">清除本页面数据</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.10 Global Data Governance & Privacy Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_data_privacy_v1710";
+const defaultPrivacy={
+minimal:true,transparent:true,userControl:true,noPublicSecrets:true,
+separateAI:true,minorSafety:true,exportAccess:true
+};
+const privacyNames={
+minimal:["最少数据收集","只登记功能真正需要的数据"],
+transparent:["用途透明","清楚说明数据的使用目的"],
+userControl:["用户数据控制","规划查看、更正及删除途径"],
+noPublicSecrets:["避免公开敏感资料","不在公开代码中保存私人密钥"],
+separateAI:["AI用途分离","学习AI与娱乐AI的数据用途分开规划"],
+minorSafety:["未成年人保护","避免不必要的个人资料收集"],
+exportAccess:["数据可携带性","规划用户导出个人数据的功能"]
+};
+const checks=[
+"平台是否说明收集哪些数据？",
+"每项数据是否有明确用途？",
+"是否避免收集不必要的个人资料？",
+"是否避免在前端代码保存秘密密钥？",
+"是否提供清楚的隐私政策？",
+"是否规划用户查看及导出数据的方式？",
+"是否规划用户更正及删除数据的方式？",
+"是否限制管理员访问用户资料？",
+"学习AI与娱乐AI是否分开处理？",
+"是否为未成年用户考虑额外保护？",
+"是否说明第三方服务的数据用途？",
+"是否有数据备份与恢复计划？"
+];
+let data=load();
+function fresh(){return {categories:[],privacy:{...defaultPrivacy},rules:[],requests:[],checks:{},created:new Date().toISOString()}}
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ if(!x)return fresh();
+ return {...fresh(),...x,privacy:{...defaultPrivacy,...x.privacy},categories:x.categories||[],rules:x.rules||[],requests:x.requests||[],checks:x.checks||{}}
+ }catch(e){return fresh()}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notice(s){
+ let n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200)
+}
+function val(id){return document.getElementById(id).value}
+function clearFields(ids){ids.forEach(id=>document.getElementById(id).value="")}
+function addCategory(){
+ let name=val("catName").trim();
+ if(!name){notice("请填写数据名称");return}
+ data.categories.unshift({id:Date.now(),name,type:val("catType"),location:val("catLocation"),sensitivity:val("catSensitivity"),purpose:val("catPurpose"),time:new Date().toLocaleString()});
+ clearFields(["catName","catPurpose"]);save();notice("数据类别已登记")
+}
+function deleteItem(list,id){
+ if(!confirm("确定删除这条记录？"))return;
+ data[list]=data[list].filter(x=>x.id!==id);save();notice("记录已删除")
+}
+function addRule(){
+ let name=val("ruleName").trim();
+ if(!name){notice("请填写规则名称");return}
+ data.rules.unshift({id:Date.now(),name,applies:val("ruleData"),period:val("rulePeriod"),status:val("ruleStatus"),note:val("ruleNote")});
+ clearFields(["ruleName","ruleData","ruleNote"]);save();notice("保留规则已添加")
+}
+function addRequest(){
+ let description=val("reqDescription").trim();
+ if(!description){notice("请填写请求说明");return}
+ data.requests.unshift({id:Date.now(),code:val("reqId")||"REQ-"+Date.now(),type:val("reqType"),status:val("reqStatus"),description,time:new Date().toLocaleString()});
+ clearFields(["reqId","reqDescription"]);save();notice("请求已登记")
+}
+function savePrivacy(){
+ document.querySelectorAll("[data-privacy]").forEach(el=>data.privacy[el.dataset.privacy]=el.checked);
+ save();notice("隐私偏好已保存")
+}
+function saveChecks(){
+ document.querySelectorAll("[data-check]").forEach(el=>data.checks[el.dataset.check]=el.checked);
+ save();notice("检查结果已保存")
+}
+function resetChecks(){
+ if(!confirm("确定重置全部检查项目？"))return;
+ data.checks={};save();notice("检查清单已重置")
+}
+function render(){
+ document.getElementById("sCategories").textContent=data.categories.length;
+ document.getElementById("sPrivacy").textContent=Object.values(data.privacy).filter(Boolean).length;
+ document.getElementById("sRequests").textContent=data.requests.length;
+ document.getElementById("sChecks").textContent=Object.values(data.checks).filter(Boolean).length+"/"+checks.length;
+ document.getElementById("overviewSummary").innerHTML=`
+ <div class="row"><span>已登记数据类别</span><b>${data.categories.length}</b></div>
+ <div class="row"><span>已建立保留规则</span><b>${data.rules.length}</b></div>
+ <div class="row"><span>已登记数据请求</span><b>${data.requests.length}</b></div>
+ <div class="row"><span>已完成隐私检查</span><b>${Object.values(data.checks).filter(Boolean).length} / ${checks.length}</b></div>`;
+ renderCategories();renderPrivacy();renderRules();renderRequests();renderChecks()
+}
+function renderCategories(){
+ let el=document.getElementById("categoryList");
+ if(!data.categories.length){el.innerHTML='<div class="empty">暂时没有数据分类</div>';return}
+ el.innerHTML=`<table><thead><tr><th>名称</th><th>类别</th><th>位置</th><th>敏感程度</th><th>操作</th></tr></thead><tbody>${data.categories.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.purpose)}</span></td><td>${esc(x.type)}</td><td>${esc(x.location)}</td><td>${esc(x.sensitivity)}</td><td><button class="btn danger" onclick="deleteItem('categories',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function renderPrivacy(){
+ document.getElementById("privacyList").innerHTML=Object.entries(privacyNames).map(([k,v])=>`<div class="row"><div><b>${v[0]}</b><small>${v[1]}</small></div><input type="checkbox" data-privacy="${k}" ${data.privacy[k]?"checked":""} style="width:20px;height:20px"></div>`).join("")
+}
+function renderRules(){
+ let el=document.getElementById("ruleList");
+ if(!data.rules.length){el.innerHTML='<div class="empty">尚未建立保留规则</div>';return}
+ el.innerHTML=`<table><thead><tr><th>规则</th><th>期限</th><th>状态</th><th>操作</th></tr></thead><tbody>${data.rules.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.applies)} · ${esc(x.note)}</span></td><td>${esc(x.period)}</td><td>${esc(x.status)}</td><td><button class="btn danger" onclick="deleteItem('rules',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function renderRequests(){
+ let el=document.getElementById("requestList");
+ if(!data.requests.length){el.innerHTML='<div class="empty">暂时没有数据请求</div>';return}
+ el.innerHTML=`<table><thead><tr><th>编号与类型</th><th>说明</th><th>状态</th><th>操作</th></tr></thead><tbody>${data.requests.map(x=>`<tr><td><b>${esc(x.code)}</b><br>${esc(x.type)}<br><span class="muted">${esc(x.time)}</span></td><td>${esc(x.description)}</td><td><select onchange="changeRequest(${x.id},this.value)">${["待处理","审核中","已处理","无法处理"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn danger" onclick="deleteItem('requests',${x.id})">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function changeRequest(id,status){let x=data.requests.find(r=>r.id===id);if(x){x.status=status;save();notice("请求状态已更新")}}
+function renderChecks(){
+ document.getElementById("checkList").innerHTML=checks.map((s,i)=>`<div class="row"><div><b>${i+1}. ${s}</b></div><input type="checkbox" data-check="${i}" ${data.checks[i]?"checked":""} style="width:20px;height:20px"></div>`).join("")
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1710_privacy.json";a.click();URL.revokeObjectURL(a.href);notice("备份已导出")
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let x=JSON.parse(reader.result);
+ if(!Array.isArray(x.categories)||!Array.isArray(x.rules)||!Array.isArray(x.requests)||!x.privacy)throw Error();
+ data={...fresh(),...x,privacy:{...defaultPrivacy,...x.privacy}};
+ save();notice("数据恢复成功")
+ }catch(err){alert("导入失败：JSON格式不正确")}
+ e.target.value=""
+ };
+ reader.readAsText(f)
+}
+function clearAll(){
+ if(!confirm("确定清除本页面所有本地管理记录？此操作无法撤销。"))return;
+ data=fresh();save();notice("本页面数据已清除")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();
+</script>
+</body>
+</html>
