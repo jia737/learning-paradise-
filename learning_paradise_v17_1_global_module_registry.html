@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球模块注册中心 V17.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#526bd2,#9984e8);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#687add;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#df6877}
+.card{background:white;padding:18px;border:1px solid #e7eaf3;border-radius:15px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{font-size:27px;color:#687add;font-weight:bold}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:13px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small,.muted{color:#81899e}
+.badge{display:inline-block;background:#edf0ff;padding:4px 8px;border-radius:20px;font-size:12px;margin:3px}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>🧩 全球模块注册中心</h1>
+<p>Learning Paradise · Global Module Registry · V17.1</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">总览</button>
+<button class="secondary" onclick="show('add')">注册模块</button>
+<button class="secondary" onclick="show('directory')">模块目录</button>
+<button class="secondary" onclick="show('categories')">分类管理</button>
+<button class="secondary" onclick="show('tools')">目录工具</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>模块注册总览</h2>
+<p>统一登记 Learning Paradise 的 HTML 页面和功能模块。</p>
+<div class="notice">本目录独立保存于当前浏览器，不会自动扫描 GitHub 仓库或同步 V17.0。</div>
+</div>
+<div class="grid">
+<div class="card">模块总数<div class="stat" id="total">0</div></div>
+<div class="card">正常可用<div class="stat" id="ready">0</div></div>
+<div class="card">开发中<div class="stat" id="developing">0</div></div>
+<div class="card">待检查<div class="stat" id="checking">0</div></div>
+</div>
+<div class="card"><h3>最近注册</h3><div id="recent"></div></div>
+<div class="card"><h3>快速搜索</h3>
+<input id="quickSearch" placeholder="输入模块名称或文件名..." oninput="quickFind()">
+<div id="quickResults"></div>
+</div>
+</section>
+
+<section id="add" class="page">
+<div class="card">
+<h2>➕ 注册新模块</h2>
+<label>模块名称</label><input id="name" placeholder="例如：科学学习中心">
+<label>文件名</label><input id="file" placeholder="example.html">
+<label>版本号</label><input id="version" placeholder="V17.2">
+<label>模块分类</label><select id="category"></select>
+<label>模块状态</label>
+<select id="status"><option>正常可用</option><option>开发中</option><option>待检查</option><option>暂停使用</option></select>
+<label>模块介绍</label><textarea id="description" placeholder="模块用途和功能"></textarea>
+<button onclick="addModule()">保存模块</button>
+</div>
+</section>
+
+<section id="directory" class="page">
+<div class="card">
+<h2>📚 全球模块目录</h2>
+<input id="search" placeholder="搜索名称、文件名或介绍..." oninput="renderDirectory()">
+<div class="grid">
+<div><label>分类筛选</label><select id="filterCategory" onchange="renderDirectory()"><option value="">全部分类</option></select></div>
+<div><label>状态筛选</label><select id="filterStatus" onchange="renderDirectory()"><option value="">全部状态</option><option>正常可用</option><option>开发中</option><option>待检查</option><option>暂停使用</option></select></div>
+</div>
+<div id="directoryList"></div>
+</div>
+</section>
+
+<section id="categories" class="page">
+<div class="card">
+<h2>🏷️ 分类管理</h2>
+<label>新增分类名称</label><input id="newCategory" placeholder="输入分类名称">
+<button onclick="addCategory()">新增分类</button>
+<hr>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section id="tools" class="page">
+<div class="card">
+<h2>🛠️ 目录工具</h2>
+<p>可以导出模块目录备份，也可以从备份恢复。</p>
+<div class="actions">
+<button onclick="exportData()">导出目录 JSON</button>
+<button class="secondary" onclick="document.getElementById('fileImport').click()">导入目录 JSON</button>
+<button class="danger" onclick="clearData()">清空目录</button>
+</div>
+<input type="file" id="fileImport" accept=".json,application/json" hidden onchange="importData(event)">
+<div class="notice">删除或清空目录不会删除 GitHub 上的实际 HTML 文件。</div>
+<p id="message" class="muted"></p>
+</div>
+</section>
+<footer>Learning Paradise · V17.1 Global Module Registry</footer>
+</main>
+<script>
+const KEY='lp_global_module_registry_v171';
+const DEFAULT_CATEGORIES=['学习系统','管理系统','AI系统','娱乐系统','社区系统','语言系统','资源中心','其他'];
+function fresh(){return {modules:[],categories:[...DEFAULT_CATEGORIES]}}
+let db=load();
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(x&&Array.isArray(x.modules)&&Array.isArray(x.categories))return x;
+ }catch(e){}
+ return fresh();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function show(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function refreshCategories(){
+ const options=db.categories.map(x=>`<option>${esc(x)}</option>`).join('');
+ document.getElementById('category').innerHTML=options;
+ document.getElementById('filterCategory').innerHTML='<option value="">全部分类</option>'+options;
+}
+function addModule(){
+ const name=val('name'),file=val('file');
+ if(!name||!file)return alert('请填写模块名称和文件名');
+ if(!/^[a-zA-Z0-9._-]+\.html$/i.test(file))return alert('文件名格式不正确，请使用 HTML 文件名');
+ if(db.modules.some(x=>x.file.toLowerCase()===file.toLowerCase()))return alert('这个文件名已经登记过了');
+ db.modules.unshift({id:uid(),name,file,version:val('version'),category:val('category'),status:val('status'),description:val('description'),created:new Date().toISOString(),updated:new Date().toISOString()});
+ ['name','file','version','description'].forEach(x=>document.getElementById(x).value='');
+ save();show('directory');
+}
+function deleteModule(id){
+ if(!confirm('确定从目录中移除这个模块吗？'))return;
+ db.modules=db.modules.filter(x=>x.id!==id);save();
+}
+function editModule(id){
+ const x=db.modules.find(m=>m.id===id);if(!x)return;
+ const name=prompt('修改模块名称',x.name);if(name===null)return;
+ const version=prompt('修改版本号',x.version);if(version===null)return;
+ const status=prompt('修改状态：正常可用、开发中、待检查、暂停使用',x.status);if(status===null)return;
+ if(!['正常可用','开发中','待检查','暂停使用'].includes(status))return alert('状态无效');
+ x.name=name.trim()||x.name;x.version=version.trim();x.status=status;x.updated=new Date().toISOString();save();
+}
+function openModule(id){
+ const x=db.modules.find(m=>m.id===id);if(!x)return;
+ if(!/^[a-zA-Z0-9._-]+\.html$/i.test(x.file))return alert('文件名不安全');
+ window.open(x.file,'_blank','noopener');
+}
+function moduleCard(x){
+ return `<div class="item"><b>${esc(x.name)}</b> <span class="badge">${esc(x.version||'未设版本')}</span>
+ <span class="badge">${esc(x.status)}</span><p>${esc(x.description||'暂无介绍')}</p>
+ <small>${esc(x.file)} · ${esc(x.category)}</small>
+ <div class="actions"><button onclick="openModule('${x.id}')">打开模块</button><button class="secondary" onclick="editModule('${x.id}')">编辑</button><button class="danger" onclick="deleteModule('${x.id}')">移除目录</button></div></div>`;
+}
+function renderDirectory(){
+ const q=val('search').toLowerCase(),cat=val('filterCategory'),status=val('filterStatus');
+ const arr=db.modules.filter(x=>(!cat||x.category===cat)&&(!status||x.status===status)&&[x.name,x.file,x.description,x.category].join(' ').toLowerCase().includes(q));
+ document.getElementById('directoryList').innerHTML=arr.length?arr.map(moduleCard).join(''):'<div class="empty">没有符合条件的模块</div>';
+}
+function quickFind(){
+ const q=val('quickSearch').toLowerCase();
+ const arr=db.modules.filter(x=>(x.name+' '+x.file).toLowerCase().includes(q)).slice(0,8);
+ document.getElementById('quickResults').innerHTML=arr.length?arr.map(moduleCard).join(''):'<div class="empty">没有找到模块</div>';
+}
+function addCategory(){
+ const name=val('newCategory');if(!name)return alert('请填写分类名称');
+ if(db.categories.includes(name))return alert('分类已经存在');
+ db.categories.push(name);document.getElementById('newCategory').value='';save();
+}
+function deleteCategory(name){
+ if(DEFAULT_CATEGORIES.includes(name))return alert('内置分类不能删除');
+ if(db.modules.some(x=>x.category===name))return alert('此分类仍有模块使用，暂时不能删除');
+ if(!confirm('确定删除分类 '+name+' 吗？'))return;
+ db.categories=db.categories.filter(x=>x!==name);save();
+}
+function renderCategories(){
+ document.getElementById('categoryList').innerHTML=db.categories.map(x=>`<div class="item">${esc(x)} ${DEFAULT_CATEGORIES.includes(x)?'<span class="badge">内置分类</span>':`<button class="danger" onclick="deleteCategory('${esc(x)}')">删除</button>`}</div>`).join('');
+}
+function renderAll(){
+ refreshCategories();
+ document.getElementById('total').textContent=db.modules.length;
+ document.getElementById('ready').textContent=db.modules.filter(x=>x.status==='正常可用').length;
+ document.getElementById('developing').textContent=db.modules.filter(x=>x.status==='开发中').length;
+ document.getElementById('checking').textContent=db.modules.filter(x=>x.status==='待检查').length;
+ document.getElementById('recent').innerHTML=db.modules.length?db.modules.slice(0,5).map(moduleCard).join(''):'<div class="empty">尚未登记模块</div>';
+ renderDirectory();renderCategories();quickFind();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:'17.1',data:db},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='learning-paradise-module-registry-v171.json';a.click();URL.revokeObjectURL(url);
+ document.getElementById('message').textContent='目录备份已生成。';
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+ try{
+ const obj=JSON.parse(r.result),d=obj.data||obj;
+ if(!Array.isArray(d.modules)||!Array.isArray(d.categories))throw Error('文件格式不正确');
+ if(!confirm('导入会覆盖当前目录，确定继续吗？'))return;
+ db={modules:d.modules,categories:d.categories};save();
+ document.getElementById('message').textContent='导入成功。';
+ }catch(err){alert('导入失败：'+err.message)}
+ e.target.value='';
+ };
+ r.readAsText(f);
+}
+function clearData(){
+ if(!confirm('确定清空整个模块目录吗？建议先导出备份。'))return;
+ db=fresh();save();
+ document.getElementById('message').textContent='目录已清空。';
+}
+renderAll();
+</script>
+</body>
+</html>
