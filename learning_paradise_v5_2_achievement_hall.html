@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#78350f">
+<title>Achievement Hall V5.2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf0;color:#422b18;font-family:Arial,sans-serif}
+header{padding:28px 18px;text-align:center;color:white;background:linear-gradient(130deg,#78350f,#b45309,#f59e0b)}
+header h1{margin:0;font-size:27px}
+header p{color:#fef3c7}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #f1e4c9;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #78350f0a}
+h2{font-size:19px;margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#fffbeb;padding:13px;border-radius:12px}
+.stat b{display:block;font-size:23px;color:#92400e}
+.muted{color:#8b8173;font-size:13px}
+.badge{border:1px solid #f1e4c9;border-radius:14px;padding:14px;text-align:center;background:#fffdf7}
+.badge .icon{font-size:35px;display:block;margin-bottom:7px}
+.badge.locked{filter:grayscale(1);opacity:.48}
+.badge.unlocked{background:#fffbeb;border-color:#fbbf24}
+button{border:0;border-radius:10px;padding:11px 15px;background:#b45309;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#fef3c7;color:#92400e}
+button.danger{background:#fee2e2;color:#991b1b}
+.bar{height:9px;border-radius:20px;background:#f1e8d7;overflow:hidden;margin:10px 0}
+.bar div{height:100%;width:0;background:#d97706}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+input{width:100%;padding:11px;border:1px solid #e7d8bd;border-radius:9px}
+label{font-size:13px;display:block;margin:9px 0 5px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #f1e4c9;text-align:left;font-size:14px}
+footer{text-align:center;padding:20px;color:#9a8b77;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏆 Achievement Hall</h1>
+<p>成就大厅 · 每一次努力都值得被记录</p>
+</header>
+
+<main>
+<section class="card">
+<h2>🌟 我的成就总览</h2>
+<div class="stats">
+<div class="stat"><b id="unlocked">0</b><span class="muted">已解锁成就</span></div>
+<div class="stat"><b id="stars">0</b><span class="muted">累计星星</span></div>
+<div class="stat"><b id="days">0</b><span class="muted">学习天数</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🎖️ 我的等级</h2>
+<div class="row">
+<div><b id="rank">初学探索者</b><p class="muted" id="rankText">继续探索，收集你的成长记录。</p></div>
+<span style="font-size:38px" id="rankIcon">🌱</span>
+</div>
+<div class="bar"><div id="rankBar"></div></div>
+<p class="muted" id="rankProgress"></p>
+</section>
+
+<section class="card">
+<h2>🏅 全部成就</h2>
+<p class="muted">成就会根据本页面记录自动解锁。其他建筑的数据需要之后完成跨建筑整合才会自动读取。</p>
+<div class="grid" id="badges"></div>
+</section>
+
+<section class="card">
+<h2>📅 学习记录</h2>
+<div class="row">
+<div><b id="streak">0 天</b><p class="muted">连续打卡</p></div>
+<div><b id="best">0 天</b><p class="muted">最长连续记录</p></div>
+</div>
+<button onclick="checkIn()">今日打卡</button>
+<p class="muted" id="checkMessage"></p>
+</section>
+
+<section class="card">
+<h2>📚 科目成就</h2>
+<p class="muted">记录自己完成的科目。这里只记录你手动确认的进度。</p>
+<div class="grid" id="subjects"></div>
+</section>
+
+<section class="card">
+<h2>📜 成就解锁历史</h2>
+<div id="history" class="muted">暂时没有记录。</div>
+</section>
+
+<section class="card">
+<h2>💾 数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportData()">导出成就记录</button>
+<button class="danger" onclick="resetData()">重置本页面数据</button>
+</div>
+<p class="muted">数据保存在当前浏览器，不会自动跨设备同步。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Achievement Hall V5.2</footer>
+
+<script>
+const KEY="lp_achievement_hall_v52";
+
+const SUBJECTS=[
+"Science","Mathematics","Sejarah","Bahasa Melayu",
+"English","Bahasa Cina","Geography","RBT",
+"Pendidikan Moral","PSV","PJPK"
+];
+
+const ACHIEVEMENTS=[
+{id:"first",name:"初次启程",icon:"🌱",desc:"完成第一次打卡",type:"checkins",target:1},
+{id:"five",name:"持续探索",icon:"📖",desc:"累计打卡 5 天",type:"checkins",target:5},
+{id:"ten",name:"学习旅人",icon:"🧭",desc:"累计打卡 10 天",type:"checkins",target:10},
+{id:"twenty",name:"坚持成长",icon:"🌳",desc:"累计打卡 20 天",type:"checkins",target:20},
+{id:"thirty",name:"月度探索者",icon:"🌟",desc:"累计打卡 30 天",type:"checkins",target:30},
+{id:"streak3",name:"连续三日",icon:"🔥",desc:"连续打卡 3 天",type:"streak",target:3},
+{id:"streak7",name:"一周坚持",icon:"🏅",desc:"连续打卡 7 天",type:"streak",target:7},
+{id:"streak14",name:"双周挑战",icon:"🏆",desc:"连续打卡 14 天",type:"streak",target:14},
+{id:"subject1",name:"科目探索者",icon:"📚",desc:"完成 1 个科目记录",type:"subjects",target:1},
+{id:"subject5",name:"多科并进",icon:"🎓",desc:"完成 5 个科目记录",type:"subjects",target:5},
+{id:"subject11",name:"全科探索者",icon:"👑",desc:"完成全部 11 科记录",type:"subjects",target:11}
+];
+
+function emptyData(){
+ return {
+  checkins:[],
+  subjects:[],
+  unlocked:[],
+  history:[],
+  bestStreak:0
+ };
+}
+
+function load(){
+ try{return JSON.parse(localStorage.getItem(KEY))||emptyData()}
+ catch(e){return emptyData()}
+}
+
+let data=load();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function dateKey(d=new Date()){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function addHistory(text){
+ data.history.unshift({
+  text,
+  date:dateKey()
+ });
+}
+
+function streak(){
+ const dates=[...data.checkins].sort();
+ if(!dates.length)return 0;
+
+ let count=0;
+ let current=new Date();
+
+ if(!dates.includes(dateKey(current))){
+  current.setDate(current.getDate()-1);
+  if(!dates.includes(dateKey(current)))return 0;
+ }
+
+ while(dates.includes(dateKey(current))){
+  count++;
+  current.setDate(current.getDate()-1);
+ }
+ return count;
+}
+
+function currentRank(){
+ const n=data.checkins.length;
+ if(n>=30)return ["卓越探索者","👑",30];
+ if(n>=20)return ["进阶学习者","🏆",30];
+ if(n>=10)return ["稳定成长者","🥇",20];
+ if(n>=5)return ["积极探索者","🥈",10];
+ return ["初学探索者","🌱",5];
+}
+
+function checkIn(){
+ const today=dateKey();
+
+ if(data.checkins.includes(today)){
+  document.getElementById("checkMessage").textContent="今天已经打卡啦！";
+  return;
+ }
+
+ data.checkins.push(today);
+ addHistory("完成今日学习打卡");
+ evaluate();
+ save();
+
+ document.getElementById("checkMessage").textContent="🎉 打卡成功！";
+}
+
+function markSubject(name){
+ if(data.subjects.includes(name))return;
+
+ if(!confirm("确认已完成 "+name+" 的学习目标记录吗？"))return;
+
+ data.subjects.push(name);
+ addHistory("完成科目记录："+name);
+ evaluate();
+ save();
+}
+
+function evaluate(){
+ const s=streak();
+ data.bestStreak=Math.max(data.bestStreak,s);
+
+ const values={
+  checkins:data.checkins.length,
+  streak:s,
+  subjects:data.subjects.length
+ };
+
+ ACHIEVEMENTS.forEach(a=>{
+  if(values[a.type]>=a.target&&!data.unlocked.includes(a.id)){
+   data.unlocked.push(a.id);
+   addHistory("解锁成就："+a.name);
+  }
+ });
+}
+
+function renderBadges(){
+ document.getElementById("badges").innerHTML=
+ ACHIEVEMENTS.map(a=>{
+  const yes=data.unlocked.includes(a.id);
+  return `
+  <div class="badge ${yes?"unlocked":"locked"}">
+   <span class="icon">${a.icon}</span>
+   <b>${a.name}</b>
+   <p class="muted">${a.desc}</p>
+   <span class="muted">${yes?"已解锁":"尚未解锁"}</span>
+  </div>`;
+ }).join("");
+}
+
+function renderSubjects(){
+ document.getElementById("subjects").innerHTML=
+ SUBJECTS.map(s=>{
+  const yes=data.subjects.includes(s);
+  return `
+  <div class="badge ${yes?"unlocked":""}">
+   <b>${s}</b>
+   <p class="muted">${yes?"已记录完成":"尚未记录"}</p>
+   <button class="${yes?"secondary":""}" ${yes?"disabled":""}
+    onclick="markSubject('${s}')">
+    ${yes?"已完成":"记录完成"}
+   </button>
+  </div>`;
+ }).join("");
+}
+
+function renderHistory(){
+ const el=document.getElementById("history");
+ if(!data.history.length){
+  el.textContent="暂时没有记录。";
+  return;
+ }
+ el.innerHTML=data.history.slice(0,50).map(x=>
+ `<p>🏅 ${escapeHTML(x.text)} <span class="muted">· ${escapeHTML(x.date)}</span></p>`
+ ).join("");
+}
+
+function render(){
+ const s=streak();
+ const rank=currentRank();
+
+ document.getElementById("unlocked").textContent=data.unlocked.length;
+ document.getElementById("stars").textContent=data.unlocked.length*5;
+ document.getElementById("days").textContent=data.checkins.length;
+
+ document.getElementById("rank").textContent=rank[0];
+ document.getElementById("rankIcon").textContent=rank[1];
+ document.getElementById("rankText").textContent="每一步都在累积成长。";
+
+ const progress=Math.min(100,data.checkins.length/rank[2]*100);
+ document.getElementById("rankBar").style.width=progress+"%";
+ document.getElementById("rankProgress").textContent=
+ `${data.checkins.length}/${rank[2]} 天 · 下一阶段进度`;
+
+ document.getElementById("streak").textContent=s+" 天";
+ document.getElementById("best").textContent=data.bestStreak+" 天";
+
+ renderBadges();
+ renderSubjects();
+ renderHistory();
+}
+
+function exportData(){
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Achievement_Hall_Record.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetData(){
+ if(!confirm("确定重置成就大厅的所有记录吗？"))return;
+ data=emptyData();
+ save();
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+evaluate();
+render();
+</script>
+</body>
+</html>
