@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise - Personal Dashboard</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--ink:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--line:#e1e7f0;--green:#65a783;--red:#c87575}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,#586f9f,#91a8cf);color:white;padding:26px 17px 32px;border-radius:0 0 25px 25px}
+.head,main{max-width:1100px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:17px 0 3px}
+header p{font-size:12px;margin:0;opacity:.9}
+main{padding:18px 13px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #29364b08}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:var(--soft);padding:13px;border-radius:11px;text-align:center}
+.stat strong{font-size:23px;display:block;color:var(--primary)}
+.stat span{font-size:10px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+textarea{min-height:65px;resize:vertical}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 5px}
+.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:7px 0}
+.bar span{height:100%;display:block;background:var(--green);border-radius:20px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--primary);font-size:10px;margin:2px}
+.muted{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);padding:10px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.quick a{display:block;text-decoration:none;background:var(--soft);color:var(--primary);padding:13px;border-radius:12px;text-align:center;font-size:12px}
+.quick a b{display:block;font-size:22px;margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.quick{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂</a>
+<h1>🏡 我的学习天堂</h1>
+<p>Personal Command Dashboard · Your learning journey, in one place.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>☀️ 今日欢迎</h2>
+<h3 id="greeting">欢迎回来！</h3>
+<p class="muted" id="dateText"></p>
+<label>今天给自己的小目标</label>
+<input id="dailyGoal" placeholder="例如：完成 Science 1.1 复习">
+<div class="actions"><button id="saveGoal">保存今日目标</button></div>
+<p class="muted" id="goalMessage"></p>
+</section>
+
+<section class="panel">
+<h2>📊 我的学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="goalCount">0</strong><span>成长目标</span></div>
+<div class="stat"><strong id="examCount">0</strong><span>考试计划</span></div>
+<div class="stat"><strong id="focusCount">0</strong><span>专注次数</span></div>
+<div class="stat"><strong id="resourceCount">0</strong><span>收藏资源</span></div>
+</div>
+<p class="muted">数据来源于本页面能识别的本地记录。未接入的模块不会自动出现在统计中。</p>
+</section>
+
+<section class="panel">
+<h2>🚀 快速进入学习空间</h2>
+<div class="quick">
+<a href="learning_paradise_v15_2_smart_revision_planner.html"><b>📝</b>错题复习</a>
+<a href="learning_paradise_v15_3_study_time_management.html"><b>⏱️</b>时间管理</a>
+<a href="learning_paradise_v15_4_learning_goals.html"><b>🎯</b>成长目标</a>
+<a href="learning_paradise_v15_5_weekly_reflection_centre.html"><b>📔</b>每周复盘</a>
+<a href="learning_paradise_v15_6_resource_collection.html"><b>📚</b>资源收藏</a>
+<a href="learning_paradise_v15_7_knowledge_gap_map.html"><b>🧩</b>知识弱点地图</a>
+<a href="learning_paradise_v15_8_exam_preparation_centre.html"><b>🗓️</b>考试备考</a>
+<a href="learning_paradise_v15_9_focus_challenge_centre.html"><b>✨</b>专注挑战</a>
+<a href="learning_paradise_v13_7_learning_analytics.html"><b>📈</b>学习数据分析</a>
+</div>
+<p class="muted">如果某个页面文件尚未上传，链接可能无法打开；请确保文件名与 GitHub 中的文件名一致。</p>
+</section>
+
+<section class="panel">
+<h2>🎯 今日成长记录</h2>
+<div class="two">
+<div>
+<label>今天完成了什么？</label>
+<textarea id="achievement" placeholder="记录今天的小进步……"></textarea>
+</div>
+<div>
+<label>明天想改善什么？</label>
+<textarea id="improvement" placeholder="写下一个可以尝试的小改变……"></textarea>
+</div>
+</div>
+<div class="actions"><button id="saveReflection">保存记录</button></div>
+<div id="reflectionList"></div>
+</section>
+
+<section class="panel">
+<h2>📅 最近考试</h2>
+<div id="examPreview"></div>
+</section>
+
+<section class="panel">
+<h2>🌱 成长目标进度</h2>
+<div id="goalPreview"></div>
+</section>
+
+<section class="panel">
+<h2>⏱️ 最近专注记录</h2>
+<div id="focusPreview"></div>
+</section>
+
+<section class="panel">
+<h2>📌 我的学习提醒</h2>
+<div id="reminders"></div>
+</section>
+
+<section class="panel">
+<h2>💾 控制面板数据备份</h2>
+<div class="actions">
+<button id="export">导出本页面数据</button>
+<button class="secondary" id="importBtn">导入备份</button>
+<button class="danger" id="clear">清除本页面数据</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="muted">本控制面板的数据独立保存，不会修改或删除其他学习模块的数据。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#8290a4;font-size:11px">Learning Paradise · V16.0 · Personal Command Dashboard</footer>
+
+<script>
+"use strict";
+const KEY="lp_personal_command_dashboard_v160";
+const $=id=>document.getElementById(id);
+let data={daily:{},reflections:[]};
+
+const MODULES={
+goals:["lp_goal_pathways_v154","lp_learning_goals_v154"],
+exams:["lp_exam_preparation_centre_v158"],
+focus:["lp_focus_challenge_v159"],
+resources:["lp_resource_collection_v156"]
+};
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+return d.toISOString().slice(0,10);
+}
+function readKey(keys){
+for(const key of keys){
+try{
+const raw=localStorage.getItem(key);
+if(raw)return JSON.parse(raw);
+}catch(e){}
+}
+return null;
+}
+function readModule(name){
+const d=readKey(MODULES[name]);
+return d||null;
+}
+function load(){
+try{
+const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+if(d&&typeof d==="object"){
+data.daily=d.daily||{};
+data.reflections=Array.isArray(d.reflections)?d.reflections:[];
+}
+}catch(e){data={daily:{},reflections:[]}}
+}
+function save(){
+try{localStorage.setItem(KEY,JSON.stringify(data));}
+catch(e){alert("保存失败，请检查浏览器储存空间。")}
+}
+function renderHeader(){
+const hour=new Date().getHours();
+$("greeting").textContent=hour<12?"早上好，开启今天的小小进步！":hour<18?"下午好，继续自己的节奏！":"晚上好，今天也辛苦了！";
+$("dateText").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+const goal=data.daily[today()]||"";
+$("dailyGoal").value=goal;
+$("goalMessage").textContent=goal?"今日目标已保存。":"今天还没有设定目标。";
+}
+function renderStats(){
+const g=readModule("goals");
+const e=readModule("exams");
+const f=readModule("focus");
+const r=readModule("resources");
+$("goalCount").textContent=Array.isArray(g?.goals)?g.goals.length:Array.isArray(g?.records)?g.records.length:"—";
+$("examCount").textContent=Array.isArray(e?.exams)?e.exams.length:"—";
+$("focusCount").textContent=Array.isArray(f?.historyData)?f.historyData.length:"—";
+$("resourceCount").textContent=Array.isArray(r?.resources)?r.resources.length:"—";
+}
+function renderReflections(){
+$("reflectionList").innerHTML=data.reflections.length?
+data.reflections.slice().reverse().slice(0,5).map(x=>
+'<div class="card"><b>'+esc(x.date)+'</b><p class="muted">今日进步：'+esc(x.achievement||"未填写")+'</p><p class="muted">明日改善：'+esc(x.improvement||"未填写")+'</p></div>'
+).join(""):'<p class="empty">还没有成长记录。</p>';
+}
+function renderExams(){
+const d=readModule("exams");
+const list=Array.isArray(d?.exams)?d.exams.filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5):[];
+$("examPreview").innerHTML=list.length?list.map(e=>{
+const days=Math.round((new Date(e.date+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);
+return '<div class="card"><b>'+esc(e.name)+'</b><span class="tag">'+(days===0?"今天":days+" 天后")+'</span><p class="muted">'+esc(e.date)+' · '+esc(e.type||"考试")+'</p></div>';
+}).join(""):'<p class="empty">暂无可读取的考试计划，或尚未添加考试。</p>';
+}
+function renderGoals(){
+const d=readModule("goals");
+let list=Array.isArray(d?.goals)?d.goals:Array.isArray(d?.records)?d.records:[];
+$("goalPreview").innerHTML=list.length?list.slice(0,5).map(g=>{
+const name=g.title||g.name||g.goal||"未命名目标";
+const percent=Math.max(0,Math.min(100,Number(g.progress)||0));
+return '<div class="card"><b>'+esc(name)+'</b><div class="bar"><span style="width:'+percent+'%"></span></div><p class="muted">'+percent+'%（若原模块没有进度字段，则显示 0%）</p></div>';
+}).join(""):'<p class="empty">暂无可读取的成长目标。</p>';
+}
+function renderFocus(){
+const d=readModule("focus");
+const list=Array.isArray(d?.historyData)?d.historyData.slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(0,5):[];
+$("focusPreview").innerHTML=list.length?list.map(x=>
+'<div class="card"><b>'+esc(x.topic||"自由专注")+'</b><span class="tag">'+esc(x.subject||"未分类")+'</span><p class="muted">'+esc(x.date||"")+' · '+Number(x.minutes||0)+' 分钟</p></div>'
+).join(""):'<p class="empty">暂无可读取的专注纪录。</p>';
+}
+function renderReminders(){
+const messages=[];
+if(!data.daily[today()])messages.push("设定一个今天想完成的小目标。");
+if(!data.reflections.some(x=>x.date===today()))messages.push("今天结束前，可以写下一件值得记录的小进步。");
+const d=readModule("exams");
+if(Array.isArray(d?.exams)){
+const upcoming=d.exams.filter(x=>x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+if(upcoming){
+const days=Math.round((new Date(upcoming.date+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);
+if(days<=7)messages.push("最近的考试是 "+upcoming.name+"，记得检查复习安排。");
+}
+}
+$("reminders").innerHTML=messages.length?messages.map(x=>'<div class="card">💡 '+esc(x)+'</div>').join(""):'<p class="empty">目前没有特别提醒。保持适合自己的学习节奏就好。</p>';
+}
+function render(){
+renderHeader();renderStats();renderReflections();renderExams();renderGoals();renderFocus();renderReminders();
+}
+$("saveGoal").onclick=()=>{
+const value=$("dailyGoal").value.trim();
+if(value)data.daily[today()]=value;
+else delete data.daily[today()];
+save();render();
+};
+$("saveReflection").onclick=()=>{
+const achievement=$("achievement").value.trim();
+const improvement=$("improvement").value.trim();
+if(!achievement&&!improvement){alert("至少填写一项内容。");return}
+data.reflections=data.reflections.filter(x=>x.date!==today());
+data.reflections.push({date:today(),achievement,improvement});
+save();$("achievement").value="";$("improvement").value="";render();
+};
+$("export").onclick=()=>{
+const blob=new Blob([JSON.stringify({version:"16.0",data},null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="learning-paradise-dashboard-v160.json";a.click();URL.revokeObjectURL(url);
+};
+$("importBtn").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+const f=e.target.files[0];if(!f)return;
+try{
+const d=JSON.parse(await f.text());
+if(!d.data||typeof d.data!=="object")throw Error();
+if(!confirm("导入会替换本页面现有数据，确定继续吗？"))return;
+data={daily:d.data.daily||{},reflections:Array.isArray(d.data.reflections)?d.data.reflections:[]};
+save();render();alert("导入成功！");
+}catch(err){alert("文件格式不正确。")}
+e.target.value="";
+};
+$("clear").onclick=()=>{
+if(!confirm("确定清除本页面的目标和成长记录？其他模块数据不会受到影响。"))return;
+data={daily:{},reflections:[]};save();render();
+};
+load();render();
+</script>
+</body>
+</html>
