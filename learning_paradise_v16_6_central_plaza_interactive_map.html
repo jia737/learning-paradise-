@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜中央广场互动地图 V16.6</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#29304b;--muted:#858ba4;--line:#e7e9f4;--main:#7569dc;--soft:#eeecff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#655bd0,#9b8de9,#e7acd0);color:white}
+header h1{margin:12px 0 5px;font-size:clamp(26px,5vw,39px)}
+header p{margin:0;opacity:.9}
+main{max-width:1150px;margin:auto;padding:20px 16px 50px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:17px}
+h2{font-size:19px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 7px}
+small,.muted{color:var(--muted)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+input{flex:1;min-width:150px}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--soft);color:#5549b6;font-weight:650}
+button.primary{background:var(--main);color:white}
+button.danger{background:#fff0f0;color:#bd5555}
+button.active{background:var(--main);color:white}
+.map{position:relative;overflow:hidden;border:1px solid #dfe0f4;border-radius:20px;padding:20px;background:
+ radial-gradient(circle at 20% 20%,#e9f7ec 0 9%,transparent 10%),
+ radial-gradient(circle at 80% 75%,#e8f3ff 0 12%,transparent 13%),
+ linear-gradient(135deg,#f1f8ee,#edf1ff)}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.building{background:#ffffffdf;border:1px solid #dfe2f1;border-radius:16px;padding:16px;text-align:center;min-height:125px;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:.2s}
+.building:hover{transform:translateY(-3px);box-shadow:0 8px 20px #535b8a20}
+.building .emoji{font-size:29px}
+.building strong{font-size:14px}
+.building small{font-size:11px}
+.fountain{grid-column:2;background:#e1f4ff;border:2px dashed #9dcce8;border-radius:50%;aspect-ratio:1;max-width:130px;width:100%;justify-self:center;display:grid;place-content:center;text-align:center}
+.fountain span{font-size:29px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:15px;padding:15px;background:var(--card)}
+.card .emoji{font-size:26px}
+.card p{font-size:12px;color:var(--muted);line-height:1.5;min-height:35px}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap}
+.card-actions button{font-size:12px;padding:8px 10px}
+.badge{display:inline-block;border-radius:20px;background:var(--soft);color:#5e55b9;padding:4px 9px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f7f6ff;padding:14px;border-radius:13px}
+.stat strong{display:block;font-size:23px;color:var(--main)}
+.stat span{font-size:11px;color:var(--muted)}
+textarea{width:100%;resize:vertical}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){.map-grid{grid-template-columns:repeat(2,1fr)}.fountain{grid-column:1/-1;grid-row:1}.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div>LEARNING PARADISE · V16.6</div>
+ <h1>🗺️ 中央广场互动地图</h1>
+ <p>探索每一座建筑，找到属于你的学习空间。</p>
+</header>
+<main>
+<section class="panel">
+ <h2>📍 地图概况</h2>
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>建筑总数</span></div>
+  <div class="stat"><strong id="favorites">0</strong><span>我的收藏</span></div>
+  <div class="stat"><strong id="customCount">0</strong><span>自定义建筑</span></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>🌳 中央广场 · 建筑地图</h2>
+ <div class="map">
+  <div class="map-grid" id="mapGrid"></div>
+ </div>
+ <p class="muted" style="font-size:12px;margin-bottom:0">地图为功能示意布局，不代表真实地理位置或建筑间的实际距离。</p>
+</section>
+
+<section class="panel">
+ <h2>🔎 探索建筑</h2>
+ <div class="toolbar">
+  <input id="search" placeholder="搜索建筑名称或介绍……">
+  <select id="category">
+   <option value="全部">全部分类</option>
+   <option value="学习">学习区域</option>
+   <option value="管理">管理区域</option>
+   <option value="成长">成长区域</option>
+   <option value="服务">服务区域</option>
+   <option value="自定义">自定义建筑</option>
+  </select>
+  <button onclick="showFavorites()">★ 只看收藏</button>
+  <button onclick="resetFilter()">重置</button>
+ </div>
+ <div class="toolbar" style="margin-top:12px" id="categoryButtons"></div>
+ <div class="grid" id="buildingList" style="margin-top:15px"></div>
+</section>
+
+<section class="panel">
+ <h2>🏗️ 建造自己的建筑</h2>
+ <div class="toolbar">
+  <input id="newName" placeholder="建筑名称">
+  <select id="newCategory">
+   <option value="学习">学习区域</option>
+   <option value="管理">管理区域</option>
+   <option value="成长">成长区域</option>
+   <option value="服务">服务区域</option>
+  </select>
+  <select id="newEmoji">
+   <option>🏠</option><option>📚</option><option>🌷</option><option>🎨</option>
+   <option>🔬</option><option>🎮</option><option>🌟</option><option>🎵</option>
+  </select>
+ </div>
+ <textarea id="newDesc" rows="2" placeholder="介绍这座建筑的用途……" style="margin-top:10px"></textarea>
+ <input id="newUrl" placeholder="建筑网页文件名（可选）" style="width:100%;margin-top:10px">
+ <button class="primary" onclick="addBuilding()" style="margin-top:10px">＋ 创建建筑</button>
+ <p class="muted" style="font-size:12px">自定义建筑保存在本页浏览器中。网页文件名需由你自行确认存在。</p>
+</section>
+
+<section class="panel">
+ <h2>⭐ 我的收藏夹</h2>
+ <div id="favoriteList" class="grid"></div>
+</section>
+
+<section class="panel">
+ <h2>💾 地图数据管理</h2>
+ <div class="toolbar">
+  <button class="primary" onclick="exportData()">导出地图数据</button>
+  <button onclick="document.getElementById('importFile').click()">导入地图数据</button>
+  <button class="danger" onclick="resetCustom()">清除自定义建筑</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+ </div>
+ <p class="muted" style="font-size:12px">只管理本页面的收藏和自定义建筑，不会修改其他模块的数据。</p>
+</section>
+<footer>LEARNING PARADISE · CENTRAL PLAZA MAP · V16.6</footer>
+</main>
+<script>
+const KEY="lp_central_plaza_map_v166";
+const base=[
+ {id:"plaza",name:"中央广场",emoji:"🏛️",category:"服务",desc:"整个学习天堂的中心入口与公共空间。",url:"learning_paradise_v16_5_central_plaza.html"},
+ {id:"city",name:"学习主城",emoji:"🏙️",category:"学习",desc:"探索学习天堂的主要入口。",url:"learning_paradise_v4_7_main_city.html"},
+ {id:"academy",name:"学习学院",emoji:"🎓",category:"学习",desc:"学习课程与学科空间。",url:"learning_paradise_v3_1_academy.html"},
+ {id:"dashboard",name:"个人指挥台",emoji:"📊",category:"管理",desc:"个人学习概况和快捷管理。",url:"learning_paradise_v16_0_personal_command_dashboard.html"},
+ {id:"navigation",name:"全局导航中心",emoji:"🧭",category:"管理",desc:"浏览平台模块导航。",url:"learning_paradise_v16_1_global_module_navigation.html"},
+ {id:"backup",name:"备份与恢复中心",emoji:"💾",category:"管理",desc:"当前浏览器数据备份与恢复。",url:"learning_paradise_v16_2_global_backup_recovery.html"},
+ {id:"migration",name:"数据迁移中心",emoji:"🔄",category:"管理",desc:"数据导入、迁移与整理。",url:"learning_paradise_v16_3_data_migration_centre.html"},
+ {id:"health",name:"系统健康监测",emoji:"🩺",category:"管理",desc:"查看系统检查工具。",url:"learning_paradise_v16_4_system_health_monitor.html"},
+ {id:"memory",name:"智能背诵中心",emoji:"🧠",category:"学习",desc:"闪卡、主动回忆与复习。",url:"learning_paradise_v14_4_smart_memorisation_centre.html"},
+ {id:"wrong",name:"错题分析中心",emoji:"📝",category:"学习",desc:"整理错误、分析原因和复习。",url:"learning_paradise_v14_8_wrong_answer_analysis_centre.html"},
+ {id:"exam",name:"考试表现中心",emoji:"🏅",category:"学习",desc:"记录成绩与考试表现。",url:"learning_paradise_v14_9_exam_performance_centre.html"},
+ {id:"goals",name:"学习目标中心",emoji:"🎯",category:"成长",desc:"规划目标和成长阶段。",url:"learning_paradise_v15_4_smart_learning_goals_growth_pathways.html"},
+ {id:"focus",name:"专注挑战中心",emoji:"⏳",category:"学习",desc:"安排专注时段与休息。",url:"learning_paradise_v15_9_smart_focus_challenge_centre.html"},
+ {id:"report",name:"学习报告中心",emoji:"📈",category:"成长",desc:"查看个人学习记录与总结。",url:"learning_paradise_v14_3_personal_learning_report_centre.html"}
+];
+let state={favorites:[],custom:[]};
+let onlyFavorites=false;
+function load(){
+ try{
+  const s=JSON.parse(localStorage.getItem(KEY)||"{}");
+  state={favorites:Array.isArray(s.favorites)?s.favorites:[],
+   custom:Array.isArray(s.custom)?s.custom:[]};
+ }catch(e){}
+ render();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function all(){return [...base,...state.custom]}
+function safeText(s){return String(s??"")}
+function favorite(id){return state.favorites.includes(id)}
+function toggleFavorite(id){
+ state.favorites=favorite(id)?state.favorites.filter(x=>x!==id):[...state.favorites,id];
+ save();render();
+}
+function card(item){
+ const el=document.createElement("article");el.className="card";
+ const emoji=document.createElement("div");emoji.className="emoji";emoji.textContent=item.emoji;
+ const title=document.createElement("h3");title.textContent=item.name;
+ const tag=document.createElement("span");tag.className="badge";tag.textContent=item.category+"区域";
+ const desc=document.createElement("p");desc.textContent=item.desc;
+ const actions=document.createElement("div");actions.className="card-actions";
+ const fav=document.createElement("button");fav.textContent=favorite(item.id)?"★ 已收藏":"☆ 收藏";
+ fav.onclick=()=>toggleFavorite(item.id);actions.append(fav);
+ if(item.url){
+  const link=document.createElement("button");link.className="primary";link.textContent="进入建筑";
+  link.onclick=()=>location.href=item.url;actions.append(link);
+ }
+ if(item.id.startsWith("custom-")){
+  const del=document.createElement("button");del.className="danger";del.textContent="删除";
+  del.onclick=()=>{state.custom=state.custom.filter(x=>x.id!==item.id);
+   state.favorites=state.favorites.filter(x=>x!==item.id);save();render()};
+  actions.append(del);
+ }
+ el.append(emoji,title,tag,desc,actions);return el;
+}
+function render(){
+ document.getElementById("total").textContent=all().length;
+ document.getElementById("favorites").textContent=state.favorites.length;
+ document.getElementById("customCount").textContent=state.custom.length;
+ const map=document.getElementById("mapGrid");map.innerHTML="";
+ const fountain=document.createElement("div");fountain.className="fountain";
+ fountain.innerHTML="<span>⛲</span><strong>中央喷泉</strong><small>休息 · 探索</small>";
+ map.append(fountain);
+ const positions=all().filter(x=>x.id!=="plaza");
+ positions.forEach(item=>{
+  const b=document.createElement("button");b.className="building";
+  const em=document.createElement("span");em.className="emoji";em.textContent=item.emoji;
+  const name=document.createElement("strong");name.textContent=item.name;
+  const cat=document.createElement("small");cat.textContent=item.category+"区域";
+  b.append(em,name,cat);b.onclick=()=>{document.getElementById("search").value=item.name;
+   onlyFavorites=false;renderList();document.getElementById("buildingList").scrollIntoView({behavior:"smooth",block:"center"})};
+  map.append(b);
+ });
+ renderList();renderFavorites();renderCategories();
+}
+function renderList(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const cat=document.getElementById("category").value;
+ const box=document.getElementById("buildingList");box.innerHTML="";
+ const found=all().filter(x=>(!q||(x.name+" "+x.desc+" "+x.category).toLowerCase().includes(q))
+  &&(cat==="全部"||x.category===cat)
+  &&(!onlyFavorites||favorite(x.id)));
+ if(!found.length){box.innerHTML='<div class="empty">没有找到符合条件的建筑。</div>';return}
+ found.forEach(x=>box.append(card(x)));
+}
+function renderFavorites(){
+ const box=document.getElementById("favoriteList");box.innerHTML="";
+ const items=all().filter(x=>favorite(x.id));
+ if(!items.length){box.innerHTML='<div class="empty">还没有收藏建筑。点击建筑卡片上的收藏按钮即可加入。</div>';return}
+ items.forEach(x=>box.append(card(x)));
+}
+function renderCategories(){
+ const box=document.getElementById("categoryButtons");box.innerHTML="";
+ ["全部","学习","管理","成长","服务","自定义"].forEach(c=>{
+  const b=document.createElement("button");b.textContent=c;
+  if(document.getElementById("category").value===c)b.classList.add("active");
+  b.onclick=()=>{document.getElementById("category").value=c;onlyFavorites=false;renderList();renderCategories()};
+  box.append(b);
+ });
+}
+function showFavorites(){
+ onlyFavorites=true;document.getElementById("category").value="全部";renderList();
+}
+function resetFilter(){
+ onlyFavorites=false;document.getElementById("search").value="";
+ document.getElementById("category").value="全部";renderList();renderCategories();
+}
+document.getElementById("search").addEventListener("input",()=>{onlyFavorites=false;renderList()});
+document.getElementById("category").addEventListener("change",()=>{onlyFavorites=false;renderList();renderCategories()});
+function addBuilding(){
+ const name=document.getElementById("newName").value.trim();
+ const desc=document.getElementById("newDesc").value.trim();
+ const category=document.getElementById("newCategory").value;
+ const emoji=document.getElementById("newEmoji").value;
+ const url=document.getElementById("newUrl").value.trim();
+ if(!name){alert("请先填写建筑名称。");return}
+ if(url&&!/^[a-zA-Z0-9_\-./]+\.html$/.test(url)){alert("网页文件名格式不正确，请填写有效的 .html 文件名。");return}
+ const id="custom-"+Date.now();
+ state.custom.push({id,name,desc:desc||"我的自定义建筑。",category,emoji,url});
+ save();
+ ["newName","newDesc","newUrl"].forEach(x=>document.getElementById(x).value="");
+ render();alert("建筑已添加到你的个人地图！");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+ const a=document.createElement("a");const url=URL.createObjectURL(blob);
+ a.href=url;a.download="lp_central_plaza_map_v166.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!d||!Array.isArray(d.favorites)||!Array.isArray(d.custom))throw Error();
+   if(d.custom.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"))throw Error();
+   state={favorites:d.favorites.filter(x=>typeof x==="string"),
+    custom:d.custom.filter(x=>x.id.startsWith("custom-"))};
+   save();render();alert("地图数据导入成功！");
+  }catch(e){alert("导入失败：文件结构不正确。")}
+  event.target.value="";
+ };
+ r.readAsText(file);
+}
+function resetCustom(){
+ if(!confirm("确定清除所有自定义建筑吗？收藏中的对应项目也会移除。"))return;
+ const ids=state.custom.map(x=>x.id);
+ state.custom=[];state.favorites=state.favorites.filter(x=>!ids.includes(x));
+ save();render();
+}
+renderCategories();load();
+</script>
+</body>
+</html>
