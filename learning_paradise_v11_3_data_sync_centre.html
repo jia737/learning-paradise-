@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.3 - Data Sync Centre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#34445a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#486c91,#91a9c8);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}h2{font-size:19px;margin:0 0 14px}
+.panel{background:white;border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #243c590c}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}
+.muted{font-size:12px;color:#98a3b1;line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5b77a7;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#536da5}
+button.danger{background:#fff0f0;color:#b45d65}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:13px;margin:9px 0}
+.item b{display:block;margin:5px 0}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 8px;border-radius:20px;font-size:11px;margin:2px}
+.good{color:#44866d}.warning{color:#b88742}.bad{color:#b45d65}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:#7894bd}
+input[type=file]{display:none}
+input[type=text]{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px}
+details{margin-top:10px}
+summary{cursor:pointer;color:#536da5;font-size:13px}
+code{overflow-wrap:anywhere}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🔗 Data Connection & Sync Centre</h1>
+<p>统一数据管理 · 本地备份 · 数据恢复 · 模块状态检查</p>
+<span class="tag">V11.3</span>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 Data Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="keyCount">0</strong><span class="muted">数据项目</span></div>
+<div class="stat"><strong id="storageSize">0 KB</strong><span class="muted">数据大小</span></div>
+<div class="stat"><strong id="moduleCount">0</strong><span class="muted">已发现模块</span></div>
+<div class="stat"><strong id="backupTime">—</strong><span class="muted">上次备份</span></div>
+</div>
+<div class="progress"><span id="storageBar" style="width:0%"></span></div>
+<p class="muted" id="storageText">正在检查本地数据……</p>
+</section>
+
+<section class="panel">
+<h2>🔍 Module Connection Status</h2>
+<p class="muted">检查当前浏览器中是否存在各模块的数据。没有数据不代表模块无法使用，可能只是尚未添加内容。</p>
+<div class="actions">
+<button onclick="scan()">重新检查</button>
+</div>
+<div id="moduleList"></div>
+</section>
+
+<section class="panel">
+<h2>📦 Full Backup</h2>
+<p>将所有以 <code>lp_</code> 开头的 Learning Paradise 本地数据一起备份。</p>
+<div class="actions">
+<button onclick="backup()">Download Full Backup</button>
+<button class="secondary" onclick="backupReport()">Export Data Report</button>
+</div>
+<p class="muted">备份文件包含当前浏览器保存的数据。请妥善保管，不要上传包含个人隐私的备份。</p>
+</section>
+
+<section class="panel">
+<h2>♻️ Restore Backup</h2>
+<p class="muted">选择以前导出的 Learning Paradise JSON 备份。恢复前请先备份当前数据，以免覆盖后无法找回。</p>
+<div class="actions">
+<button onclick="document.getElementById('restoreFile').click()">Choose Backup File</button>
+<input id="restoreFile" type="file" accept=".json,application/json" onchange="previewRestore(event)">
+</div>
+<div id="restorePreview"></div>
+</section>
+
+<section class="panel">
+<h2>🧹 Data Tools</h2>
+<div class="actions">
+<button class="secondary" onclick="copyReport()">Copy Data Summary</button>
+<button class="secondary" onclick="scan()">Refresh Status</button>
+</div>
+<p class="muted">本页面不会自动删除其他模块的数据。清理数据前，请先确认已完成备份。</p>
+</section>
+
+<section class="panel">
+<h2>🔗 Connected Module Links</h2>
+<div id="links"></div>
+</section>
+
+<section class="panel">
+<h2>ℹ️ Synchronisation Information</h2>
+<div class="item">
+<b>🟢 Same-browser storage</b>
+<p class="muted">同一网站来源、同一浏览器下的 HTML 页面可以读取共享的 localStorage。不同设备或不同浏览器不会自动共享。</p>
+</div>
+<div class="item">
+<b>🟡 Cross-module connection</b>
+<p class="muted">各模块的数据结构不同。需要在后续整合时，为需要互通的功能制定统一数据格式和读写规则。</p>
+</div>
+<div class="item">
+<b>🔵 Cloud synchronisation</b>
+<p class="muted">真正的跨设备云同步需要服务器、账号验证、数据库和权限管理。本版本不提供云端同步。</p>
+</div>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#98a3b1;font-size:12px">Learning Paradise · V11.3 Data Sync Centre</footer>
+
+<script>
+const PREFIX="lp_";
+const BACKUP_KEY="lp_data_sync_last_backup_v113";
+const $=id=>document.getElementById(id);
+
+const modules=[
+["Activity Plaza","lp_activity_plaza_v51","learning_paradise_v5_1_activity_plaza.html"],
+["Achievement Hall","lp_achievement_hall_v52","learning_paradise_v5_2_achievement_hall.html"],
+["Reward Center","lp_reward_center_v53","learning_paradise_v5_3_reward_center.html"],
+["Study Planner","lp_study_planner_v54","learning_paradise_v5_4_study_planner.html"],
+["Notes Studio","lp_notes_studio_v55","learning_paradise_v5_5_notes_studio.html"],
+["Mind Map Studio","lp_mind_map_studio_v56","learning_paradise_v5_6_mind_map_studio.html"],
+["Question Bank","lp_question_bank_v57","learning_paradise_v5_7_question_bank.html"],
+["Exam Hall","lp_exam_hall_v58","learning_paradise_v5_8_exam_hall.html"],
+["Memory Trainer","lp_memory_trainer_v59","learning_paradise_v5_9_memory_trainer.html"],
+["Dictionary","lp_dictionary_v60","learning_paradise_v6_0_dictionary.html"],
+["Language Lab","lp_language_lab_v61","learning_paradise_v6_1_language_lab.html"],
+["Homework Hub","lp_homework_hub_v62","learning_paradise_v6_2_homework_hub.html"],
+["Project Studio","lp_project_studio_v63","learning_paradise_v6_3_project_studio.html"],
+["Focus Room","lp_focus_room_v64","learning_paradise_v6_4_focus_room.html"],
+["Study Analytics","lp_study_analytics_v65","learning_paradise_v6_5_study_analytics.html"],
+["Study Journal","lp_study_journal_v66","learning_paradise_v6_6_study_journal.html"],
+["Goal Garden","lp_goal_garden_v67","learning_paradise_v6_7_goal_garden.html"],
+["Creative Studio","lp_creative_studio_v68","learning_paradise_v6_8_creative_studio.html"],
+["Personal Portfolio","lp_portfolio_v69","learning_paradise_v6_9_portfolio.html"],
+["Exam Calendar","lp_exam_calendar_v70","learning_paradise_v7_0_exam_calendar.html"],
+["Revision Tracker","lp_revision_tracker_v71","learning_paradise_v7_1_revision_tracker.html"],
+["Grade Tracker","lp_grade_tracker_v72","learning_paradise_v7_2_grade_tracker.html"],
+["Study Challenge","lp_study_challenge_v73","learning_paradise_v7_3_study_challenge.html"],
+["Resource Library","lp_resource_library_v74","learning_paradise_v7_4_resource_library.html"],
+["Study Group","lp_study_group_v75","learning_paradise_v7_5_study_group.html"],
+["Habit Tracker","lp_habit_tracker_v76","learning_paradise_v7_6_habit_tracker.html"],
+["Study Dashboard","lp_study_dashboard_v77","learning_paradise_v7_7_study_dashboard.html"],
+["Study Calendar","lp_study_calendar_v78","learning_paradise_v7_8_study_calendar.html"],
+["Study Report","lp_study_report_v79","learning_paradise_v7_9_study_report.html"],
+["Study Timetable","lp_study_timetable_v80","learning_paradise_v8_0_study_timetable.html"],
+["School Life","lp_school_life_v81","learning_paradise_v8_1_school_life.html"],
+["Personal Growth","lp_personal_growth_v82","learning_paradise_v8_2_personal_growth.html"],
+["Knowledge Explorer","lp_knowledge_explorer_v83","learning_paradise_v8_3_knowledge_explorer.html"],
+["Finance Center","lp_finance_center_v84","learning_paradise_v8_4_finance_center.html"],
+["Writing Studio","lp_writing_studio_v85","learning_paradise_v8_5_writing_studio.html"],
+["Future Career","lp_future_career_v86","learning_paradise_v8_6_future_career.html"],
+["Digital Skills Lab","lp_digital_skills_v87","learning_paradise_v8_7_digital_skills.html"],
+["Presentation Studio","lp_presentation_studio_v88","learning_paradise_v8_8_presentation_studio.html"],
+["Reading Paradise","lp_reading_paradise_v89","learning_paradise_v8_9_reading_paradise.html"],
+["Science Lab","lp_science_lab_v90","learning_paradise_v9_0_science_lab.html"],
+["History Time Machine","lp_history_time_machine_v93","learning_paradise_v9_3_history_time_machine.html"],
+["Language Literature","lp_language_literature_v94","learning_paradise_v9_4_language_literature.html"],
+["RBT Innovation Lab","lp_rbt_innovation_lab_v95","learning_paradise_v9_5_rbt_innovation_lab.html"],
+["Moral Values Lab","lp_moral_values_lab_v97","learning_paradise_v9_7_moral_values_lab.html"],
+["PJPK Learning Hub","lp_pjpk_learning_hub_v98","learning_paradise_v9_8_pjpk_learning_hub.html"],
+["PSV Art Design Studio","lp_psv_art_design_studio_v99","learning_paradise_v9_9_psv_art_design_studio.html"],
+["Bahasa Melayu Studio","lp_bahasa_melayu_studio_v103","learning_paradise_v10_3_bahasa_melayu_studio.html"],
+["Chinese Language Studio","lp_chinese_language_studio_v104","learning_paradise_v10_4_chinese_language_studio.html"],
+["English Excellence Studio","lp_english_excellence_studio_v105","learning_paradise_v10_5_english_excellence_studio.html"],
+["Mathematics Centre","lp_mathematics_centre_v106","learning_paradise_v10_6_mathematics_centre.html"],
+["Geography Data Studio","lp_geography_data_studio_v107","learning_paradise_v10_7_geography_data_studio.html"],
+["Homework Assistant","lp_homework_assistant_v108","learning_paradise_v10_8_homework_assistant.html"],
+["Mock Exam Centre","lp_mock_exam_centre_v109","learning_paradise_v10_9_mock_exam_centre.html"],
+["Interactive Learning Room","lp_interactive_learning_room_v110","learning_paradise_v11_0_interactive_learning_room.html"],
+["Revision Recall Centre","lp_revision_recall_centre_v111","learning_paradise_v11_1_revision_recall_centre.html"]
+];
+
+function bytes(n){
+ if(n<1024)return n+" B";
+ if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+ return (n/1024/1024).toFixed(2)+" MB";
+}
+function getKeys(){
+ const out=[];
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith(PREFIX)&&k!==BACKUP_KEY)out.push(k);
+ }
+ return out.sort();
+}
+function scan(){
+ const keys=getKeys();
+ let size=0;
+ keys.forEach(k=>{size+=new Blob([localStorage.getItem(k)||""]).size});
+ const found=modules.filter(m=>localStorage.getItem(m[1])!==null);
+ $("keyCount").textContent=keys.length;
+ $("storageSize").textContent=bytes(size);
+ $("moduleCount").textContent=found.length;
+ const last=localStorage.getItem(BACKUP_KEY);
+ $("backupTime").textContent=last?new Date(last).toLocaleDateString():"—";
+ $("storageText").textContent="当前发现 "+keys.length+" 个数据项目，约 "+bytes(size)+"。模块数据检查："+found.length+"/"+modules.length+"。";
+ $("storageBar").style.width=Math.min(100,size/5/1024/1024*100)+"%";
+ $("moduleList").innerHTML=modules.map(m=>{
+  const exists=localStorage.getItem(m[1])!==null;
+  let detail="尚未发现本地数据";
+  if(exists){
+   const raw=localStorage.getItem(m[1]);
+   try{
+    const parsed=JSON.parse(raw);
+    detail="已发现数据 · "+bytes(new Blob([raw]).size);
+    if(Array.isArray(parsed))detail+=" · "+parsed.length+" 项";
+   }catch(e){detail="已发现数据 · 格式未检查"}
+  }
+  return `<div class="item"><span class="tag ${exists?"good":"warning"}">${exists?"● 有数据":"○ 暂无数据"}</span><b>${m[0]}</b><p class="muted">${detail}</p><a href="${m[2]}">打开模块 →</a></div>`;
+ }).join("");
+ renderLinks();
+}
+function snapshot(){
+ const result={};
+ getKeys().forEach(k=>result[k]=localStorage.getItem(k));
+ return result;
+}
+function download(obj,name){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function backup(){
+ const data=snapshot();
+ const count=Object.keys(data).length;
+ if(!count&&!confirm("目前没有发现模块数据，仍然要导出空备份吗？"))return;
+ const pack={app:"Learning Paradise",format:"LP_BACKUP_V1",created:new Date().toISOString(),count,data};
+ download(pack,"LearningParadise_Full_Backup_"+new Date().toISOString().slice(0,10)+".json");
+ localStorage.setItem(BACKUP_KEY,new Date().toISOString());
+ scan();
+ alert("备份文件已生成。请确认文件已保存到设备。");
+}
+function backupReport(){
+ const report={created:new Date().toISOString(),modules:modules.map(m=>({name:m[0],key:m[1],hasData:localStorage.getItem(m[1])!==null})),otherKeys:getKeys().filter(k=>!modules.some(m=>m[1]===k))};
+ download(report,"LearningParadise_Data_Report.json");
+}
+function previewRestore(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   const incoming=obj.data;
+   if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))throw Error("格式不正确");
+   const keys=Object.keys(incoming);
+   if(!keys.length)throw Error("备份没有数据");
+   if(keys.some(k=>!k.startsWith(PREFIX)||k===BACKUP_KEY||typeof incoming[k]!=="string"))throw Error("包含不允许恢复的数据项目");
+   window.pendingRestore=incoming;
+   $("restorePreview").innerHTML=`<div class="item"><b>备份预览</b><p>创建日期：${esc(obj.created||"未知")}</p><p>数据项目：${keys.length}</p><p class="muted">恢复将覆盖同名项目；备份中没有的现有项目会保留。</p><details><summary>查看数据项目名称</summary>${keys.map(k=>`<p>${esc(k)}</p>`).join("")}</details><div class="actions"><button onclick="restoreData()">确认恢复</button><button class="secondary" onclick="cancelRestore()">取消</button></div></div>`;
+  }catch(err){
+   $("restorePreview").textContent="无法读取备份："+err.message;
+   window.pendingRestore=null;
+  }
+ };
+ reader.readAsText(file);
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function restoreData(){
+ const incoming=window.pendingRestore;
+ if(!incoming)return;
+ if(!confirm("确定恢复备份？建议先下载当前数据备份。"))return;
+ try{
+  for(const [k,v] of Object.entries(incoming))localStorage.setItem(k,v);
+  window.pendingRestore=null;
+  $("restorePreview").textContent="恢复完成。";
+  $("restoreFile").value="";
+  scan();
+  alert("数据恢复完成！");
+ }catch(err){
+  alert("恢复未能完成，可能是浏览器储存空间不足。请检查数据并重新尝试。");
+ }
+}
+function cancelRestore(){
+ window.pendingRestore=null;
+ $("restorePreview").textContent="已取消恢复。";
+ $("restoreFile").value="";
+}
+function copyReport(){
+ const keys=getKeys();
+ const report="Learning Paradise Data Summary\nDate: "+new Date().toLocaleString()+"\nData items: "+keys.length+"\n"+keys.join("\n");
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(report).then(()=>alert("摘要已复制。")).catch(()=>alert(report));
+ }else alert(report);
+}
+function renderLinks(){
+ $("links").innerHTML=modules.map(m=>`<div class="item"><b>${m[0]}</b><a href="${m[2]}">打开模块 →</a></div>`).join("");
+}
+window.addEventListener("storage",scan);
+scan();
+</script>
+</body>
+</html>
