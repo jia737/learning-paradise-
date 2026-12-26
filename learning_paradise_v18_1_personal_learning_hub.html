@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.1｜个人学习总中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--primary:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78;--red:#d66e7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#6479d8,#9785dc);color:white;padding:28px 5%}
+header h1{margin:0 0 7px;font-size:25px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1200px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--primary);margin-top:7px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--primary);color:white}
+button.danger{background:#fff0f1;color:var(--red)}
+button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 10px}
+.muted{font-size:12px;color:var(--muted)}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:9px;background:white}
+.item h4{margin:0 0 6px;font-size:14px}
+.item p{font-size:12px;color:var(--muted);line-height:1.6;margin:5px 0;white-space:pre-wrap}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.progress{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress i{display:block;height:100%;background:var(--primary)}
+.check{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:auto}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌟 学习天堂 · 个人学习总中心</h1>
+<p>V18.1｜个人档案 · 学习目标 · 快捷任务 · 收藏 · 搜索 · 最近访问</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>学习目标</span><strong id="goalCount">0</strong></div>
+<div class="stat"><span>待完成任务</span><strong id="taskCount">0</strong></div>
+<div class="stat"><span>收藏模块</span><strong id="favCount">0</strong></div>
+<div class="stat"><span>已完成任务</span><strong id="doneCount">0</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="profile">个人档案</button>
+<button data-page="goals">学习目标</button>
+<button data-page="tasks">快捷任务</button>
+<button data-page="favorites">收藏中心</button>
+<button data-page="history">最近访问</button>
+<button data-page="search">统一搜索</button>
+<button data-page="settings">设置与备份</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 我的学习空间</h2>
+<div class="notice">这里是个人学习总中心。资料保存在当前浏览器中，不会自动同步到其他设备或其他页面。</div>
+<div class="grid">
+<div class="item"><h3>📚 今日任务</h3><div id="todayTasks"></div></div>
+<div class="item"><h3>🎯 目标进度</h3><div id="goalOverview"></div></div>
+<div class="item"><h3>⭐ 常用收藏</h3><div id="favoriteOverview"></div></div>
+<div class="item"><h3>🕘 最近访问</h3><div id="historyOverview"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="profile">
+<div class="panel">
+<h2>👤 个人学习档案</h2>
+<div class="grid">
+<div>
+<label>昵称</label><input id="nickname" placeholder="你的昵称">
+<label>目前年级</label><select id="grade"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>其他</option></select>
+<label>学校（可不填）</label><input id="school" placeholder="可留空">
+<label>喜欢的学习方式</label><select id="style"><option>图文结合</option><option>游戏化学习</option><option>视频课堂</option><option>练习与检测</option><option>思维导图</option><option>混合学习</option></select>
+</div>
+<div>
+<label>学习座右铭</label><input id="motto" placeholder="写下一句鼓励自己的话">
+<label>感兴趣的科目</label><input id="interests" placeholder="例如：科学、数学、历史">
+<label>个人介绍</label><textarea id="bio" placeholder="记录你希望保留的学习信息"></textarea>
+<label>个人学习目标</label><textarea id="profileGoal" placeholder="例如：逐步掌握各科重点"></textarea>
+</div>
+</div>
+<button class="primary" onclick="saveProfile()">保存个人档案</button>
+</div>
+</section>
+
+<section class="page" id="goals">
+<div class="panel">
+<h2>🎯 学习目标管理</h2>
+<label>目标名称</label><input id="gName" placeholder="例如：完成科学第一章复习">
+<div class="grid">
+<div><label>目标科目</label><input id="gSubject" placeholder="科学 / 数学 / 英文……"></div>
+<div><label>目标日期</label><input id="gDate" type="date"></div>
+</div>
+<label>目标说明</label><textarea id="gDesc" placeholder="写下想达成的具体成果"></textarea>
+<label>当前进度：<span id="gPct">0</span>%</label>
+<input id="gProgress" type="range" min="0" max="100" value="0" oninput="document.getElementById('gPct').textContent=this.value">
+<button class="primary" onclick="addGoal()">添加目标</button>
+</div>
+<div class="panel" style="margin-top:13px"><h3>我的目标</h3><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="tasks">
+<div class="panel">
+<h2>✅ 快捷任务中心</h2>
+<label>任务名称</label><input id="tName" placeholder="例如：整理科学笔记">
+<div class="grid">
+<div><label>所属科目</label><input id="tSubject" placeholder="科学 / 数学 / 英文"></div>
+<div><label>完成日期</label><input id="tDate" type="date"></div>
+</div>
+<label>任务类型</label><select id="tType"><option>预习</option><option>复习</option><option>整理笔记</option><option>练习</option><option>错题复习</option><option>其他</option></select>
+<button class="primary" onclick="addTask()">添加任务</button>
+</div>
+<div class="panel" style="margin-top:13px">
+<h3>任务列表</h3>
+<div class="row"><select id="taskFilter" onchange="renderTasks()"><option value="all">全部任务</option><option value="todo">未完成</option><option value="done">已完成</option></select><input id="taskSearch" placeholder="搜索任务" oninput="renderTasks()"></div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="page" id="favorites">
+<div class="panel">
+<h2>⭐ 收藏中心</h2>
+<p class="muted">收藏常用学习模块、网址或资料入口。</p>
+<label>收藏名称</label><input id="fName" placeholder="例如：科学课堂">
+<label>网址或文件路径</label><input id="fUrl" placeholder="https://... 或 learning_paradise_xxx.html">
+<label>分类</label><select id="fCategory"><option>学科学习</option><option>学习工具</option><option>学习规划</option><option>创作与娱乐</option><option>个人成长</option><option>其他</option></select>
+<label>备注</label><input id="fNote" placeholder="简单说明用途">
+<button class="primary" onclick="addFavorite()">加入收藏</button>
+</div>
+<div class="panel" style="margin-top:13px"><h3>我的收藏</h3><div id="favoriteList"></div></div>
+</section>
+
+<section class="page" id="history">
+<div class="panel">
+<h2>🕘 最近访问记录</h2>
+<p class="muted">只记录你从本页面点击打开的收藏或登记入口。</p>
+<div id="historyList"></div>
+<button class="danger" onclick="clearHistory()">清空访问记录</button>
+</div>
+</section>
+
+<section class="page" id="search">
+<div class="panel">
+<h2>🔎 统一搜索</h2>
+<label>搜索个人中心资料</label>
+<input id="globalSearch" placeholder="搜索目标、任务、收藏、档案关键词" oninput="runSearch()">
+<div id="searchResults"></div>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="panel">
+<h2>⚙️ 个人中心设置</h2>
+<label>界面主题</label><select id="theme"><option value="light">浅色</option><option value="soft">柔和紫色</option></select>
+<label>首页欢迎语</label><input id="welcome" placeholder="欢迎回来，继续自己的节奏。">
+<label class="check"><input type="checkbox" id="showDone">首页显示已完成任务</label>
+<button class="primary" onclick="saveSettings()">保存设置</button>
+</div>
+<div class="panel" style="margin-top:13px">
+<h2>💾 个人资料备份</h2>
+<button class="primary" onclick="exportBackup()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input id="importFile" type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+<div class="notice">导入会覆盖本页面现有数据。请先备份。资料只保存在当前浏览器。</div>
+<button class="danger" onclick="resetData()">清除个人中心数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.1 Personal Learning Hub</footer>
+</main>
+
+<script>
+const KEY="lp_personal_learning_hub_v181";
+const blank={
+profile:{nickname:"",grade:"F3",school:"",style:"混合学习",motto:"",interests:"",bio:"",goal:""},
+goals:[],tasks:[],favorites:[],history:[],
+settings:{theme:"light",welcome:"欢迎回来，继续自己的节奏。",showDone:false}
+};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{const x=JSON.parse(localStorage.getItem(KEY));return x&&typeof x==="object"?{...clone(blank),...x}:clone(blank)}
+ catch(e){return clone(blank)}
+}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function el(id){return document.getElementById(id)}
+function v(id){return el(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+ el(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function saveProfile(){
+ db.profile={nickname:v("nickname"),grade:v("grade"),school:v("school"),style:v("style"),motto:v("motto"),interests:v("interests"),bio:v("bio"),goal:v("profileGoal")};
+ save();alert("个人档案已保存");
+}
+function renderProfile(){
+ const p=db.profile;
+ ["nickname","grade","school","style","motto","interests","bio"].forEach(k=>el(k).value=p[k]||"");
+ el("profileGoal").value=p.goal||"";
+}
+function addGoal(){
+ if(!v("gName"))return alert("请填写目标名称");
+ db.goals.unshift({id:Date.now(),name:v("gName"),subject:v("gSubject"),date:v("gDate"),desc:v("gDesc"),progress:Number(v("gProgress")),created:Date.now()});
+ ["gName","gSubject","gDate","gDesc"].forEach(k=>el(k).value="");el("gProgress").value=0;el("gPct").textContent="0";save();
+}
+function renderGoals(){
+ el("goalList").innerHTML=db.goals.length?db.goals.map(g=>`
+ <div class="item"><h4>${esc(g.name)}</h4><span class="tag">${esc(g.subject||"未分类")}</span><span class="tag">${esc(g.date||"未设日期")}</span>
+ <p>${esc(g.desc)}</p><div class="progress"><i style="width:${g.progress}%"></i></div><p>进度：${g.progress}%</p>
+ <label>调整进度</label><input type="range" min="0" max="100" value="${g.progress}" oninput="updateGoal(${g.id},this.value)">
+ <button class="small danger" onclick="removeItem('goals',${g.id})">删除目标</button></div>`).join(""):'<div class="empty">还没有学习目标</div>';
+}
+function updateGoal(id,n){const g=db.goals.find(x=>x.id===id);if(g){g.progress=Number(n);localStorage.setItem(KEY,JSON.stringify(db));renderGoals();renderStats()}}
+function addTask(){
+ if(!v("tName"))return alert("请填写任务名称");
+ db.tasks.unshift({id:Date.now(),name:v("tName"),subject:v("tSubject"),date:v("tDate"),type:v("tType"),done:false,created:Date.now()});
+ ["tName","tSubject","tDate"].forEach(k=>el(k).value="");save();
+}
+function renderTasks(){
+ const filter=el("taskFilter").value,q=v("taskSearch").toLowerCase();
+ const arr=db.tasks.filter(t=>(filter==="all"||(filter==="done"&&t.done)||(filter==="todo"&&!t.done))&&(t.name+" "+t.subject+" "+t.type).toLowerCase().includes(q));
+ el("taskList").innerHTML=arr.length?arr.map(t=>`
+ <div class="item"><label class="check"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id},this.checked)"><span>${esc(t.name)}</span></label>
+ <span class="tag">${esc(t.subject||"未分类")}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.date||"未设日期")}</span>
+ <button class="small danger" onclick="removeItem('tasks',${t.id})">删除</button></div>`).join(""):'<div class="empty">没有符合条件的任务</div>';
+}
+function toggleTask(id,done){const t=db.tasks.find(x=>x.id===id);if(t){t.done=done;save()}}
+function addFavorite(){
+ if(!v("fName")||!v("fUrl"))return alert("请填写收藏名称和入口");
+ const url=v("fUrl");
+ if(!/^(https?:\/\/|[a-zA-Z0-9_.-]+\.html$)/i.test(url))return alert("请输入网址或 HTML 文件名");
+ db.favorites.unshift({id:Date.now(),name:v("fName"),url,category:v("fCategory"),note:v("fNote"),created:Date.now()});
+ ["fName","fUrl","fNote"].forEach(k=>el(k).value="");save();
+}
+function renderFavorites(){
+ el("favoriteList").innerHTML=db.favorites.length?db.favorites.map(f=>`
+ <div class="item"><h4>${esc(f.name)}</h4><span class="tag">${esc(f.category)}</span><p>${esc(f.note)}</p><p>${esc(f.url)}</p>
+ <div class="actions"><button class="small primary" onclick="visitFavorite(${f.id})">打开入口</button><button class="small danger" onclick="removeItem('favorites',${f.id})">取消收藏</button></div></div>`).join(""):'<div class="empty">还没有收藏内容</div>';
+}
+function visitFavorite(id){
+ const f=db.favorites.find(x=>x.id===id);if(!f)return;
+ db.history.unshift({id:Date.now(),name:f.name,url:f.url,time:new Date().toLocaleString()});
+ db.history=db.history.slice(0,50);localStorage.setItem(KEY,JSON.stringify(db));renderAll();
+ if(/^https?:\/\//i.test(f.url))window.open(f.url,"_blank","noopener");
+ else window.location.href=f.url;
+}
+function renderHistory(){
+ el("historyList").innerHTML=db.history.length?db.history.map(h=>`
+ <div class="item"><h4>${esc(h.name)}</h4><p>${esc(h.url)}</p><p>${esc(h.time)}</p></div>`).join(""):'<div class="empty">还没有访问记录</div>';
+}
+function clearHistory(){if(confirm("确定清空访问记录？")){db.history=[];save()}}
+function runSearch(){
+ const q=v("globalSearch").toLowerCase(),out=[];
+ if(!q){el("searchResults").innerHTML="";return}
+ db.goals.forEach(x=>{if((x.name+" "+x.subject+" "+x.desc).toLowerCase().includes(q))out.push(["学习目标",x.name,x.desc])});
+ db.tasks.forEach(x=>{if((x.name+" "+x.subject+" "+x.type).toLowerCase().includes(q))out.push(["任务",x.name,x.type])});
+ db.favorites.forEach(x=>{if((x.name+" "+x.category+" "+x.note).toLowerCase().includes(q))out.push(["收藏",x.name,x.url])});
+ el("searchResults").innerHTML=out.length?out.map(x=>`<div class="item"><span class="tag">${esc(x[0])}</span><h4>${esc(x[1])}</h4><p>${esc(x[2])}</p></div>`).join(""):'<div class="empty">没有找到相关内容</div>';
+}
+function saveSettings(){
+ db.settings={theme:v("theme"),welcome:v("welcome"),showDone:el("showDone").checked};save();alert("设置已保存");
+}
+function renderSettings(){
+ el("theme").value=db.settings.theme||"light";
+ el("welcome").value=db.settings.welcome||"";
+ el("showDone").checked=!!db.settings.showDone;
+}
+function renderHome(){
+ el("todayTasks").innerHTML=(db.tasks.filter(t=>!t.done&&(t.date===new Date().toISOString().slice(0,10)||!t.date)).slice(0,6).map(t=>`<p>• ${esc(t.name)}</p>`).join(""))||'<p class="muted">今天没有待办任务</p>';
+ el("goalOverview").innerHTML=db.goals.slice(0,4).map(g=>`<p>${esc(g.name)} · ${g.progress}%</p><div class="progress"><i style="width:${g.progress}%"></i></div>`).join("")||'<p class="muted">还没有目标</p>';
+ el("favoriteOverview").innerHTML=db.favorites.slice(0,4).map(f=>`<p>⭐ ${esc(f.name)}</p>`).join("")||'<p class="muted">还没有收藏</p>';
+ el("historyOverview").innerHTML=db.history.slice(0,4).map(h=>`<p>${esc(h.name)}</p>`).join("")||'<p class="muted">还没有访问记录</p>';
+}
+function renderStats(){
+ el("goalCount").textContent=db.goals.length;
+ el("taskCount").textContent=db.tasks.filter(t=>!t.done).length;
+ el("doneCount").textContent=db.tasks.filter(t=>t.done).length;
+ el("favCount").textContent=db.favorites.length;
+}
+function renderAll(){
+ renderProfile();renderGoals();renderTasks();renderFavorites();renderHistory();renderSettings();renderHome();renderStats();
+}
+function removeItem(type,id){if(!confirm("确定删除？"))return;db[type]=db[type].filter(x=>x.id!==id);save()}
+function exportBackup(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise V18.1",data:db},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lp_v18_1_personal_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importBackup(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+ try{
+ const obj=JSON.parse(r.result),d=obj.data||obj;
+ if(!Array.isArray(d.goals)||!Array.isArray(d.tasks)||!Array.isArray(d.favorites))throw Error();
+ if(!confirm("导入会覆盖当前个人中心数据，确定继续？"))return;
+ db={...clone(blank),...d};save();alert("备份导入成功");
+ }catch(err){alert("文件格式不正确")}
+ e.target.value="";
+ };
+ r.readAsText(f);
+}
+function resetData(){if(!confirm("确定清除个人中心全部资料？请先导出备份。"))return;db=clone(blank);save()}
+renderAll();
+</script>
+</body>
+</html>
