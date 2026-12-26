@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise Ultimate V40.0</title>
+<style>
+:root{--bg:#f4f3fa;--card:#fff;--ink:#332f49;--muted:#88839c;--main:#7657ae;--soft:#eee8f8;--line:#e5dfef;--green:#4e9878;--red:#c96570}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#49356e,#9276c5);color:white;padding:28px 18px}
+header h1{font-size:27px;margin:0 0 7px}
+header p{margin:0;font-size:13px;opacity:.9}
+.wrap{max-width:1150px;margin:auto;padding:16px}
+.nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}
+.nav button{white-space:nowrap;border:0;border-radius:11px;padding:11px 14px;background:white;color:var(--ink);cursor:pointer}
+.nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:10px 14px;margin:3px;cursor:pointer;font:inherit}
+.primary{background:var(--main);color:white}
+.secondary{background:var(--soft);color:var(--main)}
+.danger{background:#fff0f0;color:var(--red)}
+.item{padding:13px;border:1px solid var(--line);border-radius:12px;margin:9px 0}
+.stat{font-size:27px;font-weight:bold;color:var(--main)}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:4px 8px;border-radius:20px;font-size:11px;margin:3px}
+.empty{text-align:center;padding:20px;color:var(--muted)}
+.module{display:flex;flex-direction:column;justify-content:space-between;min-height:155px}
+.module a{display:inline-block;text-decoration:none;color:var(--main);background:var(--soft);padding:9px 12px;border-radius:9px;font-size:13px}
+.module a:hover{opacity:.8}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:var(--main);border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌌 Learning Paradise Ultimate</h1>
+<p>V40.0 · Your Personal Learning Universe · 最终整合版</p>
+</header>
+<div class="wrap">
+<nav class="nav">
+<button class="active" data-page="home">总控首页</button>
+<button data-page="modules">学习模块</button>
+<button data-page="tasks">任务中心</button>
+<button data-page="goals">目标管理</button>
+<button data-page="records">学习记录</button>
+<button data-page="notes">知识笔记</button>
+<button data-page="review">复习中心</button>
+<button data-page="report">数据报告</button>
+<button data-page="settings">系统设置</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="card">
+<h2>✨ 欢迎来到你的学习宇宙</h2>
+<p>这里是 Learning Paradise 的最终总控中心。把目标、任务、学习记录和知识整理集中在一个地方。</p>
+<div class="grid">
+<div class="item"><span class="small">待完成任务</span><div class="stat" id="hTasks">0</div></div>
+<div class="item"><span class="small">已完成任务</span><div class="stat" id="hDone">0</div></div>
+<div class="item"><span class="small">学习目标</span><div class="stat" id="hGoals">0</div></div>
+<div class="item"><span class="small">学习记录</span><div class="stat" id="hRecords">0</div></div>
+</div>
+</div>
+<div class="card">
+<h2>📅 今日学习概况</h2>
+<p id="today"></p>
+<div class="grid">
+<div class="item"><h3>今日任务完成率</h3><div class="stat" id="hRate">0%</div><div class="progress"><span id="hBar" style="width:0%"></span></div></div>
+<div class="item"><h3>累计学习时间</h3><div class="stat" id="hMinutes">0</div><span class="small">分钟</span></div>
+</div>
+</div>
+<div class="card">
+<h2>🚀 快速入口</h2>
+<div class="grid">
+<div class="item"><h3>📚 任务中心</h3><p class="small">安排今天要完成的事情。</p><button class="secondary" onclick="go('tasks')">打开任务中心</button></div>
+<div class="item"><h3>🎯 目标管理</h3><p class="small">记录长期目标与进度。</p><button class="secondary" onclick="go('goals')">打开目标管理</button></div>
+<div class="item"><h3>📝 知识笔记</h3><p class="small">保存重点、灵感与心得。</p><button class="secondary" onclick="go('notes')">打开知识笔记</button></div>
+<div class="item"><h3>📊 数据报告</h3><p class="small">查看自己的学习成果。</p><button class="secondary" onclick="go('report')">查看学习报告</button></div>
+</div>
+</div>
+<div class="card">
+<h2>🌱 今日提醒</h2>
+<p id="dailyQuote">不需要一次做到完美，只需要比昨天多前进一步。</p>
+<button class="secondary" onclick="quote()">换一句鼓励</button>
+</div>
+</section>
+
+<section class="page" id="modules">
+<div class="card">
+<h2>🏙️ Learning Paradise 模块宇宙</h2>
+<p class="small">点击模块进入对应独立页面。请把这些 HTML 文件放在同一个 GitHub Pages 根目录，链接才能正常打开。</p>
+<div class="grid">
+<div class="item module"><div><span class="tag">主城</span><h3>🏙️ Learning Paradise 主城</h3><p class="small">平台主要入口与学习空间。</p></div><a href="learning_paradise_v4_7_main_city.html">进入主城 ↗</a></div>
+<div class="item module"><div><span class="tag">学习中心</span><h3>🏫 Academy</h3><p class="small">学习空间与课程入口。</p></div><a href="learning_paradise_v3_1_academy.html">进入 Academy ↗</a></div>
+<div class="item module"><div><span class="tag">V33</span><h3>📖 阅读与知识探索</h3><p class="small">书架、阅读记录与知识探索。</p></div><a href="learning_paradise_v33_0_reading_knowledge_centre.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V34</span><h3>🔬 科学与自然探索</h3><p class="small">科学知识、实验档案与自然观察。</p></div><a href="learning_paradise_v34_0_science_nature_centre.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V35</span><h3>🏛️ 世界历史与文明</h3><p class="small">历史时间线、人物与文明档案。</p></div><a href="learning_paradise_v35_0_world_history_civilization.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V36</span><h3>🌍 世界地理探索</h3><p class="small">国家、地形与自然环境资料。</p></div><a href="learning_paradise_v36_0_world_geography_country_explorer.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V37</span><h3>📚 学习成长空间</h3><p class="small">如果已有 V37 页面，可从这里进入。</p></div><a href="learning_paradise_v37_0_learning_growth_centre.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V38</span><h3>🎭 全球文化与语言</h3><p class="small">文化档案、节日与语言词库。</p></div><a href="learning_paradise_v38_0_global_culture_language.html">进入模块 ↗</a></div>
+<div class="item module"><div><span class="tag">V39</span><h3>🧪 研究与创新实验室</h3><p class="small">研究项目、观察与创新方案。</p></div><a href="learning_paradise_v39_0_research_innovation_lab.html">进入模块 ↗</a></div>
+</div>
+</div>
+<div class="card">
+<h2>📌 模块使用说明</h2>
+<p>各模块保留自己的专属功能和资料。V40.0 负责集中导航与总控管理，不会自动读取其他页面的内部数据。</p>
+</div>
+</section>
+
+<section class="page" id="tasks">
+<div class="card">
+<h2>✅ 创建学习任务</h2>
+<input id="taskName" placeholder="任务名称">
+<div class="grid">
+<div><label>科目或类别</label><select id="taskSubject"><option>BM</option><option>BI</option><option>MT</option><option>SC</option><option>SEJ</option><option>GEO</option><option>RBT</option><option>BC</option><option>PM</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>优先级</label><select id="taskPriority"><option>普通</option><option>重要</option><option>紧急</option></select></div>
+<div><label>截止日期</label><input type="date" id="taskDate"></div>
+</div>
+<textarea id="taskDetail" placeholder="任务说明（选填）"></textarea>
+<button class="primary" onclick="addTask()">添加任务</button>
+</div>
+<div class="card">
+<h2>📋 我的任务清单</h2>
+<div class="grid">
+<div><label>筛选科目</label><select id="taskFilter" onchange="renderTasks()"><option value="">全部科目</option><option>BM</option><option>BI</option><option>MT</option><option>SC</option><option>SEJ</option><option>GEO</option><option>RBT</option><option>BC</option><option>PM</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>任务状态</label><select id="taskStatusFilter" onchange="renderTasks()"><option value="all">全部</option><option value="pending">未完成</option><option value="done">已完成</option></select></div>
+</div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="page" id="goals">
+<div class="card">
+<h2>🎯 建立个人目标</h2>
+<input id="goalName" placeholder="目标名称">
+<div class="grid">
+<div><label>目标类别</label><select id="goalType"><option>学业</option><option>技能</option><option>阅读</option><option>个人成长</option><option>运动与健康</option><option>创作</option><option>其他</option></select></div>
+<div><label>目标期限</label><input type="date" id="goalDate"></div>
+<div><label>目标进度（0–100）</label><input type="number" id="goalProgress" min="0" max="100" value="0"></div>
+</div>
+<textarea id="goalDetail" placeholder="为什么想完成这个目标？准备如何行动？"></textarea>
+<button class="primary" onclick="addGoal()">保存目标</button>
+</div>
+<div class="card"><h2>🏆 我的目标</h2><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="records">
+<div class="card">
+<h2>⏱️ 学习记录</h2>
+<div class="grid">
+<div><label>学习日期</label><input type="date" id="recordDate"></div>
+<div><label>学习科目</label><select id="recordSubject"><option>BM</option><option>BI</option><option>MT</option><option>SC</option><option>SEJ</option><option>GEO</option><option>RBT</option><option>BC</option><option>PM</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>学习时长（分钟）</label><input type="number" id="recordMinutes" min="1" placeholder="例如：30"></div>
+</div>
+<input id="recordTopic" placeholder="学习内容或章节">
+<textarea id="recordReflection" placeholder="今天学会了什么？还有什么不明白？"></textarea>
+<button class="primary" onclick="addRecord()">保存学习记录</button>
+</div>
+<div class="card"><h2>📚 学习历史</h2><div id="recordList"></div></div>
+</section>
+
+<section class="page" id="notes">
+<div class="card">
+<h2>📝 个人知识笔记</h2>
+<input id="noteTitle" placeholder="笔记标题">
+<div class="grid">
+<div><label>笔记类别</label><select id="noteType"><option>课堂重点</option><option>错题整理</option><option>知识总结</option><option>灵感</option><option>学习心得</option><option>其他</option></select></div>
+<div><label>科目</label><select id="noteSubject"><option>BM</option><option>BI</option><option>MT</option><option>SC</option><option>SEJ</option><option>GEO</option><option>RBT</option><option>BC</option><option>PM</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+</div>
+<textarea id="noteContent" placeholder="记录你的知识、解释、重点或想法..."></textarea>
+<button class="primary" onclick="addNote()">保存笔记</button>
+</div>
+<div class="card"><h2>📂 笔记收藏库</h2><input id="noteSearch" placeholder="搜索笔记..." oninput="renderNotes()"><div id="noteList"></div></div>
+</section>
+
+<section class="page" id="review">
+<div class="card">
+<h2>🔁 复习中心</h2>
+<p>把需要再次复习的知识点加入清单，完成复习后更新状态。</p>
+<input id="reviewTitle" placeholder="需要复习的知识点">
+<div class="grid">
+<div><label>科目</label><select id="reviewSubject"><option>BM</option><option>BI</option><option>MT</option><option>SC</option><option>SEJ</option><option>GEO</option><option>RBT</option><option>BC</option><option>PM</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>下次复习日期</label><input type="date" id="reviewDate"></div>
+</div>
+<textarea id="reviewDetail" placeholder="容易忘记的内容、关键概念或错题原因..."></textarea>
+<button class="primary" onclick="addReview()">加入复习清单</button>
+</div>
+<div class="card"><h2>📌 待复习内容</h2><div id="reviewList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="card">
+<h2>📈 我的学习数据</h2>
+<div class="grid">
+<div class="item"><span class="small">任务总数</span><div class="stat" id="rTasks">0</div></div>
+<div class="item"><span class="small">完成任务</span><div class="stat" id="rDone">0</div></div>
+<div class="item"><span class="small">目标数量</span><div class="stat" id="rGoals">0</div></div>
+<div class="item"><span class="small">学习记录</span><div class="stat" id="rRecords">0</div></div>
+<div class="item"><span class="small">学习总时间</span><div class="stat" id="rMinutes">0</div></div>
+<div class="item"><span class="small">知识笔记</span><div class="stat" id="rNotes">0</div></div>
+<div class="item"><span class="small">待复习项目</span><div class="stat" id="rReviews">0</div></div>
+</div>
+<div class="result" id="reportText"></div>
+</div>
+<div class="card">
+<h2>📚 科目学习时间</h2>
+<div id="subjectStats"></div>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="card">
+<h2>⚙️ 系统设置</h2>
+<p class="small">当前版本：Learning Paradise Ultimate V40.0</p>
+<p class="small">储存方式：当前浏览器 localStorage</p>
+<p class="small">独立储存标识：lp_v400_ultimate</p>
+<p class="small">本模块不会自动读取 V33–V39 的独立储存数据。</p>
+</div>
+<div class="card">
+<h2>💾 数据备份</h2>
+<p>建议定期备份，避免更换设备或清理浏览器数据时遗失资料。</p>
+<button class="primary" onclick="exportData()">导出完整 JSON</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+<button class="danger" onclick="clearData()">清空 V40.0 数据</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<div class="card">
+<h2>🌷 最终版说明</h2>
+<p>V40.0 是 Learning Paradise 当前最终总控版本。它提供集中入口与自己的管理工具；其他版本仍然是独立 HTML 页面，各自保存资料。</p>
+<p>若要把旧模块内部功能和数据真正合并成一个文件，需要逐一取得旧模块完整源码并进行整合，不能只靠链接自动合并。</p>
+</div>
+</section>
+
+<footer>Learning Paradise Ultimate V40.0 · Final Edition<br>One universe. Many possibilities. Keep growing.</footer>
+</div>
+
+<script>
+const KEY="lp_v400_ultimate";
+const blank=()=>({tasks:[],goals:[],records:[],notes:[],reviews:[]});
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return blank()}}
+let db=load();
+const v=id=>document.getElementById(id).value.trim();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function clear(ids){ids.forEach(id=>document.getElementById(id).value="")}
+function remove(group,id){
+ if(!confirm("确定删除这条资料吗？"))return;
+ db[group]=db[group].filter(x=>x.id!==id);save();
+}
+function go(page){
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===page));
+}
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.page)));
+function addTask(){
+ const name=v("taskName");if(!name)return alert("请填写任务名称。");
+ db.tasks.push({id:uid(),name,subject:v("taskSubject"),priority:v("taskPriority"),date:v("taskDate"),detail:v("taskDetail"),done:false});
+ clear(["taskName","taskDate","taskDetail"]);save();
+}
+function toggleTask(id){
+ const x=db.tasks.find(t=>t.id===id);if(x)x.done=!x.done;save();
+}
+function renderTasks(){
+ const filter=v("taskFilter"),status=v("taskStatusFilter");
+ const arr=db.tasks.filter(x=>(!filter||x.subject===filter)&&(status==="all"||(status==="done"&&x.done)||(status==="pending"&&!x.done)));
+ document.getElementById("taskList").innerHTML=arr.length?arr.map(x=>'<div class="item"><h3>'+esc(x.name)+'</h3><span class="tag">'+esc(x.subject)+'</span><span class="tag">'+esc(x.priority)+'</span><span class="tag">'+(x.done?"已完成":"待完成")+'</span><p class="small">截止日期：'+esc(x.date||"未设置")+'</p><p>'+esc(x.detail)+'</p><button class="secondary" onclick="toggleTask(\''+x.id+'\')">'+(x.done?"设为未完成":"标记完成")+'</button><button class="danger" onclick="remove(\'tasks\',\''+x.id+'\')">删除</button></div>').join(""):'<div class="empty">没有符合条件的任务。</div>';
+}
+function addGoal(){
+ const name=v("goalName"),progress=Number(v("goalProgress"));
+ if(!name)return alert("请填写目标名称。");
+ if(!Number.isFinite(progress)||progress<0||progress>100)return alert("进度必须在 0 到 100 之间。");
+ db.goals.push({id:uid(),name,type:v("goalType"),date:v("goalDate"),progress,detail:v("goalDetail")});
+ clear(["goalName","goalDate","goalDetail"]);document.getElementById("goalProgress").value=0;save();
+}
+function updateGoal(id,value){
+ const x=db.goals.find(g=>g.id===id);if(!x)return;
+ const n=Number(value);if(Number.isFinite(n)&&n>=0&&n<=100){x.progress=n;save()}
+}
+function renderGoals(){
+ document.getElementById("goalList").innerHTML=db.goals.length?db.goals.map(x=>'<div class="item"><h3>'+esc(x.name)+'</h3><span class="tag">'+esc(x.type)+'</span><p class="small">期限：'+esc(x.date||"未设置")+'</p><p>'+esc(x.detail)+'</p><div class="progress"><span style="width:'+x.progress+'%"></span></div><label>进度：'+x.progress+'%</label><input type="range" min="0" max="100" value="'+x.progress+'" onchange="updateGoal(\''+x.id+'\',this.value)"><button class="danger" onclick="remove(\'goals\',\''+x.id+'\')">删除</button></div>').join(""):'<div class="empty">还没有目标。</div>';
+}
+function addRecord(){
+ const topic=v("recordTopic"),minutes=Number(v("recordMinutes"));
+ if(!topic)return alert("请填写学习内容。");
+ if(!Number.isFinite(minutes)||minutes<=0)return alert("请输入有效的学习分钟数。");
+ db.records.push({id:uid(),date:v("recordDate")||today(),subject:v("recordSubject"),minutes,topic,reflection:v("recordReflection")});
+ clear(["recordTopic","recordMinutes","recordReflection"]);save();
+}
+function renderRecords(){
+ const arr=[...db.records].sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById("recordList").innerHTML=arr.length?arr.map(x=>'<div class="item"><h3>'+esc(x.topic)+'</h3><span class="tag">'+esc(x.subject)+'</span><span class="tag">'+x.minutes+' 分钟</span><p class="small">'+esc(x.date)+'</p><p>'+esc(x.reflection)+'</p><button class="danger" onclick="remove(\'records\',\''+x.id+'\')">删除</button></div>').join(""):'<div class="empty">还没有学习记录。</div>';
+}
+function addNote(){
+ const title=v("noteTitle"),content=v("noteContent");
+ if(!title||!content)return alert("请填写标题和笔记内容。");
+ db.notes.push({id:uid(),title,type:v("noteType"),subject:v("noteSubject"),content,date:today()});
+ clear(["noteTitle","noteContent"]);save();
+}
+function renderNotes(){
+ const q=v("noteSearch").toLowerCase();
+ const arr=db.notes.filter(x=>(x.title+x.content+x.subject+x.type).toLowerCase().includes(q));
+ document.getElementById("noteList").innerHTML=arr.length?arr.map(x=>'<div class="item"><h3>'+esc(x.title)+'</h3><span class="tag">'+esc(x.subject)+'</span><span class="tag">'+esc(x.type)+'</span><p class="small">'+esc(x.date)+'</p><p>'+esc(x.content)+'</p><button class="danger" onclick="remove(\'notes\',\''+x.id+'\')">删除</button></div>').join(""):'<div class="empty">没有找到笔记。</div>';
+}
+function addReview(){
+ const title=v("reviewTitle");if(!title)return alert("请填写复习内容。");
+ db.reviews.push({id:uid(),title,subject:v("reviewSubject"),date:v("reviewDate"),detail:v("reviewDetail"),done:false});
+ clear(["reviewTitle","reviewDate","reviewDetail"]);save();
+}
+function toggleReview(id){
+ const x=db.reviews.find(r=>r.id===id);if(x)x.done=!x.done;save();
+}
+function renderReviews(){
+ document.getElementById("reviewList").innerHTML=db.reviews.length?db.reviews.map(x=>'<div class="item"><h3>'+esc(x.title)+'</h3><span class="tag">'+esc(x.subject)+'</span><span class="tag">'+(x.done?"已复习":"待复习")+'</span><p class="small">计划日期：'+esc(x.date||"未设置")+'</p><p>'+esc(x.detail)+'</p><button class="secondary" onclick="toggleReview(\''+x.id+'\')">'+(x.done?"重新加入复习":"标记已复习")+'</button><button class="danger" onclick="remove(\'reviews\',\''+x.id+'\')">删除</button></div>').join(""):'<div class="empty">复习清单目前是空的。</div>';
+}
+function renderReport(){
+ const done=db.tasks.filter(x=>x.done).length;
+ const minutes=db.records.reduce((s,x)=>s+x.minutes,0);
+ const total=db.tasks.length,rate=total?Math.round(done/total*100):0;
+ const pending=db.reviews.filter(x=>!x.done).length;
+ const ids={rTasks:total,rDone:done,rGoals:db.goals.length,rRecords:db.records.length,rMinutes:minutes,rNotes:db.notes.length,rReviews:pending};
+ Object.entries(ids).forEach(([id,n])=>document.getElementById(id).textContent=n);
+ document.getElementById("reportText").textContent="任务完成率："+rate+"%。已完成 "+done+" 项任务，累计学习 "+minutes+" 分钟，还有 "+pending+" 项内容待复习。";
+ const subjects=["BM","BI","MT","SC","SEJ","GEO","RBT","BC","PM","PSV","PJPK","其他"];
+ document.getElementById("subjectStats").innerHTML=subjects.map(s=>{
+ const n=db.records.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0);
+ return '<div class="item"><b>'+s+'</b><span style="float:right">'+n+' 分钟</span><div class="progress"><span style="width:'+(minutes?Math.round(n/minutes*100):0)+'%"></span></div></div>';
+ }).join("");
+}
+function renderHome(){
+ const done=db.tasks.filter(x=>x.done).length,rate=db.tasks.length?Math.round(done/db.tasks.length*100):0;
+ document.getElementById("hTasks").textContent=db.tasks.length-done;
+ document.getElementById("hDone").textContent=done;
+ document.getElementById("hGoals").textContent=db.goals.length;
+ document.getElementById("hRecords").textContent=db.records.length;
+ document.getElementById("hRate").textContent=rate+"%";
+ document.getElementById("hBar").style.width=rate+"%";
+ document.getElementById("hMinutes").textContent=db.records.reduce((s,x)=>s+x.minutes,0);
+ document.getElementById("today").textContent="今天是 "+today()+"。把重要的事情一件一件完成。";
+}
+function renderAll(){
+ renderTasks();renderGoals();renderRecords();renderNotes();renderReviews();renderReport();renderHome();
+}
+const quotes=["不需要一次做到完美，只需要比昨天多前进一步。","每一次认真思考，都会留下成长的痕迹。","进步不一定很快，但可以一直发生。","今天完成一点点，也是在为未来积累。","先开始，再慢慢调整。"];
+function quote(){document.getElementById("dailyQuote").textContent=quotes[Math.floor(Math.random()*quotes.length)]}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v40_ultimate_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const incoming=JSON.parse(reader.result),fresh=blank();
+ Object.keys(fresh).forEach(k=>{if(Array.isArray(incoming[k]))fresh[k]=incoming[k]});
+ if(!confirm("导入会覆盖 V40.0 当前资料，确定继续吗？"))return;
+ db=fresh;save();alert("备份导入成功。");
+ }catch(e){alert("文件格式不正确，无法导入。")}
+ event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空 V40.0 的全部数据吗？此操作无法撤销。"))return;
+ db=blank();save();
+}
+document.getElementById("recordDate").value=today();
+renderAll();
+</script>
+</body>
+</html>
