@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.14 全球平台版本与更新管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 20px;background:linear-gradient(125deg,#5369c7,#8996e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:90px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+.check{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:auto}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:var(--primary);width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 V17.14 全球平台版本与更新管理中心</h1>
+<p>Global Version & Update Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">版本总览</button>
+<button data-tab="versions">版本档案</button>
+<button data-tab="updates">更新记录</button>
+<button data-tab="planner">更新计划</button>
+<button data-tab="compare">版本比较</button>
+<button data-tab="release">发布检查</button>
+<button data-tab="rollback">回滚记录</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">版本档案</div><div class="stat" id="totalVersions">0</div></div>
+<div class="card"><div class="muted">更新记录</div><div class="stat" id="totalUpdates">0</div></div>
+<div class="card"><div class="muted">待处理计划</div><div class="stat" id="pendingPlans">0</div></div>
+<div class="card"><div class="muted">回滚记录</div><div class="stat" id="totalRollbacks">0</div></div>
+</div>
+<div class="card">
+<h2>当前平台版本</h2>
+<div class="grid">
+<div><div class="muted">当前版本号</div><div class="stat" id="currentVersion">V17.14</div></div>
+<div><div class="muted">最近更新日期</div><div class="stat" style="font-size:18px" id="latestDate">—</div></div>
+<div><div class="muted">发布状态</div><div style="margin-top:12px"><span class="tag">本地版本档案</span></div></div>
+</div>
+<p class="muted">此处记录的是你手动维护的版本信息，不会自动读取 GitHub 仓库或检测线上网站版本。</p>
+</div>
+<div class="card">
+<h2>最近更新</h2><div id="recentUpdates"></div>
+</div>
+<div class="card">
+<h2>最近更新计划</h2><div id="recentPlans"></div>
+</div>
+</section>
+
+<section class="panel" id="versions">
+<div class="card">
+<h2>新增版本档案</h2>
+<div class="grid">
+<div class="field"><label>版本号</label><input id="vNumber" placeholder="例如 V17.15"></div>
+<div class="field"><label>版本名称</label><input id="vName" placeholder="版本名称"></div>
+<div class="field"><label>发布日期</label><input id="vDate" type="date"></div>
+<div class="field"><label>版本状态</label><select id="vStatus"><option>规划中</option><option>开发中</option><option>测试中</option><option>已发布</option><option>已暂停</option><option>已废弃</option></select></div>
+</div>
+<div class="field"><label>版本说明</label><textarea id="vNotes" placeholder="记录此版本的主要内容……"></textarea></div>
+<button class="btn primary" onclick="addVersion()">新增版本</button>
+</div>
+<div class="card"><h2>全部版本档案</h2><div id="versionList"></div></div>
+</section>
+
+<section class="panel" id="updates">
+<div class="card">
+<h2>新增更新记录</h2>
+<div class="grid">
+<div class="field"><label>所属版本</label><input id="uVersion" placeholder="例如 V17.14"></div>
+<div class="field"><label>更新日期</label><input id="uDate" type="date"></div>
+<div class="field"><label>更新类别</label><select id="uType"><option>新功能</option><option>功能改善</option><option>界面调整</option><option>问题修复</option><option>安全与隐私</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>更新标题</label><input id="uTitle" placeholder="本次更新名称"></div>
+<div class="field"><label>更新详情</label><textarea id="uDetail" placeholder="记录具体修改内容……"></textarea></div>
+<button class="btn primary" onclick="addUpdate()">保存更新记录</button>
+</div>
+<div class="card"><h2>更新历史</h2><div id="updateList"></div></div>
+</section>
+
+<section class="panel" id="planner">
+<div class="card">
+<h2>新增更新计划</h2>
+<div class="grid">
+<div class="field"><label>计划名称</label><input id="pTitle" placeholder="下一阶段要完成什么？"></div>
+<div class="field"><label>目标版本</label><input id="pVersion" placeholder="例如 V18.0"></div>
+<div class="field"><label>预计日期</label><input id="pDate" type="date"></div>
+<div class="field"><label>优先级</label><select id="pPriority"><option>普通</option><option>重要</option><option>紧急</option></select></div>
+</div>
+<div class="field"><label>计划说明</label><textarea id="pDetail"></textarea></div>
+<button class="btn primary" onclick="addPlan()">创建计划</button>
+</div>
+<div class="card"><h2>计划列表</h2><div id="planList"></div></div>
+</section>
+
+<section class="panel" id="compare">
+<div class="card">
+<h2>版本比较工具</h2>
+<div class="grid">
+<div class="field"><label>版本 A</label><select id="compareA"></select></div>
+<div class="field"><label>版本 B</label><select id="compareB"></select></div>
+</div>
+<button class="btn primary" onclick="compareVersions()">比较版本</button>
+<div id="compareResult"></div>
+</div>
+</section>
+
+<section class="panel" id="release">
+<div class="card">
+<h2>📋 发布前检查清单</h2>
+<div class="field"><label>检查版本号</label><input id="releaseVersion" placeholder="例如 V17.15"></div>
+<div id="releaseChecks"></div>
+<div class="progress"><span id="releaseProgress"></span></div>
+<div class="muted" id="releasePercent">0% 完成</div>
+<div class="actions">
+<button class="btn primary" onclick="saveRelease()">保存检查记录</button>
+<button class="btn neutral" onclick="clearRelease()">重置勾选</button>
+</div>
+<p class="muted">勾选只代表人工检查记录，不会自动测试网页、部署或验证 GitHub 文件。</p>
+</div>
+<div class="card"><h2>历史发布检查</h2><div id="releaseHistory"></div></div>
+</section>
+
+<section class="panel" id="rollback">
+<div class="card">
+<h2>新增回滚记录</h2>
+<div class="grid">
+<div class="field"><label>原版本</label><input id="rFrom" placeholder="例如 V17.15"></div>
+<div class="field"><label>目标版本</label><input id="rTo" placeholder="例如 V17.14"></div>
+<div class="field"><label>记录日期</label><input id="rDate" type="date"></div>
+</div>
+<div class="field"><label>回滚原因</label><textarea id="rReason"></textarea></div>
+<div class="field"><label>处理结果</label><select id="rStatus"><option>待处理</option><option>处理中</option><option>已完成</option><option>已取消</option></select></div>
+<button class="btn primary" onclick="addRollback()">保存回滚记录</button>
+</div>
+<div class="card"><h2>回滚历史</h2><div id="rollbackList"></div></div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>数据备份与恢复</h2>
+<p class="muted">导出本模块的版本、更新、计划、发布检查和回滚数据。</p>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清除本模块数据</h2>
+<p class="muted">清除前建议先导出备份。此操作只影响 V17.14 本模块。</p>
+<button class="btn danger" onclick="resetData()">恢复初始状态</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.14 Global Version & Update Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_version_update_v1714";
+const checks=[
+"版本号和文件名已经确认",
+"主要功能已经完成",
+"页面导航和按钮已经检查",
+"手机与电脑布局已经检查",
+"数据保存与读取已经检查",
+"导入与导出功能已经检查",
+"重要错误已经处理",
+"更新说明已经整理",
+"备份文件已经保存",
+"发布链接已经检查"
+];
+const initial={
+versions:[{id:1,number:"V17.14",name:"全球平台版本与更新管理中心",date:new Date().toISOString().slice(0,10),status:"开发中",notes:"版本管理模块。"}],
+updates:[],plans:[],rollbacks:[],releases:[]
+};
+let data=load();
+function load(){
+ try{
+ const x=JSON.parse(localStorage.getItem(KEY));
+ return x?{...initial,...x}:JSON.parse(JSON.stringify(initial));
+ }catch(e){return JSON.parse(JSON.stringify(initial))}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notice(s){let n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function statusTag(s){
+ let cls=s==="已发布"||s==="已完成"?"tag":s==="已暂停"||s==="紧急"?"tag red":"tag orange";
+ return `<span class="${cls}">${esc(s)}</span>`
+}
+function addVersion(){
+ let number=val("vNumber").trim(),name=val("vName").trim();
+ if(!number||!name){notice("请填写版本号和名称");return}
+ if(data.versions.some(x=>x.number.toLowerCase()===number.toLowerCase())){notice("版本号已经存在");return}
+ data.versions.unshift({id:Date.now(),number,name,date:val("vDate"),status:val("vStatus"),notes:val("vNotes")});
+ ["vNumber","vName","vDate","vNotes"].forEach(id=>document.getElementById(id).value="");
+ save();notice("版本档案已新增")
+}
+function deleteVersion(id){
+ if(!confirm("确定删除此版本档案？"))return;
+ data.versions=data.versions.filter(x=>x.id!==id);save()
+}
+function addUpdate(){
+ let title=val("uTitle").trim(),version=val("uVersion").trim();
+ if(!title||!version){notice("请填写更新标题和版本号");return}
+ data.updates.unshift({id:Date.now(),version,date:val("uDate"),type:val("uType"),title,detail:val("uDetail")});
+ ["uTitle","uVersion","uDate","uDetail"].forEach(id=>document.getElementById(id).value="");
+ save();notice("更新记录已保存")
+}
+function deleteUpdate(id){
+ if(!confirm("确定删除这条更新记录？"))return;
+ data.updates=data.updates.filter(x=>x.id!==id);save()
+}
+function addPlan(){
+ let title=val("pTitle").trim();
+ if(!title){notice("请填写计划名称");return}
+ data.plans.unshift({id:Date.now(),title,version:val("pVersion"),date:val("pDate"),priority:val("pPriority"),detail:val("pDetail"),status:"待处理"});
+ ["pTitle","pVersion","pDate","pDetail"].forEach(id=>document.getElementById(id).value="");
+ save();notice("更新计划已创建")
+}
+function updatePlan(id,status){
+ let x=data.plans.find(x=>x.id===id);if(!x)return;
+ x.status=status;save()
+}
+function deletePlan(id){
+ if(!confirm("确定删除计划？"))return;
+ data.plans=data.plans.filter(x=>x.id!==id);save()
+}
+function compareVersions(){
+ let a=data.versions.find(x=>String(x.id)===val("compareA"));
+ let b=data.versions.find(x=>String(x.id)===val("compareB"));
+ if(!a||!b){notice("请选择两个版本");return}
+ document.getElementById("compareResult").innerHTML=`
+ <div class="grid" style="margin-top:16px">
+ <div class="card"><h2>${esc(a.number)} · ${esc(a.name)}</h2><p>${esc(a.date||"未填写日期")}</p>${statusTag(a.status)}<p>${esc(a.notes)}</p></div>
+ <div class="card"><h2>${esc(b.number)} · ${esc(b.name)}</h2><p>${esc(b.date||"未填写日期")}</p>${statusTag(b.status)}<p>${esc(b.notes)}</p></div>
+ </div>
+ <p class="muted">以上为人工维护的版本档案对照，不代表系统自动分析代码差异。</p>`
+}
+function renderChecks(){
+ let el=document.getElementById("releaseChecks");
+ el.innerHTML=checks.map((x,i)=>`<label class="check"><input type="checkbox" class="releaseCheck" data-index="${i}" onchange="updateProgress()"> ${esc(x)}</label>`).join("");
+ updateProgress()
+}
+function updateProgress(){
+ let boxes=[...document.querySelectorAll(".releaseCheck")],done=boxes.filter(x=>x.checked).length;
+ let p=boxes.length?Math.round(done/boxes.length*100):0;
+ document.getElementById("releaseProgress").style.width=p+"%";
+ document.getElementById("releasePercent").textContent=done+"/"+boxes.length+" 项完成 · "+p+"%"
+}
+function saveRelease(){
+ let version=val("releaseVersion").trim();
+ if(!version){notice("请先填写版本号");return}
+ let items=[...document.querySelectorAll(".releaseCheck")].map((x,i)=>({name:checks[i],done:x.checked}));
+ data.releases.unshift({id:Date.now(),version,date:new Date().toLocaleString(),items});
+ save();notice("发布检查记录已保存")
+}
+function clearRelease(){
+ document.querySelectorAll(".releaseCheck").forEach(x=>x.checked=false);updateProgress()
+}
+function addRollback(){
+ let from=val("rFrom").trim(),to=val("rTo").trim();
+ if(!from||!to){notice("请填写原版本和目标版本");return}
+ data.rollbacks.unshift({id:Date.now(),from,to,date:val("rDate"),reason:val("rReason"),status:val("rStatus")});
+ ["rFrom","rTo","rDate","rReason"].forEach(id=>document.getElementById(id).value="");
+ save();notice("回滚记录已保存")
+}
+function updateRollback(id,status){
+ let x=data.rollbacks.find(x=>x.id===id);if(!x)return;
+ x.status=status;save()
+}
+function deleteRollback(id){
+ if(!confirm("确定删除回滚记录？"))return;
+ data.rollbacks=data.rollbacks.filter(x=>x.id!==id);save()
+}
+function render(){
+ document.getElementById("totalVersions").textContent=data.versions.length;
+ document.getElementById("totalUpdates").textContent=data.updates.length;
+ document.getElementById("pendingPlans").textContent=data.plans.filter(x=>x.status!=="已完成").length;
+ document.getElementById("totalRollbacks").textContent=data.rollbacks.length;
+ let latest=[...data.updates].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+ document.getElementById("latestDate").textContent=latest?.date||"暂无记录";
+ document.getElementById("currentVersion").textContent=data.versions[0]?.number||"未设置";
+ document.getElementById("recentUpdates").innerHTML=data.updates.slice(0,5).map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.version)} · ${esc(x.type)} · ${esc(x.date)}</small></div></div>`).join("")||'<div class="empty">暂无更新记录</div>';
+ document.getElementById("recentPlans").innerHTML=data.plans.slice(0,5).map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.version)} · ${esc(x.date)}</small></div>${statusTag(x.status)}</div>`).join("")||'<div class="empty">暂无计划</div>';
+ document.getElementById("versionList").innerHTML=data.versions.map(x=>`<div class="row"><div><b>${esc(x.number)} · ${esc(x.name)}</b><small>${esc(x.date)} · ${esc(x.notes)}</small></div><div>${statusTag(x.status)} <button class="btn danger" onclick="deleteVersion(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无版本档案</div>';
+ document.getElementById("updateList").innerHTML=data.updates.map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${esc(x.version)} · ${esc(x.date)} · ${esc(x.type)}<br>${esc(x.detail)}</small></div><button class="btn danger" onclick="deleteUpdate(${x.id})">删除</button></div>`).join("")||'<div class="empty">暂无更新记录</div>';
+ document.getElementById("planList").innerHTML=data.plans.map(x=>`<div class="card"><div class="row"><b>${esc(x.title)}</b>${statusTag(x.status)}</div><p class="muted">${esc(x.version)} · ${esc(x.date)} · 优先级：${esc(x.priority)}</p><p>${esc(x.detail)}</p><div class="actions"><button class="btn primary" onclick="updatePlan(${x.id},'已完成')">标记完成</button><button class="btn orange" onclick="updatePlan(${x.id},'进行中')">进行中</button><button class="btn neutral" onclick="updatePlan(${x.id},'待处理')">待处理</button><button class="btn danger" onclick="deletePlan(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无更新计划</div>';
+ let opts=data.versions.map(x=>`<option value="${x.id}">${esc(x.number)} · ${esc(x.name)}</option>`).join("");
+ document.getElementById("compareA").innerHTML=opts;document.getElementById("compareB").innerHTML=opts;
+ document.getElementById("releaseHistory").innerHTML=data.releases.map(x=>`<div class="card"><b>${esc(x.version)}</b><small> · ${esc(x.date)}</small><p class="muted">${x.items.filter(y=>y.done).length}/${x.items.length} 项完成</p>${x.items.map(y=>`<div class="check">${y.done?"✓":"○"} ${esc(y.name)}</div>`).join("")}</div>`).join("")||'<div class="empty">暂无发布检查记录</div>';
+ document.getElementById("rollbackList").innerHTML=data.rollbacks.map(x=>`<div class="card"><div class="row"><b>${esc(x.from)} → ${esc(x.to)}</b>${statusTag(x.status)}</div><p class="muted">${esc(x.date)}</p><p>${esc(x.reason)}</p><div class="actions"><button class="btn primary" onclick="updateRollback(${x.id},'已完成')">标记完成</button><button class="btn orange" onclick="updateRollback(${x.id},'处理中')">处理中</button><button class="btn neutral" onclick="updateRollback(${x.id},'待处理')">待处理</button><button class="btn danger" onclick="deleteRollback(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无回滚记录</div>'
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1714_version_backup.json";a.click();URL.revokeObjectURL(a.href);notice("备份已导出")
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ for(let k of ["versions","updates","plans","rollbacks","releases"])if(!Array.isArray(x[k]))throw Error();
+ data=x;save();notice("数据恢复成功")
+ }catch(err){alert("导入失败：JSON 格式不正确")}
+ e.target.value=""
+ };r.readAsText(f)
+}
+function resetData(){
+ if(!confirm("确定清除本模块全部数据并恢复初始状态？建议先导出备份。"))return;
+ data=JSON.parse(JSON.stringify(initial));save();notice("已恢复初始状态")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+renderChecks();render();
+</script>
+</body>
+</html>
