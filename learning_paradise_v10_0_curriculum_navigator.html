@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | KSSM Curriculum Navigator V10.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4fa;color:#35435b;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#405b91,#8299c5);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #30476b0c}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#8390a5;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe5f0;border-radius:9px;background:white;color:#35435b;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#536fa7;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#405b91}
+button.danger{background:#fff0ef;color:#b65d5d}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#eef2f9;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#405b91;display:block}
+.muted{font-size:13px;color:#8c98aa;line-height:1.6}
+.item{border:1px solid #e4e9f2;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf1f8;color:#405b91;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9ba6b5}
+.bar{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#8299c5}
+.hidden{display:none}
+details{margin-top:10px}
+summary{cursor:pointer;color:#536fa7;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td,th{border:1px solid #e4e9f2;padding:9px;text-align:left;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📚 KSSM Curriculum Navigator</h1>
+<p>课纲与章节管理中心 · Plan your learning journey, chapter by chapter.</p>
+<span class="tag">V10.0</span>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 课纲总览</h2>
+<div class="stats">
+<div class="stat"><strong id="subjectCount">0</strong><span class="muted">科目</span></div>
+<div class="stat"><strong id="chapterCount">0</strong><span class="muted">章节</span></div>
+<div class="stat"><strong id="doneCount">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="progressCount">0%</strong><span class="muted">整体进度</span></div>
+</div>
+<div class="bar"><span id="overallBar" style="width:0%"></span></div>
+<p class="muted">进度根据你自行添加的章节和完成状态计算。</p>
+</section>
+
+<section class="panel">
+<h2>➕ 添加科目</h2>
+<div class="grid">
+<div><label>年级</label>
+<select id="sForm">
+<option>Form 1</option><option>Form 2</option><option selected>Form 3</option><option>Form 4</option><option>Form 5</option>
+</select></div>
+<div><label>科目名称</label>
+<input id="sName" maxlength="100" placeholder="例如：Science"></div>
+</div>
+<div class="grid">
+<div><label>科目简称</label><input id="sCode" maxlength="20" placeholder="例如：SC"></div>
+<div><label>课本语言</label><select id="sLanguage"><option>Bahasa Melayu</option><option>English</option><option>中文</option><option>其他</option></select></div>
+</div>
+<label>课本版本 / 备注</label>
+<input id="sSource" maxlength="300">
+<div class="actions"><button onclick="addSubject()">添加科目</button></div>
+<div id="subjectList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 添加课本章节</h2>
+<div class="grid">
+<div><label>选择科目</label><select id="cSubject"></select></div>
+<div><label>章节编号</label><input id="cNumber" maxlength="30" placeholder="例如：1.1"></div>
+</div>
+<label>章节名称（按照课本原文填写）</label>
+<input id="cTitle" maxlength="200">
+<div class="grid">
+<div><label>课本起始页</label><input id="cStart" type="number" min="0"></div>
+<div><label>课本结束页</label><input id="cEnd" type="number" min="0"></div>
+</div>
+<label>本章学习目标</label>
+<textarea id="cObjectives" rows="3" maxlength="3000"></textarea>
+<label>本章小节 / Subtopics（每行一项）</label>
+<textarea id="cTopics" rows="4" maxlength="4000" placeholder="1.1 ...&#10;1.2 ...&#10;1.3 ..."></textarea>
+<label>课本来源 / 备注</label>
+<input id="cSource" maxlength="300">
+<div class="actions"><button onclick="addChapter()">保存章节</button></div>
+</section>
+
+<section class="panel">
+<h2>🗂️ 我的章节目录</h2>
+<div class="grid">
+<div><label>按年级筛选</label>
+<select id="filterForm" onchange="renderChapters()">
+<option value="">全部年级</option>
+<option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option><option>Form 5</option>
+</select></div>
+<div><label>按科目筛选</label><select id="filterSubject" onchange="renderChapters()"><option value="">全部科目</option></select></div>
+</div>
+<div class="grid">
+<div><label>学习状态</label><select id="filterStatus" onchange="renderChapters()">
+<option value="">全部状态</option><option>未开始</option><option>学习中</option><option>已完成</option><option>待加强</option>
+</select></div>
+<div><label>搜索章节</label><input id="filterSearch" oninput="renderChapters()" placeholder="章节编号或名称"></div>
+</div>
+<div id="chapterList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 章节学习记录</h2>
+<label>选择章节</label>
+<select id="recordChapter"></select>
+<label>今天学习了什么？</label>
+<textarea id="rLearned" rows="3" maxlength="3000"></textarea>
+<label>遇到的困难</label>
+<textarea id="rDifficulty" rows="3" maxlength="3000"></textarea>
+<label>需要补充的重点</label>
+<textarea id="rKeypoints" rows="3" maxlength="3000"></textarea>
+<label>下一步计划</label>
+<textarea id="rNext" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="addRecord()">保存学习记录</button></div>
+<div id="recordList"></div>
+</section>
+
+<section class="panel">
+<h2>📈 科目学习进度</h2>
+<div id="subjectProgress"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 全部资料搜索</h2>
+<input id="globalSearch" oninput="searchAll()" placeholder="搜索科目、章节、学习目标、记录……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">所有资料保存在当前浏览器。请定期导出备份。章节名称、顺序、学习目标及页数必须根据实际 KSSM 课本填写，本系统不会自动编造课本目录。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8c98aa;font-size:12px">Learning Paradise · KSSM Curriculum Navigator V10.0</footer>
+
+<script>
+const KEY="lp_curriculum_navigator_v100";
+const $=id=>document.getElementById(id);
+let data={subjects:[],chapters:[],records:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&Array.isArray(d.subjects)&&Array.isArray(d.chapters)&&Array.isArray(d.records))data=d;
+ }catch(e){}
+}
+function subject(id){return data.subjects.find(s=>s.id===id)}
+function chapter(id){return data.chapters.find(c=>c.id===id)}
+function subjectName(id){const s=subject(id);return s?s.form+" · "+s.name:"未知科目"}
+
+function addSubject(){
+ const form=$("sForm").value,name=$("sName").value.trim();
+ if(!name){alert("请输入科目名称。");return}
+ if(data.subjects.some(s=>s.form===form&&s.name.toLowerCase()===name.toLowerCase())){
+  alert("这个年级已经有相同科目。");return;
+ }
+ data.subjects.push({
+  id:uid(),form,name,code:$("sCode").value.trim(),
+  language:$("sLanguage").value,source:$("sSource").value.trim()
+ });
+ ["sName","sCode","sSource"].forEach(id=>$(id).value="");
+ save();render();
+}
+
+function deleteSubject(id){
+ if(data.chapters.some(c=>c.subjectId===id)){
+  alert("这个科目仍有章节，请先删除相关章节。");return;
+ }
+ if(!confirm("确定删除这个科目吗？"))return;
+ data.subjects=data.subjects.filter(s=>s.id!==id);
+ save();render();
+}
+
+function addChapter(){
+ const subjectId=$("cSubject").value;
+ const number=$("cNumber").value.trim();
+ const title=$("cTitle").value.trim();
+ if(!subjectId){alert("请先添加并选择科目。");return}
+ if(!title){alert("请输入章节名称。");return}
+ const start=$("cStart").value,end=$("cEnd").value;
+ if(start&&end&&Number(end)<Number(start)){alert("结束页不能小于起始页。");return}
+ data.chapters.push({
+  id:uid(),subjectId,number,title,start,end,
+  objectives:$("cObjectives").value.trim(),
+  topics:$("cTopics").value.trim(),
+  source:$("cSource").value.trim(),
+  status:"未开始",created:new Date().toISOString()
+ });
+ ["cNumber","cTitle","cStart","cEnd","cObjectives","cTopics","cSource"].forEach(id=>$(id).value="");
+ save();render();
+}
+
+function deleteChapter(id){
+ if(!confirm("确定删除这个章节及其学习记录吗？"))return;
+ data.chapters=data.chapters.filter(c=>c.id!==id);
+ data.records=data.records.filter(r=>r.chapterId!==id);
+ save();render();
+}
+
+function updateStatus(id,value){
+ const c=chapter(id);if(!c)return;
+ c.status=value;save();render();
+}
+
+function chapterCard(c){
+ const topics=(c.topics||"").split("\n").filter(Boolean);
+ return `<div class="item">
+ <span class="tag">${esc(subjectName(c.subjectId))}</span>
+ <span class="tag">${esc(c.status)}</span>
+ <h3>${esc(c.number)} ${esc(c.title)}</h3>
+ <p class="muted">课本页数：${esc(c.start||"未填写")} – ${esc(c.end||"未填写")}</p>
+ <label>学习状态</label>
+ <select onchange="updateStatus('${c.id}',this.value)">
+ ${["未开始","学习中","已完成","待加强"].map(x=>`<option ${c.status===x?"selected":""}>${x}</option>`).join("")}
+ </select>
+ <details><summary>查看章节详情</summary>
+ <p><b>学习目标：</b><br>${esc(c.objectives||"未填写")}</p>
+ <p><b>小节：</b><br>${topics.map(esc).join("<br>")||"未填写"}</p>
+ <p><b>来源：</b>${esc(c.source||"未填写")}</p>
+ </details>
+ <div class="actions"><button class="danger small" onclick="deleteChapter('${c.id}')">删除章节</button></div>
+ </div>`;
+}
+
+function renderChapters(){
+ const form=$("filterForm").value;
+ const sid=$("filterSubject").value;
+ const status=$("filterStatus").value;
+ const q=$("filterSearch").value.trim().toLowerCase();
+ const list=data.chapters.filter(c=>{
+  const s=subject(c.subjectId);
+  if(!s)return false;
+  return (!form||s.form===form)&&(!sid||c.subjectId===sid)&&
+   (!status||c.status===status)&&
+   (!q||(c.number+" "+c.title+" "+c.objectives).toLowerCase().includes(q));
+ });
+ $("chapterList").innerHTML=list.length?
+ list.map(chapterCard).join(""):'<div class="empty">没有符合条件的章节。</div>';
+}
+
+function addRecord(){
+ const chapterId=$("recordChapter").value;
+ if(!chapterId){alert("请先添加章节。");return}
+ if(!$("rLearned").value.trim()&&!$("rDifficulty").value.trim()){
+  alert("请至少填写学习内容或遇到的困难。");return;
+ }
+ data.records.push({
+  id:uid(),chapterId,date:new Date().toISOString().slice(0,10),
+  learned:$("rLearned").value.trim(),
+  difficulty:$("rDifficulty").value.trim(),
+  keypoints:$("rKeypoints").value.trim(),
+  next:$("rNext").value.trim()
+ });
+ ["rLearned","rDifficulty","rKeypoints","rNext"].forEach(id=>$(id).value="");
+ save();render();
+}
+
+function deleteRecord(id){
+ if(!confirm("确定删除这条学习记录吗？"))return;
+ data.records=data.records.filter(r=>r.id!==id);
+ save();render();
+}
+
+function renderRecords(){
+ $("recordList").innerHTML=data.records.length?
+ [...data.records].reverse().map(r=>{
+  const c=chapter(r.chapterId);
+  return `<div class="item">
+  <span class="tag">${esc(r.date)}</span>
+  <b>${esc(c?c.title:"已删除的章节")}</b>
+  <details><summary>查看学习记录</summary>
+  <p><b>学习内容：</b><br>${esc(r.learned)}</p>
+  <p><b>困难：</b><br>${esc(r.difficulty)}</p>
+  <p><b>重点：</b><br>${esc(r.keypoints)}</p>
+  <p><b>下一步：</b><br>${esc(r.next)}</p>
+  </details>
+  <div class="actions"><button class="danger small" onclick="deleteRecord('${r.id}')">删除</button></div>
+  </div>`;
+ }).join(""):'<div class="empty">还没有学习记录。</div>';
+}
+
+function renderProgress(){
+ $("subjectProgress").innerHTML=data.subjects.length?
+ data.subjects.map(s=>{
+  const list=data.chapters.filter(c=>c.subjectId===s.id);
+  const done=list.filter(c=>c.status==="已完成").length;
+  const percent=list.length?Math.round(done/list.length*100):0;
+  return `<div class="item">
+  <b>${esc(s.form)} · ${esc(s.name)}</b>
+  <p class="muted">${done} / ${list.length} 章节完成 · ${percent}%</p>
+  <div class="bar"><span style="width:${percent}%"></span></div>
+  </div>`;
+ }).join(""):'<div class="empty">请先添加科目。</div>';
+}
+
+function renderStats(){
+ const total=data.chapters.length;
+ const done=data.chapters.filter(c=>c.status==="已完成").length;
+ const percent=total?Math.round(done/total*100):0;
+ $("subjectCount").textContent=data.subjects.length;
+ $("chapterCount").textContent=total;
+ $("doneCount").textContent=done;
+ $("progressCount").textContent=percent+"%";
+ $("overallBar").style.width=percent+"%";
+}
+
+function renderSubjectOptions(){
+ const options=data.subjects.map(s=>`<option value="${s.id}">${esc(s.form)} · ${esc(s.name)}</option>`).join("");
+ $("cSubject").innerHTML=options||'<option value="">请先添加科目</option>';
+ $("filterSubject").innerHTML='<option value="">全部科目</option>'+options;
+ const chapters=data.chapters.map(c=>`<option value="${c.id}">${esc(subjectName(c.subjectId))} · ${esc(c.number)} ${esc(c.title)}</option>`).join("");
+ $("recordChapter").innerHTML=chapters||'<option value="">请先添加章节</option>';
+}
+
+function renderSubjects(){
+ $("subjectList").innerHTML=data.subjects.length?
+ data.subjects.map(s=>`<div class="item">
+ <span class="tag">${esc(s.form)}</span><span class="tag">${esc(s.language)}</span>
+ <b>${esc(s.name)}</b>
+ <p class="muted">简称：${esc(s.code||"未填写")} · 章节数：${data.chapters.filter(c=>c.subjectId===s.id).length}</p>
+ <p class="muted">${esc(s.source||"")}</p>
+ <button class="danger small" onclick="deleteSubject('${s.id}')">删除科目</button>
+ </div>`).join(""):'<div class="empty">还没有添加科目。</div>';
+}
+
+function searchAll(){
+ const q=$("globalSearch").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const results=[];
+ data.subjects.forEach(s=>{
+  if((s.form+" "+s.name+" "+s.code+" "+s.source).toLowerCase().includes(q))
+   results.push(`<div class="item"><span class="tag">科目</span><b>${esc(s.form)} · ${esc(s.name)}</b></div>`);
+ });
+ data.chapters.forEach(c=>{
+  const s=subject(c.subjectId);
+  if((c.number+" "+c.title+" "+c.objectives+" "+c.topics+" "+(s?s.name:"")).toLowerCase().includes(q))
+   results.push(chapterCard(c));
+ });
+ data.records.forEach(r=>{
+  if((r.learned+" "+r.difficulty+" "+r.keypoints+" "+r.next).toLowerCase().includes(q)){
+   const c=chapter(r.chapterId);
+   results.push(`<div class="item"><span class="tag">学习记录</span><b>${esc(c?c.title:"章节记录")}</b><p>${esc(r.learned)}</p></div>`);
+  }
+ });
+ $("searchResults").innerHTML=results.length?results.join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+
+function render(){
+ renderStats();renderSubjects();renderSubjectOptions();
+ renderChapters();renderRecords();renderProgress();searchAll();
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify({
+  app:"Learning Paradise KSSM Curriculum Navigator",
+  version:"V10.0",data
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_CurriculumNavigator.json";
+ a.click();URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!Array.isArray(d.subjects)||!Array.isArray(d.chapters)||!Array.isArray(d.records))throw Error();
+   if(!confirm("导入会覆盖目前的课纲资料，确定继续吗？"))return;
+   data={subjects:d.subjects,chapters:d.chapters,records:d.records};
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+
+function clearAll(){
+ if(!confirm("确定清空全部课纲资料吗？此操作无法恢复。"))return;
+ data={subjects:[],chapters:[],records:[]};
+ save();render();
+}
+
+load();render();
+</script>
+</body>
+</html>
