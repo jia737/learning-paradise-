@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.1 - AI Learning Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#34445a;--muted:#8492a6;--primary:#5877a8;--border:#e1e7f0;--soft:#edf1f7;--green:#37836a;--orange:#b88748}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px 20px;background:white;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:17px}
+.hero{padding:24px;border-radius:18px;color:white;background:linear-gradient(120deg,#425d91,#8fa6cb)}
+.hero h2{margin:0 0 8px}.hero p{line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.panel,.tool,.chatbox{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:14px}
+.tool{margin:0}
+.tool h3{margin:0 0 7px;font-size:16px}
+.tool p{font-size:12px;color:var(--muted);line-height:1.5;min-height:38px}
+button{border:0;border-radius:9px;background:var(--primary);color:white;padding:11px 14px;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d8a5c6;outline-offset:2px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chatbox{min-height:190px}
+.answer{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.msg{padding:12px;border-radius:10px;background:var(--soft);margin:9px 0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{background:#e8effa}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.badge{display:inline-block;background:var(--soft);border-radius:20px;padding:5px 9px;font-size:11px;color:var(--primary)}
+.status{padding:10px;border-radius:10px;background:#f8f5ed;color:#9b783f;font-size:13px;line-height:1.6}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:750px){main{padding:12px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:470px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧠 Learning Paradise</h1>
+<p>V12.1 · AI Learning Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>让 AI 成为学习助手，而不是代替思考。</h2>
+<p>解释知识、整理重点、分析错题，帮助学生一步步理解内容。学习 AI 与娱乐 AI 完全分开。</p>
+</section>
+
+<section class="panel">
+<h3>📚 学习科目</h3>
+<p class="note">课程资料必须依据对应年级的马来西亚 KSSM 课本及可靠教材。尚未导入的课本内容不会被当作已验证知识。</p>
+<select id="grade">
+<option value="F1">Form 1</option>
+<option value="F2">Form 2</option>
+<option value="F3" selected>Form 3</option>
+<option value="F4">Form 4</option>
+<option value="F5">Form 5</option>
+</select>
+<select id="subject" style="margin-top:9px">
+<option>Science</option><option>Mathematics</option>
+<option>Bahasa Melayu</option><option>English</option>
+<option>Bahasa Cina</option><option>Sejarah</option>
+<option>Geografi</option><option>RBT</option>
+<option>Pendidikan Moral</option><option>PSV</option>
+<option>PJPK</option>
+</select>
+</section>
+
+<section class="panel">
+<h3>✨ AI 学习工具</h3>
+<div class="grid">
+<div class="tool"><h3>📖 知识解释</h3><p>把难懂的概念拆成容易理解的小步骤。</p><button onclick="choose('explain')">使用工具</button></div>
+<div class="tool"><h3>📝 笔记整理</h3><p>整理重点、关键词、定义与知识结构。</p><button onclick="choose('notes')">使用工具</button></div>
+<div class="tool"><h3>🧠 思维导图</h3><p>规划主题、分支和知识之间的联系。</p><button onclick="choose('map')">使用工具</button></div>
+<div class="tool"><h3>✏️ 题目讲解</h3><p>分析题目要求、解题过程与答案理由。</p><button onclick="choose('question')">使用工具</button></div>
+<div class="tool"><h3>🔍 错题分析</h3><p>找出错误原因，并整理正确思路。</p><button onclick="choose('wrong')">使用工具</button></div>
+<div class="tool"><h3>📋 复习计划</h3><p>按章节、掌握程度与可用时间安排复习。</p><button onclick="choose('plan')">使用工具</button></div>
+</div>
+</section>
+
+<section class="panel">
+<h3>💬 学习 AI 工作区</h3>
+<label for="mode">当前学习任务</label>
+<select id="mode">
+<option value="explain">知识解释</option>
+<option value="notes">笔记整理</option>
+<option value="map">思维导图</option>
+<option value="question">题目讲解</option>
+<option value="wrong">错题分析</option>
+<option value="plan">复习计划</option>
+</select>
+<label for="topic">章节 / 主题</label>
+<input id="topic" placeholder="例如：Form 3 Science Chapter 1">
+<label for="content">教材内容、题目或你的问题</label>
+<textarea id="content" placeholder="粘贴课本内容、题目或写下不明白的地方……"></textarea>
+<div class="actions">
+<button onclick="preparePrompt()">生成学习请求</button>
+<button class="secondary" onclick="clearWorkspace()">清空</button>
+</div>
+<div class="chatbox">
+<h3>🧾 学习请求预览</h3>
+<div id="output" class="answer note">选择工具并输入内容后，这里会显示学习请求。</div>
+<div class="actions">
+<button onclick="copyPrompt()">复制请求</button>
+<button class="secondary" onclick="saveRecord()">保存学习记录</button>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h3>🔐 学习 AI 独立系统原则</h3>
+<div class="status">
+本版本是前端学习工作区，尚未连接真实 AI 服务。不会假装已经生成 AI 答案，也不会收集 API 密钥。
+</div>
+<ul class="note">
+<li>学习 AI 与娱乐 AI 使用独立模块、独立额度和独立数据流程。</li>
+<li>娱乐 AI 的使用不得扣除学习 AI 额度。</li>
+<li>学习 AI 不设置因娱乐使用而产生的限制。</li>
+<li>真实 AI 服务需要安全后端，不能把私人 API 密钥放进公开 HTML。</li>
+<li>教材解释应优先根据用户提供的 KSSM 课本内容，不确定时明确说明。</li>
+<li>学生应避免输入密码、身份证号码、住址等私人资料。</li>
+</ul>
+</section>
+
+<section class="panel">
+<h3>📊 学习请求记录</h3>
+<p class="note">记录只保存在当前浏览器，不代表 AI 已经处理请求。</p>
+<div id="history" class="note">暂无记录。</div>
+<div class="actions">
+<button class="secondary" onclick="exportHistory()">导出记录</button>
+<button class="secondary" onclick="clearHistory()">清除记录</button>
+</div>
+</section>
+</main>
+<footer>Learning Paradise · V12.1 · Independent Learning AI</footer>
+
+<script>
+"use strict";
+const KEY="lp_ai_learning_v121";
+const modes={
+explain:"请根据我提供的教材内容解释知识。先给出简单定义，再逐步解释原理、关键词、例子和常见误区。若资料不足，请指出，不要编造课本内容。",
+notes:"请把我提供的教材内容整理成清晰的学习笔记。保留重要定义、关键词、过程和考试重点。不要加入未经教材支持的事实。",
+map:"请根据我提供的教材内容规划思维导图。输出中心主题、主要分支、子分支和分支之间的联系。不要自行补充未经确认的知识。",
+question:"请分析我提供的题目。先解释题目要求，再逐步说明思考过程、答案和其他选项错误的原因。解释要适合中学生理解。",
+wrong:"请分析我提供的错题。找出可能的错误原因、相关知识点、正确思路和一道相似练习。不要只给答案。",
+plan:"请根据我提供的章节、掌握情况和可用时间，制定合理的复习计划。安排适当休息，不要要求过度学习。"
+};
+let history=[];
+try{
+ const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(Array.isArray(d))history=d;
+}catch(e){}
+function choose(v){document.getElementById("mode").value=v;document.getElementById("topic").focus()}
+function preparePrompt(){
+ const grade=document.getElementById("grade").value;
+ const subject=document.getElementById("subject").value;
+ const mode=document.getElementById("mode").value;
+ const topic=document.getElementById("topic").value.trim();
+ const content=document.getElementById("content").value.trim();
+ if(!content){alert("请先输入教材内容或学习问题。");return}
+ const prompt=[
+ "Learning Paradise 学习 AI 请求",
+ "年级："+grade,
+ "科目："+subject,
+ "主题："+(topic||"未指定"),
+ "任务："+mode,
+ "",
+ modes[mode],
+ "",
+ "用户提供的资料：",
+ content,
+ "",
+ "重要要求：以马来西亚 KSSM 对应教材为优先依据；区分教材事实与额外解释；不要编造章节、定义或答案。"
+ ].join("\n");
+ document.getElementById("output").textContent=prompt;
+ window.currentPrompt=prompt;
+}
+function copyPrompt(){
+ if(!window.currentPrompt){alert("请先生成学习请求。");return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(window.currentPrompt).then(()=>alert("已复制学习请求。")).catch(()=>fallbackCopy());
+ }else fallbackCopy();
+}
+function fallbackCopy(){
+ const t=document.createElement("textarea");t.value=window.currentPrompt;document.body.appendChild(t);t.select();
+ try{document.execCommand("copy");alert("已复制学习请求。")}catch(e){alert("复制失败，请手动复制。")}
+ t.remove();
+}
+function clearWorkspace(){
+ document.getElementById("topic").value="";
+ document.getElementById("content").value="";
+ document.getElementById("output").textContent="选择工具并输入内容后，这里会显示学习请求。";
+ window.currentPrompt="";
+}
+function saveRecord(){
+ if(!window.currentPrompt){alert("请先生成学习请求。");return}
+ history.unshift({id:Date.now(),grade:document.getElementById("grade").value,subject:document.getElementById("subject").value,topic:document.getElementById("topic").value,mode:document.getElementById("mode").value,prompt:window.currentPrompt,created:new Date().toISOString()});
+ history=history.slice(0,100);
+ try{localStorage.setItem(KEY,JSON.stringify(history));renderHistory();alert("学习请求记录已保存。")}
+ catch(e){alert("储存失败，请先导出或清理浏览器空间。")}
+}
+function renderHistory(){
+ const box=document.getElementById("history");
+ if(!history.length){box.textContent="暂无记录。";return}
+ box.innerHTML=history.map(x=>`<div style="padding:10px;border-bottom:1px solid #e1e7f0">
+ <strong>${escapeHTML(x.grade)} · ${escapeHTML(x.subject)} · ${escapeHTML(x.topic||"学习请求")}</strong><br>
+ <small>${new Date(x.created).toLocaleString()}</small><br>
+ <button class="secondary" onclick="viewRecord(${Number(x.id)})">查看请求</button>
+ <button class="secondary" onclick="deleteRecord(${Number(x.id)})">删除</button>
+ </div>`).join("");
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function viewRecord(id){
+ const x=history.find(a=>a.id===id);if(!x)return;
+ document.getElementById("output").textContent=x.prompt;
+ window.currentPrompt=x.prompt;
+}
+function deleteRecord(id){
+ history=history.filter(x=>x.id!==id);
+ localStorage.setItem(KEY,JSON.stringify(history));renderHistory();
+}
+function exportHistory(){
+ const blob=new Blob([JSON.stringify({version:121,history},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="lp_ai_learning_history_v121.json";a.click();URL.revokeObjectURL(url);
+}
+function clearHistory(){
+ if(!confirm("确定删除全部学习请求记录？"))return;
+ history=[];localStorage.removeItem(KEY);renderHistory();
+}
+renderHistory();
+</script>
+</body>
+</html>
