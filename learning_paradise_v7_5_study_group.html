@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Study Group V7.5</title>
+<style>
+:root{--bg:#f5f5fc;--ink:#30334b;--muted:#8589a0;--main:#796bd0;--soft:#efedff;--line:#e8e6f2;--green:#e8f6ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7567bd,#aa8bd1);color:white;padding:27px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:16px;margin:8px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:14px Arial,"Microsoft YaHei"}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f5f3ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:8px;background:#eeedf5;border-radius:20px;overflow:hidden;margin:9px 0}
+.fill{height:100%;background:#9a86d9;border-radius:20px}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+@media(max-width:650px){.wrap{padding:11px}.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>👥 Study Group</h1>
+<p>学习小组中心 · Learn together, grow together.</p>
+<span class="tag">V7.5</span><span class="tag">Collaboration</span>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 小组总览</h2>
+<div class="stats">
+<div class="stat"><strong id="groupCount">0</strong><span class="muted">学习小组</span></div>
+<div class="stat"><strong id="memberCount">0</strong><span class="muted">成员人数</span></div>
+<div class="stat"><strong id="taskCount">0</strong><span class="muted">全部任务</span></div>
+<div class="stat"><strong id="doneCount">0</strong><span class="muted">已完成任务</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>➕ 创建学习小组</h2>
+<label>小组名称</label>
+<input id="groupName" maxlength="80" placeholder="例如：F3 Science Study Group">
+<div class="grid">
+<div><label>学习科目</label>
+<select id="groupSubject">
+<option value="">综合学习</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>小组目标日期</label><input id="groupDeadline" type="date"></div>
+</div>
+<label>小组目标</label>
+<textarea id="groupGoal" rows="2" maxlength="500" placeholder="例如：一起完成 Chapter 1 的复习"></textarea>
+<div class="actions"><button onclick="addGroup()">创建小组</button></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索小组</h2>
+<input id="search" placeholder="输入小组名称或科目……" oninput="renderGroups()">
+</section>
+
+<section class="panel">
+<h2>🏫 我的学习小组</h2>
+<div id="groups" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>🛠️ 小组管理</h2>
+<p class="muted">先在上方选择一个小组，再添加成员或任务。</p>
+<label>选择小组</label>
+<select id="selectedGroup" onchange="renderManager()">
+<option value="">请选择小组</option>
+</select>
+<div id="manager" class="hidden">
+<div class="grid">
+<div>
+<h3>👤 添加成员</h3>
+<label>成员名称或代号</label>
+<input id="memberName" maxlength="60" placeholder="例如：成员 A">
+<div class="actions"><button onclick="addMember()">添加成员</button></div>
+<div id="members"></div>
+</div>
+<div>
+<h3>📝 分配任务</h3>
+<label>任务名称</label>
+<input id="taskName" maxlength="100" placeholder="例如：复习 Science 1.1">
+<label>负责人</label>
+<select id="taskMember"><option value="">暂不指定</option></select>
+<label>截止日期</label>
+<input id="taskDeadline" type="date">
+<label>任务说明</label>
+<textarea id="taskDescription" rows="2" maxlength="300"></textarea>
+<div class="actions"><button onclick="addTask()">添加任务</button></div>
+</div>
+</div>
+<div class="divider"></div>
+<h3>📋 小组任务清单</h3>
+<div id="tasks"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出小组资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料只保存在当前浏览器，不会自动同步给其他成员。导出的 JSON 可以用来备份或分享资料。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#8589a0;font-size:12px">Learning Paradise · Study Group V7.5</footer>
+
+<script>
+const KEY="lp_study_group_v75";
+const $=id=>document.getElementById(id);
+let groups=[];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");groups=Array.isArray(d)?d:[]}
+ catch(e){groups=[]}
+ groups.forEach(g=>{g.members=Array.isArray(g.members)?g.members:[];g.tasks=Array.isArray(g.tasks)?g.tasks:[]});
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(groups))}
+function selected(){return groups.find(g=>g.id===$("selectedGroup").value)}
+function addGroup(){
+ const name=$("groupName").value.trim();
+ if(!name){alert("请填写小组名称。");return}
+ groups.unshift({id:uid(),name,subject:$("groupSubject").value,deadline:$("groupDeadline").value,goal:$("groupGoal").value.trim(),created:today(),members:[],tasks:[]});
+ $("groupName").value="";$("groupGoal").value="";$("groupDeadline").value="";
+ save();renderAll();
+}
+function deleteGroup(id){
+ if(!confirm("确定删除这个小组及其成员、任务记录吗？"))return;
+ groups=groups.filter(g=>g.id!==id);save();renderAll();
+}
+function editGroup(id){
+ const g=groups.find(x=>x.id===id);if(!g)return;
+ const name=prompt("修改小组名称：",g.name);if(name===null)return;
+ if(!name.trim()){alert("名称不能为空。");return}
+ const goal=prompt("修改小组目标：",g.goal||"");if(goal===null)return;
+ g.name=name.trim();g.goal=goal.trim();save();renderAll();
+}
+function renderStats(){
+ $("groupCount").textContent=groups.length;
+ $("memberCount").textContent=groups.reduce((n,g)=>n+g.members.length,0);
+ $("taskCount").textContent=groups.reduce((n,g)=>n+g.tasks.length,0);
+ $("doneCount").textContent=groups.reduce((n,g)=>n+g.tasks.filter(t=>t.done).length,0);
+}
+function renderSelector(){
+ const old=$("selectedGroup").value;
+ $("selectedGroup").innerHTML='<option value="">请选择小组</option>'+groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("");
+ if(groups.some(g=>g.id===old))$("selectedGroup").value=old;
+}
+function renderGroups(){
+ const q=$("search").value.trim().toLowerCase();
+ const arr=groups.filter(g=>(g.name+" "+g.subject+" "+g.goal).toLowerCase().includes(q));
+ $("groups").innerHTML=arr.length?arr.map(g=>{
+  const done=g.tasks.filter(t=>t.done).length;
+  const total=g.tasks.length;
+  const percent=total?Math.round(done/total*100):0;
+  return `<div class="item">
+  <span class="tag">${esc(g.subject||"综合学习")}</span>
+  <span class="tag">${g.members.length} 位成员</span>
+  <h3>${esc(g.name)}</h3>
+  <p class="muted">${esc(g.goal||"暂未设定目标")}</p>
+  ${g.deadline?`<div class="muted">目标日期：${esc(g.deadline)}</div>`:""}
+  <div class="muted">任务进度：${done}/${total}（${percent}%）</div>
+  <div class="track"><div class="fill" style="width:${percent}%"></div></div>
+  <div class="actions">
+  <button onclick="openGroup('${g.id}')">管理小组</button>
+  <button class="secondary small" onclick="editGroup('${g.id}')">编辑</button>
+  <button class="danger small" onclick="deleteGroup('${g.id}')">删除</button>
+  </div></div>`;
+ }).join(""):'<div class="empty">还没有学习小组，创建第一个小组吧！</div>';
+}
+function openGroup(id){$("selectedGroup").value=id;renderManager();$("manager").scrollIntoView({behavior:"smooth",block:"start"})}
+function renderManager(){
+ const g=selected();
+ $("manager").classList.toggle("hidden",!g);
+ if(!g)return;
+ $("taskMember").innerHTML='<option value="">暂不指定</option>'+g.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("");
+ $("members").innerHTML=g.members.length?g.members.map(m=>`
+ <div class="entry"><strong>${esc(m.name)}</strong>
+ <button class="danger small" onclick="deleteMember('${m.id}')">移除</button></div>`).join(""):'<p class="muted">还没有成员。</p>';
+ $("tasks").innerHTML=g.tasks.length?g.tasks.map(t=>{
+  const m=g.members.find(x=>x.id===t.memberId);
+  return `<div class="entry">
+  <strong>${esc(t.name)}</strong>
+  <span class="tag">${t.done?"已完成":"进行中"}</span>
+  <div class="muted">负责人：${esc(m?m.name:"未指定")} · 截止：${esc(t.deadline||"未设定")}</div>
+  ${t.description?`<p class="muted">${esc(t.description)}</p>`:""}
+  <div class="actions">
+  <button class="secondary small" onclick="toggleTask('${t.id}')">${t.done?"标记未完成":"标记完成"}</button>
+  <button class="secondary small" onclick="editTask('${t.id}')">编辑</button>
+  <button class="danger small" onclick="deleteTask('${t.id}')">删除</button>
+  </div></div>`;
+ }).join(""):'<div class="empty">还没有任务，添加一个小组任务吧！</div>';
+}
+function addMember(){
+ const g=selected();if(!g)return;
+ const name=$("memberName").value.trim();
+ if(!name){alert("请填写成员名称。");return}
+ g.members.push({id:uid(),name,joined:today()});
+ $("memberName").value="";save();renderAll();
+}
+function deleteMember(id){
+ const g=selected();if(!g)return;
+ if(!confirm("确定移除这位成员吗？"))return;
+ g.members=g.members.filter(m=>m.id!==id);
+ g.tasks.forEach(t=>{if(t.memberId===id)t.memberId=""});
+ save();renderAll();
+}
+function addTask(){
+ const g=selected();if(!g)return;
+ const name=$("taskName").value.trim();
+ if(!name){alert("请填写任务名称。");return}
+ g.tasks.unshift({id:uid(),name,memberId:$("taskMember").value,deadline:$("taskDeadline").value,description:$("taskDescription").value.trim(),done:false,created:today(),completedAt:""});
+ $("taskName").value="";$("taskDeadline").value="";$("taskDescription").value="";
+ save();renderAll();
+}
+function toggleTask(id){
+ const g=selected();if(!g)return;
+ const t=g.tasks.find(x=>x.id===id);if(!t)return;
+ t.done=!t.done;t.completedAt=t.done?today():"";
+ save();renderAll();
+}
+function editTask(id){
+ const g=selected();if(!g)return;
+ const t=g.tasks.find(x=>x.id===id);if(!t)return;
+ const name=prompt("修改任务名称：",t.name);if(name===null)return;
+ if(!name.trim()){alert("任务名称不能为空。");return}
+ const description=prompt("修改任务说明：",t.description||"");if(description===null)return;
+ t.name=name.trim();t.description=description.trim();
+ save();renderAll();
+}
+function deleteTask(id){
+ const g=selected();if(!g)return;
+ if(!confirm("确定删除这个任务吗？"))return;
+ g.tasks=g.tasks.filter(t=>t.id!==id);save();renderAll();
+}
+function renderAll(){renderStats();renderSelector();renderGroups();renderManager()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Study Group",version:"V7.5",groups},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_StudyGroup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result),list=Array.isArray(d)?d:d.groups;
+   if(!Array.isArray(list))throw Error();
+   const valid=list.every(g=>g&&typeof g.id==="string"&&typeof g.name==="string"&&Array.isArray(g.members)&&Array.isArray(g.tasks));
+   if(!valid)throw Error();
+   if(!confirm("导入将覆盖当前小组资料，确定继续吗？"))return;
+   groups=list;loadNormalize();save();renderAll();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function loadNormalize(){
+ groups.forEach(g=>{
+  g.members=Array.isArray(g.members)?g.members:[];
+  g.tasks=Array.isArray(g.tasks)?g.tasks:[];
+ });
+}
+function clearAll(){
+ if(!confirm("确定清空全部小组、成员及任务记录吗？"))return;
+ groups=[];save();renderAll();
+}
+load();renderAll();
+</script>
+</body>
+</html>
