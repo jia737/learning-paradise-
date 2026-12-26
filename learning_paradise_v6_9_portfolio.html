@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Portfolio V6.9</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#26354b;--muted:#8290a4;--main:#4c82c5;--soft:#eaf2ff;--line:#e4eaf2;--gold:#fff4d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#4679b8,#7ca8d8);color:white;padding:27px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9;margin:8px 0}
+.panel{background:white;border-radius:17px;padding:19px;margin:13px 0;box-shadow:0 4px 16px #294c7410}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:14px Arial,"Microsoft YaHei";color:var(--ink);background:white}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.gold{background:var(--gold);color:#946c20}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f2f6fc;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;padding:15px}
+.tag{display:inline-block;padding:5px 9px;background:var(--soft);color:var(--main);border-radius:20px;font-size:12px;margin:2px}
+.track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#6e9dd1;border-radius:20px}
+.entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+.avatar{width:65px;height:65px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:29px}
+.timeline{border-left:2px solid #d7e5f5;margin:15px 0 0 8px;padding-left:18px}
+.timeline-item{position:relative;padding:0 0 18px}
+.timeline-item:before{content:"";position:absolute;left:-25px;top:4px;width:11px;height:11px;border-radius:50%;background:#6e9dd1}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏛️ Personal Portfolio</h1>
+<p>个人成长档案馆 · Every small step becomes part of your story.</p>
+<span class="tag">V6.9</span><span class="tag">My Growth Journey</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>👤 我的个人档案</h2>
+<div style="display:flex;gap:15px;align-items:center">
+<div class="avatar">🌱</div>
+<div><h3 id="profileName">我的成长档案</h3><p class="muted" id="profileIntro">记录自己的学习与成长。</p></div>
+</div>
+<div class="actions"><button class="secondary" onclick="editProfile()">编辑个人资料</button></div>
+</section>
+
+<section class="panel">
+<h2>📊 成长统计</h2>
+<div class="stats">
+<div class="stat"><strong id="skillCount">0</strong><span class="muted">技能</span></div>
+<div class="stat"><strong id="achievementCount">0</strong><span class="muted">成果</span></div>
+<div class="stat"><strong id="milestoneCount">0</strong><span class="muted">里程碑</span></div>
+<div class="stat"><strong id="certificateCount">0</strong><span class="muted">证书记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>✏️ 编辑个人资料</h2>
+<label>显示名称</label><input id="pName" maxlength="60" placeholder="你的名字或昵称">
+<label>个人简介</label><textarea id="pIntro" rows="3" maxlength="500" placeholder="介绍一下自己、兴趣和目标……"></textarea>
+<label>目前的目标</label><input id="pGoal" maxlength="150" placeholder="例如：完成 F3 学习目标">
+<div class="actions"><button onclick="saveProfile()">保存资料</button></div>
+</section>
+
+<section class="panel">
+<h2>🌟 技能档案</h2>
+<label>技能名称</label><input id="skillName" maxlength="80" placeholder="例如：Public Speaking">
+<div class="grid">
+<div><label>技能类别</label><select id="skillCategory"><option>学术</option><option>语言</option><option>科技</option><option>艺术</option><option>沟通</option><option>运动</option><option>其他</option></select></div>
+<div><label>目前熟练程度</label><select id="skillLevel"><option value="1">Lv.1 初步接触</option><option value="2">Lv.2 正在学习</option><option value="3">Lv.3 基本掌握</option><option value="4">Lv.4 熟练应用</option><option value="5">Lv.5 能够独立完成</option></select></div>
+</div>
+<label>技能说明</label><textarea id="skillDesc" rows="2" placeholder="你学会了什么？"></textarea>
+<div class="actions"><button onclick="addSkill()">添加技能</button></div>
+<div id="skillList" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>🏆 学习成果展示</h2>
+<label>成果名称</label><input id="achName" maxlength="100" placeholder="例如：完成一个网页项目">
+<div class="grid">
+<div><label>成果类别</label><select id="achCategory"><option>学习成果</option><option>个人项目</option><option>比赛与活动</option><option>创意作品</option><option>其他</option></select></div>
+<div><label>日期</label><input id="achDate" type="date"></div>
+</div>
+<label>成果说明</label><textarea id="achDesc" rows="3" placeholder="描述这个成果以及你学到了什么……"></textarea>
+<div class="actions"><button onclick="addAchievement()">保存成果</button></div>
+<div id="achievementList" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>🎖️ 证书与活动记录</h2>
+<label>记录名称</label><input id="certName" maxlength="100" placeholder="例如：校内科学活动">
+<div class="grid">
+<div><label>记录类型</label><select id="certType"><option>证书</option><option>比赛</option><option>活动</option><option>课程</option><option>志愿服务</option><option>其他</option></select></div>
+<div><label>日期</label><input id="certDate" type="date"></div>
+</div>
+<label>备注</label><textarea id="certDesc" rows="2" placeholder="主办单位、参与内容或个人收获……"></textarea>
+<div class="actions"><button onclick="addCertificate()">添加记录</button></div>
+<div id="certificateList"></div>
+</section>
+
+<section class="panel">
+<h2>🚩 成长里程碑</h2>
+<label>里程碑名称</label><input id="mileName" maxlength="100" placeholder="例如：完成第一个独立项目">
+<div class="grid">
+<div><label>日期</label><input id="mileDate" type="date"></div>
+<div><label>分类</label><select id="mileCategory"><option>学习</option><option>技能</option><option>项目</option><option>生活</option><option>其他</option></select></div>
+</div>
+<label>这一步对你的意义</label><textarea id="mileDesc" rows="2" placeholder="记录这次成长的意义……"></textarea>
+<div class="actions"><button onclick="addMilestone()">记录里程碑</button></div>
+<div id="milestoneList" class="timeline"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索档案</h2>
+<input id="search" oninput="renderAll()" placeholder="搜索技能、成果、证书或里程碑……">
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出成长档案</button>
+<button class="secondary" onclick="$('file').click()">导入档案</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="resetData()">重置全部档案</button>
+</div>
+<p class="muted">资料保存在当前浏览器。建议定期导出 JSON 文件备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Personal Portfolio V6.9</footer>
+
+<script>
+const KEY="lp_portfolio_v69";
+const $=id=>document.getElementById(id);
+let data={profile:{name:"我的成长档案",intro:"记录自己的学习与成长。",goal:""},skills:[],achievements:[],certificates:[],milestones:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(x&&typeof x==="object"){
+   data={...data,...x};
+   ["skills","achievements","certificates","milestones"].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
+   if(!data.profile||typeof data.profile!=="object")data.profile={name:"我的成长档案",intro:"记录自己的学习与成长。",goal:""};
+  }
+ }catch(e){}
+}
+function editProfile(){
+ $("pName").value=data.profile.name||"";
+ $("pIntro").value=data.profile.intro||"";
+ $("pGoal").value=data.profile.goal||"";
+ $("pName").focus();
+}
+function saveProfile(){
+ data.profile={name:$("pName").value.trim()||"我的成长档案",intro:$("pIntro").value.trim(),goal:$("pGoal").value.trim()};
+ persist();renderAll();alert("个人资料已保存！");
+}
+function addSkill(){
+ const name=$("skillName").value.trim();if(!name){alert("请填写技能名称。");return}
+ data.skills.unshift({id:uid(),name,category:$("skillCategory").value,level:Number($("skillLevel").value),desc:$("skillDesc").value.trim(),date:today()});
+ $("skillName").value="";$("skillDesc").value="";persist();renderAll();
+}
+function addAchievement(){
+ const name=$("achName").value.trim();if(!name){alert("请填写成果名称。");return}
+ data.achievements.unshift({id:uid(),name,category:$("achCategory").value,date:$("achDate").value||today(),desc:$("achDesc").value.trim()});
+ $("achName").value="";$("achDesc").value="";persist();renderAll();
+}
+function addCertificate(){
+ const name=$("certName").value.trim();if(!name){alert("请填写记录名称。");return}
+ data.certificates.unshift({id:uid(),name,type:$("certType").value,date:$("certDate").value||today(),desc:$("certDesc").value.trim()});
+ $("certName").value="";$("certDesc").value="";persist();renderAll();
+}
+function addMilestone(){
+ const name=$("mileName").value.trim();if(!name){alert("请填写里程碑名称。");return}
+ data.milestones.unshift({id:uid(),name,date:$("mileDate").value||today(),category:$("mileCategory").value,desc:$("mileDesc").value.trim()});
+ $("mileName").value="";$("mileDesc").value="";persist();renderAll();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这条记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);persist();renderAll();
+}
+function matches(item,q){
+ return !q||[item.name,item.category,item.type,item.desc,item.date].join(" ").toLowerCase().includes(q);
+}
+function renderAll(){
+ const q=$("search").value.trim().toLowerCase();
+ $("profileName").textContent=data.profile.name||"我的成长档案";
+ $("profileIntro").textContent=data.profile.intro||"记录自己的学习与成长。";
+ $("skillCount").textContent=data.skills.length;
+ $("achievementCount").textContent=data.achievements.length;
+ $("certificateCount").textContent=data.certificates.length;
+ $("milestoneCount").textContent=data.milestones.length;
+ $("skillList").innerHTML=data.skills.filter(x=>matches(x,q)).map(x=>`
+ <div class="item">
+ <span class="tag">${esc(x.category)}</span>
+ <h3>${esc(x.name)}</h3>
+ <div class="muted">熟练程度：Lv.${x.level} / 5</div>
+ <div class="track"><div class="fill" style="width:${x.level*20}%"></div></div>
+ <p class="muted">${esc(x.desc)}</p>
+ <button class="danger" onclick="removeItem('skills','${x.id}')">删除</button>
+ </div>`).join("")||'<div class="empty">还没有技能记录。</div>';
+ $("achievementList").innerHTML=data.achievements.filter(x=>matches(x,q)).map(x=>`
+ <div class="item"><span class="tag">${esc(x.category)}</span><h3>${esc(x.name)}</h3>
+ <div class="muted">${esc(x.date)}</div><p class="muted">${esc(x.desc)}</p>
+ <button class="danger" onclick="removeItem('achievements','${x.id}')">删除</button></div>`).join("")||'<div class="empty">还没有成果记录。</div>';
+ $("certificateList").innerHTML=data.certificates.filter(x=>matches(x,q)).map(x=>`
+ <div class="entry"><span class="tag">${esc(x.type)}</span><strong>${esc(x.name)}</strong>
+ <div class="muted">${esc(x.date)} · ${esc(x.desc)}</div>
+ <button class="danger" style="margin-top:7px" onclick="removeItem('certificates','${x.id}')">删除</button></div>`).join("")||'<div class="empty">还没有证书或活动记录。</div>';
+ $("milestoneList").innerHTML=data.milestones.filter(x=>matches(x,q)).map(x=>`
+ <div class="timeline-item"><span class="tag">${esc(x.category)}</span>
+ <h3>${esc(x.name)}</h3><div class="muted">${esc(x.date)}</div>
+ <p class="muted">${esc(x.desc)}</p>
+ <button class="danger" onclick="removeItem('milestones','${x.id}')">删除</button></div>`).join("")||'<div class="empty">你的成长时间线即将开始。</div>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Portfolio",version:"V6.9",...data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Portfolio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   if(!x||!Array.isArray(x.skills)||!Array.isArray(x.achievements)||!Array.isArray(x.certificates)||!Array.isArray(x.milestones))throw Error();
+   if(!confirm("导入将覆盖目前的成长档案，确定继续吗？"))return;
+   data={profile:x.profile||data.profile,skills:x.skills,achievements:x.achievements,certificates:x.certificates,milestones:x.milestones};
+   persist();renderAll();alert("档案导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function resetData(){
+ if(!confirm("确定重置全部个人成长档案？此操作无法恢复。"))return;
+ data={profile:{name:"我的成长档案",intro:"记录自己的学习与成长。",goal:""},skills:[],achievements:[],certificates:[],milestones:[]};
+ persist();renderAll();editProfile();
+}
+load();$("achDate").value=today();$("certDate").value=today();$("mileDate").value=today();renderAll();
+</script>
+</body>
+</html>
