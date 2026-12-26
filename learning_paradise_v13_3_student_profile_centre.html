@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - Student Profile Centre</title>
+<style>
+:root{
+--bg:#f5f4fb;--card:#fff;--text:#29283a;--muted:#77758b;
+--primary:#7567d8;--soft:#eeebff;--border:#e9e6f2;
+--shadow:0 5px 22px rgba(50,40,100,.07)
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+line-height:1.65
+}
+header{
+background:linear-gradient(135deg,#7567d8,#a18eea);
+color:white;padding:28px 20px 38px;border-radius:0 0 27px 27px
+}
+.head,main{max-width:950px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:22px 15px 50px}
+.panel{
+background:var(--card);border:1px solid var(--border);
+border-radius:17px;padding:19px;margin-bottom:15px;
+box-shadow:var(--shadow)
+}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.profile-hero{
+display:flex;align-items:center;gap:18px;flex-wrap:wrap
+}
+.avatar{
+width:90px;height:90px;border-radius:50%;
+background:var(--soft);display:grid;place-items:center;
+font-size:43px;overflow:hidden;border:3px solid var(--border)
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.hero-info{flex:1;min-width:150px}
+.hero-info h2{font-size:21px;margin:0}
+.hero-info p{font-size:12px;color:var(--muted);margin:3px 0}
+.tag{
+display:inline-block;background:var(--soft);color:var(--primary);
+padding:4px 9px;border-radius:20px;font-size:11px;margin:4px 3px 0 0
+}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,textarea,select{
+width:100%;padding:11px 12px;border:1px solid var(--border);
+border-radius:10px;background:var(--card);color:var(--text);
+font:inherit;font-size:13px;outline:none
+}
+textarea{min-height:85px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+button{
+border:0;border-radius:10px;padding:10px 14px;
+background:var(--primary);color:white;font-size:12px;cursor:pointer
+}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#ffe9e9;color:#b33}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.stats{
+display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px
+}
+.stat{
+background:var(--soft);border-radius:12px;padding:13px;text-align:center
+}
+.stat strong{display:block;font-size:20px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.interest-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.interest{
+background:var(--soft);color:var(--primary);
+border-radius:20px;padding:6px 11px;font-size:12px
+}
+.empty{font-size:12px;color:var(--muted)}
+.notice{
+padding:13px;background:var(--soft);border-radius:12px;
+font-size:12px;line-height:1.8
+}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:580px){
+.grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(3,1fr)}
+h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>👤 学生个人主页中心</h1>
+<p>Student Profile Centre · Your learning identity starts here.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<div class="profile-hero">
+<div class="avatar" id="avatarPreview">🎓</div>
+<div class="hero-info">
+<h2 id="displayName">尚未设置昵称</h2>
+<p id="displaySchool">欢迎来到 Learning Paradise</p>
+<div id="displayTags"></div>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><strong id="profileCompletion">0%</strong><span>资料完整度</span></div>
+<div class="stat"><strong id="interestCount">0</strong><span>兴趣标签</span></div>
+<div class="stat"><strong id="goalCount">0</strong><span>学习目标</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🪪 基本资料</h2>
+<p class="desc">设置个人主页显示的信息。</p>
+
+<label for="nickname">昵称</label>
+<input id="nickname" maxlength="30" placeholder="输入你想使用的昵称">
+
+<div class="grid">
+<div>
+<label for="school">学校（可选）</label>
+<input id="school" maxlength="80" placeholder="学校名称">
+</div>
+<div>
+<label for="form">年级</label>
+<select id="form">
+<option value="">请选择年级</option>
+<option>Form 1</option><option>Form 2</option>
+<option>Form 3</option><option>Form 4</option>
+<option>Form 5</option><option>其他</option>
+</select>
+</div>
+</div>
+
+<label for="bio">个人简介</label>
+<textarea id="bio" maxlength="300" placeholder="简单介绍一下自己……"></textarea>
+
+<label for="motto">个人座右铭</label>
+<input id="motto" maxlength="100" placeholder="例如：每天进步一点点。">
+
+<label for="avatarEmoji">头像图案</label>
+<select id="avatarEmoji">
+<option value="🎓">🎓 学士帽</option>
+<option value="🐱">🐱 猫咪</option>
+<option value="🐰">🐰 兔子</option>
+<option value="🐼">🐼 熊猫</option>
+<option value="🌸">🌸 花朵</option>
+<option value="⭐">⭐ 星星</option>
+<option value="🌈">🌈 彩虹</option>
+<option value="🦋">🦋 蝴蝶</option>
+<option value="📚">📚 书本</option>
+<option value="🎨">🎨 艺术</option>
+</select>
+
+<label for="avatarFile">自定义头像图片（可选）</label>
+<input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp">
+<p class="desc">建议使用自己有权使用的图片。图片会保存在当前浏览器。</p>
+</section>
+
+<section class="panel">
+<h2>💡 我的兴趣</h2>
+<p class="desc">填写你喜欢的活动、科目或领域，以逗号分隔。</p>
+<label for="interests">兴趣标签</label>
+<input id="interests" maxlength="300" placeholder="例如：科学、阅读、绘画、编程">
+<div class="interest-list" id="interestPreview">
+<span class="empty">还没有添加兴趣。</span>
+</div>
+</section>
+
+<section class="panel">
+<h2>🎯 我的学习目标</h2>
+<p class="desc">写下你希望逐步完成的目标。</p>
+<label for="goals">学习目标</label>
+<textarea id="goals" maxlength="800" placeholder="例如：&#10;1. 提升科学成绩&#10;2. 每周完成一次复习&#10;3. 学习新的编程知识"></textarea>
+<label for="favoriteSubject">最喜欢的科目</label>
+<input id="favoriteSubject" maxlength="50" placeholder="输入科目">
+</section>
+
+<section class="panel">
+<h2>📖 我的学习宣言</h2>
+<label for="manifesto">写给未来自己的话</label>
+<textarea id="manifesto" maxlength="500" placeholder="写下一段鼓励自己的话……"></textarea>
+</section>
+
+<section class="panel">
+<h2>💾 个人资料管理</h2>
+<p class="desc">资料保存在当前浏览器，不会自动同步到其他设备或账号。</p>
+<div class="actions">
+<button id="save">保存个人资料</button>
+<button class="secondary" id="export">导出资料 JSON</button>
+<button class="secondary" id="importButton">导入资料 JSON</button>
+<button class="danger" id="clear">清空个人资料</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>隐私提醒</strong><br>
+请勿填写身份证号码、住址、电话号码、密码或其他敏感个人信息。个人资料仅保存在当前浏览器的本地储存空间；清除浏览器数据可能导致资料丢失。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Student Profile Centre</footer>
+
+<script>
+"use strict";
+
+const KEY="lp_student_profile_v133";
+
+const defaults={
+nickname:"",
+school:"",
+form:"",
+bio:"",
+motto:"",
+avatarEmoji:"🎓",
+avatarData:"",
+interests:"",
+goals:"",
+favoriteSubject:"",
+manifesto:""
+};
+
+let profile={...defaults};
+
+const fields=[
+"nickname","school","form","bio","motto",
+"avatarEmoji","interests","goals","favoriteSubject","manifesto"
+];
+
+function $(id){return document.getElementById(id)}
+
+function setStatus(message){
+$("status").textContent=message;
+}
+
+function loadProfile(){
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||"{}");
+fields.forEach(key=>{
+if(typeof saved[key]==="string")profile[key]=saved[key];
+});
+if(typeof saved.avatarData==="string")profile.avatarData=saved.avatarData;
+}catch(e){
+setStatus("无法读取旧资料，将使用默认资料。");
+}
+fields.forEach(key=>$(key).value=profile[key]||"");
+render();
+}
+
+function collect(){
+fields.forEach(key=>profile[key]=$(key).value);
+}
+
+function render(){
+const nickname=profile.nickname.trim();
+$("displayName").textContent=nickname||"尚未设置昵称";
+$("displaySchool").textContent=[
+profile.school.trim(),
+profile.form
+].filter(Boolean).join(" · ")||"欢迎来到 Learning Paradise";
+
+const avatar=$("avatarPreview");
+avatar.innerHTML="";
+if(profile.avatarData){
+const img=document.createElement("img");
+img.src=profile.avatarData;
+img.alt="个人头像";
+avatar.appendChild(img);
+}else{
+avatar.textContent=profile.avatarEmoji||"🎓";
+}
+
+const tags=$("displayTags");
+tags.innerHTML="";
+if(profile.favoriteSubject){
+const tag=document.createElement("span");
+tag.className="tag";
+tag.textContent="📚 "+profile.favoriteSubject;
+tags.appendChild(tag);
+}
+
+const interests=profile.interests.split(/[,，、\n]/)
+.map(x=>x.trim()).filter(Boolean);
+
+$("interestCount").textContent=interests.length;
+
+const interestBox=$("interestPreview");
+interestBox.innerHTML="";
+if(interests.length){
+interests.forEach(item=>{
+const span=document.createElement("span");
+span.className="interest";
+span.textContent=item;
+interestBox.appendChild(span);
+});
+}else{
+interestBox.innerHTML='<span class="empty">还没有添加兴趣。</span>';
+}
+
+const goals=profile.goals.split("\n")
+.map(x=>x.trim()).filter(Boolean);
+$("goalCount").textContent=goals.length;
+
+const filled=fields.filter(key=>{
+return String(profile[key]||"").trim()!=="";
+}).length;
+$("profileCompletion").textContent=
+Math.round(filled/fields.length*100)+"%";
+}
+
+function save(){
+collect();
+try{
+localStorage.setItem(KEY,JSON.stringify(profile));
+render();
+setStatus("个人资料已保存。");
+}catch(e){
+setStatus("保存失败，可能是浏览器储存空间不足。");
+}
+}
+
+fields.forEach(key=>{
+$(key).addEventListener("input",()=>{
+collect();
+render();
+});
+$(key).addEventListener("change",()=>{
+collect();
+render();
+});
+});
+
+$("avatarFile").addEventListener("change",event=>{
+const file=event.target.files[0];
+if(!file)return;
+
+if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+setStatus("请选择 PNG、JPG 或 WEBP 图片。");
+return;
+}
+
+if(file.size>2*1024*1024){
+setStatus("图片大小请控制在 2MB 以内。");
+event.target.value="";
+return;
+}
+
+const reader=new FileReader();
+reader.onload=()=>{
+profile.avatarData=String(reader.result);
+render();
+setStatus("头像已载入预览，请保存个人资料。");
+};
+reader.onerror=()=>setStatus("图片读取失败。");
+reader.readAsDataURL(file);
+});
+
+$("save").addEventListener("click",save);
+
+$("export").addEventListener("click",()=>{
+collect();
+const data={
+...profile,
+exportedAt:new Date().toISOString(),
+formatVersion:"13.3"
+};
+const blob=new Blob(
+[JSON.stringify(data,null,2)],
+{type:"application/json"}
+);
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning-paradise-profile.json";
+a.click();
+URL.revokeObjectURL(url);
+setStatus("资料已导出。");
+});
+
+$("importButton").addEventListener("click",()=>{
+$("importFile").click();
+});
+
+$("importFile").addEventListener("change",async event=>{
+const file=event.target.files[0];
+if(!file)return;
+
+try{
+const data=JSON.parse(await file.text());
+fields.forEach(key=>{
+if(typeof data[key]==="string"){
+profile[key]=data[key].slice(0,key==="manifesto"?500:800);
+}
+});
+if(typeof data.avatarData==="string"&&
+data.avatarData.startsWith("data:image/")){
+profile.avatarData=data.avatarData;
+}
+fields.forEach(key=>$(key).value=profile[key]||"");
+render();
+save();
+setStatus("资料导入成功。");
+}catch(e){
+setStatus("导入失败，请确认文件格式正确。");
+}
+event.target.value="";
+});
+
+$("clear").addEventListener("click",()=>{
+if(!confirm("确定清空个人资料吗？此操作无法自动恢复。"))return;
+profile={...defaults};
+localStorage.removeItem(KEY);
+fields.forEach(key=>$(key).value="");
+$("avatarFile").value="";
+render();
+setStatus("个人资料已清空。");
+});
+
+loadProfile();
+</script>
+</body>
+</html>
