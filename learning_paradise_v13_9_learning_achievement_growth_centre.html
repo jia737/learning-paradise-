@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8b75ad">
+<title>Learning Paradise - Achievement & Growth Centre</title>
+<style>
+:root{
+--bg:#f6f3fa;--card:#fff;--text:#342d40;--muted:#8b8396;
+--primary:#8871a9;--soft:#f0eafa;--border:#e9e1f0;
+--green:#6eaa91;--shadow:0 5px 22px #55416b10
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+header{padding:28px 18px 36px;background:linear-gradient(135deg,#806aa4,#b19acb);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:1000px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:19px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:21px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.badge-card{border:1px solid var(--border);border-radius:13px;padding:13px;text-align:center;background:#fff}
+.badge-icon{font-size:29px}
+.badge-card strong{display:block;font-size:12px;margin-top:5px}
+.badge-card small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.badge-card.earned{background:var(--soft);border-color:#d9c9ec}
+.badge-card.locked{opacity:.5}
+.record{padding:12px 0;border-bottom:1px solid var(--border)}
+.record:last-child{border:0}
+.record strong{font-size:13px}
+.record small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.tag{display:inline-block;background:var(--soft);color:var(--primary);font-size:10px;border-radius:20px;padding:3px 8px;margin-top:5px}
+.timeline{border-left:2px solid var(--border);padding-left:16px;margin-left:7px}
+.timeline-item{position:relative;padding:0 0 17px}
+.timeline-item:before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--primary)}
+.progress{height:10px;background:var(--soft);border-radius:20px;overflow:hidden;margin-top:9px}
+.progress div{height:100%;background:var(--primary);border-radius:20px}
+.empty{font-size:12px;color:var(--muted)}
+.notice{background:var(--soft);padding:13px;border-radius:12px;font-size:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🏆 学习成就与成长档案中心</h1>
+<p>Learning Achievement & Growth Centre · Every little step matters.</p>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>🌱 我的成长概览</h2>
+<p class="desc">这里记录你的努力、技能和学习成果。</p>
+<div class="stats">
+<div class="stat"><strong id="badgeCount">0</strong><span>已获得徽章</span></div>
+<div class="stat"><strong id="milestoneCount">0</strong><span>完成里程碑</span></div>
+<div class="stat"><strong id="skillCount">0</strong><span>成长技能</span></div>
+<div class="stat"><strong id="workCount">0</strong><span>个人作品</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🎖️ 成就徽章墙</h2>
+<p class="desc">完成不同的成长活动，手动领取对应徽章。徽章没有时间限制。</p>
+<div class="badges" id="badgeWall"></div>
+</section>
+
+<section class="panel">
+<h2>🌟 我的成长里程碑</h2>
+<p class="desc">记录那些值得纪念的小进步。</p>
+<label for="milestoneTitle">里程碑名称</label>
+<input id="milestoneTitle" maxlength="100" placeholder="例如：完成 Form 3 Science Chapter 1">
+<div class="grid">
+<div>
+<label for="milestoneDate">完成日期</label>
+<input type="date" id="milestoneDate">
+</div>
+<div>
+<label for="milestoneCategory">成长类别</label>
+<select id="milestoneCategory">
+<option>学业进步</option><option>学习习惯</option>
+<option>技能发展</option><option>个人突破</option>
+<option>创意作品</option><option>其他</option>
+</select>
+</div>
+</div>
+<label for="milestoneNote">成长故事</label>
+<textarea id="milestoneNote" maxlength="500" placeholder="这次完成了什么？学到了什么？"></textarea>
+<div class="actions">
+<button id="addMilestone">记录里程碑</button>
+</div>
+<div id="milestoneList"></div>
+</section>
+
+<section class="panel">
+<h2>🧠 技能成长记录</h2>
+<p class="desc">记录自己正在学习或已经掌握的技能。</p>
+<div class="grid">
+<div>
+<label for="skillName">技能名称</label>
+<input id="skillName" maxlength="80" placeholder="例如：Public Speaking">
+</div>
+<div>
+<label for="skillLevel">目前阶段</label>
+<select id="skillLevel">
+<option>刚开始学习</option><option>基础入门</option>
+<option>正在练习</option><option>能够独立完成</option>
+<option>熟练掌握</option>
+</select>
+</div>
+</div>
+<label for="skillNote">学习记录</label>
+<textarea id="skillNote" maxlength="400" placeholder="目前学会了什么？下一步想尝试什么？"></textarea>
+<div class="actions">
+<button id="addSkill">添加技能</button>
+</div>
+<div id="skillList"></div>
+</section>
+
+<section class="panel">
+<h2>🎨 个人作品展示架</h2>
+<p class="desc">收藏自己的笔记、绘画、写作、项目和其他作品。</p>
+<label for="workTitle">作品名称</label>
+<input id="workTitle" maxlength="100" placeholder="例如：My First Mind Map">
+<div class="grid">
+<div>
+<label for="workCategory">作品类别</label>
+<select id="workCategory">
+<option>学习笔记</option><option>思维导图</option>
+<option>绘画设计</option><option>写作</option>
+<option>编程项目</option><option>科学项目</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="workDate">创作日期</label>
+<input type="date" id="workDate">
+</div>
+</div>
+<label for="workLink">作品链接（可选）</label>
+<input id="workLink" type="url" placeholder="https://...">
+<label for="workNote">作品介绍</label>
+<textarea id="workNote" maxlength="400" placeholder="介绍作品的内容和创作过程。"></textarea>
+<div class="actions">
+<button id="addWork">收藏作品</button>
+</div>
+<div id="workList"></div>
+</section>
+
+<section class="panel">
+<h2>📖 我的成长时间线</h2>
+<p class="desc">把重要的成长时刻整理在一起。</p>
+<div class="timeline" id="timeline"></div>
+</section>
+
+<section class="panel">
+<h2>📤 档案备份</h2>
+<p class="desc">可以导出成长档案，在其他设备保存。</p>
+<div class="actions">
+<button id="export">导出 JSON</button>
+<button class="secondary" id="importButton">导入 JSON</button>
+<button class="danger" id="clear">清空成长档案</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<p class="desc" id="status" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>成长提醒</strong><br>
+成就徽章只是记录成长的方式，不代表一个人的价值。没有获得徽章也不代表没有进步。每个人都有自己的节奏，休息和调整同样是成长的一部分。
+</div>
+</main>
+
+<footer>Learning Paradise · Achievement & Growth Centre</footer>
+
+<script>
+"use strict";
+const KEY="lp_learning_achievement_growth_v139";
+const $=id=>document.getElementById(id);
+let data={milestones:[],skills:[],works:[],earned:[]};
+
+const badgeDefinitions=[
+{id:"first-step",icon:"🌱",name:"第一步",desc:"记录第一个成长里程碑"},
+{id:"five-steps",icon:"🌿",name:"持续成长",desc:"完成 5 个成长里程碑"},
+{id:"ten-steps",icon:"🌳",name:"稳步前进",desc:"完成 10 个成长里程碑"},
+{id:"skill-starter",icon:"🧠",name:"技能探索者",desc:"记录第一个技能"},
+{id:"skill-collector",icon:"💡",name:"技能收藏家",desc:"记录 5 项技能"},
+{id:"first-work",icon:"🎨",name:"创作者",desc:"收藏第一个个人作品"},
+{id:"five-works",icon:"🖼️",name:"作品收藏家",desc:"收藏 5 个作品"},
+{id:"all-rounder",icon:"🌈",name:"多元发展",desc:"记录里程碑、技能和作品"},
+{id:"reflection",icon:"📖",name:"成长记录者",desc:"完成 3 个成长里程碑"},
+{id:"explorer",icon:"🚀",name:"勇于尝试",desc:"记录 3 项不同类别的里程碑"}
+];
+
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function today(){
+const d=new Date();
+return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"{}");
+["milestones","skills","works","earned"].forEach(k=>{
+if(Array.isArray(x[k]))data[k]=x[k];
+});
+}catch(e){}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}catch(e){
+$("status").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+function award(id){
+if(!data.earned.includes(id)){
+data.earned.push(id);
+}
+}
+function checkBadges(){
+if(data.milestones.length>=1)award("first-step");
+if(data.milestones.length>=5)award("five-steps");
+if(data.milestones.length>=10)award("ten-steps");
+if(data.skills.length>=1)award("skill-starter");
+if(data.skills.length>=5)award("skill-collector");
+if(data.works.length>=1)award("first-work");
+if(data.works.length>=5)award("five-works");
+if(data.milestones.length>=3)award("reflection");
+if(new Set(data.milestones.map(x=>x.category)).size>=3)award("explorer");
+if(data.milestones.length&&data.skills.length&&data.works.length)award("all-rounder");
+}
+function renderStats(){
+$("badgeCount").textContent=data.earned.length;
+$("milestoneCount").textContent=data.milestones.length;
+$("skillCount").textContent=data.skills.length;
+$("workCount").textContent=data.works.length;
+}
+function renderBadges(){
+$("badgeWall").innerHTML=badgeDefinitions.map(b=>{
+const earned=data.earned.includes(b.id);
+return '<div class="badge-card '+(earned?"earned":"locked")+'">'+
+'<div class="badge-icon">'+b.icon+'</div>'+
+'<strong>'+b.name+'</strong>'+
+'<small>'+b.desc+'</small>'+
+'<small>'+(earned?"✓ 已获得":"尚未获得")+'</small></div>';
+}).join("");
+}
+function renderMilestones(){
+const box=$("milestoneList");
+box.innerHTML="";
+if(!data.milestones.length){
+box.innerHTML='<p class="empty">还没有记录里程碑。</p>';return;
+}
+[...data.milestones].reverse().forEach(x=>{
+const div=document.createElement("div");
+div.className="record";
+div.innerHTML='<strong>'+escapeHTML(x.title)+'</strong>'+
+'<small>'+escapeHTML(x.date)+'</small>'+
+'<span class="tag">'+escapeHTML(x.category)+'</span>'+
+'<p>'+escapeHTML(x.note||"")+'</p>'+
+'<button class="danger" data-delete-milestone="'+escapeHTML(x.id)+'">删除</button>';
+box.appendChild(div);
+});
+}
+function renderSkills(){
+const box=$("skillList");
+box.innerHTML="";
+if(!data.skills.length){
+box.innerHTML='<p class="empty">还没有技能记录。</p>';return;
+}
+data.skills.forEach(x=>{
+const div=document.createElement("div");
+div.className="record";
+div.innerHTML='<strong>'+escapeHTML(x.name)+'</strong>'+
+'<small>'+escapeHTML(x.level)+'</small>'+
+'<p>'+escapeHTML(x.note||"")+'</p>'+
+'<button class="secondary" data-edit-skill="'+escapeHTML(x.id)+'">更新阶段</button> '+
+'<button class="danger" data-delete-skill="'+escapeHTML(x.id)+'">删除</button>';
+box.appendChild(div);
+});
+}
+function safeURL(value){
+if(!value)return "";
+try{
+const u=new URL(value);
+return ["http:","https:"].includes(u.protocol)?u.href:"";
+}catch(e){return "";}
+}
+function renderWorks(){
+const box=$("workList");
+box.innerHTML="";
+if(!data.works.length){
+box.innerHTML='<p class="empty">还没有收藏作品。</p>';return;
+}
+[...data.works].reverse().forEach(x=>{
+const div=document.createElement("div");
+div.className="record";
+const link=safeURL(x.link);
+div.innerHTML='<strong>'+escapeHTML(x.title)+'</strong>'+
+'<small>'+escapeHTML(x.date)+'</small>'+
+'<span class="tag">'+escapeHTML(x.category)+'</span>'+
+'<p>'+escapeHTML(x.note||"")+'</p>'+
+(link?'<p><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer">打开作品链接 ↗</a></p>':'')+
+'<button class="danger" data-delete-work="'+escapeHTML(x.id)+'">删除作品</button>';
+box.appendChild(div);
+});
+}
+function renderTimeline(){
+const items=[
+...data.milestones.map(x=>({...x,type:"里程碑",icon:"🌟"})),
+...data.skills.map(x=>({...x,type:"技能记录",icon:"🧠"})),
+...data.works.map(x=>({...x,type:"作品收藏",icon:"🎨"}))
+].sort((a,b)=>b.date.localeCompare(a.date));
+$("timeline").innerHTML=items.length?items.map(x=>
+'<div class="timeline-item"><strong>'+x.icon+' '+escapeHTML(x.title||x.name)+'</strong>'+
+'<small>'+escapeHTML(x.date)+' · '+x.type+'</small></div>'
+).join(""):'<p class="empty">成长时间线将在你添加记录后显示。</p>';
+}
+function render(){
+checkBadges();
+renderStats();
+renderBadges();
+renderMilestones();
+renderSkills();
+renderWorks();
+renderTimeline();
+}
+$("addMilestone").addEventListener("click",()=>{
+const title=$("milestoneTitle").value.trim();
+const date=$("milestoneDate").value;
+if(!title||!date){alert("请填写里程碑名称和日期。");return;}
+data.milestones.push({
+id:Date.now()+"-"+Math.random(),
+title,date,
+category:$("milestoneCategory").value,
+note:$("milestoneNote").value.trim()
+});
+$("milestoneTitle").value="";
+$("milestoneNote").value="";
+save();
+});
+$("addSkill").addEventListener("click",()=>{
+const name=$("skillName").value.trim();
+if(!name){alert("请填写技能名称。");return;}
+data.skills.push({
+id:Date.now()+"-"+Math.random(),
+name,
+level:$("skillLevel").value,
+note:$("skillNote").value.trim(),
+date:today()
+});
+$("skillName").value="";
+$("skillNote").value="";
+save();
+});
+$("addWork").addEventListener("click",()=>{
+const title=$("workTitle").value.trim();
+const date=$("workDate").value;
+const rawLink=$("workLink").value.trim();
+if(!title||!date){alert("请填写作品名称和日期。");return;}
+if(rawLink&&!safeURL(rawLink)){alert("作品链接必须是有效的 HTTP 或 HTTPS 地址。");return;}
+data.works.push({
+id:Date.now()+"-"+Math.random(),
+title,date,
+category:$("workCategory").value,
+link:rawLink,
+note:$("workNote").value.trim()
+});
+$("workTitle").value="";
+$("workLink").value="";
+$("workNote").value="";
+save();
+});
+$("milestoneList").addEventListener("click",e=>{
+const id=e.target.dataset.deleteMilestone;
+if(!id)return;
+if(!confirm("删除这个里程碑？"))return;
+data.milestones=data.milestones.filter(x=>String(x.id)!==id);
+save();
+});
+$("skillList").addEventListener("click",e=>{
+const edit=e.target.dataset.editSkill;
+const del=e.target.dataset.deleteSkill;
+if(edit){
+const item=data.skills.find(x=>String(x.id)===edit);
+if(!item)return;
+const levels=["刚开始学习","基础入门","正在练习","能够独立完成","熟练掌握"];
+const next=prompt("请输入新阶段：\n"+levels.join("、"),item.level);
+if(next===null)return;
+if(!levels.includes(next)){alert("请选择列表中的阶段名称。");return;}
+item.level=next;
+save();
+}
+if(del){
+if(!confirm("删除这项技能记录？"))return;
+data.skills=data.skills.filter(x=>String(x.id)!==del);
+save();
+}
+});
+$("workList").addEventListener("click",e=>{
+const id=e.target.dataset.deleteWork;
+if(!id)return;
+if(!confirm("删除这个作品记录？"))return;
+data.works=data.works.filter(x=>String(x.id)!==id);
+save();
+});
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-growth-profile.json",JSON.stringify({
+version:"13.9",data,exportedAt:new Date().toISOString()
+},null,2));
+$("status").textContent="成长档案已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const parsed=JSON.parse(await file.text());
+const incoming=parsed.data||parsed;
+if(!incoming||!["milestones","skills","works","earned"].every(k=>Array.isArray(incoming[k]))){
+throw new Error("Invalid backup");
+}
+if(!confirm("导入将替换当前成长档案，确定继续吗？"))return;
+data={
+milestones:incoming.milestones,
+skills:incoming.skills,
+works:incoming.works,
+earned:incoming.earned
+};
+save();
+$("status").textContent="成长档案导入成功。";
+}catch(err){
+$("status").textContent="导入失败，请检查 JSON 文件。";
+}
+e.target.value="";
+});
+$("clear").addEventListener("click",()=>{
+if(!confirm("确定清空所有成长档案？此操作无法自动恢复。"))return;
+data={milestones:[],skills:[],works:[],earned:[]};
+save();
+$("status").textContent="成长档案已清空。";
+});
+$("milestoneDate").value=today();
+$("workDate").value=today();
+load();
+render();
+</script>
+</body>
+</html>
