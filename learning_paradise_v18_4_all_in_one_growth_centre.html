@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.4｜全方位成长中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;color:white;background:linear-gradient(120deg,#6179d8,#9986dc)}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1200px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}
+button.danger{background:#fff0f1;color:#c65f70}
+button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.progress{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:var(--p)}
+.timer{text-align:center;padding:25px 10px}
+.timer strong{font-size:58px;color:var(--p);font-variant-numeric:tabular-nums}
+.timer p{color:var(--muted);font-size:13px}
+.day{padding:12px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.timer strong{font-size:45px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌟 学习天堂 · 全方位成长中心</h1>
+<p>V18.4｜专注计时 · 每周时间表 · 习惯追踪 · 每日反思 · 成长挑战</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>累计专注次数</span><strong id="sessions">0</strong></div>
+<div class="stat"><span>累计专注分钟</span><strong id="minutes">0</strong></div>
+<div class="stat"><span>习惯完成次数</span><strong id="habitDone">0</strong></div>
+<div class="stat"><span>反思记录</span><strong id="reflectionCount">0</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="focus">专注计时</button>
+<button data-page="timetable">每周时间表</button>
+<button data-page="habits">习惯追踪</button>
+<button data-page="reflection">每日反思</button>
+<button data-page="challenge">成长挑战</button>
+<button data-page="records">成长记录</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 今日成长空间</h2>
+<div class="notice">学习不是比赛。完成一点、休息一下、照顾好自己，都是成长的一部分。</div>
+<div class="grid">
+<div class="item"><h3>⏱️ 专注概况</h3><div id="homeFocus"></div></div>
+<div class="item"><h3>🌱 习惯进度</h3><div id="homeHabits"></div></div>
+<div class="item"><h3>📅 今日安排</h3><div id="homeSchedule"></div></div>
+<div class="item"><h3>📖 最近反思</h3><div id="homeReflection"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="focus">
+<div class="panel">
+<h2>⏳ 专注计时器</h2>
+<div class="grid">
+<div><label>专注时长（分钟）</label><input type="number" id="focusLength" min="1" max="180" value="25"></div>
+<div><label>本次学习内容</label><input id="focusSubject" placeholder="例如：Science 1.1"></div>
+</div>
+<div class="timer">
+<strong id="timerDisplay">25:00</strong>
+<p id="timerStatus">准备好后开始专注</p>
+<div class="actions" style="justify-content:center">
+<button class="primary" id="startBtn" onclick="startTimer()">开始</button>
+<button onclick="pauseTimer()">暂停</button>
+<button onclick="resetTimer()">重置</button>
+</div>
+</div>
+<div class="notice">计时器只帮助记录专注时间。你可以随时暂停或结束，不需要为了完成计时而勉强自己。</div>
+<h3>专注记录</h3>
+<div id="focusHistory"></div>
+</div>
+</section>
+
+<section class="page" id="timetable">
+<div class="panel">
+<h2>🗓️ 每周时间表</h2>
+<label>星期</label>
+<select id="sDay">
+<option>星期一</option><option>星期二</option><option>星期三</option><option>星期四</option><option>星期五</option><option>星期六</option><option>星期日</option>
+</select>
+<div class="grid">
+<div><label>开始时间</label><input type="time" id="sStart"></div>
+<div><label>结束时间</label><input type="time" id="sEnd"></div>
+</div>
+<label>活动 / 学习内容</label><input id="sTitle" placeholder="例如：数学补习 / 自由复习">
+<label>备注</label><input id="sNote" placeholder="可选">
+<button class="primary" onclick="addSchedule()">添加安排</button>
+<div id="scheduleList"></div>
+</div>
+</section>
+
+<section class="page" id="habits">
+<div class="panel">
+<h2>🌷 习惯追踪器</h2>
+<label>新习惯名称</label><input id="hTitle" placeholder="例如：每天练习书法">
+<label>习惯分类</label>
+<select id="hCategory"><option>学习</option><option>健康</option><option>整理</option><option>兴趣</option><option>生活</option></select>
+<button class="primary" onclick="addHabit()">添加习惯</button>
+<div class="notice">习惯可以很小，例如整理书桌、阅读几页、练习一小段。没有完成也不需要惩罚自己。</div>
+<h3>今天的习惯</h3>
+<div id="habitList"></div>
+</div>
+</section>
+
+<section class="page" id="reflection">
+<div class="panel">
+<h2>📔 每日学习反思</h2>
+<label>日期</label><input type="date" id="refDate">
+<label>今天完成了什么？</label><textarea id="refDone" placeholder="记录今天完成的事情"></textarea>
+<label>今天学到了什么？</label><textarea id="refLearned" placeholder="写下一个新知识或新发现"></textarea>
+<label>遇到什么困难？</label><textarea id="refProblem" placeholder="可以写下不理解的地方"></textarea>
+<label>明天想做的一件小事</label><textarea id="refNext" placeholder="不用写很多，一件就够"></textarea>
+<label>今天的心情</label>
+<select id="refMood"><option>😊 很不错</option><option>🙂 普普通通</option><option>😐 有点累</option><option>🌧️ 不太顺利</option><option>✨ 有新收获</option></select>
+<button class="primary" onclick="saveReflection()">保存今日反思</button>
+<h3 style="margin-top:18px">反思历史</h3>
+<div id="reflectionList"></div>
+</div>
+</section>
+
+<section class="page" id="challenge">
+<div class="panel">
+<h2>🎯 温和成长挑战</h2>
+<p class="muted">选择适合自己的小挑战，不设惩罚，不进行付费抽奖。</p>
+<div id="challengeList"></div>
+<button onclick="newChallenge()">换一组挑战</button>
+</div>
+</section>
+
+<section class="page" id="records">
+<div class="panel">
+<h2>📈 我的成长记录</h2>
+<div id="recordSummary"></div>
+<h3 style="margin-top:18px">专注历史</h3>
+<div id="recordFocus"></div>
+<h3 style="margin-top:18px">习惯完成历史</h3>
+<div id="recordHabits"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据只保存在当前浏览器。更换设备前请导出备份。本页面不会自动同步其他版本的数据。</div>
+<button class="danger" onclick="clearData()">清空 V18.4 数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.4 All-in-One Growth Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v184_growth_centre";
+const initial={focus:[],schedule:[],habits:[],habitLogs:[],reflections:[],challengeDone:[]};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));return d&&typeof d==="object"?{...clone(initial),...d}:clone(initial)}catch(e){return clone(initial)}}
+let db=load(),timerSeconds=1500,timerInterval=null,remaining=1500,running=false;
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+function today(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function displayTimer(){let m=Math.floor(remaining/60),s=remaining%60;$("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function startTimer(){
+ if(running)return;
+ if(remaining<=0)resetTimer();
+ running=true;$("timerStatus").textContent="正在专注中……";
+ $("startBtn").textContent="继续";
+ timerInterval=setInterval(()=>{
+  remaining--;displayTimer();
+  if(remaining<=0){finishTimer()}
+ },1000);
+}
+function pauseTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;running=false;$("timerStatus").textContent="已暂停";$("startBtn").textContent="继续"}
+function resetTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;running=false;
+ let n=Math.max(1,Math.min(180,Number($("focusLength").value)||25));
+ remaining=n*60;displayTimer();$("timerStatus").textContent="准备好后开始专注";$("startBtn").textContent="开始";
+}
+function finishTimer(){
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;running=false;
+ const n=Math.max(1,Math.min(180,Number($("focusLength").value)||25));
+ db.focus.unshift({id:Date.now(),date:today(),minutes:n,subject:val("focusSubject")||"自由学习"});
+ remaining=0;displayTimer();$("timerStatus").textContent="本次专注结束，可以休息一下。";$("startBtn").textContent="开始";
+ save();
+}
+function renderFocus(){
+ $("focusHistory").innerHTML=db.focus.slice(0,8).map(x=>`<div class="item"><b>${esc(x.subject)}</b><p>${esc(x.date)} · ${x.minutes} 分钟</p></div>`).join("")||'<div class="empty">还没有专注记录</div>';
+}
+function addSchedule(){
+ if(!val("sTitle")||!val("sStart")||!val("sEnd"))return alert("请填写活动和时间");
+ if(val("sEnd")<=val("sStart"))return alert("结束时间必须晚于开始时间");
+ db.schedule.push({id:Date.now(),day:val("sDay"),start:val("sStart"),end:val("sEnd"),title:val("sTitle"),note:val("sNote")});
+ ["sStart","sEnd","sTitle","sNote"].forEach(x=>$(x).value="");save();
+}
+function removeSchedule(id){db.schedule=db.schedule.filter(x=>x.id!==id);save()}
+function renderSchedule(){
+ const days=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+ $("scheduleList").innerHTML=days.map(d=>{
+  let arr=db.schedule.filter(x=>x.day===d).sort((a,b)=>a.start.localeCompare(b.start));
+  return `<div class="item"><h3>${d}</h3>${arr.map(x=>`<div class="day"><b>${esc(x.start)}–${esc(x.end)}</b>　${esc(x.title)}<p>${esc(x.note)}</p><button class="small danger" onclick="removeSchedule(${x.id})">删除</button></div>`).join("")||'<p class="muted">暂无安排</p>'}</div>`;
+ }).join("");
+}
+function addHabit(){if(!val("hTitle"))return alert("请填写习惯名称");db.habits.push({id:Date.now(),title:val("hTitle"),category:val("hCategory"),created:today()});$("hTitle").value="";save()}
+function toggleHabit(id){
+ let exists=db.habitLogs.some(x=>x.habitId===id&&x.date===today());
+ if(exists)db.habitLogs=db.habitLogs.filter(x=>!(x.habitId===id&&x.date===today()));
+ else db.habitLogs.push({habitId:id,date:today()});
+ save();
+}
+function removeHabit(id){if(!confirm("删除这个习惯？"))return;db.habits=db.habits.filter(x=>x.id!==id);db.habitLogs=db.habitLogs.filter(x=>x.habitId!==id);save()}
+function renderHabits(){
+ $("habitList").innerHTML=db.habits.map(h=>{
+  let done=db.habitLogs.some(x=>x.habitId===h.id&&x.date===today());
+  let count=db.habitLogs.filter(x=>x.habitId===h.id).length;
+  return `<div class="item"><h4>${esc(h.title)}</h4><span class="tag">${esc(h.category)}</span><span class="tag">累计 ${count} 次</span><div class="actions"><button class="small ${done?"primary":""}" onclick="toggleHabit(${h.id})">${done?"今天已完成 ✓":"标记今天完成"}</button><button class="small danger" onclick="removeHabit(${h.id})">删除</button></div></div>`;
+ }).join("")||'<div class="empty">添加一个想培养的小习惯吧</div>';
+}
+function saveReflection(){
+ let date=val("refDate")||today();
+ let record={date,done:val("refDone"),learned:val("refLearned"),problem:val("refProblem"),next:val("refNext"),mood:val("refMood")};
+ if(!record.done&&!record.learned&&!record.problem&&!record.next)return alert("至少写下一项内容");
+ let i=db.reflections.findIndex(x=>x.date===date);
+ if(i>=0)db.reflections[i]=record;else db.reflections.unshift(record);
+ save();alert("反思已保存");
+}
+function renderReflections(){
+ $("reflectionList").innerHTML=db.reflections.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div class="item"><h4>${esc(r.date)} · ${esc(r.mood)}</h4><p><b>完成：</b>${esc(r.done)}</p><p><b>学到：</b>${esc(r.learned)}</p><p><b>困难：</b>${esc(r.problem)}</p><p><b>下一步：</b>${esc(r.next)}</p></div>`).join("")||'<div class="empty">还没有反思记录</div>';
+}
+const challenges=[
+["整理一个抽屉","整理书桌","整理学习文件夹","整理书包"],
+["复习一个知识点","阅读几页课外书","学习一个新单词","整理一页笔记"],
+["画一张小插画","练习书法一页","了解一个新知识","写下一件值得感谢的事"],
+["做一次轻松散步","整理明天要用的东西","听一段英语材料","完成一项小家务"]
+];
+let shownChallenges=[];
+function newChallenge(){shownChallenges=challenges[Math.floor(Math.random()*challenges.length)];renderChallenges()}
+function renderChallenges(){
+ $("challengeList").innerHTML=shownChallenges.map((x,i)=>{let key=today()+"_"+x,done=db.challengeDone.includes(key);return `<div class="item"><label><input class="check" type="checkbox" ${done?"checked":""} onchange="toggleChallenge('${esc(key)}')">${esc(x)}</label><span class="tag">${done?"已完成":"自选挑战"}</span></div>`}).join("");
+}
+function toggleChallenge(key){if(db.challengeDone.includes(key))db.challengeDone=db.challengeDone.filter(x=>x!==key);else db.challengeDone.push(key);save()}
+function renderRecords(){
+ let total=db.focus.reduce((s,x)=>s+x.minutes,0);
+ $("recordSummary").innerHTML=`<div class="grid"><div class="item"><h3>专注次数</h3><strong>${db.focus.length}</strong></div><div class="item"><h3>专注总时间</h3><strong>${total} 分钟</strong></div><div class="item"><h3>习惯打卡</h3><strong>${db.habitLogs.length}</strong></div><div class="item"><h3>成长挑战</h3><strong>${db.challengeDone.length}</strong></div></div>`;
+ $("recordFocus").innerHTML=db.focus.map(x=>`<div class="day">${esc(x.date)} · ${esc(x.subject)} · ${x.minutes} 分钟</div>`).join("")||'<p class="muted">暂无记录</p>';
+ $("recordHabits").innerHTML=db.habitLogs.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{let h=db.habits.find(y=>y.id===x.habitId);return `<div class="day">${esc(x.date)} · ${esc(h?h.title:"已删除的习惯")}</div>`}).join("")||'<p class="muted">暂无记录</p>';
+}
+function renderHome(){
+ $("homeFocus").innerHTML=`<p>累计 ${db.focus.length} 次</p><p>${db.focus.reduce((s,x)=>s+x.minutes,0)} 分钟</p>`;
+ $("homeHabits").innerHTML=db.habits.map(h=>{let d=db.habitLogs.some(x=>x.habitId===h.id&&x.date===today());return `<p>${d?"✅":"⬜"} ${esc(h.title)}</p>`}).join("")||'<p class="muted">暂无习惯</p>';
+ let day=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][new Date().getDay()];
+ $("homeSchedule").innerHTML=db.schedule.filter(x=>x.day===day).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>`<p>${esc(x.start)} ${esc(x.title)}</p>`).join("")||'<p class="muted">今天没有安排</p>';
+ let r=db.reflections.find(x=>x.date===today());
+ $("homeReflection").innerHTML=r?`<p>${esc(r.mood)}</p><p>${esc(r.done||"今天还没有填写完成事项")}</p>`:'<p class="muted">今天还没有写反思</p>';
+}
+function renderStats(){
+ $("sessions").textContent=db.focus.length;
+ $("minutes").textContent=db.focus.reduce((s,x)=>s+x.minutes,0);
+ $("habitDone").textContent=db.habitLogs.length;
+ $("reflectionCount").textContent=db.reflections.length;
+}
+function renderAll(){renderStats();renderFocus();renderSchedule();renderHabits();renderReflections();renderChallenges();renderRecords();renderHome()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"Learning Paradise V18.4",data:db},null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_4_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+  try{let x=JSON.parse(r.result),d=x.data||x;
+   if(!Array.isArray(d.focus)||!Array.isArray(d.schedule)||!Array.isArray(d.habits)||!Array.isArray(d.habitLogs)||!Array.isArray(d.reflections)||!Array.isArray(d.challengeDone))throw Error();
+   if(!confirm("导入会覆盖当前 V18.4 数据，确定继续？"))return;
+   db=d;save();alert("导入成功");
+  }catch(err){alert("备份文件格式不正确")}
+  e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空 V18.4 的全部数据？请先备份。"))return;db=clone(initial);save()}
+$("refDate").value=today();
+newChallenge();renderAll();resetTimer();
+</script>
+</body>
+</html>
