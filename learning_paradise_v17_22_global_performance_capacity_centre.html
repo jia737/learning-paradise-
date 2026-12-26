@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.22 全球平台性能与容量管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(125deg,#40558e,#8291d8);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.progress{height:9px;background:#edf0f7;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--primary);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}table{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ V17.22 全球平台性能与容量管理中心</h1>
+<p>Global Performance & Capacity Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">性能总览</button>
+<button data-tab="metrics">性能指标</button>
+<button data-tab="capacity">容量管理</button>
+<button data-tab="tests">测试记录</button>
+<button data-tab="targets">性能目标</button>
+<button data-tab="history">历史趋势</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">性能记录</div><div class="stat" id="metricCount">0</div></div>
+<div class="card"><div class="muted">容量记录</div><div class="stat" id="capacityCount">0</div></div>
+<div class="card"><div class="muted">测试次数</div><div class="stat" id="testCount">0</div></div>
+<div class="card"><div class="muted">已达成目标</div><div class="stat" id="targetCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 最新性能概况</h2>
+<div class="grid">
+<div><div class="muted">最新响应时间</div><div class="stat" id="latestResponse">—</div></div>
+<div><div class="muted">最新可用率</div><div class="stat" id="latestUptime">—</div></div>
+<div><div class="muted">最新资源使用率</div><div class="stat" id="latestUsage">—</div></div>
+</div>
+<p class="muted">以上数据由你手动记录，不代表平台实时监控结果。</p>
+</div>
+<div class="card">
+<h2>🎯 性能目标完成度</h2>
+<div class="stat" id="goalPercent">0%</div>
+<div class="progress"><div id="goalBar" style="width:0%"></div></div>
+</div>
+<div class="card">
+<h2>最近性能记录</h2>
+<div id="recentMetrics"></div>
+</div>
+</section>
+
+<section class="panel" id="metrics">
+<div class="card">
+<h2>➕ 添加性能指标</h2>
+<div class="field"><label>记录名称</label><input id="mName" placeholder="例如：首页加载测试"></div>
+<div class="grid">
+<div class="field"><label>响应时间（毫秒）</label><input id="mResponse" type="number" min="0" placeholder="例如：850"></div>
+<div class="field"><label>可用率（%）</label><input id="mUptime" type="number" min="0" max="100" step="0.01" placeholder="例如：99.9"></div>
+<div class="field"><label>资源使用率（%）</label><input id="mUsage" type="number" min="0" max="100" step="0.01" placeholder="例如：45"></div>
+<div class="field"><label>页面大小（MB）</label><input id="mSize" type="number" min="0" step="0.01" placeholder="例如：2.5"></div>
+</div>
+<div class="field"><label>记录说明</label><textarea id="mNote"></textarea></div>
+<button class="btn primary" onclick="addMetric()">保存性能记录</button>
+</div>
+<div class="card"><h2>性能指标历史</h2><div id="metricList"></div></div>
+</section>
+
+<section class="panel" id="capacity">
+<div class="card">
+<h2>➕ 添加容量记录</h2>
+<div class="field"><label>资源名称</label><input id="cName" placeholder="例如：图片储存空间"></div>
+<div class="grid">
+<div class="field"><label>资源类别</label><select id="cType"><option>储存空间</option><option>流量</option><option>数据库</option><option>服务器资源</option><option>文件数量</option><option>其他</option></select></div>
+<div class="field"><label>已使用数量</label><input id="cUsed" type="number" min="0" step="any"></div>
+<div class="field"><label>总容量</label><input id="cTotal" type="number" min="0" step="any"></div>
+<div class="field"><label>单位</label><select id="cUnit"><option>GB</option><option>MB</option><option>TB</option><option>次</option><option>个</option><option>人</option></select></div>
+</div>
+<div class="field"><label>备注</label><textarea id="cNote"></textarea></div>
+<button class="btn primary" onclick="addCapacity()">保存容量记录</button>
+</div>
+<div class="card"><h2>容量使用情况</h2><div id="capacityList"></div></div>
+</section>
+
+<section class="panel" id="tests">
+<div class="card">
+<h2>➕ 添加性能测试</h2>
+<div class="field"><label>测试名称</label><input id="tName" placeholder="例如：首页访问测试"></div>
+<div class="grid">
+<div class="field"><label>测试类别</label><select id="tType"><option>页面加载</option><option>响应速度</option><option>功能稳定性</option><option>兼容性</option><option>容量测试</option><option>其他</option></select></div>
+<div class="field"><label>测试结果</label><select id="tResult"><option>待测试</option><option>通过</option><option>未通过</option><option>需要复测</option></select></div>
+</div>
+<div class="field"><label>测试环境</label><input id="tEnv" placeholder="例如：手机浏览器"></div>
+<div class="field"><label>测试说明</label><textarea id="tNote"></textarea></div>
+<button class="btn primary" onclick="addTest()">保存测试记录</button>
+</div>
+<div class="card"><h2>测试历史</h2><div id="testList"></div></div>
+</section>
+
+<section class="panel" id="targets">
+<div class="card">
+<h2>➕ 添加性能目标</h2>
+<div class="field"><label>目标名称</label><input id="gName" placeholder="例如：首页加载时间低于2秒"></div>
+<div class="grid">
+<div class="field"><label>目标类别</label><select id="gType"><option>响应时间</option><option>可用率</option><option>资源使用率</option><option>页面大小</option><option>其他</option></select></div>
+<div class="field"><label>目标值</label><input id="gValue" type="number" step="any"></div>
+<div class="field"><label>单位</label><input id="gUnit" placeholder="例如：毫秒、%、MB"></div>
+<div class="field"><label>完成状态</label><select id="gStatus"><option>进行中</option><option>已达成</option><option>暂缓</option></select></div>
+</div>
+<div class="field"><label>目标说明</label><textarea id="gNote"></textarea></div>
+<button class="btn primary" onclick="addTarget()">保存目标</button>
+</div>
+<div class="card"><h2>目标列表</h2><div id="targetList"></div></div>
+</section>
+
+<section class="panel" id="history">
+<div class="card">
+<h2>📈 历史记录分析</h2>
+<div id="historySummary"></div>
+</div>
+<div class="card">
+<h2>性能记录表</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>时间</th><th>名称</th><th>响应(ms)</th><th>可用率</th><th>资源使用</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 数据备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>清空本模块资料</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.22 Global Performance & Capacity Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_performance_capacity_v1722";
+function fresh(){return{metrics:[],capacities:[],tests:[],targets:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function number(id){return Number(document.getElementById(id).value)}
+function validNumber(id,min=0,max=Infinity){
+ const v=document.getElementById(id).value;
+ return v!==""&&Number.isFinite(Number(v))&&Number(v)>=min&&Number(v)<=max;
+}
+function addMetric(){
+ const name=val("mName");
+ if(!name){notify("请填写记录名称");return}
+ if(!validNumber("mResponse")||!validNumber("mUptime",0,100)||!validNumber("mUsage",0,100)||!validNumber("mSize")){
+  notify("请正确填写所有性能指标");return
+ }
+ data.metrics.unshift({id:uid(),name,response:number("mResponse"),uptime:number("mUptime"),usage:number("mUsage"),size:number("mSize"),note:val("mNote"),time:new Date().toLocaleString()});
+ save();notify("性能记录已保存");
+ ["mName","mResponse","mUptime","mUsage","mSize","mNote"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteMetric(id){
+ if(!confirm("确定删除该性能记录？"))return;
+ data.metrics=data.metrics.filter(x=>x.id!==id);save();
+}
+function addCapacity(){
+ const name=val("cName");
+ if(!name){notify("请填写资源名称");return}
+ if(!validNumber("cUsed")||!validNumber("cTotal")||number("cTotal")<=0||number("cUsed")>number("cTotal")){
+  notify("请检查容量数字，已使用量不能超过总容量");return
+ }
+ data.capacities.unshift({id:uid(),name,type:val("cType"),used:number("cUsed"),total:number("cTotal"),unit:val("cUnit"),note:val("cNote"),time:new Date().toLocaleString()});
+ save();notify("容量记录已保存");
+ ["cName","cUsed","cTotal","cNote"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteCapacity(id){
+ if(!confirm("确定删除该容量记录？"))return;
+ data.capacities=data.capacities.filter(x=>x.id!==id);save();
+}
+function addTest(){
+ const name=val("tName");
+ if(!name){notify("请填写测试名称");return}
+ data.tests.unshift({id:uid(),name,type:val("tType"),result:val("tResult"),env:val("tEnv"),note:val("tNote"),time:new Date().toLocaleString()});
+ save();notify("测试记录已保存");
+ ["tName","tEnv","tNote"].forEach(x=>document.getElementById(x).value="");
+}
+function setTest(id,result){
+ const x=data.tests.find(t=>t.id===id);if(!x)return;
+ x.result=result;save();notify("测试结果已更新");
+}
+function deleteTest(id){
+ if(!confirm("确定删除该测试记录？"))return;
+ data.tests=data.tests.filter(x=>x.id!==id);save();
+}
+function addTarget(){
+ const name=val("gName");
+ if(!name){notify("请填写目标名称");return}
+ if(!validNumber("gValue")){notify("请填写有效的目标值");return}
+ data.targets.unshift({id:uid(),name,type:val("gType"),value:number("gValue"),unit:val("gUnit"),status:val("gStatus"),note:val("gNote"),time:new Date().toLocaleString()});
+ save();notify("性能目标已保存");
+ ["gName","gValue","gUnit","gNote"].forEach(x=>document.getElementById(x).value="");
+}
+function setTarget(id,status){
+ const x=data.targets.find(t=>t.id===id);if(!x)return;
+ x.status=status;save();notify("目标状态已更新");
+}
+function deleteTarget(id){
+ if(!confirm("确定删除该性能目标？"))return;
+ data.targets=data.targets.filter(x=>x.id!==id);save();
+}
+function render(){
+ document.getElementById("metricCount").textContent=data.metrics.length;
+ document.getElementById("capacityCount").textContent=data.capacities.length;
+ document.getElementById("testCount").textContent=data.tests.length;
+ document.getElementById("targetCount").textContent=data.targets.filter(x=>x.status==="已达成").length;
+ const latest=data.metrics[0];
+ document.getElementById("latestResponse").textContent=latest?latest.response+" ms":"—";
+ document.getElementById("latestUptime").textContent=latest?latest.uptime+"%":"—";
+ document.getElementById("latestUsage").textContent=latest?latest.usage+"%":"—";
+ const achieved=data.targets.filter(x=>x.status==="已达成").length;
+ const pct=data.targets.length?Math.round(achieved/data.targets.length*100):0;
+ document.getElementById("goalPercent").textContent=pct+"%";
+ document.getElementById("goalBar").style.width=pct+"%";
+
+ document.getElementById("recentMetrics").innerHTML=data.metrics.slice(0,6).map(m=>`
+ <div class="row"><div><b>${esc(m.name)}</b><small>${esc(m.time)}</small></div><span class="tag">${m.response} ms</span></div>
+ `).join("")||'<div class="empty">暂无性能记录</div>';
+
+ document.getElementById("metricList").innerHTML=data.metrics.map(m=>`
+ <div class="card">
+ <div class="row"><b>${esc(m.name)}</b><span class="tag">${m.response} ms</span></div>
+ <p class="muted">${esc(m.time)}</p>
+ <div class="grid">
+ <div>响应时间：${m.response} ms</div>
+ <div>可用率：${m.uptime}%</div>
+ <div>资源使用率：${m.usage}%</div>
+ <div>页面大小：${m.size} MB</div>
+ </div>
+ <p>${esc(m.note||"暂无说明")}</p>
+ <button class="btn danger" onclick="deleteMetric(${m.id})">删除记录</button>
+ </div>`).join("")||'<div class="empty">暂无性能指标</div>';
+
+ document.getElementById("capacityList").innerHTML=data.capacities.map(c=>{
+  const pct=c.total?Math.min(100,Math.round(c.used/c.total*100)):0;
+  return `<div class="card">
+  <div class="row"><b>${esc(c.name)}</b><span class="tag ${pct>=90?"red":pct>=75?"orange":""}">${pct}%</span></div>
+  <p class="muted">${esc(c.type)} · ${esc(c.time)}</p>
+  <p>${c.used} / ${c.total} ${esc(c.unit)}</p>
+  <div class="progress"><div style="width:${pct}%;background:${pct>=90?"#d75e70":pct>=75?"#c58a37":"#6879d8"}"></div></div>
+  <p>${esc(c.note||"暂无备注")}</p>
+  <button class="btn danger" onclick="deleteCapacity(${c.id})">删除记录</button>
+  </div>`;
+ }).join("")||'<div class="empty">暂无容量记录</div>';
+
+ document.getElementById("testList").innerHTML=data.tests.map(t=>`
+ <div class="card">
+ <div class="row"><b>${esc(t.name)}</b><span class="tag ${t.result==="未通过"?"red":t.result==="待测试"||t.result==="需要复测"?"orange":""}">${esc(t.result)}</span></div>
+ <p class="muted">${esc(t.type)} · ${esc(t.env||"未填写环境")} · ${esc(t.time)}</p>
+ <p>${esc(t.note||"暂无说明")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setTest(${t.id},'通过')">通过</button>
+ <button class="btn orange" onclick="setTest(${t.id},'需要复测')">需要复测</button>
+ <button class="btn danger" onclick="setTest(${t.id},'未通过')">未通过</button>
+ <button class="btn neutral" onclick="deleteTest(${t.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无测试记录</div>';
+
+ document.getElementById("targetList").innerHTML=data.targets.map(t=>`
+ <div class="card">
+ <div class="row"><b>${esc(t.name)}</b><span class="tag ${t.status==="已达成"?"":t.status==="暂缓"?"red":"orange"}">${esc(t.status)}</span></div>
+ <p>${esc(t.type)} · 目标值：${t.value} ${esc(t.unit)}</p>
+ <p class="muted">${esc(t.note||"暂无说明")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setTarget(${t.id},'已达成')">已达成</button>
+ <button class="btn orange" onclick="setTarget(${t.id},'进行中')">进行中</button>
+ <button class="btn neutral" onclick="setTarget(${t.id},'暂缓')">暂缓</button>
+ <button class="btn danger" onclick="deleteTarget(${t.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无性能目标</div>';
+
+ const responses=data.metrics.map(x=>x.response);
+ const avg=responses.length?(responses.reduce((a,b)=>a+b,0)/responses.length).toFixed(1):"—";
+ const best=responses.length?Math.min(...responses):"—";
+ const uptime=data.metrics.length?(data.metrics.reduce((a,b)=>a+b.uptime,0)/data.metrics.length).toFixed(2):"—";
+ document.getElementById("historySummary").innerHTML=`
+ <div class="grid">
+ <div><div class="muted">平均响应时间</div><div class="stat">${avg}${avg==="—"?"":" ms"}</div></div>
+ <div><div class="muted">最快响应时间</div><div class="stat">${best}${best==="—"?"":" ms"}</div></div>
+ <div><div class="muted">平均可用率</div><div class="stat">${uptime}${uptime==="—"?"":"%"}</div></div>
+ </div>
+ <p class="muted">统计基于当前模块已保存的手动记录。</p>`;
+ document.getElementById("historyTable").innerHTML=data.metrics.map(m=>`
+ <tr><td>${esc(m.time)}</td><td>${esc(m.name)}</td><td>${m.response}</td><td>${m.uptime}%</td><td>${m.usage}%</td></tr>
+ `).join("")||'<tr><td colspan="5" class="empty">暂无历史数据</td></tr>';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.22",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="learning_paradise_v1722_performance_backup.json";a.click();
+ URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["metrics","capacities","tests","targets"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部性能资料？"))return;
+ data=fresh();save();notify("资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
