@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#657eb0">
+<title>Learning Paradise - Smart Notes Generator</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#29364b;--muted:#8290a4;--primary:#657eb0;--soft:#eaf0fa;--border:#e1e8f1;--yellow:#fff2bd;--green:#e8f5ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#657eb0,#91a8cf);color:white;padding:28px 18px 35px;border-radius:0 0 25px 25px}
+.head,main{max-width:1050px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:18px 0 4px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{padding:20px 14px 45px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;margin-bottom:15px;box-shadow:0 5px 22px #344c7010}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13px;background:white;color:var(--text)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.green{background:var(--green);color:#43846a}
+button.danger{background:#fff0f0;color:#b34b4b}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.tag{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--primary);border-radius:20px;font-size:10px;margin:3px}
+.item{border:1px solid var(--border);border-radius:13px;padding:14px;margin:10px 0}
+.item h3{font-size:15px;margin:0 0 6px}
+.item p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{font-size:12px;color:var(--muted)}
+.output{background:#f8faff;border:1px dashed #b9c9e1;border-radius:12px;padding:15px;margin-top:12px;min-height:70px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.highlight{background:var(--yellow);padding:1px 4px;border-radius:4px}
+.bar{height:8px;background:var(--soft);border-radius:20px;overflow:hidden;margin:7px 0 12px}
+.bar span{display:block;height:100%;background:var(--primary)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+@media print{
+body{background:white;color:#222}
+header,.no-print,footer{display:none!important}
+main{max-width:none;padding:0}
+.panel{box-shadow:none;border:0;padding:0;margin:0}
+#printArea{display:block!important}
+#printArea .item{break-inside:avoid;border:0;border-bottom:1px solid #ddd;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>📝 自动笔记整理中心</h1>
+<p>Smart Notes Generator · Organise knowledge, simplify learning.</p>
+</div>
+</header>
+
+<main>
+<section class="panel no-print">
+<h2>📊 我的笔记概览</h2>
+<p class="desc">统计本模块建立的笔记。</p>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>笔记总数</span></div>
+<div class="stat"><strong id="favorites">0</strong><span>收藏笔记</span></div>
+<div class="stat"><strong id="subjects">0</strong><span>涉及科目</span></div>
+<div class="stat"><strong id="words">0</strong><span>内容字数</span></div>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>✨ 智能重点整理工具</h2>
+<p class="desc">把自己的课本内容或笔记放进来，快速整理成学习摘要。此功能使用浏览器本地规则，不会自动读取课本或调用 AI。</p>
+<label for="sourceText">原始学习内容</label>
+<textarea id="sourceText" maxlength="20000" placeholder="在这里粘贴课本重点、老师的讲解或自己的笔记……"></textarea>
+<div class="grid">
+<div>
+<label for="summaryLength">摘要长度</label>
+<select id="summaryLength">
+<option value="3">简短</option>
+<option value="5" selected>普通</option>
+<option value="8">详细</option>
+</select>
+</div>
+<div>
+<label for="keywordCount">关键词数量</label>
+<select id="keywordCount">
+<option value="5">5个</option>
+<option value="8" selected>8个</option>
+<option value="12">12个</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button id="generate">生成重点摘要</button>
+<button class="secondary" id="clearSource">清空内容</button>
+</div>
+<div id="generated" class="output">整理后的摘要会显示在这里。</div>
+<div class="actions">
+<button class="green" id="useSummary">将摘要放入笔记编辑器</button>
+<button class="secondary" id="copySummary">复制摘要</button>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>➕ 创建学习笔记</h2>
+<label for="noteTitle">笔记标题</label>
+<input id="noteTitle" maxlength="150" placeholder="例如：Form 3 Science Chapter 1.1">
+<div class="grid">
+<div>
+<label for="subject">科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+<div>
+<label for="chapter">章节</label>
+<input id="chapter" maxlength="100" placeholder="例如：1.1 Human Nervous System">
+</div>
+</div>
+<label for="content">主要笔记内容</label>
+<textarea id="content" maxlength="20000" placeholder="写下知识点、解释、例子……"></textarea>
+<label for="chinese">华文解释 / 翻译</label>
+<textarea id="chinese" maxlength="10000" placeholder="写下中文意思，帮助理解。"></textarea>
+<label for="keywords">关键词（用逗号分隔）</label>
+<input id="keywords" maxlength="500" placeholder="例如：stimulus, receptor, response">
+<label for="important">考试重点 / 必须记住</label>
+<textarea id="important" maxlength="5000" placeholder="整理最重要的内容……"></textarea>
+<div class="actions">
+<button id="saveNote">保存笔记</button>
+<button class="secondary" id="resetForm">清空编辑器</button>
+</div>
+</section>
+
+<section class="panel no-print">
+<h2>🔎 我的笔记库</h2>
+<div class="grid">
+<div>
+<label for="search">搜索笔记</label>
+<input id="search" placeholder="搜索标题、内容或关键词……">
+</div>
+<div>
+<label for="filter">科目筛选</label>
+<select id="filter">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geografi</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select>
+</div>
+</div>
+<div class="actions">
+<button class="secondary" id="allNotes">全部笔记</button>
+<button class="secondary" id="favoriteNotes">只看收藏</button>
+</div>
+<div id="noteList"></div>
+</section>
+
+<section class="panel">
+<h2>📄 笔记打印与备份</h2>
+<p class="desc">可将笔记打印或另存为 PDF。打印前请在浏览器中选择 A4 纸张。</p>
+<div class="actions no-print">
+<button id="print">打印 / 保存 PDF</button>
+<button class="secondary" id="export">导出 JSON</button>
+<button class="secondary" id="importButton">导入 JSON</button>
+<button class="danger" id="clearAll">清空全部笔记</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<div id="printArea"></div>
+<p class="desc no-print" id="message" aria-live="polite"></p>
+</section>
+</main>
+<footer>Learning Paradise · Smart Notes Generator</footer>
+
+<script>
+"use strict";
+const KEY="lp_smart_notes_generator_v146";
+const $=id=>document.getElementById(id);
+let notes=[];
+let generatedText="";
+let favoriteOnly=false;
+
+function esc(s){
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||"[]");
+if(Array.isArray(x))notes=x;
+}catch(e){notes=[];}
+}
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(notes));
+render();
+}catch(e){
+$("message").textContent="保存失败，请检查浏览器储存空间。";
+}
+}
+function wordCount(s){
+return (String(s||"").match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g)||[]).length;
+}
+function generateSummary(){
+const text=$("sourceText").value.trim();
+if(!text){alert("请先输入学习内容。");return;}
+const sentences=text.split(/(?<=[。！？.!?])\s*|\n+/).map(x=>x.trim()).filter(x=>x.length>2);
+const stop=new Set(["这个","那个","因此","因为","所以","可以","进行","他们","我们","以及","如果","就是","其中","例如","which","there","their","about","these","those","from","with","that","this","have","been","were","will","also","into","such","than"]);
+const tokens=text.toLowerCase().match(/[\u4e00-\u9fff]{2,}|[a-z][a-z0-9-]{2,}/g)||[];
+const freq={};
+tokens.forEach(w=>{
+if(!stop.has(w))freq[w]=(freq[w]||0)+1;
+});
+const count=Number($("keywordCount").value);
+const keywords=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,count).map(x=>x[0]);
+const ranked=sentences.map((s,i)=>{
+const lower=s.toLowerCase();
+const score=keywords.reduce((n,w)=>n+(lower.includes(w)?1:0),0);
+const bonus=/重要|重点|必须|定义|功能|原因|结果|特点|作用|important|function|definition|cause|effect|characteristic/i.test(s)?2:0;
+return {s,i,score:score+bonus};
+});
+const max=Number($("summaryLength").value);
+const chosen=ranked.sort((a,b)=>b.score-a.score).slice(0,max).sort((a,b)=>a.i-b.i);
+generatedText="【重点摘要】\n"+chosen.map((x,i)=>(i+1)+". "+x.s).join("\n")+
+"\n\n【关键词】\n"+(keywords.join(" · ")||"未能提取");
+$("generated").textContent=generatedText;
+}
+function resetForm(){
+["noteTitle","chapter","content","chinese","keywords","important"].forEach(id=>$(id).value="");
+}
+function saveNote(){
+const title=$("noteTitle").value.trim();
+const content=$("content").value.trim();
+if(!title||!content){alert("请填写笔记标题和主要内容。");return;}
+notes.push({
+id:Date.now()+"-"+Math.random(),
+title,
+subject:$("subject").value,
+chapter:$("chapter").value.trim(),
+content,
+chinese:$("chinese").value.trim(),
+keywords:$("keywords").value.split(/[,，]/).map(x=>x.trim()).filter(Boolean),
+important:$("important").value.trim(),
+favorite:false,
+created:new Date().toISOString(),
+updated:new Date().toISOString()
+});
+resetForm();
+save();
+$("message").textContent="笔记保存成功。";
+}
+function renderStats(){
+$("total").textContent=notes.length;
+$("favorites").textContent=notes.filter(x=>x.favorite).length;
+$("subjects").textContent=new Set(notes.map(x=>x.subject)).size;
+$("words").textContent=notes.reduce((n,x)=>n+wordCount(x.title+x.content+x.chinese+x.important),0);
+}
+function renderList(){
+const q=$("search").value.trim().toLowerCase();
+const subject=$("filter").value;
+const list=notes.filter(n=>
+(!favoriteOnly||n.favorite)&&
+(!subject||n.subject===subject)&&
+(!q||(n.title+" "+n.chapter+" "+n.content+" "+n.chinese+" "+n.keywords.join(" ")+" "+n.important).toLowerCase().includes(q))
+).slice().reverse();
+$("noteList").innerHTML=list.length?list.map(n=>
+'<article class="item"><h3>'+esc(n.title)+'</h3>'+
+'<span class="tag">'+esc(n.subject)+'</span>'+
+'<span class="tag">'+esc(n.chapter||"未填写章节")+'</span>'+
+(n.favorite?'<span class="tag">★ 已收藏</span>':'')+
+'<p><b>主要内容：</b><br>'+esc(n.content)+'</p>'+
+(n.chinese?'<p><b>华文解释：</b><br>'+esc(n.chinese)+'</p>':'')+
+(n.important?'<p><b>考试重点：</b><br><span class="highlight">'+esc(n.important)+'</span></p>':'')+
+'<p><b>关键词：</b> '+esc(n.keywords.join(" · "))+'</p>'+
+'<div class="actions">'+
+'<button class="secondary" data-fav="'+esc(n.id)+'">'+(n.favorite?"取消收藏":"收藏")+'</button>'+
+'<button class="secondary" data-edit="'+esc(n.id)+'">编辑</button>'+
+'<button class="danger" data-delete="'+esc(n.id)+'">删除</button>'+
+'</div></article>'
+).join(""):'<p class="empty">没有找到笔记。</p>';
+}
+function renderPrint(){
+$("printArea").innerHTML=notes.slice().reverse().map(n=>
+'<article class="item"><h2>'+esc(n.title)+'</h2>'+
+'<p>'+esc(n.subject)+' · '+esc(n.chapter)+'</p>'+
+'<h3>主要内容</h3><p>'+esc(n.content)+'</p>'+
+(n.chinese?'<h3>华文解释</h3><p>'+esc(n.chinese)+'</p>':'')+
+(n.important?'<h3>考试重点</h3><p>'+esc(n.important)+'</p>':'')+
+'<p><b>关键词：</b>'+esc(n.keywords.join(" · "))+'</p></article>'
+).join("");
+}
+function render(){
+renderStats();renderList();renderPrint();
+}
+function editNote(id){
+const n=notes.find(x=>String(x.id)===id);
+if(!n)return;
+const title=prompt("修改笔记标题：",n.title);
+if(title===null)return;
+const content=prompt("修改主要内容：",n.content);
+if(content===null)return;
+const chinese=prompt("修改华文解释：",n.chinese);
+if(chinese===null)return;
+const important=prompt("修改考试重点：",n.important);
+if(important===null)return;
+n.title=title.trim()||n.title;
+n.content=content;
+n.chinese=chinese;
+n.important=important;
+n.updated=new Date().toISOString();
+save();
+}
+$("generate").addEventListener("click",generateSummary);
+$("clearSource").addEventListener("click",()=>{
+$("sourceText").value="";
+$("generated").textContent="整理后的摘要会显示在这里。";
+generatedText="";
+});
+$("useSummary").addEventListener("click",()=>{
+if(!generatedText){alert("请先生成摘要。");return;}
+$("content").value=generatedText;
+if(!$("noteTitle").value.trim())$("noteTitle").value="重点摘要";
+});
+$("copySummary").addEventListener("click",async()=>{
+if(!generatedText){alert("请先生成摘要。");return;}
+try{
+await navigator.clipboard.writeText(generatedText);
+$("message").textContent="摘要已复制。";
+}catch(e){$("message").textContent="复制失败，请手动选择摘要内容。";}
+});
+$("saveNote").addEventListener("click",saveNote);
+$("resetForm").addEventListener("click",resetForm);
+$("search").addEventListener("input",renderList);
+$("filter").addEventListener("change",renderList);
+$("allNotes").addEventListener("click",()=>{favoriteOnly=false;renderList();});
+$("favoriteNotes").addEventListener("click",()=>{favoriteOnly=true;renderList();});
+$("noteList").addEventListener("click",e=>{
+const fav=e.target.dataset.fav;
+const edit=e.target.dataset.edit;
+const del=e.target.dataset.delete;
+if(fav){
+const n=notes.find(x=>String(x.id)===fav);
+if(n){n.favorite=!n.favorite;save();}
+}
+if(edit)editNote(edit);
+if(del){
+if(!confirm("确定删除这篇笔记？"))return;
+notes=notes.filter(x=>String(x.id)!==del);
+save();
+}
+});
+$("print").addEventListener("click",()=>{
+renderPrint();
+window.print();
+});
+function download(name,content){
+const blob=new Blob([content],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;a.download=name;a.click();
+URL.revokeObjectURL(url);
+}
+$("export").addEventListener("click",()=>{
+download("learning-paradise-notes-v146.json",JSON.stringify({
+version:"14.6",notes,exportedAt:new Date().toISOString()
+},null,2));
+$("message").textContent="笔记备份已导出。";
+});
+$("importButton").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const x=JSON.parse(await file.text());
+if(!Array.isArray(x.notes))throw new Error("Invalid");
+if(!confirm("导入将替换现有笔记，确定继续吗？"))return;
+notes=x.notes;
+save();
+$("message").textContent="笔记导入成功。";
+}catch(err){$("message").textContent="导入失败，请检查 JSON 文件。";}
+e.target.value="";
+});
+$("clearAll").addEventListener("click",()=>{
+if(!confirm("确定清空全部笔记？此操作无法自动恢复。"))return;
+notes=[];
+save();
+$("message").textContent="全部笔记已清空。";
+});
+load();
+render();
+</script>
+</body>
+</html>
