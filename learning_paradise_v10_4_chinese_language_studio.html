@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Chinese Language Studio V10.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f2f8;color:#3d4059;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#65558f,#a394bd);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 18px #40335b0c}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:#85849a;font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e3e0ec;border-radius:9px;font:14px Arial,"Microsoft YaHei";color:#3d4059;background:white}
+textarea{line-height:1.7}
+button{border:0;border-radius:9px;padding:10px 14px;background:#75639e;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f0edf6;color:#65558f}
+button.danger{background:#fff0ef;color:#b65d5d}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f1eff7;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#65558f}
+.muted{font-size:13px;color:#9290a3;line-height:1.6}
+.item{border:1px solid #e8e5ef;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f0edf6;color:#65558f;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#a09daf}
+details{margin-top:10px}
+summary{cursor:pointer;color:#75639e;font-size:13px}
+.hidden{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📚 Chinese Language & Literature Studio</h1>
+<p>华文学习与文学中心 · 阅读、理解、欣赏、表达。</p>
+<span class="tag">V10.4</span>
+</div></header>
+
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 华文学习总览</h2>
+<div class="stats">
+<div class="stat"><strong id="readingCount">0</strong><span class="muted">阅读理解</span></div>
+<div class="stat"><strong id="classicalCount">0</strong><span class="muted">文言文</span></div>
+<div class="stat"><strong id="poetryCount">0</strong><span class="muted">古诗词</span></div>
+<div class="stat"><strong id="writingCount">0</strong><span class="muted">作文</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 阅读理解训练</h2>
+<label>文章 / 篇章名称</label>
+<input id="rTitle" placeholder="填写篇章名称">
+<div class="grid">
+<div><label>文章类型</label><select id="rType">
+<option>记叙文</option><option>说明文</option><option>议论文</option><option>散文</option><option>小说</option><option>其他</option>
+</select></div>
+<div><label>练习日期</label><input type="date" id="rDate"></div>
+</div>
+<label>文章内容 / 重点段落</label>
+<textarea id="rText" rows="5"></textarea>
+<label>题目</label>
+<textarea id="rQuestion" rows="3"></textarea>
+<label>我的答案</label>
+<textarea id="rAnswer" rows="3"></textarea>
+<label>参考答案</label>
+<textarea id="rReference" rows="3"></textarea>
+<label>答案解析 / 为什么这样回答？</label>
+<textarea id="rExplanation" rows="3"></textarea>
+<label>华文以外的补充解释 / 难词</label>
+<textarea id="rNotes" rows="2"></textarea>
+<div class="actions"><button onclick="addReading()">保存阅读练习</button></div>
+<div id="readingList"></div>
+</section>
+
+<section class="panel">
+<h2>🏮 文言文学习室</h2>
+<label>篇章名称</label>
+<input id="cTitle" placeholder="例如：文言文篇名">
+<div class="grid">
+<div><label>作者</label><input id="cAuthor"></div>
+<div><label>出处 / 朝代</label><input id="cSource"></div>
+</div>
+<label>原文</label>
+<textarea id="cOriginal" rows="5"></textarea>
+<label>逐句翻译</label>
+<textarea id="cTranslation" rows="5" placeholder="原文：&#10;译文："></textarea>
+<label>重点字词解释</label>
+<textarea id="cWords" rows="4"></textarea>
+<label>文章主旨 / 中心思想</label>
+<textarea id="cTheme" rows="3"></textarea>
+<label>写作手法 / 重点句子</label>
+<textarea id="cTechnique" rows="3"></textarea>
+<label>常见考题与答案</label>
+<textarea id="cQuestions" rows="4"></textarea>
+<label>自己的理解 / 记忆重点</label>
+<textarea id="cNotes" rows="3"></textarea>
+<div class="actions"><button onclick="addClassical()">保存文言文笔记</button></div>
+<div id="classicalList"></div>
+</section>
+
+<section class="panel">
+<h2>🎋 古诗词鉴赏</h2>
+<label>诗词名称</label>
+<input id="pTitle">
+<div class="grid">
+<div><label>作者</label><input id="pAuthor"></div>
+<div><label>朝代</label><input id="pDynasty"></div>
+</div>
+<label>原文</label>
+<textarea id="pOriginal" rows="5"></textarea>
+<label>逐句解释</label>
+<textarea id="pTranslation" rows="4"></textarea>
+<label>重点字词</label>
+<textarea id="pWords" rows="3"></textarea>
+<label>意象与画面</label>
+<textarea id="pImagery" rows="3"></textarea>
+<label>思想感情</label>
+<textarea id="pEmotion" rows="3"></textarea>
+<label>修辞 / 表现手法</label>
+<textarea id="pTechnique" rows="3"></textarea>
+<label>名句赏析</label>
+<textarea id="pAnalysis" rows="4"></textarea>
+<label>课本来源 / 页数</label>
+<input id="pSource">
+<div class="actions"><button onclick="addPoetry()">保存诗词鉴赏</button></div>
+<div id="poetryList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ 作文素材与写作练习</h2>
+<div class="grid">
+<div><label>作文题目</label><input id="wTitle"></div>
+<div><label>作文类型</label><select id="wType">
+<option>记叙文</option><option>说明文</option><option>议论文</option><option>抒情文</option><option>应用文</option><option>其他</option>
+</select></div>
+</div>
+<label>审题与中心思想</label>
+<textarea id="wIdea" rows="3"></textarea>
+<label>开头 / 引言</label>
+<textarea id="wIntro" rows="3"></textarea>
+<label>段落与内容</label>
+<textarea id="wBody" rows="6"></textarea>
+<label>结尾</label>
+<textarea id="wEnding" rows="3"></textarea>
+<label>优美句子 / 好词好句</label>
+<textarea id="wPhrases" rows="4"></textarea>
+<label>作文反思：哪些地方需要改进？</label>
+<textarea id="wReflection" rows="3"></textarea>
+<div class="actions"><button onclick="addWriting()">保存作文</button></div>
+<div id="writingList"></div>
+</section>
+
+<section class="panel">
+<h2>🌸 成语、词语与修辞库</h2>
+<div class="grid">
+<div><label>词语 / 成语 / 修辞</label><input id="vWord"></div>
+<div><label>类别</label><select id="vType">
+<option>成语</option><option>四字词语</option><option>好词</option><option>修辞手法</option><option>描写手法</option><option>其他</option>
+</select></div>
+</div>
+<label>意思与定义</label>
+<textarea id="vMeaning" rows="2"></textarea>
+<label>例句</label>
+<textarea id="vExample" rows="2"></textarea>
+<label>适用场景 / 作文用途</label>
+<textarea id="vUsage" rows="2"></textarea>
+<label>容易混淆的词语</label>
+<input id="vSimilar">
+<div class="actions"><button onclick="addVocabulary()">加入词语库</button></div>
+<input id="vSearch" placeholder="搜索词语、成语、修辞..." oninput="renderVocabulary()">
+<div id="vocabularyList"></div>
+</section>
+
+<section class="panel">
+<h2>⚠️ 错题与学习反思</h2>
+<label>题目 / 错误内容</label>
+<textarea id="eQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>错误类型</label><select id="eType">
+<option>阅读理解</option><option>文言文</option><option>古诗词</option><option>词语解释</option><option>修辞手法</option><option>作文</option><option>其他</option>
+</select></div>
+<div><label>复习状态</label><select id="eStatus"><option>待复习</option><option>复习中</option><option>已掌握</option></select></div>
+</div>
+<label>我的错误答案</label>
+<textarea id="eWrong" rows="2"></textarea>
+<label>正确答案</label>
+<textarea id="eCorrect" rows="3"></textarea>
+<label>错误原因与解析</label>
+<textarea id="eReason" rows="3"></textarea>
+<label>下次答题提醒</label>
+<textarea id="eReminder" rows="2"></textarea>
+<div class="actions"><button onclick="addError()">保存错题</button></div>
+<div id="errorList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 全部资料搜索</h2>
+<input id="search" placeholder="搜索篇章、原文、作文、词语..." oninput="searchAll()">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出 JSON</button>
+<button class="secondary" onclick="$('file').click()">导入 JSON</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部数据</button>
+</div>
+<p class="muted">资料保存在当前浏览器。请定期导出备份。古诗词、文言文原文及考试答案请以学校指定的 KSSM 课本为准。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#9290a3;font-size:12px">Learning Paradise · Chinese Language Studio V10.4</footer>
+
+<script>
+const KEY="lp_chinese_language_studio_v104";
+const $=id=>document.getElementById(id);
+let data={readings:[],classical:[],poetry:[],writing:[],vocabulary:[],errors:[]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return $(id).value.trim()}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&["readings","classical","poetry","writing","vocabulary","errors"].every(k=>Array.isArray(d[k])))data=d;
+ }catch(e){}
+}
+function add(group,obj){
+ data[group].push({id:uid(),date:new Date().toISOString().slice(0,10),...obj});
+ save();render();
+}
+function addReading(){
+ if(!val("rTitle")||!val("rQuestion"))return alert("请填写篇章名称和题目。");
+ add("readings",{title:val("rTitle"),type:$("rType").value,date:val("rDate")||new Date().toISOString().slice(0,10),text:val("rText"),question:val("rQuestion"),answer:val("rAnswer"),reference:val("rReference"),explanation:val("rExplanation"),notes:val("rNotes")});
+ clear(["rTitle","rDate","rText","rQuestion","rAnswer","rReference","rExplanation","rNotes"]);
+}
+function addClassical(){
+ if(!val("cTitle")||!val("cOriginal"))return alert("请填写篇章名称和原文。");
+ add("classical",{title:val("cTitle"),author:val("cAuthor"),source:val("cSource"),original:val("cOriginal"),translation:val("cTranslation"),words:val("cWords"),theme:val("cTheme"),technique:val("cTechnique"),questions:val("cQuestions"),notes:val("cNotes")});
+ clear(["cTitle","cAuthor","cSource","cOriginal","cTranslation","cWords","cTheme","cTechnique","cQuestions","cNotes"]);
+}
+function addPoetry(){
+ if(!val("pTitle")||!val("pOriginal"))return alert("请填写诗词名称和原文。");
+ add("poetry",{title:val("pTitle"),author:val("pAuthor"),dynasty:val("pDynasty"),original:val("pOriginal"),translation:val("pTranslation"),words:val("pWords"),imagery:val("pImagery"),emotion:val("pEmotion"),technique:val("pTechnique"),analysis:val("pAnalysis"),source:val("pSource")});
+ clear(["pTitle","pAuthor","pDynasty","pOriginal","pTranslation","pWords","pImagery","pEmotion","pTechnique","pAnalysis","pSource"]);
+}
+function addWriting(){
+ if(!val("wTitle")||!val("wBody"))return alert("请填写作文题目和内容。");
+ add("writing",{title:val("wTitle"),type:$("wType").value,idea:val("wIdea"),intro:val("wIntro"),body:val("wBody"),ending:val("wEnding"),phrases:val("wPhrases"),reflection:val("wReflection")});
+ clear(["wTitle","wIdea","wIntro","wBody","wEnding","wPhrases","wReflection"]);
+}
+function addVocabulary(){
+ if(!val("vWord")||!val("vMeaning"))return alert("请填写词语和意思。");
+ add("vocabulary",{word:val("vWord"),type:$("vType").value,meaning:val("vMeaning"),example:val("vExample"),usage:val("vUsage"),similar:val("vSimilar")});
+ clear(["vWord","vMeaning","vExample","vUsage","vSimilar"]);
+}
+function addError(){
+ if(!val("eQuestion"))return alert("请填写题目或错误内容。");
+ add("errors",{question:val("eQuestion"),type:$("eType").value,status:$("eStatus").value,wrong:val("eWrong"),correct:val("eCorrect"),reason:val("eReason"),reminder:val("eReminder")});
+ clear(["eQuestion","eWrong","eCorrect","eReason","eReminder"]);
+}
+function remove(group,id){
+ if(!confirm("确定删除这条资料吗？"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b>${body}
+ <div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">删除</button></div></div>`;
+}
+function renderReadings(){
+ $("readingList").innerHTML=data.readings.length?[...data.readings].reverse().map(x=>card(x.title,x.type+" · "+x.date,`<details><summary>查看阅读练习</summary><p><b>文章：</b><br>${esc(x.text)}</p><p><b>题目：</b><br>${esc(x.question)}</p><p><b>我的答案：</b><br>${esc(x.answer)}</p><p><b>参考答案：</b><br>${esc(x.reference)}</p><p><b>解析：</b><br>${esc(x.explanation)}</p><p><b>补充：</b><br>${esc(x.notes)}</p></details>`,x.id,"readings")).join(""):'<div class="empty">还没有阅读理解记录。</div>';
+}
+function renderClassical(){
+ $("classicalList").innerHTML=data.classical.length?[...data.classical].reverse().map(x=>card(x.title,x.author+" · "+x.source,`<details><summary>查看文言文笔记</summary><p><b>原文：</b><br>${esc(x.original)}</p><p><b>翻译：</b><br>${esc(x.translation)}</p><p><b>字词：</b><br>${esc(x.words)}</p><p><b>主旨：</b><br>${esc(x.theme)}</p><p><b>手法：</b><br>${esc(x.technique)}</p><p><b>考题：</b><br>${esc(x.questions)}</p><p><b>笔记：</b><br>${esc(x.notes)}</p></details>`,x.id,"classical")).join(""):'<div class="empty">还没有文言文笔记。</div>';
+}
+function renderPoetry(){
+ $("poetryList").innerHTML=data.poetry.length?[...data.poetry].reverse().map(x=>card(x.title,x.author+" · "+x.dynasty,`<details><summary>查看诗词鉴赏</summary><p><b>原文：</b><br>${esc(x.original)}</p><p><b>翻译：</b><br>${esc(x.translation)}</p><p><b>字词：</b><br>${esc(x.words)}</p><p><b>意象：</b><br>${esc(x.imagery)}</p><p><b>感情：</b><br>${esc(x.emotion)}</p><p><b>手法：</b><br>${esc(x.technique)}</p><p><b>赏析：</b><br>${esc(x.analysis)}</p><p><b>来源：</b>${esc(x.source)}</p></details>`,x.id,"poetry")).join(""):'<div class="empty">还没有古诗词笔记。</div>';
+}
+function renderWriting(){
+ $("writingList").innerHTML=data.writing.length?[...data.writing].reverse().map(x=>card(x.title,x.type,`<details><summary>查看作文</summary><p><b>审题：</b><br>${esc(x.idea)}</p><p><b>开头：</b><br>${esc(x.intro)}</p><p><b>正文：</b><br>${esc(x.body)}</p><p><b>结尾：</b><br>${esc(x.ending)}</p><p><b>好句：</b><br>${esc(x.phrases)}</p><p><b>反思：</b><br>${esc(x.reflection)}</p></details>`,x.id,"writing")).join(""):'<div class="empty">还没有作文记录。</div>';
+}
+function renderVocabulary(){
+ const q=$("vSearch").value.trim().toLowerCase();
+ const list=data.vocabulary.filter(x=>(x.word+x.meaning+x.example+x.usage+x.similar).toLowerCase().includes(q));
+ $("vocabularyList").innerHTML=list.length?[...list].reverse().map(x=>card(x.word,x.type,`<p><b>意思：</b>${esc(x.meaning)}</p><p><b>例句：</b>${esc(x.example)}</p><p><b>用途：</b>${esc(x.usage)}</p><p><b>易混淆：</b>${esc(x.similar)}</p>`,x.id,"vocabulary")).join(""):'<div class="empty">没有找到相关词语。</div>';
+}
+function renderErrors(){
+ $("errorList").innerHTML=data.errors.length?[...data.errors].reverse().map(x=>card(x.question,x.type+" · "+x.status,`<details><summary>查看错题分析</summary><p><b>错误答案：</b><br>${esc(x.wrong)}</p><p><b>正确答案：</b><br>${esc(x.correct)}</p><p><b>原因：</b><br>${esc(x.reason)}</p><p><b>提醒：</b><br>${esc(x.reminder)}</p></details>`,x.id,"errors")).join(""):'<div class="empty">错题本还是空的。</div>';
+}
+function renderStats(){
+ $("readingCount").textContent=data.readings.length;
+ $("classicalCount").textContent=data.classical.length;
+ $("poetryCount").textContent=data.poetry.length;
+ $("writingCount").textContent=data.writing.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML="";return}
+ const groups=[["阅读理解",data.readings],["文言文",data.classical],["古诗词",data.poetry],["作文",data.writing],["词语",data.vocabulary],["错题",data.errors]];
+ let out=[];
+ groups.forEach(([name,arr])=>arr.forEach(x=>{
+  const text=Object.values(x).join(" ").toLowerCase();
+  if(text.includes(q))out.push(`<div class="item"><span class="tag">${name}</span><b>${esc(x.title||x.word||x.question)}</b><p>${esc(x.original||x.meaning||x.body||x.correct||x.text||"")}</p></div>`);
+ }));
+ $("searchResults").innerHTML=out.length?out.join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();renderReadings();renderClassical();renderPoetry();renderWriting();renderVocabulary();renderErrors();searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Chinese Language Studio",version:"V10.4",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_ChineseLanguageStudio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result),d=obj.data||obj;
+   if(!["readings","classical","poetry","writing","vocabulary","errors"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖现有华文资料，确定继续吗？"))return;
+   data={readings:d.readings,classical:d.classical,poetry:d.poetry,writing:d.writing,vocabulary:d.vocabulary,errors:d.errors};
+   save();render();alert("导入成功！");
+  }catch(err){alert("JSON 文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ reader.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部华文资料？此操作无法恢复。"))return;
+ data={readings:[],classical:[],poetry:[],writing:[],vocabulary:[],errors:[]};save();render();
+}
+load();render();
+</script>
+</body>
+</html>
