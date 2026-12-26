@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Grade Tracker V7.2</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#29364b;--muted:#8490a3;--main:#547fbd;--soft:#eaf2ff;--line:#e5eaf2;--green:#e8f6ed;--red:#fff0f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#426eaa,#83a8d5);color:white;padding:26px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9}
+.panel{background:white;padding:18px;border-radius:16px;margin:13px 0;box-shadow:0 4px 16px #314b700d}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:14px Arial,"Microsoft YaHei"}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f0;color:#c65365}
+button.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f2f6fc;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:23px;color:var(--main)}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:13px;padding:14px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:12px;margin:2px}
+.track{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#76a5d4}
+.entry{padding:11px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.wrap{padding:11px}.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📈 Grade Tracker</h1>
+<p>成绩追踪器 · Progress matters more than perfection.</p>
+<span class="tag">V7.2</span><span class="tag">Academic Performance</span>
+</div></header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 成绩总览</h2>
+<div class="stats">
+<div class="stat"><strong id="count">0</strong><span class="muted">考试记录</span></div>
+<div class="stat"><strong id="average">—</strong><span class="muted">平均分</span></div>
+<div class="stat"><strong id="best">—</strong><span class="muted">最高分</span></div>
+<div class="stat"><strong id="pass">—</strong><span class="muted">A 等级记录</span></div>
+</div>
+<p class="muted">默认等级：A 82–100、B 66–81、C 50–65、D 35–49、E 20–34、F 0–19。你可以自行修改等级标准。</p>
+</section>
+
+<section class="panel">
+<h2>⚙️ 成绩等级标准</h2>
+<div class="grid">
+<div><label>A 最低分</label><input id="cutA" type="number" min="0" max="100" value="82"></div>
+<div><label>B 最低分</label><input id="cutB" type="number" min="0" max="100" value="66"></div>
+<div><label>C 最低分</label><input id="cutC" type="number" min="0" max="100" value="50"></div>
+<div><label>D 最低分</label><input id="cutD" type="number" min="0" max="100" value="35"></div>
+<div><label>E 最低分</label><input id="cutE" type="number" min="0" max="100" value="20"></div>
+</div>
+<div class="actions"><button class="secondary" onclick="saveCuts()">保存等级标准</button><button class="secondary" onclick="resetCuts()">恢复默认</button></div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">➕ 添加成绩记录</h2>
+<label>考试名称</label>
+<input id="examName" maxlength="100" placeholder="例如：F3 March Assessment">
+<div class="grid">
+<div><label>科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>考试类型</label>
+<select id="kind"><option>考试</option><option>测验</option><option>月考</option><option>年终考试</option><option>模拟考</option><option>其他</option></select></div>
+<div><label>考试日期</label><input id="date" type="date"></div>
+<div><label>取得分数</label><input id="score" type="number" min="0" step="0.1" placeholder="例如：78"></div>
+<div><label>满分</label><input id="totalScore" type="number" min="0.1" step="0.1" value="100"></div>
+</div>
+<label>考试反思 / 需要加强的地方</label>
+<textarea id="reflection" rows="3" maxlength="1000" placeholder="这次考试哪些部分做得好？哪些地方还需要加强？"></textarea>
+<div class="actions">
+<button onclick="saveRecord()">保存成绩</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+<button class="secondary hidden" id="cancel" onclick="cancelEdit()">取消编辑</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔎 成绩筛选</h2>
+<div class="grid">
+<div><label>科目</label><select id="filterSubject" onchange="renderRecords()"><option value="">全部科目</option></select></div>
+<div><label>考试类型</label><select id="filterKind" onchange="renderRecords()"><option value="">全部类型</option><option>考试</option><option>测验</option><option>月考</option><option>年终考试</option><option>模拟考</option><option>其他</option></select></div>
+</div>
+<label>搜索考试名称</label><input id="search" oninput="renderRecords()" placeholder="输入关键词……">
+</section>
+
+<section class="panel">
+<h2>📚 成绩记录</h2>
+<div id="records" class="cards"></div>
+</section>
+
+<section class="panel">
+<h2>📊 科目平均成绩</h2>
+<div id="subjectStats"></div>
+</section>
+
+<section class="panel">
+<h2>📝 成绩趋势</h2>
+<p class="muted">选择科目，查看该科目历次成绩变化。</p>
+<label>选择科目</label><select id="trendSubject" onchange="renderTrend()"></select>
+<div id="trend"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出成绩</button>
+<button class="secondary" onclick="$('file').click()">导入成绩</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部成绩</button>
+</div>
+<p class="muted">成绩保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Grade Tracker V7.2</footer>
+
+<script>
+const KEY="lp_grade_tracker_v72";
+const $=id=>document.getElementById(id);
+const subjects=["Science","Mathematics","Sejarah","Bahasa Melayu","English","Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"];
+let records=[],editingId=null;
+let cuts={A:82,B:66,C:50,D:35,E:20};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  records=Array.isArray(d.records)?d.records:[];
+  if(d.cuts)cuts=d.cuts;
+ }catch(e){records=[]}
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify({records,cuts}))}
+function grade(p){
+ if(p>=cuts.A)return "A";
+ if(p>=cuts.B)return "B";
+ if(p>=cuts.C)return "C";
+ if(p>=cuts.D)return "D";
+ if(p>=cuts.E)return "E";
+ return "F";
+}
+function validateCuts(){
+ const a=["A","B","C","D","E"].map(k=>Number($("cut"+k).value));
+ if(a.some(x=>!Number.isFinite(x)||x<0||x>100)||!(a[0]>a[1]&&a[1]>a[2]&&a[2]>a[3]&&a[3]>a[4])){
+  alert("等级分数必须介于 0–100，并且 A > B > C > D > E。");return false;
+ }
+ return true;
+}
+function saveCuts(){
+ if(!validateCuts())return;
+ ["A","B","C","D","E"].forEach(k=>cuts[k]=Number($("cut"+k).value));
+ persist();renderAll();alert("等级标准已保存。");
+}
+function resetCuts(){
+ cuts={A:82,B:66,C:50,D:35,E:20};
+ setCutInputs();persist();renderAll();
+}
+function setCutInputs(){Object.keys(cuts).forEach(k=>$("cut"+k).value=cuts[k])}
+function clearForm(){
+ $("examName").value="";$("subject").value="Science";$("kind").value="考试";
+ $("date").value=new Date().toISOString().slice(0,10);
+ $("score").value="";$("totalScore").value=100;$("reflection").value="";
+}
+function saveRecord(){
+ const name=$("examName").value.trim(),score=Number($("score").value),total=Number($("totalScore").value);
+ if(!name||!$("date").value){alert("请填写考试名称和日期。");return}
+ if(!Number.isFinite(score)||!Number.isFinite(total)||total<=0||score<0||score>total){
+  alert("请检查分数：取得分数必须介于 0 和满分之间。");return;
+ }
+ const old=records.find(x=>x.id===editingId);
+ const item={id:editingId||uid(),name,subject:$("subject").value,kind:$("kind").value,date:$("date").value,score,total,reflection:$("reflection").value.trim(),created:old?.created||Date.now()};
+ if(editingId){
+  const i=records.findIndex(x=>x.id===editingId);
+  if(i>=0)records[i]=item;
+ }else records.unshift(item);
+ persist();cancelEdit();clearForm();renderAll();
+}
+function cancelEdit(){
+ editingId=null;$("formTitle").textContent="➕ 添加成绩记录";
+ $("cancel").classList.add("hidden");
+}
+function editRecord(id){
+ const x=records.find(r=>r.id===id);if(!x)return;
+ editingId=id;$("examName").value=x.name;$("subject").value=x.subject;
+ $("kind").value=x.kind;$("date").value=x.date;$("score").value=x.score;
+ $("totalScore").value=x.total;$("reflection").value=x.reflection||"";
+ $("formTitle").textContent="📝 编辑成绩记录";
+ $("cancel").classList.remove("hidden");
+ $("formTitle").scrollIntoView({behavior:"smooth"});
+}
+function deleteRecord(id){
+ if(!confirm("确定删除这条成绩记录吗？"))return;
+ records=records.filter(x=>x.id!==id);persist();renderAll();
+}
+function percentage(x){return x.total?x.score/x.total*100:0}
+function renderStats(){
+ const avg=records.length?records.reduce((s,x)=>s+percentage(x),0)/records.length:0;
+ $("count").textContent=records.length;
+ $("average").textContent=records.length?avg.toFixed(1)+"%":"—";
+ $("best").textContent=records.length?Math.max(...records.map(percentage)).toFixed(1)+"%":"—";
+ $("pass").textContent=records.filter(x=>grade(percentage(x))==="A").length;
+}
+function renderRecords(){
+ const sub=$("filterSubject").value,kind=$("filterKind").value,q=$("search").value.trim().toLowerCase();
+ const arr=records.filter(x=>(!sub||x.subject===sub)&&(!kind||x.kind===kind)&&(!q||x.name.toLowerCase().includes(q)));
+ $("records").innerHTML=arr.length?arr.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{
+  const p=percentage(x),g=grade(p);
+  return `<div class="item">
+  <span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.kind)}</span>
+  <h3>${esc(x.name)}</h3>
+  <div class="muted">${esc(x.date)}</div>
+  <div style="font-size:25px;font-weight:bold;margin:9px 0">${p.toFixed(1)}% · ${g}</div>
+  <div class="track"><div class="fill" style="width:${p}%"></div></div>
+  <div class="muted">得分：${x.score} / ${x.total}</div>
+  ${x.reflection?`<p class="muted">${esc(x.reflection)}</p>`:""}
+  <div class="actions"><button class="secondary small" onclick="editRecord('${x.id}')">编辑</button><button class="danger small" onclick="deleteRecord('${x.id}')">删除</button></div>
+  </div>`;
+ }).join(""):'<div class="empty">还没有成绩记录。</div>';
+}
+function renderSubjectStats(){
+ const rows=subjects.map(s=>{
+  const arr=records.filter(x=>x.subject===s);
+  if(!arr.length)return "";
+  const avg=arr.reduce((n,x)=>n+percentage(x),0)/arr.length;
+  return `<tr><td>${esc(s)}</td><td>${arr.length}</td><td>${avg.toFixed(1)}%</td><td>${grade(avg)}</td></tr>`;
+ }).filter(Boolean);
+ $("subjectStats").innerHTML=rows.length?`<table><thead><tr><th>科目</th><th>次数</th><th>平均分</th><th>等级</th></tr></thead><tbody>${rows.join("")}</tbody></table>`:'<div class="empty">记录成绩后，这里会显示科目统计。</div>';
+}
+function renderTrend(){
+ const s=$("trendSubject").value;
+ const arr=records.filter(x=>x.subject===s).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!arr.length){$("trend").innerHTML='<div class="empty">这个科目暂时没有成绩记录。</div>';return}
+ $("trend").innerHTML=arr.map((x,i)=>{
+  const p=percentage(x);
+  return `<div class="entry"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.date)} · ${p.toFixed(1)}% · ${grade(p)}</div><div class="track"><div class="fill" style="width:${p}%"></div></div></div>`;
+ }).join("");
+}
+function renderAll(){
+ renderStats();renderRecords();renderSubjectStats();renderTrend();
+}
+function setupSelects(){
+ subjects.forEach(s=>{
+  $("filterSubject").add(new Option(s,s));
+  $("trendSubject").add(new Option(s,s));
+ });
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Grade Tracker",version:"V7.2",records,cuts},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_GradeTracker.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d.records))throw Error();
+   if(!confirm("导入将覆盖目前的成绩记录和等级标准，确定继续吗？"))return;
+   records=d.records;
+   if(d.cuts)cuts=d.cuts;
+   setCutInputs();persist();renderAll();alert("成绩导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空所有成绩记录吗？此操作无法恢复。"))return;
+ records=[];persist();renderAll();
+}
+load();setupSelects();setCutInputs();clearForm();renderAll();
+</script>
+</body>
+</html>
