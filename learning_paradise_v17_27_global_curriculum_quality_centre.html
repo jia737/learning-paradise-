@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.27 全球平台课程标准与教学内容质量管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#465a98,#8493db);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.progress{height:10px;background:#edf0f7;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:var(--primary)}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.check{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:13px}
+.check input{width:auto}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header h1{font-size:20px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 V17.27 全球平台课程标准与教学内容质量管理中心</h1>
+<p>Global Curriculum Standards & Learning Content Quality Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">质量总览</button>
+<button data-tab="standards">课程标准库</button>
+<button data-tab="content">教学内容登记</button>
+<button data-tab="review">质量审核</button>
+<button data-tab="issues">问题追踪</button>
+<button data-tab="reports">质量报告</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">课程标准记录</div><div class="stat" id="standardCount">0</div></div>
+<div class="card"><div class="muted">教学内容记录</div><div class="stat" id="contentCount">0</div></div>
+<div class="card"><div class="muted">待审核内容</div><div class="stat" id="pendingCount">0</div></div>
+<div class="card"><div class="muted">待解决问题</div><div class="stat" id="issueCount">0</div></div>
+</div>
+<div class="card">
+<h2>📊 内容审核状态</h2>
+<div id="statusStats"></div>
+</div>
+<div class="card">
+<h2>最近更新</h2>
+<div id="recentUpdates"></div>
+</div>
+<div class="card">
+<h2>质量管理原则</h2>
+<p class="muted">课程标准、教材章节和教学内容必须以官方课程文件及实际教材为依据。此模块只记录人工核对结果，不会自动验证内容是否符合 KSSM 或其他课程标准。未核实的资料不得标记为已验证。</p>
+</div>
+</section>
+
+<section class="panel" id="standards">
+<div class="card">
+<h2>➕ 登记课程标准</h2>
+<div class="grid">
+<div class="field"><label>课程体系</label><select id="framework"><option>KSSM</option><option>KSSR</option><option>其他课程体系</option><option>自定义</option></select></div>
+<div class="field"><label>年级</label><select id="standardGrade"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>其他</option></select></div>
+<div class="field"><label>科目</label><input id="standardSubject" placeholder="例如：科学"></div>
+<div class="field"><label>标准编号</label><input id="standardCode" placeholder="例如：1.1"></div>
+</div>
+<div class="field"><label>标准名称</label><input id="standardName" placeholder="填写官方文件中的标准名称"></div>
+<div class="field"><label>标准内容与要求</label><textarea id="standardDescription"></textarea></div>
+<div class="field"><label>官方来源或文件名称</label><input id="standardSource" placeholder="填写文件名称、版本或来源网址"></div>
+<div class="field"><label>核对状态</label><select id="standardStatus"><option>尚未核对</option><option>已对照官方文件</option><option>需要更新</option></select></div>
+<button class="btn primary" onclick="addStandard()">保存课程标准</button>
+</div>
+<div class="card">
+<h2>课程标准库</h2>
+<div class="grid">
+<div class="field"><label>搜索</label><input id="standardSearch" oninput="renderStandards()" placeholder="搜索标准、科目或编号"></div>
+<div class="field"><label>年级筛选</label><select id="standardFilterGrade" onchange="renderStandards()"><option value="">全部年级</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>其他</option></select></div>
+</div>
+<div id="standardList"></div>
+</div>
+</section>
+
+<section class="panel" id="content">
+<div class="card">
+<h2>➕ 登记教学内容</h2>
+<div class="grid">
+<div class="field"><label>内容名称</label><input id="contentName" placeholder="例如：人体神经系统笔记"></div>
+<div class="field"><label>年级</label><select id="contentGrade"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div class="field"><label>科目</label><input id="contentSubject" placeholder="例如：科学"></div>
+<div class="field"><label>内容类型</label><select id="contentType"><option>课堂笔记</option><option>教学讲解</option><option>练习题</option><option>测验</option><option>思维导图</option><option>视频课程</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>对应课程标准编号（可选）</label><select id="contentStandard"></select></div>
+<div class="field"><label>教材或资料来源</label><input id="contentSource" placeholder="填写教材名称、版本、页码或资料来源"></div>
+<div class="field"><label>内容说明</label><textarea id="contentDescription"></textarea></div>
+<div class="field"><label>当前审核状态</label><select id="contentStatus"><option>待审核</option><option>审核中</option><option>已通过</option><option>需修改</option></select></div>
+<button class="btn primary" onclick="addContent()">登记教学内容</button>
+</div>
+<div class="card">
+<h2>教学内容列表</h2>
+<div class="grid">
+<div class="field"><label>搜索</label><input id="contentSearch" oninput="renderContents()" placeholder="搜索教学内容"></div>
+<div class="field"><label>审核状态</label><select id="contentFilter" onchange="renderContents()"><option value="">全部状态</option><option>待审核</option><option>审核中</option><option>已通过</option><option>需修改</option></select></div>
+</div>
+<div id="contentList"></div>
+</div>
+</section>
+
+<section class="panel" id="review">
+<div class="card">
+<h2>🛡️ 教学内容审核清单</h2>
+<p class="muted">审核时请逐项核对实际教材、官方课程文件和题目答案。勾选结果只作为本地人工审核记录。</p>
+<div id="reviewList"></div>
+</div>
+<div class="card">
+<h2>审核检查项目</h2>
+<div class="check"><input type="checkbox" disabled> <span>年级与科目对应正确</span></div>
+<div class="check"><input type="checkbox" disabled> <span>章节名称与实际教材一致</span></div>
+<div class="check"><input type="checkbox" disabled> <span>知识点有可靠来源支持</span></div>
+<div class="check"><input type="checkbox" disabled> <span>练习题答案与解析已核对</span></div>
+<div class="check"><input type="checkbox" disabled> <span>语言表达清晰，适合目标年级</span></div>
+<div class="check"><input type="checkbox" disabled> <span>图片、文本和资料使用符合版权要求</span></div>
+</div>
+</section>
+
+<section class="panel" id="issues">
+<div class="card">
+<h2>➕ 登记内容质量问题</h2>
+<div class="grid">
+<div class="field"><label>问题标题</label><input id="issueTitle" placeholder="例如：章节编号不一致"></div>
+<div class="field"><label>问题类别</label><select id="issueType"><option>课程标准不一致</option><option>教材内容错误</option><option>答案或解析错误</option><option>语言表达问题</option><option>资料来源不明确</option><option>版权问题</option><option>其他</option></select></div>
+<div class="field"><label>严重程度</label><select id="issuePriority"><option>低</option><option>中</option><option>高</option><option>紧急</option></select></div>
+<div class="field"><label>处理状态</label><select id="issueStatus"><option>待处理</option><option>处理中</option><option>已解决</option><option>暂缓处理</option></select></div>
+</div>
+<div class="field"><label>问题详情</label><textarea id="issueDescription"></textarea></div>
+<div class="field"><label>关联教学内容名称（可选）</label><input id="issueRelated" placeholder="填写相关内容名称"></div>
+<button class="btn primary" onclick="addIssue()">保存问题记录</button>
+</div>
+<div class="card">
+<h2>问题追踪列表</h2>
+<div id="issueList"></div>
+</div>
+</section>
+
+<section class="panel" id="reports">
+<div class="card">
+<h2>📋 生成质量统计</h2>
+<div id="reportSummary"></div>
+<button class="btn primary" onclick="createReport()">保存当前统计报告</button>
+</div>
+<div class="card">
+<h2>历史质量报告</h2>
+<div id="reportList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 资料备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空全部资料</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.27 Global Curriculum Quality Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_curriculum_quality_v1727";
+function fresh(){return{standards:[],contents:[],issues:[],reports:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  const d=fresh();
+  Object.keys(d).forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
+  return d;
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");
+ n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function addStandard(){
+ const name=val("standardName"),subject=val("standardSubject");
+ if(!name||!subject){notify("请填写标准名称和科目");return}
+ data.standards.unshift({
+  id:uid(),framework:val("framework"),grade:val("standardGrade"),
+  subject,code:val("standardCode"),name,
+  description:val("standardDescription"),source:val("standardSource"),
+  status:val("standardStatus"),date:new Date().toLocaleString()
+ });
+ save();notify("课程标准已登记");
+ ["standardSubject","standardCode","standardName","standardDescription","standardSource"].forEach(id=>document.getElementById(id).value="");
+}
+function deleteStandard(id){
+ if(data.contents.some(x=>String(x.standardId)===String(id))){notify("该标准仍被教学内容引用，请先调整关联");return}
+ if(!confirm("确定删除此课程标准？"))return;
+ data.standards=data.standards.filter(x=>x.id!==id);save();
+}
+function setStandardStatus(id,status){
+ const x=data.standards.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();
+}
+function renderStandards(){
+ const q=val("standardSearch").toLowerCase(),g=val("standardFilterGrade");
+ const list=data.standards.filter(x=>
+ (!q||(x.name+" "+x.subject+" "+x.code+" "+x.description).toLowerCase().includes(q))&&
+ (!g||x.grade===g)
+ );
+ document.getElementById("standardList").innerHTML=list.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="需要更新"?"orange":x.status==="尚未核对"?"red":""}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.framework)} · ${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.code)}</p>
+ <p>${esc(x.description||"暂无说明")}</p>
+ <p class="muted">来源：${esc(x.source||"未填写")} · ${esc(x.date)}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setStandardStatus(${x.id},'已对照官方文件')">已核对</button>
+ <button class="btn orange" onclick="setStandardStatus(${x.id},'需要更新')">需要更新</button>
+ <button class="btn neutral" onclick="setStandardStatus(${x.id},'尚未核对')">未核对</button>
+ <button class="btn danger" onclick="deleteStandard(${x.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无课程标准记录</div>';
+}
+function addContent(){
+ const name=val("contentName"),subject=val("contentSubject");
+ if(!name||!subject){notify("请填写内容名称和科目");return}
+ data.contents.unshift({
+  id:uid(),name,grade:val("contentGrade"),subject,type:val("contentType"),
+  standardId:val("contentStandard"),source:val("contentSource"),
+  description:val("contentDescription"),status:val("contentStatus"),
+  checklist:{grade:false,textbook:false,source:false,answers:false,language:false,copyright:false},
+  date:new Date().toLocaleString()
+ });
+ save();notify("教学内容已登记");
+ ["contentName","contentSubject","contentSource","contentDescription"].forEach(id=>document.getElementById(id).value="");
+}
+function deleteContent(id){
+ if(!confirm("确定删除这项教学内容？"))return;
+ data.contents=data.contents.filter(x=>x.id!==id);save();
+}
+function setContentStatus(id,status){
+ const x=data.contents.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();
+}
+function standardLabel(id){
+ const x=data.standards.find(s=>String(s.id)===String(id));
+ return x?x.grade+" "+x.subject+" "+x.code+" "+x.name:"未关联标准";
+}
+function renderContents(){
+ const q=val("contentSearch").toLowerCase(),f=val("contentFilter");
+ const list=data.contents.filter(x=>
+ (!q||(x.name+" "+x.subject+" "+x.description).toLowerCase().includes(q))&&
+ (!f||x.status===f)
+ );
+ document.getElementById("contentList").innerHTML=list.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag ${x.status==="需修改"?"red":x.status==="待审核"?"orange":""}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.type)}</p>
+ <p>${esc(x.description||"暂无说明")}</p>
+ <p class="muted">课程标准：${esc(standardLabel(x.standardId))}</p>
+ <p class="muted">资料来源：${esc(x.source||"未填写")} · ${esc(x.date)}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setContentStatus(${x.id},'已通过')">审核通过</button>
+ <button class="btn orange" onclick="setContentStatus(${x.id},'审核中')">审核中</button>
+ <button class="btn neutral" onclick="setContentStatus(${x.id},'需修改')">需修改</button>
+ <button class="btn danger" onclick="deleteContent(${x.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无教学内容</div>';
+}
+function renderReview(){
+ const list=data.contents.filter(x=>x.status!=="已通过");
+ document.getElementById("reviewList").innerHTML=list.map(x=>{
+  if(!x.checklist)x.checklist={};
+  const checks=[
+   ["grade","年级与科目对应正确"],
+   ["textbook","章节名称与实际教材一致"],
+   ["source","知识点有可靠来源支持"],
+   ["answers","练习题答案与解析已核对"],
+   ["language","语言表达清晰，适合目标年级"],
+   ["copyright","图片、文本和资料使用符合版权要求"]
+  ];
+  return `<div class="card">
+   <b>${esc(x.name)}</b><p class="muted">${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.status)}</p>
+   ${checks.map(([k,label])=>`<label class="check"><input type="checkbox" ${x.checklist[k]?"checked":""} onchange="toggleCheck(${x.id},'${k}',this.checked)"> ${label}</label>`).join("")}
+   <p class="muted">已完成 ${checks.filter(([k])=>x.checklist[k]).length}/6 项</p>
+   <div class="actions"><button class="btn primary" onclick="completeReview(${x.id})">完成审核</button><button class="btn neutral" onclick="resetReview(${x.id})">重置清单</button></div>
+  </div>`;
+ }).join("")||'<div class="empty">目前没有待审核内容</div>';
+}
+function toggleCheck(id,key,checked){
+ const x=data.contents.find(x=>x.id===id);if(!x)return;
+ if(!x.checklist)x.checklist={};
+ x.checklist[key]=checked;localStorage.setItem(KEY,JSON.stringify(data));
+}
+function completeReview(id){
+ const x=data.contents.find(x=>x.id===id);if(!x)return;
+ const c=x.checklist||{};
+ if(!["grade","textbook","source","answers","language","copyright"].every(k=>c[k])){
+  notify("请先完成全部六项审核");return;
+ }
+ x.status="已通过";save();notify("审核清单已完成");
+}
+function resetReview(id){
+ const x=data.contents.find(x=>x.id===id);if(!x)return;
+ x.checklist={grade:false,textbook:false,source:false,answers:false,language:false,copyright:false};
+ save();
+}
+function addIssue(){
+ const title=val("issueTitle");
+ if(!title){notify("请填写问题标题");return}
+ data.issues.unshift({
+  id:uid(),title,type:val("issueType"),priority:val("issuePriority"),
+  status:val("issueStatus"),description:val("issueDescription"),
+  related:val("issueRelated"),date:new Date().toLocaleString()
+ });
+ save();notify("问题已登记");
+ ["issueTitle","issueDescription","issueRelated"].forEach(id=>document.getElementById(id).value="");
+}
+function setIssueStatus(id,status){
+ const x=data.issues.find(x=>x.id===id);if(!x)return;
+ x.status=status;save();
+}
+function deleteIssue(id){
+ if(!confirm("确定删除这条问题记录？"))return;
+ data.issues=data.issues.filter(x=>x.id!==id);save();
+}
+function renderIssues(){
+ document.getElementById("issueList").innerHTML=data.issues.map(x=>`
+ <div class="card">
+ <div class="row"><b>${esc(x.title)}</b><span class="tag ${x.priority==="紧急"||x.priority==="高"?"red":x.priority==="中"?"orange":""}">${esc(x.priority)}</span></div>
+ <p class="muted">${esc(x.type)} · ${esc(x.status)} · ${esc(x.date)}</p>
+ <p>${esc(x.description||"暂无详情")}</p>
+ <p class="muted">关联内容：${esc(x.related||"未填写")}</p>
+ <div class="actions">
+ <button class="btn primary" onclick="setIssueStatus(${x.id},'处理中')">处理中</button>
+ <button class="btn neutral" onclick="setIssueStatus(${x.id},'已解决')">已解决</button>
+ <button class="btn orange" onclick="setIssueStatus(${x.id},'暂缓处理')">暂缓</button>
+ <button class="btn danger" onclick="deleteIssue(${x.id})">删除</button>
+ </div></div>`).join("")||'<div class="empty">暂无问题记录</div>';
+}
+function summaryHTML(){
+ const pending=data.contents.filter(x=>x.status!=="已通过").length;
+ const passed=data.contents.filter(x=>x.status==="已通过").length;
+ const open=data.issues.filter(x=>x.status!=="已解决").length;
+ const checked=data.standards.filter(x=>x.status==="已对照官方文件").length;
+ return `<div class="row"><span>课程标准总数</span><b>${data.standards.length}</b></div>
+ <div class="row"><span>已核对课程标准</span><b>${checked}</b></div>
+ <div class="row"><span>教学内容总数</span><b>${data.contents.length}</b></div>
+ <div class="row"><span>已通过教学内容</span><b>${passed}</b></div>
+ <div class="row"><span>待审核或需修改内容</span><b>${pending}</b></div>
+ <div class="row"><span>未解决问题</span><b>${open}</b></div>`;
+}
+function createReport(){
+ const report={id:uid(),date:new Date().toLocaleString(),summary:{
+ standards:data.standards.length,
+ verified:data.standards.filter(x=>x.status==="已对照官方文件").length,
+ contents:data.contents.length,
+ passed:data.contents.filter(x=>x.status==="已通过").length,
+ pending:data.contents.filter(x=>x.status!=="已通过").length,
+ issues:data.issues.filter(x=>x.status!=="已解决").length
+ }};
+ data.reports.unshift(report);save();notify("质量报告已保存");
+}
+function renderReports(){
+ document.getElementById("reportSummary").innerHTML=summaryHTML();
+ document.getElementById("reportList").innerHTML=data.reports.map(r=>`
+ <div class="card"><b>课程内容质量统计报告</b><p class="muted">${esc(r.date)}</p>
+ <div class="row"><span>课程标准</span><b>${r.summary.standards}</b></div>
+ <div class="row"><span>已核对标准</span><b>${r.summary.verified}</b></div>
+ <div class="row"><span>教学内容</span><b>${r.summary.contents}</b></div>
+ <div class="row"><span>审核通过</span><b>${r.summary.passed}</b></div>
+ <div class="row"><span>待审核</span><b>${r.summary.pending}</b></div>
+ <div class="row"><span>未解决问题</span><b>${r.summary.issues}</b></div>
+ </div>`).join("")||'<div class="empty">暂无历史报告</div>';
+}
+function render(){
+ document.getElementById("standardCount").textContent=data.standards.length;
+ document.getElementById("contentCount").textContent=data.contents.length;
+ document.getElementById("pendingCount").textContent=data.contents.filter(x=>x.status!=="已通过").length;
+ document.getElementById("issueCount").textContent=data.issues.filter(x=>x.status!=="已解决").length;
+ const statuses=["待审核","审核中","已通过","需修改"];
+ document.getElementById("statusStats").innerHTML=statuses.map(s=>`
+ <div class="row"><span>${s}</span><b>${data.contents.filter(x=>x.status===s).length}</b></div>
+ `).join("");
+ const recent=[
+  ...data.standards.map(x=>({name:"课程标准："+x.name,date:x.date})),
+  ...data.contents.map(x=>({name:"教学内容："+x.name,date:x.date})),
+  ...data.issues.map(x=>({name:"质量问题："+x.title,date:x.date}))
+ ].slice(0,8);
+ document.getElementById("recentUpdates").innerHTML=recent.map(x=>`
+ <div class="row"><span>${esc(x.name)}</span><small>${esc(x.date)}</small></div>
+ `).join("")||'<div class="empty">暂无更新</div>';
+ const select=document.getElementById("contentStandard"),old=select.value;
+ select.innerHTML='<option value="">暂不关联</option>'+data.standards.map(s=>`<option value="${s.id}">${esc(s.grade)} · ${esc(s.subject)} · ${esc(s.code)} ${esc(s.name)}</option>`).join("");
+ if(data.standards.some(s=>String(s.id)===old))select.value=old;
+ renderStandards();renderContents();renderReview();renderIssues();renderReports();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.27",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v1727_curriculum_quality_backup.json";a.click();
+ URL.revokeObjectURL(url);notify("备份已导出");
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   const keys=["standards","contents","issues","reports"];
+   if(!keys.every(k=>Array.isArray(d[k])))throw Error();
+   data={};keys.forEach(k=>data[k]=d[k]);
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空全部课程标准、教学内容、问题和报告？此操作无法撤销。"))return;
+ data=fresh();save();notify("全部资料已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
