@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V19.7｜互动课堂中心</title>
+<style>
+:root{--bg:#f4f6fc;--ink:#29344e;--muted:#7b8499;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#617bd9,#9a86dc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p);border-radius:20px}
+.muted{font-size:12px;color:var(--muted)}
+.option{display:block;text-align:left;width:100%;margin:7px 0;background:#f6f7fc;color:var(--ink);font-weight:normal}
+.option.selected{background:#e5eaff;border:1px solid var(--p)}
+.option.correct{background:#e5f6ef;color:#278361}
+.option.wrong{background:#fff0f1;color:#c65f70}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 学习天堂 · 互动学习课堂</h1>
+<p>V19.7｜课程管理 · 视频课堂 · 课堂笔记 · 互动测验 · 学习进度</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>课程总数</span><strong id="total">0</strong></div>
+<div class="stat"><span>已完成课程</span><strong id="done">0</strong></div>
+<div class="stat"><span>课堂测验次数</span><strong id="tests">0</strong></div>
+<div class="stat"><span>平均测验分数</span><strong id="average">0%</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">课堂总览</button>
+<button data-page="add">新增课程</button>
+<button data-page="courses">课程目录</button>
+<button data-page="classroom">进入课堂</button>
+<button data-page="notes">课堂笔记</button>
+<button data-page="quiz">课后测验</button>
+<button data-page="records">学习记录</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏫 我的学习课堂</h2>
+<div class="notice">课程、题目和笔记需要自行添加。本模块不会自动生成真实教学视频或连接外部 AI；视频通过你填写的链接打开。</div>
+<div class="grid">
+<div class="item"><h3>📚 最近课程</h3><div id="recent"></div></div>
+<div class="item"><h3>🎯 待完成课程</h3><div id="pending"></div></div>
+<div class="item"><h3>📈 学习进度</h3><div id="progress"></div></div>
+<div class="item"><h3>💡 课堂学习方法</h3><p>先观看或阅读课程，再用自己的话整理重点，最后完成小测验检查理解程度。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="add">
+<div class="panel">
+<h2 id="formTitle">➕ 新增课程</h2>
+<input type="hidden" id="editId">
+<label>课程名称</label><input id="name" placeholder="例如：Human Nervous System">
+<div class="grid">
+<div><label>科目</label><select id="subject"></select></div>
+<div><label>章节</label><input id="chapter" placeholder="例如：Chapter 1"></div>
+<div><label>课程类型</label><select id="type"><option>文字课程</option><option>视频课程</option><option>互动课程</option><option>复习课程</option><option>其他</option></select></div>
+<div><label>学习状态</label><select id="status"><option value="pending">待学习</option><option value="learning">学习中</option><option value="done">已完成</option></select></div>
+</div>
+<label>课程内容 / 学习目标</label><textarea id="content" placeholder="填写课程重点、学习目标或讲解内容"></textarea>
+<label>教学视频链接（可选）</label><input id="video" placeholder="https://...">
+<label>课程资料链接（可选）</label><input id="resource" placeholder="https://...">
+<label>个人学习目标</label><textarea id="objective" placeholder="学完后希望能够做到什么？"></textarea>
+<div class="actions"><button class="primary" onclick="saveCourse()">保存课程</button><button onclick="resetForm()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="courses">
+<div class="panel">
+<h2>📖 课程目录</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="filterSubject" onchange="renderCourses()"><option value="">全部科目</option></select></div>
+<div><label>课程状态</label><select id="filterStatus" onchange="renderCourses()"><option value="">全部状态</option><option value="pending">待学习</option><option value="learning">学习中</option><option value="done">已完成</option></select></div>
+</div>
+<label>搜索课程</label><input id="search" oninput="renderCourses()" placeholder="输入课程名称或章节">
+<div id="courseList"></div>
+</div>
+</section>
+
+<section class="page" id="classroom">
+<div class="panel">
+<h2>🖥️ 互动课堂</h2>
+<label>选择课程</label><select id="classSelect" onchange="openClass()"></select>
+<div id="classContent"><div class="empty">请先选择课程</div></div>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📝 课堂笔记</h2>
+<label>选择课程</label><select id="noteCourse"></select>
+<label>笔记标题</label><input id="noteTitle" placeholder="例如：今天学到的重点">
+<label>笔记内容</label><textarea id="noteContent" placeholder="记录自己的理解、例子和疑问"></textarea>
+<div class="actions"><button class="primary" onclick="saveNote()">保存笔记</button></div>
+<div id="noteList"></div>
+</div>
+</section>
+
+<section class="page" id="quiz">
+<div class="panel">
+<h2>🧩 课后互动测验</h2>
+<div class="notice">先为课程添加选择题，再开始测验。系统只对选择题自动评分。</div>
+<label>选择课程</label><select id="quizCourse" onchange="renderQuestions()"></select>
+<div class="item">
+<h3>新增选择题</h3>
+<label>题目</label><textarea id="qText" placeholder="输入问题"></textarea>
+<div class="grid">
+<div><label>选项 A</label><input id="qA"></div><div><label>选项 B</label><input id="qB"></div>
+<div><label>选项 C</label><input id="qC"></div><div><label>选项 D</label><input id="qD"></div>
+</div>
+<label>正确答案</label><select id="qAnswer"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+<label>答案解析</label><textarea id="qExplain"></textarea>
+<button class="primary" onclick="addQuestion()">添加题目</button>
+</div>
+<div id="questionList"></div>
+<div class="actions"><button class="primary" onclick="startQuiz()">开始测验</button></div>
+<div id="quizArea"></div>
+</div>
+</section>
+
+<section class="page" id="records">
+<div class="panel">
+<h2>📊 学习记录</h2>
+<div id="recordArea"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据保存在当前浏览器。建议定期备份。</div>
+<button class="danger" onclick="clearData()">清空本模块资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V19.7 Interactive Classroom</footer>
+</main>
+
+<script>
+const KEY="lp_v197_interactive_classroom";
+const SUBJECTS=["BM","BI","BC","Mathematics","Science","Sejarah","Geografi","RBT","PSV","PJPK","其他"];
+const EMPTY={courses:[],notes:[],questions:[],records:[]};
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+let db=load(),quizState=null;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return String(Date.now())+Math.random().toString(16).slice(2,7)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function setup(){
+ let opts=SUBJECTS.map(s=>`<option>${s}</option>`).join("");
+ $("subject").innerHTML=opts;$("filterSubject").innerHTML='<option value="">全部科目</option>'+opts;
+}
+function validURL(s){if(!s)return true;try{let u=new URL(s);return u.protocol==="https:"||u.protocol==="http:"}catch(e){return false}}
+function resetForm(){
+ ["editId","name","chapter","content","video","resource","objective"].forEach(id=>$(id).value="");
+ $("status").value="pending";$("type").value="文字课程";$("formTitle").textContent="➕ 新增课程";
+}
+function saveCourse(){
+ if(!val("name"))return alert("请填写课程名称");
+ if(!validURL(val("video"))||!validURL(val("resource")))return alert("链接格式不正确");
+ let id=val("editId"),old=db.courses.find(x=>x.id===id);
+ let x={id:id||uid(),name:val("name"),subject:val("subject"),chapter:val("chapter"),type:val("type"),status:val("status"),content:val("content"),video:val("video"),resource:val("resource"),objective:val("objective"),created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
+ let i=db.courses.findIndex(x=>x.id===id);if(i>=0)db.courses[i]=x;else db.courses.unshift(x);
+ resetForm();save();go("courses");
+}
+function editCourse(id){
+ let x=db.courses.find(x=>x.id===id);if(!x)return;go("add");
+ $("formTitle").textContent="✏️ 编辑课程";
+ ["name","subject","chapter","type","status","content","video","resource","objective"].forEach(k=>$(k).value=x[k]??"");
+ $("editId").value=id;
+}
+function deleteCourse(id){
+ if(!confirm("删除课程不会自动删除相关笔记和测验题目，确定继续？"))return;
+ db.courses=db.courses.filter(x=>x.id!==id);save();
+}
+function statusText(s){return s==="done"?"已完成":s==="learning"?"学习中":"待学习"}
+function courseCard(x){
+ return `<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.chapter)}</span><span class="tag">${statusText(x.status)}</span><p>${esc(x.objective)}</p><div class="actions"><button class="small primary" onclick="selectClass('${x.id}')">进入课堂</button><button class="small" onclick="editCourse('${x.id}')">编辑</button><button class="small danger" onclick="deleteCourse('${x.id}')">删除</button></div></div>`;
+}
+function renderCourses(){
+ let s=val("filterSubject"),st=val("filterStatus"),q=val("search").toLowerCase();
+ let a=db.courses.filter(x=>(!s||x.subject===s)&&(!st||x.status===st)&&(`${x.name} ${x.chapter} ${x.content}`).toLowerCase().includes(q));
+ $("courseList").innerHTML=a.map(courseCard).join("")||'<div class="empty">暂无课程</div>';
+}
+function updateSelectors(){
+ let opts=db.courses.map(x=>`<option value="${esc(x.id)}">${esc(x.subject)}｜${esc(x.name)}</option>`).join("");
+ ["classSelect","noteCourse","quizCourse"].forEach(id=>{
+ let old=$(id).value;$(id).innerHTML=opts||'<option value="">暂无课程</option>';
+ if(db.courses.some(x=>x.id===old))$(id).value=old;
+ });
+}
+function selectClass(id){go("classroom");$("classSelect").value=id;openClass()}
+function openClass(){
+ let id=val("classSelect"),x=db.courses.find(x=>x.id===id);
+ if(!x){$("classContent").innerHTML='<div class="empty">请先添加课程</div>';return}
+ let video=x.video?`<p><a href="${esc(x.video)}" target="_blank" rel="noopener noreferrer">打开教学视频 ↗</a></p>`:"<p>暂无视频链接</p>";
+ let resource=x.resource?`<p><a href="${esc(x.resource)}" target="_blank" rel="noopener noreferrer">打开课程资料 ↗</a></p>`:"";
+ $("classContent").innerHTML=`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.chapter)}</span><h4>课程内容</h4><p>${esc(x.content||"尚未填写课程内容")}</p><h4>学习目标</h4><p>${esc(x.objective||"尚未填写")}</p><h4>课堂视频</h4>${video}${resource}<div class="actions"><button class="good" onclick="completeCourse('${x.id}')">标记课程已完成</button><button onclick="go('notes');$('noteCourse').value='${x.id}'">记录课堂笔记</button><button onclick="go('quiz');$('quizCourse').value='${x.id}';renderQuestions()">进入课后测验</button></div></div>`;
+}
+function completeCourse(id){let x=db.courses.find(x=>x.id===id);if(x){x.status="done";x.updated=new Date().toISOString();save();openClass()}}
+function saveNote(){
+ let courseId=val("noteCourse"),title=val("noteTitle"),content=val("noteContent");
+ if(!courseId)return alert("请先添加并选择课程");
+ if(!title||!content)return alert("请填写笔记标题和内容");
+ db.notes.unshift({id:uid(),courseId,title,content,date:new Date().toISOString()});
+ $("noteTitle").value="";$("noteContent").value="";save();
+}
+function deleteNote(id){if(!confirm("删除这条笔记？"))return;db.notes=db.notes.filter(x=>x.id!==id);save()}
+function renderNotes(){
+ $("noteList").innerHTML=db.notes.map(x=>{
+ let c=db.courses.find(c=>c.id===x.courseId);
+ return `<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(c?.name||"已删除的课程")}</span><p>${esc(x.content)}</p><p>${new Date(x.date).toLocaleString()}</p><button class="small danger" onclick="deleteNote('${x.id}')">删除笔记</button></div>`;
+ }).join("")||'<div class="empty">还没有课堂笔记</div>';
+}
+function addQuestion(){
+ let courseId=val("quizCourse");
+ if(!courseId)return alert("请先添加并选择课程");
+ if(!val("qText")||!["A","B","C","D"].every(k=>val("q"+k)))return alert("请填写题目和四个选项");
+ db.questions.unshift({id:uid(),courseId,text:val("qText"),options:{A:val("qA"),B:val("qB"),C:val("qC"),D:val("qD")},answer:val("qAnswer"),explain:val("qExplain")});
+ ["qText","qA","qB","qC","qD","qExplain"].forEach(id=>$(id).value="");save();
+}
+function renderQuestions(){
+ let id=val("quizCourse"),a=db.questions.filter(x=>x.courseId===id);
+ $("questionList").innerHTML="<h3>本课程题库（"+a.length+" 题）</h3>"+a.map(x=>`<div class="item"><p>${esc(x.text)}</p><p>正确答案：${x.answer}</p><button class="small danger" onclick="deleteQuestion('${x.id}')">删除题目</button></div>`).join("")||'<p class="muted">暂无题目</p>';
+}
+function deleteQuestion(id){if(!confirm("删除这道题？"))return;db.questions=db.questions.filter(x=>x.id!==id);save()}
+function startQuiz(){
+ let id=val("quizCourse"),a=db.questions.filter(x=>x.courseId===id);
+ if(!a.length)return alert("请先为这门课程添加题目");
+ quizState={courseId:id,questions:a.map(x=>x.id),index:0,answers:{}};
+ renderQuizQuestion();
+}
+function renderQuizQuestion(){
+ let q=quizState?.questions[quizState.index];if(!q)return;
+ let x=db.questions.find(x=>x.id===q);if(!x)return;
+ let chosen=quizState.answers[x.id]||"";
+ $("quizArea").innerHTML=`<div class="item"><p>第 ${quizState.index+1} / ${quizState.questions.length} 题</p><h3>${esc(x.text)}</h3>`+Object.entries(x.options).map(([k,v])=>`<button class="option ${chosen===k?"selected":""}" onclick="chooseAnswer('${k}')">${k}. ${esc(v)}</button>`).join("")+`<div class="actions"><button onclick="quizMove(-1)" ${quizState.index===0?"disabled":""}>上一题</button><button onclick="quizMove(1)" ${quizState.index===quizState.questions.length-1?"disabled":""}>下一题</button><button class="primary" onclick="submitQuiz()">提交测验</button></div></div>`;
+}
+function chooseAnswer(k){let id=quizState.questions[quizState.index];quizState.answers[id]=k;renderQuizQuestion()}
+function quizMove(n){let next=quizState.index+n;if(next<0||next>=quizState.questions.length)return;quizState.index=next;renderQuizQuestion()}
+function submitQuiz(){
+ let total=quizState.questions.length,correct=0,details=[];
+ quizState.questions.forEach(id=>{
+ let x=db.questions.find(x=>x.id===id),answer=quizState.answers[id]||"";
+ let ok=answer===x.answer;if(ok)correct++;
+ details.push({question:x.text,chosen:answer||"未作答",answer:x.answer,correct:ok,explain:x.explain});
+ });
+ let record={id:uid(),courseId:quizState.courseId,date:new Date().toISOString(),total,correct,score:Math.round(correct/total*100),details};
+ db.records.unshift(record);quizState=null;save();
+ $("quizArea").innerHTML=`<div class="item"><h3>测验完成！</h3><strong style="font-size:30px;color:var(--p)">${record.score}%</strong><p>答对 ${correct} / ${total} 题</p>${details.map((x,i)=>`<div class="item"><p>${i+1}. ${esc(x.question)}</p><span class="tag">${x.correct?"正确":"需要复习"}</span><p>你的答案：${esc(x.chosen)} · 正确答案：${esc(x.answer)}</p><p>解析：${esc(x.explain)}</p></div>`).join("")}</div>`;
+}
+function renderHome(){
+ $("recent").innerHTML=db.courses.slice(0,5).map(x=>`<p>• ${esc(x.subject)}｜${esc(x.name)}</p>`).join("")||"<p>暂无课程</p>";
+ $("pending").innerHTML=db.courses.filter(x=>x.status!=="done").slice(0,5).map(x=>`<p>• ${esc(x.name)}（${statusText(x.status)}）</p>`).join("")||"<p>所有课程已完成</p>";
+ let total=db.courses.length,done=db.courses.filter(x=>x.status==="done").length;
+ $("progress").innerHTML=`<p>${done} / ${total} 门课程已完成</p><div class="progress"><div style="width:${total?done/total*100:0}%"></div></div>`;
+}
+function renderStats(){
+ $("total").textContent=db.courses.length;$("done").textContent=db.courses.filter(x=>x.status==="done").length;
+ $("tests").textContent=db.records.length;
+ $("average").textContent=(db.records.length?Math.round(db.records.reduce((n,x)=>n+x.score,0)/db.records.length):0)+"%";
+}
+function renderRecords(){
+ $("recordArea").innerHTML=db.records.map(x=>{
+ let c=db.courses.find(c=>c.id===x.courseId);
+ return `<div class="item"><h3>${esc(c?.name||"已删除课程")}</h3><span class="tag">${x.score}%</span><p>答对 ${x.correct}/${x.total} 题</p><p>${new Date(x.date).toLocaleString()}</p></div>`;
+ }).join("")||'<div class="empty">暂无测验记录</div>';
+}
+function renderAll(){renderStats();renderHome();renderCourses();updateSelectors();renderNotes();renderQuestions();renderRecords()}
+function exportData(){
+ let a=document.createElement("a"),blob=new Blob([JSON.stringify({app:"LP V19.7",data:db},null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);a.download="learning_paradise_v19_7_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result),d=x.data||x;
+ if(!["courses","notes","questions","records"].every(k=>Array.isArray(d[k])))throw Error();
+ if(!confirm("导入会覆盖本模块资料，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}
+ e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){
+ if(!confirm("确定清空本模块全部课程、笔记和测验记录？建议先备份。"))return;
+ db=JSON.parse(JSON.stringify(EMPTY));quizState=null;save();$("quizArea").innerHTML="";
+}
+setup();renderAll();resetForm();
+</script>
+</body>
+</html>
