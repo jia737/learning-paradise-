@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | PJPK Learning Hub V9.8</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff5f6;color:#304b53;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#276b78,#79b4ad);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #294c3a0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#82969b;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce8e9;border-radius:9px;background:white;color:#304b53;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#367e86;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf4f4;color:#276b78}
+button.danger{background:#fff0ed;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf4f4;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#276b78;display:block}
+.muted{font-size:13px;color:#89999f;line-height:1.6}
+.item{border:1px solid #e2ebec;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf4f4;color:#276b78;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9aa8aa}
+.hidden{display:none}
+details{margin-top:10px}
+summary{cursor:pointer;color:#367e86;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🏃 PJPK Learning Hub</h1>
+<p>体育与健康学习馆 · Learn, understand and build healthy habits.</p>
+<span class="tag">V9.8</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌿 学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="theoryCount">0</strong><span class="muted">理论笔记</span></div>
+<div class="stat"><strong id="sportCount">0</strong><span class="muted">运动资料</span></div>
+<div class="stat"><strong id="healthCount">0</strong><span class="muted">健康笔记</span></div>
+<div class="stat"><strong id="questionCount">0</strong><span class="muted">练习题目</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 体育理论知识库</h2>
+<label>知识点标题</label>
+<input id="tTitle" maxlength="150">
+<div class="grid">
+<div><label>年级</label><select id="tForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="tChapter" maxlength="100"></div>
+</div>
+<div class="grid">
+<div><label>知识类别</label><select id="tCategory"><option>体育理论</option><option>运动技能</option><option>运动规则</option><option>运动策略</option><option>其他</option></select></div>
+<div><label>重要程度</label><select id="tImportance"><option>重点</option><option>普通</option><option>补充</option></select></div>
+</div>
+<label>Bahasa Melayu 笔记</label>
+<textarea id="tMalay" rows="4" maxlength="4000"></textarea>
+<label>华文解释</label>
+<textarea id="tChinese" rows="4" maxlength="4000"></textarea>
+<label>关键词 / 例子</label>
+<textarea id="tKeywords" rows="3" maxlength="2500"></textarea>
+<label>课本页数 / 资料来源</label>
+<input id="tSource" maxlength="300">
+<div class="actions"><button onclick="add('theory')">保存理论笔记</button></div>
+<div id="theoryList"></div>
+</section>
+
+<section class="panel">
+<h2>🏅 运动项目资料库</h2>
+<label>运动项目名称</label>
+<input id="sName" maxlength="150">
+<div class="grid">
+<div><label>运动类别</label><select id="sCategory"><option>球类运动</option><option>田径</option><option>体操</option><option>水上运动</option><option>户外活动</option><option>其他</option></select></div>
+<div><label>运动人数 / 组别</label><input id="sPlayers" maxlength="120"></div>
+</div>
+<label>运动简介</label>
+<textarea id="sIntro" rows="3" maxlength="3000"></textarea>
+<label>基本规则</label>
+<textarea id="sRules" rows="4" maxlength="4000"></textarea>
+<label>基本技巧</label>
+<textarea id="sSkills" rows="4" maxlength="4000"></textarea>
+<label>常见术语（BM + 中文）</label>
+<textarea id="sTerms" rows="3" maxlength="3000"></textarea>
+<label>课本来源 / 参考资料</label>
+<input id="sSource" maxlength="300">
+<div class="actions"><button onclick="add('sports')">保存运动资料</button></div>
+<div id="sportsList"></div>
+</section>
+
+<section class="panel">
+<h2>📗 健康教育知识库</h2>
+<label>健康主题</label>
+<input id="hTitle" maxlength="150">
+<div class="grid">
+<div><label>年级</label><select id="hForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="hChapter" maxlength="100"></div>
+</div>
+<div class="grid">
+<div><label>主题类别</label><select id="hCategory"><option>个人健康</option><option>心理与情绪健康</option><option>安全与预防</option><option>营养知识</option><option>人际关系</option><option>其他</option></select></div>
+<div><label>关键词</label><input id="hKeywords" maxlength="300"></div>
+</div>
+<label>主要知识</label>
+<textarea id="hContent" rows="4" maxlength="4000"></textarea>
+<label>华文解释</label>
+<textarea id="hChinese" rows="4" maxlength="4000"></textarea>
+<label>生活例子 / 应用</label>
+<textarea id="hExample" rows="3" maxlength="3000"></textarea>
+<label>课本来源</label>
+<input id="hSource" maxlength="300">
+<div class="actions"><button onclick="add('health')">保存健康笔记</button></div>
+<div id="healthList"></div>
+</section>
+
+<section class="panel">
+<h2>📋 身体活动记录</h2>
+<p class="muted">记录日常活动与个人感受，不以时长、强度或次数进行排名。根据身体状况安排适当休息。</p>
+<div class="grid">
+<div><label>活动日期</label><input id="aDate" type="date"></div>
+<div><label>活动类型</label><select id="aType"><option>步行</option><option>跑步</option><option>球类活动</option><option>伸展活动</option><option>骑脚车</option><option>其他</option></select></div>
+</div>
+<label>活动内容</label>
+<input id="aContent" maxlength="200">
+<label>活动时的感受</label>
+<select id="aFeeling"><option>轻松</option><option>普通</option><option>有点疲倦</option><option>需要休息</option><option>身体不适</option></select>
+<label>今天的收获</label>
+<textarea id="aReflection" rows="3" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('activities')">保存活动记录</button></div>
+<div id="activitiesList"></div>
+</section>
+
+<section class="panel">
+<h2>👀 比赛观察与分析</h2>
+<label>比赛 / 活动名称</label>
+<input id="mTitle" maxlength="150">
+<div class="grid">
+<div><label>运动项目</label><input id="mSport" maxlength="120"></div>
+<div><label>观察日期</label><input id="mDate" type="date"></div>
+</div>
+<label>观察对象 / 队伍</label>
+<input id="mTeam" maxlength="150">
+<label>比赛规则观察</label>
+<textarea id="mRules" rows="3" maxlength="3000"></textarea>
+<label>战术与策略观察</label>
+<textarea id="mStrategy" rows="4" maxlength="3500"></textarea>
+<label>团队合作表现</label>
+<textarea id="mTeamwork" rows="3" maxlength="2500"></textarea>
+<label>观察总结</label>
+<textarea id="mConclusion" rows="3" maxlength="2500"></textarea>
+<div class="actions"><button onclick="add('matches')">保存观察记录</button></div>
+<div id="matchesList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 PJPK 课本题目库</h2>
+<label>题目</label>
+<textarea id="qQuestion" rows="3" maxlength="3000"></textarea>
+<div class="grid">
+<div><label>年级</label><select id="qForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="qChapter" maxlength="100"></div>
+</div>
+<label>题目类型</label>
+<select id="qType"><option>选择题</option><option>填充题</option><option>简答题</option><option>结构题</option><option>其他</option></select>
+<label>参考答案</label>
+<textarea id="qAnswer" rows="3" maxlength="3000"></textarea>
+<label>华文解析</label>
+<textarea id="qExplanation" rows="3" maxlength="3000"></textarea>
+<label>课本来源</label>
+<input id="qSource" maxlength="300">
+<div class="actions"><button onclick="add('questions')">保存题目</button><button class="secondary" onclick="randomQuestion()">随机练习</button></div>
+<div id="randomBox"></div>
+<div id="questionsList"></div>
+</section>
+
+<section class="panel">
+<h2>❌ 错题与复习记录</h2>
+<label>题目 / 知识点</label>
+<textarea id="wQuestion" rows="3" maxlength="3000"></textarea>
+<label>我的错误 / 不理解的地方</label>
+<textarea id="wMistake" rows="3" maxlength="2500"></textarea>
+<label>正确答案 / 正确概念</label>
+<textarea id="wCorrect" rows="3" maxlength="3000"></textarea>
+<label>华文解释</label>
+<textarea id="wExplanation" rows="3" maxlength="3000"></textarea>
+<label>复习状态</label>
+<select id="wStatus"><option>待复习</option><option>正在复习</option><option>已掌握</option></select>
+<div class="actions"><button onclick="add('wrongs')">保存错题</button></div>
+<div id="wrongsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索全部资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索知识点、运动、健康主题、错题……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" class="hidden" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器，请定期导出备份。课本知识、运动规则和健康教育内容必须以马来西亚 KSSM PJPK 课本及教师指定资料为准。本工具不自动生成或验证课本答案。身体活动应量力而为，出现不适时停止并告诉可信任的成年人。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#89999f;font-size:12px">Learning Paradise · PJPK Learning Hub V9.8</footer>
+
+<script>
+const KEY="lp_pjpk_learning_hub_v98";
+const $=id=>document.getElementById(id);
+let data={
+ theory:[],sports:[],health:[],activities:[],
+ matches:[],questions:[],wrongs:[]
+};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+
+const fields={
+ theory:["tTitle","tForm","tChapter","tCategory","tImportance","tMalay","tChinese","tKeywords","tSource"],
+ sports:["sName","sCategory","sPlayers","sIntro","sRules","sSkills","sTerms","sSource"],
+ health:["hTitle","hForm","hChapter","hCategory","hKeywords","hContent","hChinese","hExample","hSource"],
+ activities:["aDate","aType","aContent","aFeeling","aReflection"],
+ matches:["mTitle","mSport","mDate","mTeam","mRules","mStrategy","mTeamwork","mConclusion"],
+ questions:["qQuestion","qForm","qChapter","qType","qAnswer","qExplanation","qSource"],
+ wrongs:["wQuestion","wMistake","wCorrect","wExplanation","wStatus"]
+};
+
+const names={
+ theory:"体育理论",sports:"运动资料",health:"健康知识",
+ activities:"身体活动",matches:"比赛观察",questions:"练习题",wrongs:"错题"
+};
+
+const titleKeys={
+ theory:"tTitle",sports:"sName",health:"hTitle",
+ activities:"aContent",matches:"mTitle",questions:"qQuestion",wrongs:"wQuestion"
+};
+
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写主要内容。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();render();
+}
+
+function card(type,x){
+ const title=x[titleKeys[type]]||"学习记录";
+ const detail=Object.entries(x)
+ .filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==titleKeys[type])
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+ return `<div class="item"><span class="tag">${names[type]}</span>
+ <div style="font-weight:bold;margin:8px 0">${esc(title)}</div>
+ <details><summary>查看完整内容</summary>${detail}</details>
+ <div class="actions"><button class="danger small" onclick="removeItem('${type}','${x.id}')">删除</button></div></div>`;
+}
+
+function renderList(type){
+ $(type+"List").innerHTML=data[type].length?
+ [...data[type]].reverse().map(x=>card(type,x)).join("") :
+ '<div class="empty">还没有记录。</div>';
+}
+
+function renderStats(){
+ $("theoryCount").textContent=data.theory.length;
+ $("sportCount").textContent=data.sports.length;
+ $("healthCount").textContent=data.health.length;
+ $("questionCount").textContent=data.questions.length;
+}
+
+function randomQuestion(){
+ if(!data.questions.length){
+  $("randomBox").innerHTML='<div class="empty">题目库还是空的，请先添加课本题目。</div>';
+  return;
+ }
+ const q=data.questions[Math.floor(Math.random()*data.questions.length)];
+ $("randomBox").innerHTML=`<div class="item">
+ <span class="tag">随机练习</span>
+ <h3>${esc(q.qQuestion)}</h3>
+ <p class="muted">${esc(q.qForm)} · ${esc(q.qChapter)} · ${esc(q.qType)}</p>
+ <details><summary>查看参考答案与华文解析</summary>
+ <p><b>参考答案：</b><br>${esc(q.qAnswer)}</p>
+ <p><b>华文解析：</b><br>${esc(q.qExplanation)}</p>
+ </details></div>`;
+}
+
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?
+ found.map(({type,x})=>card(type,x)).join("") :
+ '<div class="empty">没有找到相关资料。</div>';
+}
+
+function render(){
+ renderStats();
+ Object.keys(data).forEach(renderList);
+ searchAll();
+}
+
+function exportData(){
+ const blob=new Blob([
+  JSON.stringify({app:"Learning Paradise PJPK Learning Hub",version:"V9.8",data},null,2)
+ ],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_PJPKLearningHub.json";
+ a.click();URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖现有 PJPK 资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+
+function clearAll(){
+ if(!confirm("确定清空全部 PJPK 资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+
+load();render();
+</script>
+</body>
+</html>
