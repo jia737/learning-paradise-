@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V16.4 | System Health Monitor</title>
+<style>
+:root{--bg:#f4f5ff;--card:#fff;--ink:#252747;--muted:#777b99;--primary:#6968d9;--line:#e6e6f2;--green:#278b69;--red:#d95365;--orange:#bd842d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 20px;background:linear-gradient(135deg,#5555c6,#a18be9);color:white}
+header h1{margin:0 0 7px;font-size:24px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:950px;margin:auto;padding:16px}
+.panel{background:white;border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 4px 18px #3331}
+h2{font-size:17px;margin:0 0 12px}
+.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f2f1ff;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:22px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:10px}
+.item div{flex:1;min-width:0}
+.item strong{font-size:13px;display:block;overflow-wrap:anywhere}
+.item small{font-size:11px;color:var(--muted)}
+.badge{font-size:11px;border-radius:20px;padding:5px 9px;background:#eeeefe;color:#5553a9}
+.badge.good{background:#e9f8f1;color:var(--green)}
+.badge.warn{background:#fff5df;color:var(--orange)}
+.badge.bad{background:#fff0f1;color:var(--red)}
+button{border:0;border-radius:10px;padding:11px 14px;background:var(--primary);color:white;font-size:13px;cursor:pointer}
+button.secondary{background:#eeeefe;color:#5553a9}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.notice{padding:12px;border-radius:10px;background:#fff8e9;color:#8b682d;font-size:12px;line-height:1.7}
+#report{white-space:pre-wrap;font-size:12px;line-height:1.7;color:var(--muted)}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}
+@media(max-width:500px){main{padding:11px}.panel{padding:13px}.stats{gap:5px}.stat{padding:10px 3px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🩺 System Health Monitor</h1>
+<p>V16.4 · Learning Paradise 全平台系统健康检查中心</p>
+</header>
+<main>
+<section class="panel">
+<h2>📊 系统概况</h2>
+<div class="stats">
+<div class="stat"><strong id="passed">0</strong><span>检查通过</span></div>
+<div class="stat"><strong id="warnings">0</strong><span>需要注意</span></div>
+<div class="stat"><strong id="failed">0</strong><span>检查失败</span></div>
+</div>
+<p class="muted" id="checkedAt">尚未检查</p>
+<div class="actions">
+<button onclick="runChecks()">开始全面检查</button>
+<button class="secondary" onclick="exportReport()">导出检查报告</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>🌐 浏览器环境</h2>
+<div id="environment"></div>
+</section>
+
+<section class="panel">
+<h2>💾 本地储存检查</h2>
+<div id="storage"></div>
+</section>
+
+<section class="panel">
+<h2>🔗 模块文件检查</h2>
+<p class="muted">检查本清单中指定的文件是否可以从当前网站地址访问。网络和浏览器权限可能影响结果。</p>
+<div id="links"></div>
+</section>
+
+<section class="panel">
+<h2>🧩 重复文件名检查</h2>
+<div id="duplicates"></div>
+</section>
+
+<section class="panel">
+<h2>⚙️ 浏览器功能兼容性</h2>
+<div id="features"></div>
+</section>
+
+<section class="panel">
+<h2>📋 检查报告</h2>
+<div id="report">等待检查。</div>
+</section>
+
+<section class="panel">
+<h2>⚠️ 检查范围说明</h2>
+<div class="notice">
+本页面只能检查当前浏览器和网站来源可访问的信息。它不能检查 GitHub 仓库中的全部源代码，也不能证明其他 HTML 页面没有错误。链接检查失败也可能由网络或浏览器跨域限制引起。
+</div>
+</section>
+</main>
+<footer>Learning Paradise · V16.4 · System Health Monitor</footer>
+
+<script>
+const modules=[
+"learning_paradise_v16_0_personal_command_dashboard.html",
+"learning_paradise_v16_1_global_module_navigation.html",
+"learning_paradise_v16_2_global_backup_recovery.html",
+"learning_paradise_v16_3_data_migration_centre.html",
+"learning_paradise_v16_4_system_health_monitor.html",
+"learning_paradise_v5_4_study_planner.html",
+"learning_paradise_v5_5_notes_studio.html",
+"learning_paradise_v5_7_question_bank.html",
+"learning_paradise_v5_8_exam_hall.html",
+"learning_paradise_v6_0_dictionary.html",
+"learning_paradise_v6_1_language_lab.html",
+"learning_paradise_v6_2_homework_hub.html",
+"learning_paradise_v6_4_focus_room.html",
+"learning_paradise_v7_0_exam_calendar.html",
+"learning_paradise_v7_2_grade_tracker.html",
+"learning_paradise_v8_0_study_timetable.html",
+"learning_paradise_v9_0_science_lab.html",
+"learning_paradise_v9_3_history_time_machine.html",
+"learning_paradise_v9_5_rbt_innovation_lab.html",
+"learning_paradise_v10_3_bahasa_melayu_studio.html",
+"learning_paradise_v10_4_chinese_language_studio.html",
+"learning_paradise_v10_5_english_excellence_studio.html",
+"learning_paradise_v10_6_mathematics_centre.html",
+"learning_paradise_v10_7_geography_data_studio.html",
+"learning_paradise_v10_9_mock_exam_centre.html",
+"learning_paradise_v12_1_ai_learning_centre.html",
+"learning_paradise_v12_2_ai_entertainment_centre.html",
+"learning_paradise_v13_0_platform_overview_centre.html",
+"learning_paradise_v14_4_smart_memorisation_centre.html",
+"learning_paradise_v14_8_wrong_answer_analysis_centre.html",
+"learning_paradise_v15_3_smart_study_time_management_centre.html",
+"learning_paradise_v15_8_smart_exam_countdown_preparation_centre.html",
+"learning_paradise_v15_9_smart_focus_challenge_centre.html"
+];
+let results=[];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function row(name,detail,status){
+const cls=status==="通过"?"good":status==="注意"?"warn":"bad";
+return `<div class="item"><div><strong>${esc(name)}</strong><small>${esc(detail)}</small></div><span class="badge ${cls}">${status}</span></div>`;
+}
+function add(name,detail,status){results.push({name,detail,status})}
+function render(id,items){document.getElementById(id).innerHTML=items.join("")||'<p class="muted">没有检查项目。</p>'}
+function runChecks(){
+results=[];
+let env=[];
+const secure=location.protocol==="https:"||location.hostname==="localhost";
+add("HTTPS 安全连接",location.protocol,secure?"通过":"注意");
+env.push(row("HTTPS 安全连接",location.protocol,secure?"通过":"注意"));
+const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+add("设备类型",mobile?"检测到移动设备":"检测到桌面设备","通过");
+env.push(row("设备类型",mobile?"移动设备":"桌面设备","通过"));
+add("浏览器语言",navigator.language||"未知","通过");
+env.push(row("浏览器语言",navigator.language||"未知","通过"));
+add("浏览器在线状态",navigator.onLine?"当前在线":"当前离线",navigator.onLine?"通过":"注意");
+env.push(row("网络状态",navigator.onLine?"在线":"离线",navigator.onLine?"通过":"注意"));
+render("environment",env);
+
+let storage=[];
+try{
+const count=Object.keys(localStorage).length;
+let total=0;
+for(let i=0;i<count;i++){const k=localStorage.key(i);total+=new Blob([k,localStorage.getItem(k)||""]).size}
+add("LocalStorage 读取",`${count} 个项目`,"通过");
+storage.push(row("LocalStorage 读取",`${count} 个项目`,"通过"));
+add("LocalStorage 使用量",`${(total/1024).toFixed(2)} KB`,"通过");
+storage.push(row("储存数据量",`${(total/1024).toFixed(2)} KB`,"通过"));
+const test="lp_health_test_v164";
+localStorage.setItem(test,"ok");
+const works=localStorage.getItem(test)==="ok";
+localStorage.removeItem(test);
+add("储存写入测试",works?"写入与读取成功":"写入读取异常",works?"通过":"失败");
+storage.push(row("储存写入测试",works?"成功":"异常",works?"通过":"失败"));
+}catch(e){
+add("LocalStorage",e.message,"失败");
+storage.push(row("LocalStorage",e.message,"失败"));
+}
+render("storage",storage);
+
+let linkRows=[];
+let duplicateNames=modules.filter((x,i)=>modules.indexOf(x)!==i);
+const unique=[...new Set(modules)];
+unique.forEach(file=>{
+const url=new URL(file,location.href).href;
+fetch(url,{method:"HEAD",cache:"no-store"})
+.then(res=>{
+const status=res.ok?"通过":"注意";
+const detail=res.ok?"服务器返回 "+res.status:"服务器返回 "+res.status+"；需人工确认";
+add("文件："+file,detail,status);
+linkRows.push(row(file,detail,status));
+render("links",linkRows);
+updateSummary();
+})
+.catch(()=>{
+const detail="无法自动确认；可能是网络、CORS 或文件不存在";
+add("文件："+file,detail,"注意");
+linkRows.push(row(file,detail,"注意"));
+render("links",linkRows);
+updateSummary();
+});
+});
+if(!unique.length)render("links",[]);
+const duplicateRows=duplicateNames.length?
+duplicateNames.map(x=>row(x,"清单中重复出现","注意")):
+[row("重复文件名","没有发现重复项目","通过")];
+duplicateNames.forEach(x=>add("重复文件名",x,"注意"));
+render("duplicates",duplicateRows);
+
+let featureRows=[];
+[
+["JSON 支持",typeof JSON!=="undefined"],
+["文件读取",typeof FileReader!=="undefined"],
+["文件下载",typeof Blob!=="undefined"],
+["剪贴板 API",!!navigator.clipboard],
+["语音合成",!!(window.speechSynthesis)],
+["Service Worker", "serviceWorker" in navigator]
+].forEach(([name,ok])=>{
+add(name,ok?"浏览器支持":"浏览器不支持或权限受限",ok?"通过":"注意");
+featureRows.push(row(name,ok?"支持":"不支持或受限",ok?"通过":"注意"));
+});
+render("features",featureRows);
+document.getElementById("checkedAt").textContent="检查时间："+new Date().toLocaleString();
+updateSummary();
+}
+function updateSummary(){
+const pass=results.filter(x=>x.status==="通过").length;
+const warn=results.filter(x=>x.status==="注意").length;
+const fail=results.filter(x=>x.status==="失败").length;
+document.getElementById("passed").textContent=pass;
+document.getElementById("warnings").textContent=warn;
+document.getElementById("failed").textContent=fail;
+document.getElementById("report").textContent=results.map(x=>`${x.status}｜${x.name}：${x.detail}`).join("\n")||"等待检查。";
+}
+function exportReport(){
+if(!results.length){alert("请先开始检查。");return}
+const report={product:"Learning Paradise",version:"16.4",time:new Date().toISOString(),results};
+const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");a.href=url;a.download="learning-paradise-health-report.json";a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+runChecks();
+</script>
+</body>
+</html>
