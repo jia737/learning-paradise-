@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4338ca">
+<title>Activity Plaza V5.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ff;color:#25234a;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#312e81,#7c3aed,#c084fc);color:white;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#ede9fe}
+main{max-width:950px;margin:auto;padding:15px}
+.card{background:white;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 15px #312e8110}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 7px}
+p{line-height:1.6}
+.muted{color:#77768e;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.event{padding:15px;border:1px solid #e6e1ff;border-radius:14px;background:#faf9ff}
+.event .emoji{font-size:27px}
+button{border:0;border-radius:10px;padding:11px 15px;background:#6d28d9;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#ede9fe;color:#5b21b6}
+button:disabled{opacity:.45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.task{padding:12px;border:1px solid #eee9ff;border-radius:12px;margin:9px 0}
+.task.done{background:#f0fdf4;border-color:#bbf7d0}
+.bar{height:9px;background:#eee9ff;border-radius:20px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:#8b5cf6;width:0%;transition:.2s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#f6f3ff;border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;color:#6d28d9}
+input,select{padding:11px;border:1px solid #ddd6fe;border-radius:9px;width:100%;font-size:15px}
+label{display:block;margin:10px 0 5px;font-size:13px}
+.hidden{display:none}
+.stamp{display:inline-flex;align-items:center;justify-content:center;background:#f3e8ff;border:1px solid #d8b4fe;border-radius:12px;width:65px;height:65px;margin:5px;font-size:25px}
+footer{text-align:center;padding:20px;color:#89869f;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎪 Activity Plaza</h1>
+<p>活动广场 · 每一天都有新的小惊喜</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>🌟 我的活动记录</h2>
+<div class="stats">
+<div class="stat"><b id="total">0</b><span class="muted">累计参与</span></div>
+<div class="stat"><b id="stamps">0</b><span class="muted">活动印章</span></div>
+<div class="stat"><b id="points">0</b><span class="muted">活动星星</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>🎯 今日小任务</h2>
+<p class="muted">每天都有轻松的小挑战。完成与否由你决定，不会因为休息而失去奖励。</p>
+<div id="dailyTasks"></div>
+<div class="bar"><div id="dailyBar"></div></div>
+<p class="muted" id="dailyProgress">今日完成 0 项</p>
+</section>
+
+<section class="card">
+<h2>🎊 主题活动</h2>
+<div class="grid">
+
+<div class="event">
+<div class="emoji">📚</div>
+<h3>学习探索日</h3>
+<p class="muted">探索知识，发现新内容。</p>
+<button onclick="joinEvent('study')">参加活动</button>
+</div>
+
+<div class="event">
+<div class="emoji">🧩</div>
+<h3>闯关挑战日</h3>
+<p class="muted">用小游戏挑战自己的思考力。</p>
+<button onclick="joinEvent('challenge')">参加活动</button>
+</div>
+
+<div class="event">
+<div class="emoji">🎨</div>
+<h3>创意艺术日</h3>
+<p class="muted">发挥想象力，留下创意作品。</p>
+<button onclick="joinEvent('creative')">参加活动</button>
+</div>
+
+<div class="event">
+<div class="emoji">🌱</div>
+<h3>成长纪念日</h3>
+<p class="muted">记录自己的进步与新发现。</p>
+<button onclick="joinEvent('growth')">参加活动</button>
+</div>
+
+</div>
+</section>
+
+<section class="card">
+<h2>🎄 节日庆典</h2>
+<div class="grid">
+<div class="event">
+<div class="emoji">🎆</div>
+<h3>新年庆典</h3>
+<p class="muted">迎接新的一年。</p>
+<button onclick="joinEvent('newyear')">参加庆典</button>
+</div>
+<div class="event">
+<div class="emoji">🧧</div>
+<h3>春节庆典</h3>
+<p class="muted">收集春节限定纪念章。</p>
+<button onclick="joinEvent('spring')">参加庆典</button>
+</div>
+<div class="event">
+<div class="emoji">🎄</div>
+<h3>圣诞庆典</h3>
+<p class="muted">收集冬日限定纪念章。</p>
+<button onclick="joinEvent('christmas')">参加庆典</button>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>🎂 生日庆典</h2>
+<p class="muted">可以填写生日月份和日期，活动广场会在你设置的日期显示生日祝福。无需填写出生年份。</p>
+<div class="row">
+<div style="flex:1;min-width:110px">
+<label>月份</label>
+<select id="birthMonth"></select>
+</div>
+<div style="flex:1;min-width:110px">
+<label>日期</label>
+<select id="birthDay"></select>
+</div>
+</div>
+<button style="margin-top:12px" onclick="saveBirthday()">保存生日设置</button>
+<div id="birthdayMessage" class="muted" style="margin-top:10px"></div>
+</section>
+
+<section class="card">
+<h2>📖 活动纪念册</h2>
+<p class="muted">每参加一次活动，就能留下一个纪念印章。</p>
+<div id="album"></div>
+</section>
+
+<section class="card">
+<h2>📊 活动进度</h2>
+<div class="bar"><div id="allBar"></div></div>
+<p id="allProgress" class="muted">累计参与 0 次</p>
+<div class="row">
+<button class="secondary" onclick="exportData()">导出活动记录</button>
+<button class="secondary" onclick="resetData()">重置活动数据</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+Learning Paradise · Activity Plaza V5.1<br>
+活动记录保存在当前浏览器，不会自动跨设备同步。
+</footer>
+
+<script>
+const KEY="lp_activity_plaza_v51";
+
+const taskList=[
+ {id:"t1",name:"探索一个新的知识点",icon:"🔍"},
+ {id:"t2",name:"完成一次轻松的知识挑战",icon:"🧩"},
+ {id:"t3",name:"记录今天学到的新东西",icon:"📝"}
+];
+
+const eventInfo={
+ study:["📚","学习探索日"],
+ challenge:["🧩","闯关挑战日"],
+ creative:["🎨","创意艺术日"],
+ growth:["🌱","成长纪念日"],
+ newyear:["🎆","新年庆典"],
+ spring:["🧧","春节庆典"],
+ christmas:["🎄","圣诞庆典"],
+ birthday:["🎂","生日庆典"]
+};
+
+let data=loadData();
+
+function loadData(){
+ try{
+  return JSON.parse(localStorage.getItem(KEY))||{
+   total:0,points:0,history:[],tasks:{},birthday:null
+  };
+ }catch(e){
+  return {total:0,points:0,history:[],tasks:{},birthday:null};
+ }
+}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ update();
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderTasks(){
+ const done=data.tasks[today()]||[];
+
+ document.getElementById("dailyTasks").innerHTML=
+ taskList.map(t=>{
+  const completed=done.includes(t.id);
+  return `
+   <div class="task ${completed?"done":""}">
+    <div class="row">
+     <span>${t.icon} ${t.name}</span>
+     <button class="${completed?"secondary":""}"
+      ${completed?"disabled":""}
+      onclick="completeTask('${t.id}')">
+      ${completed?"已完成":"完成任务"}
+     </button>
+    </div>
+   </div>`;
+ }).join("");
+
+ document.getElementById("dailyBar").style.width=
+ (done.length/taskList.length*100)+"%";
+
+ document.getElementById("dailyProgress").textContent=
+ `今日完成 ${done.length}/${taskList.length} 项`;
+}
+
+function completeTask(id){
+ const done=data.tasks[today()]||[];
+
+ if(done.includes(id))return;
+
+ done.push(id);
+ data.tasks[today()]=done;
+ data.points+=1;
+
+ save();
+ renderTasks();
+}
+
+function joinEvent(id){
+ const existing=data.history.find(
+  x=>x.id===id&&x.date===today()
+ );
+
+ if(existing){
+  alert("今天已经参加过这个活动啦！");
+  return;
+ }
+
+ const info=eventInfo[id];
+
+ data.history.unshift({
+  id:id,
+  name:info[1],
+  icon:info[0],
+  date:today()
+ });
+
+ data.total++;
+ data.points+=3;
+
+ save();
+
+ alert("🎉 参加成功！获得 1 枚活动印章和 3 颗活动星星！");
+}
+
+function renderAlbum(){
+ const el=document.getElementById("album");
+
+ if(!data.history.length){
+  el.innerHTML='<p class="muted">还没有活动印章，参加活动来收集吧！</p>';
+  return;
+ }
+
+ el.innerHTML=data.history.map(x=>`
+  <span class="stamp" title="${safe(x.name)} · ${safe(x.date)}">
+   ${safe(x.icon)}
+  </span>
+ `).join("");
+}
+
+function update(){
+ document.getElementById("total").textContent=data.total;
+ document.getElementById("stamps").textContent=data.history.length;
+ document.getElementById("points").textContent=data.points;
+
+ const max=30;
+ const percent=Math.min(100,data.total/max*100);
+
+ document.getElementById("allBar").style.width=percent+"%";
+ document.getElementById("allProgress").textContent=
+ `累计参与 ${data.total} 次 · 下一阶段目标 ${max} 次`;
+
+ renderAlbum();
+ checkBirthday();
+}
+
+function setupBirthday(){
+ const m=document.getElementById("birthMonth");
+ const d=document.getElementById("birthDay");
+
+ m.innerHTML='<option value="">选择月份</option>'+
+ Array.from({length:12},(_,i)=>
+ `<option value="${i+1}">${i+1} 月</option>`).join("");
+
+ function updateDays(){
+  const month=Number(m.value);
+  const count=month?new Date(2024,month,0).getDate():31;
+  d.innerHTML='<option value="">选择日期</option>'+
+  Array.from({length:count},(_,i)=>
+  `<option value="${i+1}">${i+1} 日</option>`).join("");
+ }
+
+ m.addEventListener("change",updateDays);
+
+ if(data.birthday){
+  m.value=data.birthday.month;
+  updateDays();
+  d.value=data.birthday.day;
+ }else{
+  updateDays();
+ }
+}
+
+function saveBirthday(){
+ const month=Number(document.getElementById("birthMonth").value);
+ const day=Number(document.getElementById("birthDay").value);
+
+ if(!month||!day){
+  alert("请先选择月份和日期。");
+  return;
+ }
+
+ data.birthday={month,day};
+ save();
+
+ document.getElementById("birthdayMessage").textContent=
+ "生日设置已保存！";
+}
+
+function checkBirthday(){
+ const el=document.getElementById("birthdayMessage");
+
+ if(!data.birthday)return;
+
+ const now=new Date();
+ if(now.getMonth()+1===data.birthday.month&&
+    now.getDate()===data.birthday.day){
+
+  el.innerHTML="🎂 生日快乐！今天是你的特别日子！"+
+   `<br><button onclick="joinEvent('birthday')">领取生日纪念章</button>`;
+ }
+}
+
+function exportData(){
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Activity_Plaza_Record.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function resetData(){
+ if(!confirm("确定重置所有活动记录吗？此操作无法撤销。"))return;
+
+ data={total:0,points:0,history:[],tasks:{},birthday:null};
+ save();
+ setupBirthday();
+ renderTasks();
+}
+
+setupBirthday();
+renderTasks();
+update();
+</script>
+</body>
+</html>
