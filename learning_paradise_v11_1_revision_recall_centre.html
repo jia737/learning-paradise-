@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.1 - Revision & Recall Centre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#34445a;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#496b91,#91a9c8);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}h2{font-size:19px;margin:0 0 14px}
+.panel{background:white;padding:18px;border-radius:15px;margin:14px 0;box-shadow:0 4px 16px #243c590c}
+label{display:block;font-size:13px;color:#8793a5;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:9px;font:14px Arial;color:#34445a}
+button{border:0;border-radius:9px;padding:10px 14px;background:#5c79a5;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf1f8;color:#536da5}
+button.danger{background:#fff0f0;color:#b45d65}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#eff2f9;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#536da5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:12px;color:#98a3b1;line-height:1.6}
+.tag{display:inline-block;background:#eff2f9;color:#536da5;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px}
+.item{border:1px solid #e3e8f0;border-radius:11px;padding:14px;margin:10px 0}
+.hidden{display:none}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress span{display:block;height:100%;background:#7894bd}
+.flashcard{background:linear-gradient(145deg,#f2f5fb,#e8edf7);border-radius:16px;padding:25px;min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.flashcard h3{font-size:21px;line-height:1.6}
+.flashcard p{line-height:1.7}
+.review-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.review-buttons button{flex:1;min-width:90px}
+button.again{background:#bd7373}button.hard{background:#c49a59}button.good{background:#559477}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🧠 Revision & Recall Centre</h1>
+<p>主动回忆 · 间隔复习 · 记忆卡片 · 错题巩固</p>
+<span class="tag">V11.1</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 Memory Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">记忆卡片</span></div>
+<div class="stat"><strong id="due">0</strong><span class="muted">待复习</span></div>
+<div class="stat"><strong id="mastered">0</strong><span class="muted">熟练掌握</span></div>
+<div class="stat"><strong id="sessions">0</strong><span class="muted">复习次数</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>⏰ Today's Revision</h2>
+<div id="todayList"></div>
+<div class="actions"><button onclick="startReview('due')">Start Due Review</button><button class="secondary" onclick="startReview('all')">Review All Cards</button></div>
+<p class="muted">复习安排是建议，不需要为了连续打卡而勉强自己。忘记了也可以重新学习。</p>
+</section>
+
+<section class="panel">
+<h2>➕ Create Recall Card</h2>
+<div class="grid">
+<div><label>科目</label><select id="subject">
+<option>Science</option><option>Mathematics</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option>
+</select></div>
+<div><label>年级</label><select id="grade"><option>Form 1</option><option>Form 2</option><option selected>Form 3</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="chapter" placeholder="例如：Chapter 1"></div>
+<div><label>关键词</label><input id="keywords" placeholder="例如：nervous system"></div>
+</div>
+<label>正面：问题 / 关键词</label>
+<textarea id="front" rows="3" placeholder="看到这张卡片时，你需要回忆什么？"></textarea>
+<label>背面：答案 / 解释</label>
+<textarea id="back" rows="4" placeholder="写下正确答案和重点解释。"></textarea>
+<div class="actions"><button onclick="addCard()">Save Recall Card</button></div>
+</section>
+
+<section class="panel">
+<h2>🗂️ My Memory Cards</h2>
+<div class="grid">
+<div><label>科目筛选</label><select id="filterSubject" onchange="renderCards()"><option value="">全部科目</option></select></div>
+<div><label>搜索卡片</label><input id="search" placeholder="搜索问题、答案、章节" oninput="renderCards()"></div>
+</div>
+<div id="cardList"></div>
+</section>
+
+<section class="panel hidden" id="reviewRoom">
+<div class="actions"><button class="secondary" onclick="stopReview()">← 结束复习</button></div>
+<h2>🎯 Active Recall Session</h2>
+<p class="muted" id="reviewProgress"></p>
+<div class="progress"><span id="reviewBar"></span></div>
+<div class="flashcard">
+<span class="tag" id="reviewSubject"></span>
+<h3 id="cardFront"></h3>
+<div id="cardBack" class="hidden"><div class="progress"></div><p id="answerText"></p></div>
+</div>
+<div class="actions">
+<button id="revealBtn" onclick="revealAnswer()">Reveal Answer</button>
+</div>
+<div id="ratingArea" class="hidden">
+<p class="muted">根据自己的回忆情况选择，不必追求全部答对。</p>
+<div class="review-buttons">
+<button class="again" onclick="rateCard('again')">Again<br><small>需要重学</small></button>
+<button class="hard" onclick="rateCard('hard')">Hard<br><small>有点困难</small></button>
+<button class="good" onclick="rateCard('good')">Good<br><small>基本掌握</small></button>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📈 Revision History</h2>
+<div id="historyList"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearData()">Clear All Data</button>
+</div>
+<p class="muted">数据保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:#98a3b1;font-size:12px">Learning Paradise · V11.1</footer>
+
+<script>
+const KEY="lp_revision_recall_centre_v111";
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+let data={cards:[],history:[],sessions:0};
+let queue=[],position=0,showing=false,reviewed=0;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateAfter(days){
+ const d=new Date();d.setDate(d.getDate()+days);
+ return d.toISOString().slice(0,10);
+}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(x&&Array.isArray(x.cards)&&Array.isArray(x.history))data=x;
+ }catch(e){}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function isDue(c){return !c.nextReview||c.nextReview<=today()}
+function setupFilters(){
+ const subjects=[...new Set(data.cards.map(c=>c.subject))];
+ $("filterSubject").innerHTML='<option value="">全部科目</option>'+subjects.map(s=>`<option>${esc(s)}</option>`).join("");
+}
+function addCard(){
+ const front=$("front").value.trim(),back=$("back").value.trim();
+ if(!front||!back)return alert("请填写正面问题和背面答案。");
+ data.cards.push({
+  id:uid(),subject:$("subject").value,grade:$("grade").value,
+  chapter:$("chapter").value.trim(),keywords:$("keywords").value.trim(),
+  front,back,level:0,reviews:0,nextReview:today(),created:today()
+ });
+ save();
+ ["chapter","keywords","front","back"].forEach(id=>$(id).value="");
+ render();
+ alert("记忆卡片已保存！");
+}
+function updateStats(){
+ $("total").textContent=data.cards.length;
+ $("due").textContent=data.cards.filter(isDue).length;
+ $("mastered").textContent=data.cards.filter(c=>c.level>=4).length;
+ $("sessions").textContent=data.sessions;
+}
+function renderToday(){
+ const due=data.cards.filter(isDue);
+ $("todayList").innerHTML=due.length?
+ `<p>今天有 <b>${due.length}</b> 张卡片可以复习。</p>`:
+ '<p class="muted">今天没有待复习卡片。也可以自由选择旧卡片复习。</p>';
+}
+function renderCards(){
+ const f=$("filterSubject").value,q=$("search").value.toLowerCase();
+ const list=data.cards.filter(c=>(!f||c.subject===f)&&(!q||(c.front+" "+c.back+" "+c.chapter+" "+c.keywords).toLowerCase().includes(q)));
+ $("cardList").innerHTML=list.length?list.map(c=>`
+ <div class="item">
+ <span class="tag">${esc(c.subject)}</span><span class="tag">${esc(c.grade)}</span>
+ <span class="tag">${c.level>=4?"熟练掌握":isDue(c)?"待复习":"复习中"}</span>
+ <h3>${esc(c.front)}</h3>
+ <p class="muted">${esc(c.chapter)} · ${esc(c.keywords)}</p>
+ <p>下次复习：${esc(c.nextReview||"待安排")} · 已复习 ${c.reviews} 次</p>
+ <div class="actions">
+ <button onclick="quickReview('${c.id}')">Review</button>
+ <button class="secondary" onclick="editCard('${c.id}')">Edit</button>
+ <button class="danger" onclick="deleteCard('${c.id}')">Delete</button>
+ </div></div>`).join(""):'<p class="muted">暂时没有符合条件的卡片。</p>';
+}
+function editCard(id){
+ const c=data.cards.find(x=>x.id===id);if(!c)return;
+ const front=prompt("修改正面问题：",c.front);if(front===null)return;
+ const back=prompt("修改背面答案：",c.back);if(back===null)return;
+ if(!front.trim()||!back.trim())return alert("问题和答案不能为空。");
+ c.front=front.trim();c.back=back.trim();save();render();
+}
+function deleteCard(id){
+ if(!confirm("确定删除这张记忆卡片？"))return;
+ data.cards=data.cards.filter(c=>c.id!==id);save();render();
+}
+function startReview(mode){
+ queue=mode==="due"?data.cards.filter(isDue):[...data.cards];
+ beginQueue();
+}
+function quickReview(id){
+ queue=data.cards.filter(c=>c.id===id);beginQueue();
+}
+function beginQueue(){
+ if(!queue.length)return alert("没有可复习的卡片。");
+ position=0;showing=false;reviewed=0;
+ $("reviewRoom").classList.remove("hidden");
+ $("reviewRoom").scrollIntoView({behavior:"smooth"});
+ displayCard();
+}
+function displayCard(){
+ if(position>=queue.length){finishReview();return}
+ const c=queue[position];showing=false;
+ $("reviewSubject").textContent=c.subject+" · "+c.chapter;
+ $("cardFront").textContent=c.front;
+ $("cardBack").classList.add("hidden");
+ $("ratingArea").classList.add("hidden");
+ $("revealBtn").classList.remove("hidden");
+ $("reviewProgress").textContent=`Card ${position+1} / ${queue.length}`;
+ $("reviewBar").style.width=(position/queue.length*100)+"%";
+}
+function revealAnswer(){
+ if(showing)return;
+ showing=true;
+ $("answerText").textContent=queue[position].back;
+ $("cardBack").classList.remove("hidden");
+ $("ratingArea").classList.remove("hidden");
+ $("revealBtn").classList.add("hidden");
+}
+function rateCard(rating){
+ if(!showing)return;
+ const c=data.cards.find(x=>x.id===queue[position].id);
+ if(!c){position++;displayCard();return}
+ let interval=1;
+ if(rating==="again"){c.level=0;interval=1}
+ if(rating==="hard"){c.level=Math.max(0,c.level);interval=2}
+ if(rating==="good"){c.level=Math.min(5,c.level+1);interval=[1,2,4,7,14,30][c.level]}
+ c.reviews++;
+ c.nextReview=dateAfter(interval);
+ reviewed++;
+ data.history.push({date:today(),cardId:c.id,subject:c.subject,rating});
+ save();
+ position++;displayCard();renderStatsOnly();
+}
+function finishReview(){
+ $("reviewRoom").classList.add("hidden");
+ data.sessions++;save();render();
+ alert("本次复习完成！你复习了 "+reviewed+" 张卡片。");
+}
+function stopReview(){
+ $("reviewRoom").classList.add("hidden");render();
+}
+function renderHistory(){
+ const recent=[...data.history].reverse().slice(0,30);
+ $("historyList").innerHTML=recent.length?recent.map(h=>`
+ <div class="item"><span class="tag">${esc(h.subject)}</span>
+ <b>${h.rating==="good"?"掌握":h.rating==="hard"?"有点困难":"需要重学"}</b>
+ <p class="muted">${esc(h.date)}</p></div>`).join(""):'<p class="muted">还没有复习记录。</p>';
+}
+function renderStatsOnly(){updateStats();renderToday()}
+function render(){
+ setupFilters();updateStats();renderToday();renderCards();renderHistory();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Revision Recall Centre",version:"V11.1",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_RevisionRecall.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const x=JSON.parse(r.result),d=x.data||x;
+   if(!Array.isArray(d.cards)||!Array.isArray(d.history))throw Error();
+   if(!confirm("导入会替换当前复习数据，确定继续？"))return;
+   data=d;if(typeof data.sessions!=="number")data.sessions=0;
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearData(){
+ if(!confirm("确定清除全部记忆卡片和复习记录？"))return;
+ data={cards:[],history:[],sessions:0};save();render();
+}
+load();render();
+</script>
+</body>
+</html>
