@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.6｜RBT Design Centre</title>
+<style>
+:root{--bg:#f2f4f9;--ink:#303b50;--muted:#8290a3;--p:#6577bb;--soft:#edf0ff;--line:#e3e7f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#5367a9,#8b80c6);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 6px 22px #26334d0a}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:6px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5365a4;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f0;color:#bd6060}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:10px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5365a4;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;background:#f0f1ff;border-radius:10px;color:#5966a1;font-size:12px;line-height:1.8;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.progress{height:8px;background:#edf0f7;border-radius:20px;overflow:hidden}.progress div{height:100%;background:var(--p)}
+.steps{border-left:3px solid #a8b1dc;margin:15px 0;padding-left:15px}
+.step{background:#f8f8ff;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px}
+canvas{width:100%;height:260px;border:1px dashed #aab2c8;border-radius:10px;background:#fff;touch-action:none}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛠️ 学习天堂 · RBT Design Centre</h1>
+<p>V20.6｜设计思维 · 产品设计 · 草图工作室 · 材料分析 · 原型规划 · 测试改进</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>设计项目</span><strong id="projectCount">0</strong></div>
+<div class="stat"><span>设计草图</span><strong id="sketchCount">0</strong></div>
+<div class="stat"><span>知识笔记</span><strong id="noteCount">0</strong></div>
+<div class="stat"><span>测试记录</span><strong id="testCount">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">设计总览</button>
+<button data-page="projects">项目工作室</button>
+<button data-page="addProject">新建设计</button>
+<button data-page="sketch">草图工作室</button>
+<button data-page="materials">材料资料库</button>
+<button data-page="notes">RBT知识库</button>
+<button data-page="addNote">新增知识</button>
+<button data-page="testing">测试与改进</button>
+<button data-page="report">学习报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>💡 创意设计大厅</h2>
+<div class="notice">设计思维：发现问题 → 分析需求 → 提出构思 → 选择方案 → 绘制草图 → 规划原型 → 测试 → 改进。所有项目均可用于课本概念学习或安全的纸面设计。</div>
+<div class="grid">
+<div class="item"><h3>💡 项目工作室</h3><p>从问题出发，建立完整的产品设计记录。</p><button class="primary" onclick="go('projects')">进入工作室</button></div>
+<div class="item"><h3>✏️ 草图工作室</h3><p>用触控或鼠标绘制产品构思草图。</p><button class="primary" onclick="go('sketch')">开始绘图</button></div>
+<div class="item"><h3>🧱 材料资料库</h3><p>整理材料性质、用途和选择理由。</p><button class="primary" onclick="go('materials')">查看材料</button></div>
+<div class="item"><h3>🧪 测试与改进</h3><p>记录测试目标、结果和设计改善方向。</p><button class="primary" onclick="go('testing')">查看测试</button></div>
+</div>
+<div class="item"><h3>最近项目</h3><div id="recentProjects"></div></div>
+</div>
+</section>
+
+<section class="page" id="projects">
+<div class="panel">
+<h2>📁 设计项目</h2>
+<label>搜索项目</label><input id="projectSearch" oninput="renderProjects()" placeholder="输入项目名称或问题">
+<div id="projectList"></div>
+</div>
+</section>
+
+<section class="page" id="addProject">
+<div class="panel">
+<h2>➕ 建立设计项目</h2>
+<input type="hidden" id="projectId">
+<label>项目名称</label><input id="prTitle" placeholder="例如：改善书桌收纳设计">
+<div class="grid">
+<div><label>项目类别</label><select id="prCategory"><option>产品设计</option><option>机械设计</option><option>电子概念设计</option><option>家居设计</option><option>环境设计</option><option>其他</option></select></div>
+<div><label>年级</label><select id="prGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+</div>
+<label>设计背景</label><textarea id="prBackground"></textarea>
+<label>发现的问题</label><textarea id="prProblem"></textarea>
+<label>目标用户 / 使用者需求</label><textarea id="prUser"></textarea>
+<label>设计目标</label><textarea id="prGoal"></textarea>
+<label>设计限制（成本、尺寸、材料等）</label><textarea id="prLimits"></textarea>
+<label>构思方案</label><textarea id="prIdeas"></textarea>
+<label>最终方案与选择理由</label><textarea id="prChoice"></textarea>
+<label>设计状态</label><select id="prStatus"><option>构思中</option><option>草图完成</option><option>规划原型</option><option>测试中</option><option>已完成</option></select>
+<div class="actions"><button class="primary" onclick="saveProject()">保存项目</button><button onclick="resetProject()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="sketch">
+<div class="panel">
+<h2>✏️ 产品草图工作室</h2>
+<label>草图名称</label><input id="skTitle" placeholder="例如：书桌收纳盒设计">
+<div class="grid">
+<div><label>画笔颜色</label><input type="color" id="skColor" value="#344c83"></div>
+<div><label>画笔粗细</label><select id="skWidth"><option value="2">细</option><option value="4" selected>中</option><option value="7">粗</option><option value="12">特粗</option></select></div>
+</div>
+<div class="actions"><button onclick="setTool('pen')" id="penBtn" class="primary">画笔</button><button onclick="setTool('erase')" id="eraseBtn">橡皮擦</button><button onclick="undoSketch()">撤销</button><button onclick="clearSketch()">清空画布</button></div>
+<label>绘图区域（支持触控或鼠标）</label>
+<canvas id="drawing" width="1000" height="550"></canvas>
+<div class="actions"><button class="primary" onclick="saveSketch()">保存草图</button><button onclick="downloadSketch()">下载 PNG</button></div>
+<div id="sketchList"></div>
+</div>
+</section>
+
+<section class="page" id="materials">
+<div class="panel">
+<h2>🧱 材料资料库</h2>
+<div class="notice">材料特性应根据课本或教师资料填写。这里是学习笔记，不是材料安全认证或实际加工指导。</div>
+<input type="hidden" id="materialId">
+<label>材料名称</label><input id="mName" placeholder="例如：木材">
+<div class="grid">
+<div><label>材料类别</label><select id="mCategory"><option>金属</option><option>木材</option><option>塑料</option><option>陶瓷</option><option>纺织材料</option><option>复合材料</option><option>其他</option></select></div>
+<div><label>材料来源</label><input id="mSource"></div>
+</div>
+<label>物理性质</label><textarea id="mPhysical"></textarea>
+<label>优点</label><textarea id="mAdvantages"></textarea>
+<label>限制 / 缺点</label><textarea id="mDisadvantages"></textarea>
+<label>常见用途</label><textarea id="mUses"></textarea>
+<label>选择理由</label><textarea id="mReason"></textarea>
+<button class="primary" onclick="saveMaterial()">保存材料</button>
+<div id="materialList"></div>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📚 RBT知识库</h2>
+<label>搜索知识</label><input id="noteSearch" oninput="renderNotes()" placeholder="输入关键词">
+<div id="noteList"></div>
+</div>
+</section>
+
+<section class="page" id="addNote">
+<div class="panel">
+<h2>➕ 新增 RBT 知识</h2>
+<input type="hidden" id="noteId">
+<label>知识标题</label><input id="nTitle">
+<div class="grid">
+<div><label>章节</label><input id="nChapter"></div>
+<div><label>知识类别</label><select id="nCategory"><option>设计思维</option><option>技术原理</option><option>机械</option><option>电子</option><option>材料</option><option>制造</option><option>安全</option><option>其他</option></select></div>
+</div>
+<label>定义</label><textarea id="nDefinition"></textarea>
+<label>原理 / 运作方式</label><textarea id="nPrinciple"></textarea>
+<label>实际例子</label><textarea id="nExample"></textarea>
+<label>考试重点 / 容易混淆的地方</label><textarea id="nExam"></textarea>
+<div class="actions"><button class="primary" onclick="saveNote()">保存知识</button><button onclick="resetNote()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="testing">
+<div class="panel">
+<h2>🧪 设计测试与改进</h2>
+<input type="hidden" id="testId">
+<label>所属设计项目</label><select id="tProject"></select>
+<label>测试名称</label><input id="tTitle" placeholder="例如：稳定性测试（纸面分析）">
+<label>测试目标</label><textarea id="tGoal"></textarea>
+<label>测试标准 / 预期结果</label><textarea id="tStandard"></textarea>
+<label>观察结果</label><textarea id="tResult"></textarea>
+<label>发现的问题</label><textarea id="tProblem"></textarea>
+<label>改善方案</label><textarea id="tImprove"></textarea>
+<div class="actions"><button class="primary" onclick="saveTest()">保存测试记录</button></div>
+<div id="testList"></div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="panel"><h2>📊 设计学习报告</h2><div id="reportArea"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">资料保存在当前浏览器。建议定期备份，尤其是草图与设计项目。</div>
+<button class="danger" onclick="clearData()">清空本模块数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V20.6 RBT Design Centre</footer>
+</main>
+<script>
+const KEY="lp_v206_rbt_design";
+const EMPTY={projects:[],sketches:[],materials:[],notes:[],tests:[]};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load(),tool="pen",drawing=false,last=null,history=[];
+const canvas=$("drawing"),ctx=canvas.getContext("2d");
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function resetProject(){["projectId","prTitle","prBackground","prProblem","prUser","prGoal","prLimits","prIdeas","prChoice"].forEach(id=>$(id).value="")}
+function saveProject(){
+ if(!v("prTitle"))return alert("请填写项目名称");
+ let id=v("projectId"),old=db.projects.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("prTitle"),category:v("prCategory"),grade:v("prGrade"),background:v("prBackground"),problem:v("prProblem"),user:v("prUser"),goal:v("prGoal"),limits:v("prLimits"),ideas:v("prIdeas"),choice:v("prChoice"),status:v("prStatus"),created:old?.created||new Date().toISOString()};
+ let i=db.projects.findIndex(z=>z.id===id);if(i>=0)db.projects[i]=x;else db.projects.unshift(x);
+ resetProject();save();go("projects");
+}
+function editProject(id){
+ let x=db.projects.find(z=>z.id===id);if(!x)return;go("addProject");$("projectId").value=id;
+ let m={title:"prTitle",category:"prCategory",grade:"prGrade",background:"prBackground",problem:"prProblem",user:"prUser",goal:"prGoal",limits:"prLimits",ideas:"prIdeas",choice:"prChoice",status:"prStatus"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deleteProject(id){if(!confirm("删除项目？关联测试记录也会删除。"))return;db.projects=db.projects.filter(x=>x.id!==id);db.tests=db.tests.filter(x=>x.project!==id);save()}
+function renderProjects(){
+ let q=v("projectSearch").toLowerCase(),a=db.projects.filter(x=>(`${x.title} ${x.problem} ${x.goal}`).toLowerCase().includes(q));
+ $("projectList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.status)}</span><p><b>背景：</b>${esc(x.background)}</p><p><b>问题：</b>${esc(x.problem)}</p><p><b>用户需求：</b>${esc(x.user)}</p><p><b>目标：</b>${esc(x.goal)}</p><p><b>限制：</b>${esc(x.limits)}</p><p><b>构思：</b>${esc(x.ideas)}</p><p><b>最终方案：</b>${esc(x.choice)}</p><div class="actions"><button class="small" onclick="editProject('${x.id}')">编辑</button><button class="small danger" onclick="deleteProject('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无项目。</div>';
+}
+function setTool(t){tool=t;$("penBtn").classList.toggle("primary",t==="pen");$("eraseBtn").classList.toggle("primary",t==="erase")}
+function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function snapshot(){history.push(canvas.toDataURL());if(history.length>20)history.shift()}
+function startDraw(e){drawing=true;snapshot();last=point(e);canvas.setPointerCapture(e.pointerId)}
+function draw(e){
+ if(!drawing)return;let p=point(e);
+ ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);
+ ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.strokeStyle=tool==="erase"?"#ffffff":$("skColor").value;
+ ctx.lineWidth=tool==="erase"?35:Number($("skWidth").value)*2;ctx.stroke();last=p;
+}
+function endDraw(){drawing=false;last=null}
+canvas.addEventListener("pointerdown",startDraw);
+canvas.addEventListener("pointermove",draw);
+canvas.addEventListener("pointerup",endDraw);
+canvas.addEventListener("pointercancel",endDraw);
+function undoSketch(){let x=history.pop();if(!x)return;let im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0)};im.src=x}
+function clearSketch(){if(!confirm("清空画布？"))return;snapshot();ctx.clearRect(0,0,canvas.width,canvas.height)}
+function saveSketch(){
+ if(!v("skTitle"))return alert("请填写草图名称");
+ db.sketches.unshift({id:uid(),title:v("skTitle"),image:canvas.toDataURL("image/png"),date:new Date().toISOString()});
+ save();alert("草图已保存");
+}
+function downloadSketch(){let a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="rbt_sketch.png";a.click()}
+function deleteSketch(id){if(!confirm("删除草图？"))return;db.sketches=db.sketches.filter(x=>x.id!==id);save()}
+function renderSketches(){
+ $("sketchList").innerHTML=db.sketches.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><img src="${x.image}" alt="草图" style="width:100%;max-height:230px;object-fit:contain;border:1px solid #eee;border-radius:8px"><p>${new Date(x.date).toLocaleString()}</p><button class="small danger" onclick="deleteSketch('${x.id}')">删除</button></div>`).join("")||'<div class="empty">暂无保存的草图。</div>';
+}
+function saveMaterial(){
+ if(!v("mName"))return alert("请填写材料名称");
+ db.materials.unshift({id:uid(),name:v("mName"),category:v("mCategory"),source:v("mSource"),physical:v("mPhysical"),advantages:v("mAdvantages"),disadvantages:v("mDisadvantages"),uses:v("mUses"),reason:v("mReason")});
+ ["mName","mSource","mPhysical","mAdvantages","mDisadvantages","mUses","mReason"].forEach(id=>$(id).value="");save();
+}
+function deleteMaterial(id){if(!confirm("删除材料？"))return;db.materials=db.materials.filter(x=>x.id!==id);save()}
+function renderMaterials(){
+ $("materialList").innerHTML=db.materials.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.category)}</span><p><b>性质：</b>${esc(x.physical)}</p><p><b>优点：</b>${esc(x.advantages)}</p><p><b>限制：</b>${esc(x.disadvantages)}</p><p><b>用途：</b>${esc(x.uses)}</p><p><b>选择理由：</b>${esc(x.reason)}</p><p><b>来源：</b>${esc(x.source)}</p><button class="small danger" onclick="deleteMaterial('${x.id}')">删除</button></div>`).join("")||'<div class="empty">暂无材料资料。</div>';
+}
+function resetNote(){["noteId","nTitle","nChapter","nDefinition","nPrinciple","nExample","nExam"].forEach(id=>$(id).value="")}
+function saveNote(){
+ if(!v("nTitle")||!v("nDefinition"))return alert("请填写标题和定义");
+ let id=v("noteId"),old=db.notes.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("nTitle"),chapter:v("nChapter"),category:v("nCategory"),definition:v("nDefinition"),principle:v("nPrinciple"),example:v("nExample"),exam:v("nExam"),created:old?.created||new Date().toISOString()};
+ let i=db.notes.findIndex(z=>z.id===id);if(i>=0)db.notes[i]=x;else db.notes.unshift(x);
+ resetNote();save();go("notes");
+}
+function editNote(id){
+ let x=db.notes.find(z=>z.id===id);if(!x)return;go("addNote");$("noteId").value=id;
+ let m={title:"nTitle",chapter:"nChapter",category:"nCategory",definition:"nDefinition",principle:"nPrinciple",example:"nExample",exam:"nExam"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function deleteNote(id){if(!confirm("删除知识笔记？"))return;db.notes=db.notes.filter(x=>x.id!==id);save()}
+function renderNotes(){
+ let q=v("noteSearch").toLowerCase(),a=db.notes.filter(x=>(`${x.title} ${x.chapter} ${x.definition} ${x.principle}`).toLowerCase().includes(q));
+ $("noteList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.chapter)}</span><span class="tag">${esc(x.category)}</span><p><b>定义：</b>${esc(x.definition)}</p><p><b>原理：</b>${esc(x.principle)}</p><p><b>例子：</b>${esc(x.example)}</p><p><b>考试重点：</b>${esc(x.exam)}</p><div class="actions"><button class="small" onclick="editNote('${x.id}')">编辑</button><button class="small danger" onclick="deleteNote('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无知识笔记。</div>';
+}
+function renderTestOptions(){
+ $("tProject").innerHTML='<option value="">选择项目</option>'+db.projects.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+}
+function saveTest(){
+ if(!v("tTitle"))return alert("请填写测试名称");
+ db.tests.unshift({id:uid(),project:v("tProject"),title:v("tTitle"),goal:v("tGoal"),standard:v("tStandard"),result:v("tResult"),problem:v("tProblem"),improve:v("tImprove"),date:new Date().toISOString()});
+ ["tTitle","tGoal","tStandard","tResult","tProblem","tImprove"].forEach(id=>$(id).value="");save();
+}
+function deleteTest(id){if(!confirm("删除测试记录？"))return;db.tests=db.tests.filter(x=>x.id!==id);save()}
+function renderTests(){
+ $("testList").innerHTML=db.tests.map(x=>{let p=db.projects.find(z=>z.id===x.project);return `<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(p?.title||"未关联项目")}</span><p><b>目标：</b>${esc(x.goal)}</p><p><b>标准：</b>${esc(x.standard)}</p><p><b>结果：</b>${esc(x.result)}</p><p><b>问题：</b>${esc(x.problem)}</p><p><b>改进：</b>${esc(x.improve)}</p><button class="small danger" onclick="deleteTest('${x.id}')">删除</button></div>`}).join("")||'<div class="empty">暂无测试记录。</div>';
+}
+function renderStats(){
+ $("projectCount").textContent=db.projects.length;$("sketchCount").textContent=db.sketches.length;$("noteCount").textContent=db.notes.length;$("testCount").textContent=db.tests.length;
+}
+function renderHome(){$("recentProjects").innerHTML=db.projects.slice(0,5).map(x=>`<p>• ${esc(x.title)}｜${esc(x.status)}</p>`).join("")||"<p>暂无项目</p>"}
+function renderReport(){
+ let a=[["项目",db.projects.length],["草图",db.sketches.length],["材料",db.materials.length],["知识笔记",db.notes.length],["测试",db.tests.length]];
+ $("reportArea").innerHTML='<div class="grid">'+a.map(x=>`<div class="item"><h3>${x[0]}</h3><strong>${x[1]}</strong><div class="progress"><div style="width:${Math.min(100,x[1]*5)}%"></div></div></div>`).join("")+'</div>';
+}
+function renderAll(){renderStats();renderHome();renderProjects();renderSketches();renderMaterials();renderNotes();renderTestOptions();renderTests();renderReport()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.6",data:db},null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v20_6_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!["projects","sketches","materials","notes","tests"].every(k=>Array.isArray(d[k])))throw Error();if(!confirm("导入会覆盖现有资料，确定继续？"))return;db=d;save();alert("导入成功")}catch(err){alert("备份文件格式不正确")}e.target.value=""};
+ r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空所有 RBT 资料？"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
