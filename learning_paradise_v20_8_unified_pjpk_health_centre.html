@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.8 PJPK Centre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f2;color:#263b32;font-family:Arial,"Microsoft YaHei",sans-serif}header{background:linear-gradient(120deg,#28634c,#63a77c);color:white;padding:25px 5%}header h1{margin:0 0 8px;font-size:24px}header p{margin:0;font-size:13px}main{max-width:1100px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat,.panel{background:white;border:1px solid #dce9df;border-radius:14px;padding:15px;box-shadow:0 5px 18px #263b3208}.stat span{font-size:12px;color:#75877b}.stat strong{display:block;font-size:25px;color:#39815c;margin-top:5px}nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}button{border:0;border-radius:9px;padding:10px 13px;background:#e6f2e9;color:#286344;font-weight:bold;cursor:pointer}button.active,button.primary{background:#39815c;color:white}button.danger{background:#fff0ed;color:#b65b4b}button.small{padding:6px 9px;font-size:11px}input,select,textarea{width:100%;padding:10px;border:1px solid #dce9df;border-radius:8px;font:inherit;font-size:13px;color:#263b32;background:white}textarea{min-height:75px;resize:vertical}label{display:block;font-size:12px;color:#75877b;margin:10px 0 5px}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{border:1px solid #e1ebe3;border-radius:10px;padding:13px;margin-top:10px;overflow-wrap:anywhere}.item h3{margin:0 0 8px}.item p{font-size:13px;line-height:1.7;white-space:pre-wrap}.tag{display:inline-block;background:#e6f2e9;color:#397452;padding:4px 8px;border-radius:20px;font-size:11px;margin:2px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.notice{background:#eff7f0;padding:12px;border-radius:9px;font-size:12px;line-height:1.8;color:#52745d;margin:10px 0}.empty{text-align:center;color:#8a998e;padding:20px;font-size:12px}.question{padding:14px;background:#f7faf7;border-radius:10px;margin:12px 0}.question label{color:#344d3d}footer{text-align:center;color:#89968d;font-size:11px;padding:25px}@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏃 Learning Paradise · PJPK Centre</h1>
+<p>V20.8｜体育理论 · 健康知识 · 运动项目 · 规则整理 · 测验 · 错题管理</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>知识资料</span><strong id="knowledgeCount">0</strong></div>
+<div class="stat"><span>运动项目</span><strong id="sportCount">0</strong></div>
+<div class="stat"><span>练习题目</span><strong id="questionCount">0</strong></div>
+<div class="stat"><span>错题记录</span><strong id="wrongCount">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">学习大厅</button>
+<button data-page="knowledge">知识库</button>
+<button data-page="addKnowledge">新增知识</button>
+<button data-page="sports">运动项目</button>
+<button data-page="addSport">新增项目</button>
+<button data-page="quiz">互动测验</button>
+<button data-page="questions">题库管理</button>
+<button data-page="wrong">错题本</button>
+<button data-page="notes">重点笔记</button>
+<button data-page="report">学习报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌿 PJPK 学习大厅</h2>
+<div class="notice">把体育与健康理论分开整理：运动知识、运动规则、身体健康、安全意识和生活习惯。内容请以学校 KSSM 课本及老师材料为准。</div>
+<div class="grid">
+<div class="item"><h3>📚 体育理论</h3><p>整理运动概念、技能、规则和知识重点。</p><button class="primary" onclick="go('knowledge')">进入知识库</button></div>
+<div class="item"><h3>🏅 运动项目</h3><p>整理不同运动的目标、规则、技巧和注意事项。</p><button class="primary" onclick="go('sports')">查看项目</button></div>
+<div class="item"><h3>🧠 知识测验</h3><p>利用自己建立的题目检查理解程度。</p><button class="primary" onclick="go('quiz')">开始测验</button></div>
+<div class="item"><h3>📕 错题本</h3><p>收集答错的题目，记录正确答案和原因。</p><button class="primary" onclick="go('wrong')">复习错题</button></div>
+</div>
+<div class="item"><h3>最近新增知识</h3><div id="recent"></div></div>
+</div>
+</section>
+
+<section class="page" id="knowledge">
+<div class="panel"><h2>📚 PJPK 知识库</h2>
+<input id="kSearch" placeholder="搜索标题、章节、关键词..." oninput="renderKnowledge()">
+<div class="grid">
+<div><label>年级</label><select id="kGrade" onchange="renderKnowledge()"><option value="">全部</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>类别</label><select id="kCategory" onchange="renderKnowledge()"><option value="">全部</option><option>体育理论</option><option>健康知识</option><option>运动技能</option><option>安全知识</option><option>营养知识</option><option>其他</option></select></div>
+</div>
+<div id="knowledgeList"></div></div>
+</section>
+
+<section class="page" id="addKnowledge">
+<div class="panel"><h2>➕ 新增知识资料</h2>
+<input type="hidden" id="kid">
+<label>知识标题</label><input id="kTitle">
+<div class="grid">
+<div><label>年级</label><select id="kGradeEdit"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>类别</label><select id="kCatEdit"><option>体育理论</option><option>健康知识</option><option>运动技能</option><option>安全知识</option><option>营养知识</option><option>其他</option></select></div>
+</div>
+<label>章节</label><input id="kChapter">
+<label>核心概念</label><textarea id="kContent"></textarea>
+<label>重要关键词</label><textarea id="kKeywords"></textarea>
+<label>容易混淆的内容</label><textarea id="kConfusion"></textarea>
+<label>考试重点 / KBAT</label><textarea id="kExam"></textarea>
+<label>课本页数 / 资料来源</label><input id="kSource">
+<div class="actions"><button class="primary" onclick="saveKnowledge()">保存资料</button><button onclick="resetKnowledge()">清空</button></div>
+</div></section>
+
+<section class="page" id="sports">
+<div class="panel"><h2>🏅 运动项目档案</h2><input id="sSearch" placeholder="搜索运动项目..." oninput="renderSports()"><div id="sportList"></div></div>
+</section>
+
+<section class="page" id="addSport">
+<div class="panel"><h2>➕ 新增运动项目</h2>
+<input type="hidden" id="sid">
+<label>运动名称</label><input id="sName">
+<div class="grid">
+<div><label>运动类别</label><input id="sType" placeholder="例如：球类、田径"></div>
+<div><label>适用章节</label><input id="sChapter"></div>
+</div>
+<label>运动目标</label><textarea id="sGoal"></textarea>
+<label>基本规则</label><textarea id="sRules"></textarea>
+<label>基本技巧</label><textarea id="sSkills"></textarea>
+<label>安全注意事项</label><textarea id="sSafety"></textarea>
+<label>常见错误 / 重点</label><textarea id="sMistakes"></textarea>
+<label>课本来源</label><input id="sSource">
+<div class="actions"><button class="primary" onclick="saveSport()">保存项目</button><button onclick="resetSport()">清空</button></div>
+</div></section>
+
+<section class="page" id="questions">
+<div class="panel"><h2>✏️ 题库管理</h2>
+<input type="hidden" id="qid">
+<label>题目</label><textarea id="qText"></textarea>
+<label>题目类别</label><select id="qType"><option>体育理论</option><option>健康知识</option><option>运动技能</option><option>安全知识</option><option>其他</option></select>
+<label>选项 A</label><input id="qA">
+<label>选项 B</label><input id="qB">
+<label>选项 C</label><input id="qC">
+<label>选项 D</label><input id="qD">
+<label>正确答案</label><select id="qAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<label>答案解释</label><textarea id="qExplain"></textarea>
+<label>章节</label><input id="qChapter">
+<button class="primary" onclick="saveQuestion()">保存题目</button>
+<hr><h3>已有题目</h3><div id="questionList"></div>
+</div></section>
+
+<section class="page" id="quiz">
+<div class="panel"><h2>🧠 互动测验</h2>
+<div class="grid">
+<div><label>题目范围</label><select id="quizType"><option value="">全部类别</option><option>体育理论</option><option>健康知识</option><option>运动技能</option><option>安全知识</option><option>其他</option></select></div>
+<div><label>题目数量</label><select id="quizAmount"><option value="5">5题</option><option value="10">10题</option><option value="20">20题</option><option value="all">全部</option></select></div>
+</div>
+<button class="primary" onclick="startQuiz()">开始测验</button>
+<div id="quizArea"></div>
+</div></section>
+
+<section class="page" id="wrong">
+<div class="panel"><h2>📕 错题本</h2><div class="notice">每道错题都可以重新练习。建议特别留意自己为什么选错。</div><div id="wrongList"></div></div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel"><h2>📝 重点笔记</h2>
+<input type="hidden" id="nid">
+<label>笔记标题</label><input id="nTitle">
+<label>重点内容</label><textarea id="nContent"></textarea>
+<label>记忆提示 / 易错点</label><textarea id="nTip"></textarea>
+<label>关联章节</label><input id="nChapter">
+<button class="primary" onclick="saveNote()">保存笔记</button>
+<div id="noteList"></div>
+</div></section>
+
+<section class="page" id="report">
+<div class="panel"><h2>📊 学习报告</h2><div id="reportArea"></div></div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel"><h2>💾 数据管理</h2>
+<button class="primary" onclick="backup()">导出 JSON 备份</button>
+<button onclick="$('file').click()">导入备份</button>
+<input id="file" type="file" accept=".json" style="display:none" onchange="restore(event)">
+<div class="notice">资料保存在当前浏览器。建议定期导出备份。</div>
+<button class="danger" onclick="clearAll()">清空全部数据</button>
+</div></section>
+<footer>Learning Paradise · V20.8 PJPK Centre</footer>
+</main>
+<script>
+const KEY="lp_v208_pjpk_centre";
+const EMPTY={knowledge:[],sports:[],questions:[],wrong:[],notes:[],attempts:[]};
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+let db=load(),quiz=[];
+function load(){try{return {...JSON.parse(JSON.stringify(EMPTY)),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+
+function resetKnowledge(){["kid","kTitle","kChapter","kContent","kKeywords","kConfusion","kExam","kSource"].forEach(id=>$(id).value="")}
+function saveKnowledge(){
+ if(!v("kTitle"))return alert("请填写标题");
+ let id=v("kid"),x={id:id||uid(),title:v("kTitle"),grade:v("kGradeEdit"),category:v("kCatEdit"),chapter:v("kChapter"),content:v("kContent"),keywords:v("kKeywords"),confusion:v("kConfusion"),exam:v("kExam"),source:v("kSource")};
+ let i=db.knowledge.findIndex(z=>z.id===id);if(i>=0)db.knowledge[i]=x;else db.knowledge.unshift(x);
+ resetKnowledge();save();go("knowledge");
+}
+function editKnowledge(id){
+ let x=db.knowledge.find(z=>z.id===id);if(!x)return;go("addKnowledge");$("kid").value=id;
+ let m={title:"kTitle",grade:"kGradeEdit",category:"kCatEdit",chapter:"kChapter",content:"kContent",keywords:"kKeywords",confusion:"kConfusion",exam:"kExam",source:"kSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function delKnowledge(id){if(confirm("删除这份资料？")){db.knowledge=db.knowledge.filter(x=>x.id!==id);save()}}
+function renderKnowledge(){
+ let q=v("kSearch").toLowerCase(),g=v("kGrade"),c=v("kCategory");
+ let a=db.knowledge.filter(x=>(!g||x.grade===g)&&(!c||x.category===c)&&(`${x.title} ${x.chapter} ${x.content} ${x.keywords}`).toLowerCase().includes(q));
+ $("knowledgeList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.category)}</span><span class="tag">${esc(x.chapter)}</span><p><b>核心概念：</b>${esc(x.content)}</p><p><b>关键词：</b>${esc(x.keywords)}</p><p><b>易混淆：</b>${esc(x.confusion)}</p><p><b>考试重点：</b>${esc(x.exam)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editKnowledge('${x.id}')">编辑</button><button class="small danger" onclick="delKnowledge('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无资料。</div>';
+}
+function resetSport(){["sid","sName","sType","sChapter","sGoal","sRules","sSkills","sSafety","sMistakes","sSource"].forEach(id=>$(id).value="")}
+function saveSport(){
+ if(!v("sName"))return alert("请填写运动名称");
+ let id=v("sid"),x={id:id||uid(),name:v("sName"),type:v("sType"),chapter:v("sChapter"),goal:v("sGoal"),rules:v("sRules"),skills:v("sSkills"),safety:v("sSafety"),mistakes:v("sMistakes"),source:v("sSource")};
+ let i=db.sports.findIndex(z=>z.id===id);if(i>=0)db.sports[i]=x;else db.sports.unshift(x);
+ resetSport();save();go("sports");
+}
+function editSport(id){
+ let x=db.sports.find(z=>z.id===id);if(!x)return;go("addSport");$("sid").value=id;
+ let m={name:"sName",type:"sType",chapter:"sChapter",goal:"sGoal",rules:"sRules",skills:"sSkills",safety:"sSafety",mistakes:"sMistakes",source:"sSource"};
+ Object.keys(m).forEach(k=>$(m[k]).value=x[k]||"");
+}
+function delSport(id){if(confirm("删除项目？")){db.sports=db.sports.filter(x=>x.id!==id);save()}}
+function renderSports(){
+ let q=v("sSearch").toLowerCase(),a=db.sports.filter(x=>(`${x.name} ${x.type} ${x.chapter}`).toLowerCase().includes(q));
+ $("sportList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.name)}</h3><span class="tag">${esc(x.type)}</span><p><b>目标：</b>${esc(x.goal)}</p><p><b>规则：</b>${esc(x.rules)}</p><p><b>技巧：</b>${esc(x.skills)}</p><p><b>安全：</b>${esc(x.safety)}</p><p><b>常见错误：</b>${esc(x.mistakes)}</p><p><b>来源：</b>${esc(x.source)}</p><div class="actions"><button class="small" onclick="editSport('${x.id}')">编辑</button><button class="small danger" onclick="delSport('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无运动项目。</div>';
+}
+function resetQuestion(){["qid","qText","qA","qB","qC","qD","qExplain","qChapter"].forEach(id=>$(id).value="")}
+function saveQuestion(){
+ if(!v("qText")||!v("qA")||!v("qB")||!v("qC")||!v("qD"))return alert("请填写题目和四个选项");
+ let id=v("qid"),x={id:id||uid(),text:v("qText"),type:v("qType"),A:v("qA"),B:v("qB"),C:v("qC"),D:v("qD"),answer:v("qAnswer"),explain:v("qExplain"),chapter:v("qChapter")};
+ let i=db.questions.findIndex(z=>z.id===id);if(i>=0)db.questions[i]=x;else db.questions.unshift(x);
+ resetQuestion();save();
+}
+function editQuestion(id){
+ let x=db.questions.find(z=>z.id===id);if(!x)return;
+ $("qid").value=id;$("qText").value=x.text;$("qType").value=x.type;
+ ["A","B","C","D"].forEach(k=>$("q"+k).value=x[k]);
+ $("qAnswer").value=x.answer;$("qExplain").value=x.explain;$("qChapter").value=x.chapter;go("questions");
+}
+function delQuestion(id){if(confirm("删除题目？")){db.questions=db.questions.filter(x=>x.id!==id);save()}}
+function renderQuestions(){
+ $("questionList").innerHTML=db.questions.map(x=>`<div class="item"><b>${esc(x.text)}</b><p>${esc(x.type)}｜${esc(x.chapter)}</p><div class="actions"><button class="small" onclick="editQuestion('${x.id}')">编辑</button><button class="small danger" onclick="delQuestion('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无题目。</div>';
+}
+function startQuiz(){
+ let type=v("quizType"),a=db.questions.filter(x=>!type||x.type===type).sort(()=>Math.random()-.5);
+ let n=v("quizAmount");quiz=n==="all"?a:a.slice(0,Number(n));
+ if(!quiz.length)return alert("这个范围还没有题目，请先到题库新增题目。");
+ $("quizArea").innerHTML=quiz.map((x,i)=>`<div class="question"><span class="tag">${esc(x.type)}</span><h3>${i+1}. ${esc(x.text)}</h3>${["A","B","C","D"].map(k=>`<label><input style="width:auto" type="radio" name="ans${i}" value="${k}"> ${k}. ${esc(x[k])}</label>`).join("")}</div>`).join("")+'<button class="primary" onclick="submitQuiz()">提交答案</button><div id="quizResult"></div>';
+}
+function submitQuiz(){
+ let score=0,html="";
+ quiz.forEach((x,i)=>{
+ let chosen=document.querySelector(`input[name="ans${i}"]:checked`),ans=chosen?chosen.value:"";
+ let ok=ans===x.answer;if(ok)score++;
+ if(!ok){if(!db.wrong.some(w=>w.questionId===x.id))db.wrong.unshift({id:uid(),questionId:x.id,chosen:ans,date:new Date().toISOString()});else{let w=db.wrong.find(w=>w.questionId===x.id);w.chosen=ans;w.date=new Date().toISOString()}}
+ html+=`<div class="item"><b>${i+1}. ${esc(x.text)}</b><p>${ok?"✅ 正确":"❌ 未答对"}｜你的答案：${esc(ans||"未作答")}｜正确答案：${esc(x.answer)}</p><p>解释：${esc(x.explain)}</p></div>`;
+ });
+ db.attempts.unshift({date:new Date().toISOString(),total:quiz.length,score});save();
+ $("quizResult").innerHTML=`<h3>本次成绩：${score} / ${quiz.length}</h3>${html}`;
+}
+function renderWrong(){
+ $("wrongList").innerHTML=db.wrong.map(w=>{
+ let x=db.questions.find(q=>q.id===w.questionId);if(!x)return "";
+ return `<div class="item"><h3>${esc(x.text)}</h3><p>上次选择：${esc(w.chosen||"未作答")}｜正确答案：${esc(x.answer)}</p><p>${esc(x.explain)}</p><button class="small" onclick="removeWrong('${w.id}')">移出错题本</button></div>`;
+ }).join("")||'<div class="empty">目前没有错题记录。</div>';
+}
+function removeWrong(id){db.wrong=db.wrong.filter(x=>x.id!==id);save()}
+function saveNote(){
+ if(!v("nTitle"))return alert("请填写笔记标题");
+ let id=v("nid"),x={id:id||uid(),title:v("nTitle"),content:v("nContent"),tip:v("nTip"),chapter:v("nChapter")};
+ let i=db.notes.findIndex(z=>z.id===id);if(i>=0)db.notes[i]=x;else db.notes.unshift(x);
+ ["nid","nTitle","nContent","nTip","nChapter"].forEach(id=>$(id).value="");save();
+}
+function editNote(id){
+ let x=db.notes.find(z=>z.id===id);if(!x)return;$("nid").value=id;$("nTitle").value=x.title;$("nContent").value=x.content;$("nTip").value=x.tip;$("nChapter").value=x.chapter;go("notes");
+}
+function delNote(id){if(confirm("删除笔记？")){db.notes=db.notes.filter(x=>x.id!==id);save()}}
+function renderNotes(){
+ $("noteList").innerHTML=db.notes.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.chapter)}</span><p>${esc(x.content)}</p><p><b>记忆提示：</b>${esc(x.tip)}</p><div class="actions"><button class="small" onclick="editNote('${x.id}')">编辑</button><button class="small danger" onclick="delNote('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">暂无笔记。</div>';
+}
+function renderStats(){
+ $("knowledgeCount").textContent=db.knowledge.length;$("sportCount").textContent=db.sports.length;$("questionCount").textContent=db.questions.length;$("wrongCount").textContent=db.wrong.length;
+}
+function renderReport(){
+ let attempts=db.attempts,correct=attempts.reduce((s,x)=>s+x.score,0),total=attempts.reduce((s,x)=>s+x.total,0);
+ $("reportArea").innerHTML=`<div class="grid"><div class="item"><h3>知识资料</h3><strong>${db.knowledge.length}</strong></div><div class="item"><h3>运动项目</h3><strong>${db.sports.length}</strong></div><div class="item"><h3>完成测验</h3><strong>${attempts.length}</strong></div><div class="item"><h3>累计正确率</h3><strong>${total?Math.round(correct/total*100):0}%</strong></div></div><div class="item"><h3>最近测验</h3>${attempts.slice(0,10).map(x=>`<p>${new Date(x.date).toLocaleString()}｜${x.score}/${x.total}</p>`).join("")||"尚未进行测验"}</div>`;
+}
+function renderAll(){
+ renderStats();renderKnowledge();renderSports();renderQuestions();renderWrong();renderNotes();renderReport();
+ $("recent").innerHTML=db.knowledge.slice(0,5).map(x=>`<p>• ${esc(x.title)}｜${esc(x.grade)}</p>`).join("")||"暂无资料";
+}
+function backup(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.8",data:db},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learning_paradise_v20_8_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function restore(e){
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();
+ r.onload=()=>{try{let z=JSON.parse(r.result),d=z.data||z;if(!["knowledge","sports","questions","wrong","notes","attempts"].every(k=>Array.isArray(d[k])))throw Error();if(!confirm("导入会覆盖目前资料，确定继续？"))return;db=d;save();alert("导入成功")}catch(err){alert("文件格式不正确")}e.target.value=""};
+ r.readAsText(f);
+}
+function clearAll(){if(!confirm("确定删除本模块所有数据？建议先备份。"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
