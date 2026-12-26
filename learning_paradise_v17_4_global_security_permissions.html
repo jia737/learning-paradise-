@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜全球安全与权限中心 V17.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fc;color:#293550;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(130deg,#344c91,#8178d9);color:white;padding:28px 18px}
+header h1{margin:0 0 8px}
+main{max-width:1100px;margin:auto;padding:18px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#6578d5;color:white;cursor:pointer}
+button.secondary{background:#e9edff;color:#38466c}
+button.danger{background:#d96375}
+.card{background:white;border:1px solid #e7eaf3;border-radius:15px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:#6578d5;margin-top:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dfe4ef;border-radius:9px;margin:6px 0 12px;font:inherit}
+label{font-size:13px;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.item{padding:12px 0;border-bottom:1px solid #edf0f5}
+.item:last-child{border:0}
+small,.muted{color:#81899e}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;background:#edf0ff}
+.notice{background:#eef1ff;padding:12px;border-radius:10px;line-height:1.6}
+.empty{text-align:center;padding:20px;color:#9299aa}
+footer{text-align:center;padding:25px;color:#858ca1;font-size:12px}
+</style>
+</head>
+<body>
+<header><main>
+<h1>🔐 全球安全与权限管理中心</h1>
+<p>Learning Paradise · Global Security & Permissions · V17.4</p>
+</main></header>
+<main>
+<nav>
+<button onclick="show('home')">安全总览</button>
+<button class="secondary" onclick="show('roles')">角色管理</button>
+<button class="secondary" onclick="show('permissions')">权限登记</button>
+<button class="secondary" onclick="show('risks')">风险管理</button>
+<button class="secondary" onclick="show('check')">安全检查</button>
+<button class="secondary" onclick="show('logs')">安全日志</button>
+<button class="secondary" onclick="show('settings')">安全设置</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>系统安全总览</h2>
+<p>统一记录学习天堂的角色、权限和安全事项。</p>
+<div class="notice">当前页面是本地安全管理登记工具，并不提供真实账号认证、服务器防护或跨设备权限控制。请勿在这里输入密码、API Key 或其他秘密资料。</div>
+</div>
+<div class="grid">
+<div class="card">角色数量<div class="stat" id="roleCount">0</div></div>
+<div class="card">权限登记<div class="stat" id="permissionCount">0</div></div>
+<div class="card">风险记录<div class="stat" id="riskCount">0</div></div>
+<div class="card">安全日志<div class="stat" id="logCount">0</div></div>
+</div>
+<div class="card">
+<h3>安全管理快捷入口</h3>
+<div class="actions">
+<button onclick="show('roles')">管理角色</button>
+<button onclick="show('permissions')">登记权限</button>
+<button onclick="show('risks')">记录风险</button>
+<button onclick="show('check')">执行安全检查</button>
+</div>
+</div>
+<div class="card"><h3>最近安全活动</h3><div id="recent"></div></div>
+</section>
+
+<section id="roles" class="page">
+<div class="card">
+<h2>👥 角色管理</h2>
+<label>角色名称</label><input id="roleName" placeholder="例如：学生、教师、管理员">
+<label>角色说明</label><textarea id="roleDescription"></textarea>
+<label>角色级别</label>
+<select id="roleLevel"><option>普通用户</option><option>内容管理者</option><option>系统管理者</option><option>访客</option></select>
+<button onclick="addRole()">新增角色</button>
+</div>
+<div class="card"><h3>角色目录</h3><div id="roleList"></div></div>
+</section>
+
+<section id="permissions" class="page">
+<div class="card">
+<h2>🛡️ 权限登记</h2>
+<label>使用者或角色</label><input id="permissionOwner" placeholder="例如：学生">
+<label>权限名称</label><input id="permissionName" placeholder="例如：查看学习资料">
+<label>所属模块</label><input id="permissionModule" placeholder="例如：学习资料中心">
+<label>权限范围</label>
+<select id="permissionScope"><option>查看</option><option>新增</option><option>编辑</option><option>删除</option><option>管理</option></select>
+<label>备注</label><textarea id="permissionNote"></textarea>
+<button onclick="addPermission()">登记权限</button>
+</div>
+<div class="card"><h3>权限目录</h3><div id="permissionList"></div></div>
+</section>
+
+<section id="risks" class="page">
+<div class="card">
+<h2>⚠️ 风险管理</h2>
+<label>风险标题</label><input id="riskTitle" placeholder="例如：公开页面误放私人资料">
+<label>风险类别</label>
+<select id="riskType"><option>隐私风险</option><option>数据风险</option><option>账号风险</option><option>内容风险</option><option>系统风险</option><option>其他</option></select>
+<label>风险等级</label>
+<select id="riskLevel"><option>低</option><option>中</option><option>高</option><option>紧急</option></select>
+<label>风险说明</label><textarea id="riskDescription"></textarea>
+<label>处理措施</label><textarea id="riskAction"></textarea>
+<button onclick="addRisk()">新增风险记录</button>
+</div>
+<div class="card"><h3>风险记录</h3><div id="riskList"></div></div>
+</section>
+
+<section id="check" class="page">
+<div class="card">
+<h2>🔎 安全检查</h2>
+<p>检查本页面可识别的基础安全配置和资料结构。</p>
+<button onclick="runCheck()">开始检查</button>
+<div id="checkResult"></div>
+</div>
+<div class="card">
+<h3>安全检查建议</h3>
+<ul>
+<li>不要把私人资料、密码或密钥放入公开 HTML。</li>
+<li>公开页面不要收集不必要的个人信息。</li>
+<li>重要资料应保留独立备份。</li>
+<li>真正的账号权限必须由服务器验证，不能只依赖网页按钮隐藏。</li>
+<li>对外开放前应检查所有外部链接和嵌入内容。</li>
+</ul>
+</div>
+</section>
+
+<section id="logs" class="page">
+<div class="card"><h2>📜 安全操作日志</h2>
+<input id="logSearch" placeholder="搜索日志..." oninput="renderLogs()">
+<div id="logList"></div>
+<button class="danger" onclick="clearLogs()">清空日志</button>
+</div>
+</section>
+
+<section id="settings" class="page">
+<div class="card">
+<h2>⚙️ 安全设置</h2>
+<label>项目公开状态（仅作记录）</label>
+<select id="publicStatus"><option>公开项目</option><option>私人项目</option><option>测试项目</option></select>
+<label>个人资料处理原则</label>
+<select id="privacyRule"><option>只收集必要资料</option><option>尽量不收集个人资料</option><option>需要进一步制定规则</option></select>
+<label>备份提醒</label>
+<select id="backupReminder"><option>每周检查</option><option>每月检查</option><option>重大修改后检查</option></select>
+<label>其他安全说明</label>
+<textarea id="securityNote" placeholder="记录需要遵守的安全规则"></textarea>
+<button onclick="saveSettings()">保存设置</button>
+</div>
+<div class="card">
+<h3>数据管理</h3>
+<div class="actions">
+<button onclick="exportData()">导出安全资料</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入安全资料</button>
+<button class="danger" onclick="resetData()">重置本模块</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.4 · 本地安全登记工具</footer>
+</main>
+
+<script>
+const KEY='lp_global_security_permissions_v174';
+const fresh=()=>({
+roles:[],permissions:[],risks:[],logs:[],
+settings:{publicStatus:'公开项目',privacyRule:'只收集必要资料',backupReminder:'每周检查',securityNote:''}
+});
+function load(){
+try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}
+}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function val(id){return document.getElementById(id).value.trim()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function log(action,detail){
+db.logs.unshift({id:uid(),action,detail,time:new Date().toLocaleString()});
+db.logs=db.logs.slice(0,300);
+}
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+function addRole(){
+const name=val('roleName');
+if(!name)return alert('请填写角色名称');
+db.roles.unshift({id:uid(),name,description:val('roleDescription'),level:val('roleLevel'),time:new Date().toLocaleString()});
+log('新增角色',name);
+document.getElementById('roleName').value='';
+document.getElementById('roleDescription').value='';
+save();
+}
+function deleteRole(id){
+if(!confirm('确定删除这个角色登记？'))return;
+const x=db.roles.find(x=>x.id===id);
+db.roles=db.roles.filter(x=>x.id!==id);
+log('删除角色',x?.name||id);save();
+}
+function addPermission(){
+const owner=val('permissionOwner'),name=val('permissionName'),module=val('permissionModule');
+if(!owner||!name||!module)return alert('请填写使用者、权限名称和所属模块');
+db.permissions.unshift({id:uid(),owner,name,module,scope:val('permissionScope'),note:val('permissionNote'),time:new Date().toLocaleString()});
+log('登记权限',owner+'：'+name);
+['permissionOwner','permissionName','permissionModule','permissionNote'].forEach(x=>document.getElementById(x).value='');
+save();
+}
+function deletePermission(id){
+if(!confirm('确定删除这条权限登记？'))return;
+db.permissions=db.permissions.filter(x=>x.id!==id);
+log('删除权限登记',id);save();
+}
+function addRisk(){
+const title=val('riskTitle');
+if(!title)return alert('请填写风险标题');
+db.risks.unshift({id:uid(),title,type:val('riskType'),level:val('riskLevel'),description:val('riskDescription'),action:val('riskAction'),status:'待处理',time:new Date().toLocaleString()});
+log('新增风险',title);
+['riskTitle','riskDescription','riskAction'].forEach(x=>document.getElementById(x).value='');
+save();
+}
+function updateRisk(id){
+const x=db.risks.find(x=>x.id===id);if(!x)return;
+const s=prompt('输入处理状态：待处理、处理中、已解决、已接受风险',x.status);
+if(!['待处理','处理中','已解决','已接受风险'].includes(s))return alert('状态无效');
+x.status=s;log('更新风险状态',x.title+'：'+s);save();
+}
+function deleteRisk(id){
+if(!confirm('确定删除这条风险记录？'))return;
+db.risks=db.risks.filter(x=>x.id!==id);log('删除风险记录',id);save();
+}
+function runCheck(){
+const issues=[];
+['roles','permissions','risks','logs'].forEach(k=>{
+if(!Array.isArray(db[k]))issues.push(k+' 数据格式异常');
+else{
+const ids=db[k].map(x=>x.id).filter(Boolean);
+if(ids.length!==db[k].length)issues.push(k+' 存在缺少编号的记录');
+if(new Set(ids).size!==ids.length)issues.push(k+' 存在重复编号');
+}
+});
+if(location.protocol==='http:')issues.push('当前页面使用 HTTP，正式公开时应使用 HTTPS');
+if(!localStorage)issues.push('浏览器本地储存不可用');
+document.getElementById('checkResult').innerHTML=issues.length?
+'<div class="notice">发现 '+issues.length+' 项需要注意：</div>'+issues.map(x=>'<div class="item">⚠️ '+esc(x)+'</div>').join(''):
+'<div class="notice">✅ 基础检查通过。此检查不等于专业安全审计。</div>';
+log('执行安全检查',issues.length?'发现 '+issues.length+' 项注意事项':'基础检查通过');
+save();
+}
+function saveSettings(){
+db.settings={
+publicStatus:val('publicStatus'),
+privacyRule:val('privacyRule'),
+backupReminder:val('backupReminder'),
+securityNote:val('securityNote')
+};
+log('更新安全设置','安全管理设置已更新');save();alert('设置已保存');
+}
+function renderLogs(){
+const q=val('logSearch').toLowerCase();
+const arr=db.logs.filter(x=>(x.action+' '+x.detail).toLowerCase().includes(q));
+document.getElementById('logList').innerHTML=arr.map(x=>`<div class="item"><b>${esc(x.action)}</b><p>${esc(x.detail)}</p><small>${esc(x.time)}</small></div>`).join('')||'<div class="empty">暂无日志</div>';
+}
+function clearLogs(){
+if(!confirm('确定清空所有安全日志？'))return;
+db.logs=[];save();
+}
+function exportData(){
+const blob=new Blob([JSON.stringify({version:'17.4',created:new Date().toISOString(),data:db},null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='learning-paradise-v174-security.json';a.click();URL.revokeObjectURL(url);
+log('导出安全资料','已导出 JSON 文件');save();
+}
+function importData(e){
+const file=e.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const obj=JSON.parse(reader.result),d=obj.data||obj;
+if(!d||!Array.isArray(d.roles)||!Array.isArray(d.permissions)||!Array.isArray(d.risks)||!Array.isArray(d.logs))throw Error('文件格式不正确');
+if(!confirm('导入将替换当前模块资料，确定继续？'))return;
+db={...fresh(),...d};
+log('导入安全资料','从 JSON 文件导入');
+save();alert('导入完成');
+}catch(err){alert('导入失败：'+err.message)}
+};
+reader.readAsText(file);e.target.value='';
+}
+function resetData(){
+if(!confirm('确定清空本模块全部资料？建议先导出备份。'))return;
+db=fresh();save();alert('本模块已重置');
+}
+function render(){
+document.getElementById('roleCount').textContent=db.roles.length;
+document.getElementById('permissionCount').textContent=db.permissions.length;
+document.getElementById('riskCount').textContent=db.risks.length;
+document.getElementById('logCount').textContent=db.logs.length;
+document.getElementById('recent').innerHTML=db.logs.slice(0,5).map(x=>`<div class="item"><b>${esc(x.action)}</b><p>${esc(x.detail)}</p><small>${esc(x.time)}</small></div>`).join('')||'<div class="empty">暂无活动</div>';
+document.getElementById('roleList').innerHTML=db.roles.map(x=>`<div class="item"><b>${esc(x.name)}</b> <span class="badge">${esc(x.level)}</span><p>${esc(x.description)}</p><small>${esc(x.time)}</small><div class="actions"><button class="danger" onclick="deleteRole('${x.id}')">删除</button></div></div>`).join('')||'<div class="empty">暂无角色</div>';
+document.getElementById('permissionList').innerHTML=db.permissions.map(x=>`<div class="item"><b>${esc(x.name)}</b> <span class="badge">${esc(x.scope)}</span><p>${esc(x.owner)} · ${esc(x.module)}</p><small>${esc(x.note)} · ${esc(x.time)}</small><div class="actions"><button class="danger" onclick="deletePermission('${x.id}')">删除</button></div></div>`).join('')||'<div class="empty">暂无权限登记</div>';
+document.getElementById('riskList').innerHTML=db.risks.map(x=>`<div class="item"><b>${esc(x.title)}</b> <span class="badge">${esc(x.level)} · ${esc(x.status)}</span><p>${esc(x.type)}</p><p>${esc(x.description)}</p><small>处理措施：${esc(x.action)}</small><div class="actions"><button class="secondary" onclick="updateRisk('${x.id}')">更新状态</button><button class="danger" onclick="deleteRisk('${x.id}')">删除</button></div></div>`).join('')||'<div class="empty">暂无风险记录</div>';
+renderLogs();
+['publicStatus','privacyRule','backupReminder','securityNote'].forEach(k=>document.getElementById(k).value=db.settings[k]||'');
+}
+render();
+</script>
+</body>
+</html>
