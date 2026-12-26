@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Reading Paradise V8.9</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f0;color:#405044;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#52745d,#91a985);color:white;padding:28px 20px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #344b350b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#89958a;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e2e9e0;border-radius:9px;background:white;color:#405044;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#66866a;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf3ec;color:#52745d}
+button.danger{background:#fff0ed;color:#bd6256}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf3ec;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#52745d;display:block}
+.muted{font-size:13px;color:#8b968d;line-height:1.6}
+.item{border:1px solid #e5ebe2;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf3ec;color:#52745d;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9ba59b}
+.bar{height:9px;background:#edf1eb;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#83a27c}
+.hidden{display:none}
+.timer{text-align:center;background:#f0f4ed;border-radius:14px;padding:20px}
+.timer strong{font-size:40px;color:#52745d;display:block;margin:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📚 Reading Paradise</h1>
+<p>阅读与书籍管理中心 · Read, Explore, Grow.</p>
+<span class="tag">V8.9</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌿 我的阅读概况</h2>
+<div class="stats">
+<div class="stat"><strong id="bookCount">0</strong><span class="muted">收藏书籍</span></div>
+<div class="stat"><strong id="finishedCount">0</strong><span class="muted">已读完</span></div>
+<div class="stat"><strong id="pageCount">0</strong><span class="muted">累计阅读页数</span></div>
+<div class="stat"><strong id="noteCount">0</strong><span class="muted">阅读笔记</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 我的书架</h2>
+<label>书名</label>
+<input id="bookTitle" maxlength="150" placeholder="输入书名">
+<label>作者</label>
+<input id="bookAuthor" maxlength="100" placeholder="作者名称">
+<div class="grid">
+<div><label>书籍类别</label>
+<select id="bookCategory">
+<option>文学小说</option><option>科普知识</option><option>历史</option>
+<option>心理成长</option><option>学习教育</option><option>漫画</option>
+<option>传记</option><option>语言学习</option><option>其他</option>
+</select></div>
+<div><label>阅读状态</label>
+<select id="bookStatus">
+<option value="want">想读</option><option value="reading">正在阅读</option>
+<option value="finished">已读完</option><option value="paused">暂时搁置</option>
+</select></div>
+</div>
+<div class="grid">
+<div><label>总页数</label><input id="totalPages" type="number" min="0" max="100000" placeholder="例如：320"></div>
+<div><label>目前读到</label><input id="currentPages" type="number" min="0" max="100000" value="0"></div>
+</div>
+<label>阅读感想</label>
+<textarea id="bookThought" rows="2" maxlength="2000" placeholder="为什么想读这本书？"></textarea>
+<div class="actions"><button onclick="addBook()">加入书架</button></div>
+<div id="bookList"></div>
+</section>
+
+<section class="panel">
+<h2>🎯 阅读目标</h2>
+<label>目标名称</label>
+<input id="goalName" maxlength="120" placeholder="例如：这个月完成两本书">
+<div class="grid">
+<div><label>目标类型</label>
+<select id="goalType"><option>阅读书籍数量</option><option>阅读页数</option><option>阅读时间（分钟）</option></select></div>
+<div><label>目标数值</label><input id="goalTarget" type="number" min="1" max="100000" value="2"></div>
+</div>
+<label>截止日期</label>
+<input id="goalDeadline" type="date">
+<div class="actions"><button onclick="addGoal()">创建阅读目标</button></div>
+<div id="goalList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 阅读笔记</h2>
+<label>选择书籍</label>
+<select id="noteBook"><option value="">未关联书籍</option></select>
+<label>笔记标题</label>
+<input id="noteTitle" maxlength="150" placeholder="例如：第三章重点">
+<label>章节或页码</label>
+<input id="noteLocation" maxlength="100" placeholder="例如：第 3 章 / 第 45 页">
+<label>笔记内容</label>
+<textarea id="noteContent" rows="5" maxlength="6000" placeholder="记录内容、知识点、自己的理解……"></textarea>
+<div class="actions"><button onclick="addNote()">保存笔记</button></div>
+<div id="noteList"></div>
+</section>
+
+<section class="panel">
+<h2>✨ 金句收藏夹</h2>
+<label>书籍名称或来源</label>
+<input id="quoteSource" maxlength="150" placeholder="记录金句来自哪里">
+<label>金句内容</label>
+<textarea id="quoteContent" rows="3" maxlength="1000" placeholder="收藏你喜欢的短句或自己的摘录……"></textarea>
+<label>我的理解</label>
+<textarea id="quoteMeaning" rows="2" maxlength="1500" placeholder="为什么喜欢这句话？"></textarea>
+<div class="actions"><button onclick="addQuote()">收藏金句</button></div>
+<div id="quoteList"></div>
+</section>
+
+<section class="panel">
+<h2>⏱️ 阅读时间记录</h2>
+<div class="timer">
+<p class="muted">记录一段阅读时间</p>
+<strong id="timerDisplay">00:00</strong>
+<div class="actions" style="justify-content:center">
+<button onclick="startTimer()">开始阅读</button>
+<button class="secondary" onclick="pauseTimer()">暂停</button>
+<button class="secondary" onclick="finishTimer()">结束并保存</button>
+</div>
+<p class="muted" id="timerStatus">准备好后开始阅读。</p>
+</div>
+<label>本次阅读书籍</label>
+<select id="readingBook"><option value="">自由阅读</option></select>
+<label>阅读页数</label>
+<input id="sessionPages" type="number" min="0" max="100000" value="0">
+<label>阅读心得</label>
+<textarea id="sessionThought" rows="2" maxlength="1500"></textarea>
+<div id="sessionList"></div>
+</section>
+
+<section class="panel">
+<h2>🏆 阅读挑战</h2>
+<label>挑战名称</label>
+<input id="challengeName" maxlength="120" placeholder="例如：连续七天阅读">
+<div class="grid">
+<div><label>挑战天数</label><input id="challengeDays" type="number" min="1" max="365" value="7"></div>
+<div><label>每天阅读分钟</label><input id="challengeMinutes" type="number" min="1" max="600" value="15"></div>
+</div>
+<div class="actions"><button onclick="addChallenge()">创建挑战</button></div>
+<div id="challengeList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 搜索阅读资料</h2>
+<input id="search" oninput="renderSearch()" placeholder="搜索书名、笔记、金句或挑战……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input id="file" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">所有记录保存在当前浏览器。建议定期导出备份。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:22px;color:#89958a;font-size:12px">
+Learning Paradise · Reading Paradise V8.9
+</footer>
+
+<script>
+const KEY="lp_reading_paradise_v89";
+const $=id=>document.getElementById(id);
+let data={books:[],goals:[],notes:[],quotes:[],sessions:[],challenges:[]};
+let timerSeconds=0,timerInterval=null,timerStartedAt=0;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function addBook(){
+ const title=$("bookTitle").value.trim();
+ const total=Number($("totalPages").value||0),current=Number($("currentPages").value||0);
+ if(!title||total<0||current<0||current>total||total>100000){
+  alert("请检查书名和页数。总页数不能小于已读页数。");return
+ }
+ data.books.push({
+  id:uid(),title,author:$("bookAuthor").value.trim(),
+  category:$("bookCategory").value,status:$("bookStatus").value,
+  total,current,thought:$("bookThought").value.trim(),created:today()
+ });
+ ["bookTitle","bookAuthor","bookThought","totalPages"].forEach(id=>$(id).value="");
+ $("currentPages").value=0;
+ save();render();
+}
+function updatePages(id){
+ const x=data.books.find(v=>v.id===id);if(!x)return;
+ const value=prompt("请输入目前读到的页数：",x.current);
+ if(value===null)return;
+ const n=Number(value);
+ if(!Number.isInteger(n)||n<0||n>x.total){alert("请输入有效页数。");return}
+ x.current=n;
+ if(x.total>0&&n===x.total)x.status="finished";
+ else if(n>0&&x.status==="want")x.status="reading";
+ save();render();
+}
+function changeStatus(id){
+ const x=data.books.find(v=>v.id===id);if(!x)return;
+ const options=["want","reading","finished","paused"];
+ const labels=["想读","正在阅读","已读完","暂时搁置"];
+ const choice=prompt("输入状态数字：\n1 想读\n2 正在阅读\n3 已读完\n4 暂时搁置",String(options.indexOf(x.status)+1));
+ if(choice===null)return;
+ const i=Number(choice)-1;if(!Number.isInteger(i)||!options[i])return;
+ x.status=options[i];save();render();
+}
+function addGoal(){
+ const name=$("goalName").value.trim(),target=Number($("goalTarget").value);
+ if(!name||!Number.isInteger(target)||target<1){alert("请填写目标名称和有效目标数值。");return}
+ data.goals.push({
+  id:uid(),name,type:$("goalType").value,target,
+  deadline:$("goalDeadline").value,done:false,created:today()
+ });
+ ["goalName","goalDeadline"].forEach(id=>$(id).value="");
+ save();render();
+}
+function toggleGoal(id){
+ const x=data.goals.find(v=>v.id===id);if(!x)return;
+ x.done=!x.done;save();render();
+}
+function addNote(){
+ const title=$("noteTitle").value.trim(),content=$("noteContent").value.trim();
+ if(!title||!content){alert("请填写笔记标题和内容。");return}
+ data.notes.push({
+  id:uid(),bookId:$("noteBook").value,title,
+  location:$("noteLocation").value.trim(),content,date:today()
+ });
+ ["noteTitle","noteLocation","noteContent"].forEach(id=>$(id).value="");
+ save();render();
+}
+function addQuote(){
+ const content=$("quoteContent").value.trim();
+ if(!content){alert("请填写金句内容。");return}
+ data.quotes.push({
+  id:uid(),source:$("quoteSource").value.trim(),content,
+  meaning:$("quoteMeaning").value.trim(),date:today()
+ });
+ ["quoteSource","quoteContent","quoteMeaning"].forEach(id=>$(id).value="");
+ save();render();
+}
+function startTimer(){
+ if(timerInterval)return;
+ timerStartedAt=Date.now();
+ timerInterval=setInterval(()=>{
+  timerSeconds+=Math.floor((Date.now()-timerStartedAt)/1000);
+  timerStartedAt=Date.now();updateTimer();
+ },1000);
+ $("timerStatus").textContent="阅读计时中……";
+}
+function pauseTimer(){
+ if(!timerInterval)return;
+ clearInterval(timerInterval);timerInterval=null;
+ $("timerStatus").textContent="计时已暂停。";
+}
+function updateTimer(){
+ const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+ $("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function finishTimer(){
+ pauseTimer();
+ if(timerSeconds<=0){alert("本次还没有记录阅读时间。");return}
+ const pages=Number($("sessionPages").value||0);
+ if(!Number.isInteger(pages)||pages<0||pages>100000){alert("请填写有效页数。");return}
+ const minutes=Math.max(1,Math.round(timerSeconds/60));
+ const bookId=$("readingBook").value;
+ data.sessions.push({
+  id:uid(),bookId,minutes,pages,
+  thought:$("sessionThought").value.trim(),date:today()
+ });
+ const book=data.books.find(x=>x.id===bookId);
+ if(book&&pages>0){
+  book.current=Math.min(book.total,book.current+pages);
+  if(book.total>0&&book.current>=book.total)book.status="finished";
+  else if(book.status==="want")book.status="reading";
+ }
+ timerSeconds=0;updateTimer();
+ $("sessionPages").value=0;$("sessionThought").value="";
+ $("timerStatus").textContent="本次阅读已保存。";
+ save();render();
+}
+function addChallenge(){
+ const name=$("challengeName").value.trim();
+ const days=Number($("challengeDays").value),minutes=Number($("challengeMinutes").value);
+ if(!name||!Number.isInteger(days)||days<1||days>365||!Number.isInteger(minutes)||minutes<1||minutes>600){
+  alert("请检查挑战名称和数值。");return
+ }
+ data.challenges.push({
+  id:uid(),name,days,minutes,start:today(),logs:[]
+ });
+ $("challengeName").value="";
+ save();render();
+}
+function checkChallenge(id){
+ const x=data.challenges.find(v=>v.id===id);if(!x)return;
+ const date=today();
+ if(x.logs.includes(date)){alert("今天已经打卡了！");return}
+ if(x.logs.length>=x.days){alert("这个挑战已经完成。");return}
+ x.logs.push(date);save();render();
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function renderStats(){
+ $("bookCount").textContent=data.books.length;
+ $("finishedCount").textContent=data.books.filter(x=>x.status==="finished").length;
+ $("pageCount").textContent=data.sessions.reduce((a,x)=>a+(Number(x.pages)||0),0);
+ $("noteCount").textContent=data.notes.length;
+}
+function renderBookOptions(){
+ const opts=data.books.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");
+ $("noteBook").innerHTML='<option value="">未关联书籍</option>'+opts;
+ $("readingBook").innerHTML='<option value="">自由阅读</option>'+opts;
+}
+function renderBooks(){
+ const labels={want:"想读",reading:"正在阅读",finished:"已读完",paused:"暂时搁置"};
+ $("bookList").innerHTML=data.books.length?[...data.books].reverse().map(x=>{
+  const pct=x.total?Math.round(x.current/x.total*100):0;
+  return `<div class="item"><span class="tag">${esc(x.category)}</span><span class="tag">${labels[x.status]||"未设定"}</span>
+  <h3>${esc(x.title)}</h3><p class="muted">作者：${esc(x.author||"未填写")}</p>
+  <p class="muted">${x.current} / ${x.total||"未知"} 页</p>
+  <div class="bar"><span style="width:${pct}%"></span></div><p class="muted">阅读进度：${pct}%</p>
+  <p class="muted">${esc(x.thought)}</p>
+  <div class="actions"><button class="secondary small" onclick="updatePages('${x.id}')">更新页数</button>
+  <button class="secondary small" onclick="changeStatus('${x.id}')">更改状态</button>${del("books",x.id)}</div></div>`;
+ }).join(""):'<div class="empty">书架还是空的，添加第一本书吧！</div>';
+}
+function renderGoals(){
+ $("goalList").innerHTML=data.goals.length?[...data.goals].reverse().map(x=>{
+  let progress=0;
+  if(x.type==="阅读书籍数量")progress=data.books.filter(b=>b.status==="finished").length;
+  if(x.type==="阅读页数")progress=data.sessions.reduce((a,s)=>a+(Number(s.pages)||0),0);
+  if(x.type==="阅读时间（分钟）")progress=data.sessions.reduce((a,s)=>a+(Number(s.minutes)||0),0);
+  const pct=Math.min(100,Math.round(progress/x.target*100));
+  return `<div class="item"><span class="tag">${esc(x.type)}</span>
+  <h3>${esc(x.name)}</h3><p class="muted">${progress} / ${x.target} · 截止：${esc(x.deadline||"未设定")}</p>
+  <div class="bar"><span style="width:${pct}%"></span></div><p class="muted">${pct}%</p>
+  <div class="actions"><button class="secondary small" onclick="toggleGoal('${x.id}')">${x.done?"取消完成":"标记完成"}</button>${del("goals",x.id)}</div></div>`;
+ }).join(""):'<div class="empty">还没有阅读目标。</div>';
+}
+function renderNotes(){
+ $("noteList").innerHTML=data.notes.length?[...data.notes].reverse().map(x=>{
+  const book=data.books.find(b=>b.id===x.bookId);
+  return `<div class="item"><span class="tag">${esc(book?book.title:"未关联书籍")}</span>
+  <h3>${esc(x.title)}</h3><p class="muted">${esc(x.location)} · ${esc(x.date)}</p>
+  <p style="white-space:pre-wrap">${esc(x.content)}</p>${del("notes",x.id)}</div>`;
+ }).join(""):'<div class="empty">还没有阅读笔记。</div>';
+}
+function renderQuotes(){
+ $("quoteList").innerHTML=data.quotes.length?[...data.quotes].reverse().map(x=>`
+ <div class="item"><span class="tag">${esc(x.source||"未注明来源")}</span>
+ <blockquote style="margin:12px 0;padding-left:12px;border-left:3px solid #83a27c;line-height:1.8">${esc(x.content)}</blockquote>
+ <p class="muted">${esc(x.meaning)}</p>${del("quotes",x.id)}</div>`).join(""):'<div class="empty">还没有收藏金句。</div>';
+}
+function renderSessions(){
+ $("sessionList").innerHTML=data.sessions.length?[...data.sessions].reverse().map(x=>{
+  const b=data.books.find(v=>v.id===x.bookId);
+  return `<div class="item"><span class="tag">${esc(x.date)}</span><h3>${esc(b?b.title:"自由阅读")}</h3>
+  <p class="muted">阅读 ${x.minutes} 分钟 · ${x.pages} 页</p>
+  <p class="muted">${esc(x.thought)}</p>${del("sessions",x.id)}</div>`;
+ }).join(""):'<div class="empty">还没有阅读记录。</div>';
+}
+function renderChallenges(){
+ $("challengeList").innerHTML=data.challenges.length?[...data.challenges].reverse().map(x=>{
+  const pct=Math.min(100,Math.round(x.logs.length/x.days*100));
+  return `<div class="item"><h3>${esc(x.name)}</h3>
+  <p class="muted">${x.logs.length} / ${x.days} 天 · 每天 ${x.minutes} 分钟</p>
+  <div class="bar"><span style="width:${pct}%"></span></div>
+  <p class="muted">${pct}% 完成</p>
+  <div class="actions"><button class="secondary small" onclick="checkChallenge('${x.id}')" ${x.logs.length>=x.days?"disabled":""}>今日打卡</button>${del("challenges",x.id)}</div>
+  </div>`;
+ }).join(""):'<div class="empty">还没有阅读挑战。</div>';
+}
+function renderSearch(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const groups={书籍:data.books,笔记:data.notes,金句:data.quotes,挑战:data.challenges};
+ const results=[];
+ Object.entries(groups).forEach(([type,arr])=>arr.forEach(x=>{
+  const str=Object.values(x).filter(v=>typeof v==="string").join(" ");
+  if(str.toLowerCase().includes(q))results.push({type,title:x.title||x.name||"阅读记录",text:str.slice(0,220)});
+ }));
+ $("searchResults").innerHTML=results.length?results.map(x=>`
+ <div class="item"><span class="tag">${x.type}</span><h3>${esc(x.title)}</h3><p class="muted">${esc(x.text)}</p></div>`).join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();renderBookOptions();renderBooks();renderGoals();
+ renderNotes();renderQuotes();renderSessions();renderChallenges();renderSearch();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Reading Paradise",version:"V8.9",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_Reading.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前阅读资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部阅读资料吗？此操作无法恢复。"))return;
+ data={books:[],goals:[],notes:[],quotes:[],sessions:[],challenges:[]};
+ save();render();
+}
+load();render();updateTimer();
+</script>
+</body>
+</html>
