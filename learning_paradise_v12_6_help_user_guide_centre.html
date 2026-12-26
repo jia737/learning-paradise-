@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7567d8">
+<title>Learning Paradise - 帮助与使用指南</title>
+<style>
+:root{
+  --bg:#f5f4fb;
+  --card:#fff;
+  --text:#29283a;
+  --muted:#77758b;
+  --primary:#7567d8;
+  --soft:#eeebff;
+  --border:#e9e6f2;
+  --shadow:0 5px 22px rgba(50,40,100,.07);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  padding:28px 20px 34px;
+  background:linear-gradient(135deg,#7668d8,#a18eea);
+  color:white;
+  border-radius:0 0 28px 28px;
+}
+.header-inner{max-width:1050px;margin:auto}
+.back{
+  display:inline-block;
+  color:white;
+  text-decoration:none;
+  opacity:.9;
+  margin-bottom:22px;
+}
+header h1{font-size:27px;margin:0 0 9px}
+header p{margin:0;opacity:.9;line-height:1.6}
+main{max-width:1050px;margin:24px auto;padding:0 16px 50px}
+.search-box{
+  background:var(--card);
+  padding:16px;
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  margin-bottom:22px;
+}
+.search-box input{
+  width:100%;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-size:15px;
+  outline:none;
+  background:#faf9ff;
+}
+.search-box input:focus{border-color:var(--primary)}
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:25px 2px 13px;
+}
+.section-title h2{font-size:19px;margin:0}
+.count{font-size:12px;color:var(--muted)}
+.filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-bottom:18px;
+}
+.filter{
+  border:1px solid var(--border);
+  background:white;
+  color:var(--muted);
+  padding:9px 14px;
+  border-radius:30px;
+  cursor:pointer;
+}
+.filter.active{
+  background:var(--primary);
+  color:white;
+  border-color:var(--primary);
+}
+.guides{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.guide,.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:19px;
+  box-shadow:var(--shadow);
+}
+.category{
+  color:var(--primary);
+  background:var(--soft);
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:11px;
+  margin-bottom:9px;
+}
+.guide h3{font-size:16px;margin:2px 0 9px}
+.guide p,.panel p{
+  font-size:13px;
+  line-height:1.75;
+  color:var(--muted);
+}
+.steps{
+  border-top:1px solid var(--border);
+  padding-top:11px;
+  margin-top:12px;
+}
+.step{
+  font-size:13px;
+  line-height:1.65;
+  margin:7px 0;
+  color:#55536a;
+}
+.step span{
+  color:var(--primary);
+  font-weight:700;
+  margin-right:6px;
+}
+.faq-list{display:grid;gap:10px}
+.faq{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:14px 16px;
+}
+.faq summary{
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
+}
+.faq p{font-size:13px;line-height:1.7;color:var(--muted)}
+.panel{margin-top:18px}
+textarea{
+  width:100%;
+  min-height:125px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px;
+  font:inherit;
+  resize:vertical;
+  outline:none;
+  background:#fcfbff;
+}
+textarea:focus{border-color:var(--primary)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:11px 16px;
+  background:var(--primary);
+  color:white;
+  cursor:pointer;
+  font-size:13px;
+}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.danger{background:#fff0f0;color:#c75d68}
+.notice{
+  background:#f5f2ff;
+  border:1px solid #e6e0ff;
+  border-radius:13px;
+  padding:14px;
+  font-size:12px;
+  line-height:1.7;
+  color:#625b8a;
+  margin-top:15px;
+}
+.empty{
+  grid-column:1/-1;
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  text-align:center;
+  color:var(--muted);
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
+a.link{
+  color:var(--primary);
+  text-decoration:none;
+  font-weight:600;
+}
+@media(max-width:650px){
+  .guides{grid-template-columns:1fr}
+  header h1{font-size:23px}
+  main{padding-left:13px;padding-right:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+    <h1>📖 帮助与使用指南中心</h1>
+    <p>遇到问题不用慌，先来这里看看。一步一步认识 Learning Paradise。</p>
+  </div>
+</header>
+
+<main>
+
+  <div class="search-box">
+    <input id="search" type="search" placeholder="🔍 搜索指南或常见问题……">
+  </div>
+
+  <div class="section-title">
+    <h2>📚 使用指南</h2>
+    <span class="count" id="resultCount">0 项指南</span>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="filter active" data-category="全部">全部</button>
+    <button class="filter" data-category="平台使用">平台使用</button>
+    <button class="filter" data-category="学习功能">学习功能</button>
+    <button class="filter" data-category="数据管理">数据管理</button>
+    <button class="filter" data-category="AI 功能">AI 功能</button>
+  </div>
+
+  <div class="guides" id="guides"></div>
+
+  <div class="section-title">
+    <h2>💡 常见问题 FAQ</h2>
+  </div>
+  <div class="faq-list" id="faqs"></div>
+
+  <div class="section-title">
+    <h2>📝 我的使用笔记</h2>
+  </div>
+  <div class="panel">
+    <p>你可以记录自己遇到的问题、使用心得或需要记住的操作方式。</p>
+    <textarea id="personalNotes" placeholder="在这里记录你的使用笔记……"></textarea>
+    <div class="actions">
+      <button class="btn" id="saveNotes">保存笔记</button>
+      <button class="btn secondary" id="copyNotes">复制内容</button>
+      <button class="btn danger" id="clearNotes">清空笔记</button>
+    </div>
+    <p id="noteMessage" aria-live="polite"></p>
+  </div>
+
+  <div class="section-title">
+    <h2>🛠️ 需要反馈问题？</h2>
+  </div>
+  <div class="panel">
+    <p>如果指南无法解决你的问题，可以前往反馈中心记录问题。请尽量提供页面名称、操作步骤和错误提示。</p>
+    <a class="link" href="learning_paradise_v12_5_feedback_suggestions_centre.html">
+      前往反馈与建议中心 →
+    </a>
+  </div>
+
+  <div class="notice">
+    <strong>温馨提醒</strong><br>
+    1. 部分功能仍在开发或整合阶段。<br>
+    2. 不同浏览器和设备的功能支持可能不同。<br>
+    3. 部分页面使用本机储存，不代表资料已经上传云端。<br>
+    4. 重要资料建议定期导出备份。<br>
+    5. 学习内容应以对应年级的马来西亚 KSSM 课本为依据。
+  </div>
+
+</main>
+
+<footer>
+  Learning Paradise · Help & User Guide Centre<br>
+  Learn at your own pace. Grow in your own way.
+</footer>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "lp_help_user_guide_v126";
+
+const guides = [
+{
+cat:"平台使用",
+title:"认识 Learning Paradise 主城",
+keywords:"主城 导航 首页 建筑",
+body:"主城是平台的主要入口。不同建筑代表不同学习或管理功能。",
+steps:["打开主城页面。","浏览建筑名称和说明。","选择需要使用的模块。"]
+},
+{
+cat:"平台使用",
+title:"手机与电脑使用",
+keywords:"手机 iPhone Android 电脑 浏览器",
+body:"平台页面尽量适配手机、平板和电脑。若显示异常，可以尝试刷新页面或更换较新的浏览器。",
+steps:["使用较新的浏览器。","检查网络连接。","刷新页面。","记录仍然存在的问题。"]
+},
+{
+cat:"平台使用",
+title:"报告页面问题",
+keywords:"反馈 bug 错误 问题",
+body:"遇到问题时，尽量提供页面名称、设备类型、操作步骤和错误提示。",
+steps:["记录出现问题的页面。","描述如何重现问题。","写下实际结果与预期结果。","前往反馈中心保存报告。"]
+},
+{
+cat:"学习功能",
+title:"建立学习计划",
+keywords:"计划 任务 时间表 planner",
+body:"学习计划可以帮助你整理待办事项。建议把大任务拆成较小的步骤。",
+steps:["进入学习计划模块。","填写任务名称、科目和日期。","完成后更新任务状态。"]
+},
+{
+cat:"学习功能",
+title:"制作学习笔记",
+keywords:"笔记 notes 重点 整理",
+body:"笔记模块用于保存自己的知识整理。建议标注章节、重点、例子和不理解的地方。",
+steps:["选择科目。","建立新笔记。","输入标题和内容。","保存后可以再次编辑。"]
+},
+{
+cat:"学习功能",
+title:"使用思维导图",
+keywords:"思维导图 mind map 节点",
+body:"思维导图适合整理知识之间的关系。先确定中心主题，再加入主要分支和细节。",
+steps:["建立一个新导图。","输入中心主题。","加入主要分支。","补充关键词和例子。"]
+},
+{
+cat:"学习功能",
+title:"练习题与错题整理",
+keywords:"题库 练习 答案 错题 question",
+body:"练习后要检查答案，并理解错误原因。不要只记录正确答案，也要记录自己为什么答错。",
+steps:["选择科目与章节。","完成练习。","核对答案与解析。","把需要复习的题目整理到错题记录。"]
+},
+{
+cat:"学习功能",
+title:"使用模拟考试",
+keywords:"考试 mock exam 计时 成绩",
+body:"模拟考试可以帮助你熟悉题型和时间安排。考试结果是练习参考，不代表正式考试成绩。",
+steps:["选择可用试卷。","阅读考试说明。","在规定时间内作答。","查看结果并复习错题。"]
+},
+{
+cat:"学习功能",
+title:"主动回忆与记忆卡",
+keywords:"背书 flashcard memory recall",
+body:"主动回忆是先尝试回想，再查看答案。卡片复习可以帮助你发现哪些知识还不熟悉。",
+steps:["建立问题和答案。","先尝试回忆。","查看答案。","根据掌握程度安排复习。"]
+},
+{
+cat:"数据管理",
+title:"导出学习资料",
+keywords:"备份 backup export JSON 数据",
+body:"部分模块支持导出 JSON 备份。请妥善保存备份文件。",
+steps:["打开对应模块的数据管理区域。","选择导出或备份。","保存生成的文件。","确认文件已经妥善保存。"]
+},
+{
+cat:"数据管理",
+title:"恢复备份资料",
+keywords:"恢复 restore import 导入",
+body:"恢复备份可能覆盖同名记录。操作前应先备份目前的数据，并确认文件来源可信。",
+steps:["打开对应模块。","选择导入或恢复。","选择正确的备份文件。","阅读确认提示后再继续。"]
+},
+{
+cat:"数据管理",
+title:"了解本机储存",
+keywords:"localStorage 浏览器 本机 储存",
+body:"部分静态页面会把资料储存在浏览器 localStorage。同一浏览器和网站来源下的页面可能共享资料，但不会自动同步到其他设备。",
+steps:["避免随意清除网站数据。","定期导出重要资料。","共享设备上注意保护个人记录。"]
+},
+{
+cat:"AI 功能",
+title:"AI 学习中心",
+keywords:"AI 学习 笔记 解释 prompt",
+body:"学习 AI 中心可以协助整理学习需求和生成提示词。提示词工具本身不等于已经连接真实 AI 服务。",
+steps:["选择科目和学习任务。","填写章节或问题。","生成提示词。","复制并用于已获授权的 AI 服务。"]
+},
+{
+cat:"AI 功能",
+title:"AI 娱乐中心",
+keywords:"AI 娱乐 小说 漫画 创作",
+body:"娱乐 AI 中心用于创意写作、角色设定和故事构思。它与学习 AI 应保持独立的数据流程和调用额度。",
+steps:["选择创作类型。","填写角色或故事设定。","生成创作提示词。","保存自己的创作记录。"]
+}
+];
+
+const faqs = [
+["为什么换手机后看不到之前的数据？","因为当前部分模块使用浏览器本机储存，不会自动同步到另一台设备。可以使用模块支持的备份与恢复功能。"],
+["为什么刷新后资料还在？","部分模块会把资料保存在浏览器 localStorage，因此刷新页面后仍可能保留。"],
+["为什么有些按钮没有反应？","可能是功能尚未完成、浏览器不支持，或页面脚本出现错误。请记录页面和操作步骤。"],
+["学习 AI 是否已经连接真正的 AI？","部分页面目前只是提示词生成器或记录工具。真正的 AI 服务需要安全后端和实际接口。"],
+["娱乐 AI 会消耗学习 AI 的额度吗？","平台设计原则是两者完全分离，但具体调用额度只有在真实 AI 服务接入后才能实现和验证。"],
+["平台会自动备份我的资料吗？","不能假设所有模块都具备自动备份。重要资料应使用模块提供的导出功能。"],
+["我可以删除自己的资料吗？","部分模块提供删除功能。操作前请先确认删除范围，并在需要时导出备份。"],
+["练习题是否全部来自 KSSM 课本？","只有经过课本核对的内容才能标记为已验证 KSSM 内容。使用前应查看模块的来源说明。"],
+["平台是否提供实时客服？","当前帮助页面没有连接实时客服。反馈中心可以整理问题，但本机保存不代表开发团队已经收到。"],
+["使用时需要付费吗？","平台目标是免费、无广告。未来若服务架构有变化，应明确告知用户。"]
+];
+
+let currentCategory = "全部";
+
+function getElement(id){
+  return document.getElementById(id);
+}
+
+function renderGuides(){
+  const query = getElement("search").value.trim().toLowerCase();
+
+  const filtered = guides.filter(item => {
+    const categoryMatch =
+      currentCategory === "全部" || item.cat === currentCategory;
+
+    const text = (
+      item.title + " " +
+      item.keywords + " " +
+      item.body
+    ).toLowerCase();
+
+    return categoryMatch && text.includes(query);
+  });
+
+  getElement("resultCount").textContent =
+    "找到 " + filtered.length + " 项指南";
+
+  if(filtered.length === 0){
+    getElement("guides").innerHTML =
+      '<div class="empty">没有找到相关指南，试试其他关键词。</div>';
+  }else{
+    getElement("guides").innerHTML = filtered.map(item => `
+      <article class="guide">
+        <span class="category">${item.cat}</span>
+        <h3>${item.title}</h3>
+        <p>${item.body}</p>
+        <div class="steps">
+          ${item.steps.map((step,index) =>
+            `<div class="step"><span>${index+1}.</span>${step}</div>`
+          ).join("")}
+        </div>
+      </article>
+    `).join("");
+  }
+
+  renderFaqs();
+}
+
+function renderFaqs(){
+  const query = getElement("search").value.trim().toLowerCase();
+
+  const filtered = faqs.filter(item =>
+    (item[0] + " " + item[1]).toLowerCase().includes(query)
+  );
+
+  getElement("faqs").innerHTML = filtered.length
+    ? filtered.map(item => `
+        <details class="faq">
+          <summary>${item[0]}</summary>
+          <p>${item[1]}</p>
+        </details>
+      `).join("")
+    : '<div class="empty">没有找到相关问题。</div>';
+}
+
+function setCategory(category){
+  currentCategory = category;
+
+  document.querySelectorAll(".filter").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === category
+    );
+  });
+
+  renderGuides();
+}
+
+function loadNotes(){
+  try{
+    getElement("personalNotes").value =
+      localStorage.getItem(STORAGE_KEY) || "";
+  }catch(error){
+    getElement("noteMessage").textContent =
+      "浏览器暂时无法读取本机笔记。";
+  }
+}
+
+function saveNotes(){
+  try{
+    localStorage.setItem(
+      STORAGE_KEY,
+      getElement("personalNotes").value
+    );
+    getElement("noteMessage").textContent =
+      "✓ 使用笔记已保存在当前浏览器。";
+  }catch(error){
+    getElement("noteMessage").textContent =
+      "保存失败，请检查浏览器储存设置。";
+  }
+}
+
+function clearNotes(){
+  if(!confirm("确定要清空自己的使用笔记吗？")) return;
+
+  try{
+    localStorage.removeItem(STORAGE_KEY);
+    getElement("personalNotes").value = "";
+    getElement("noteMessage").textContent = "笔记已清空。";
+  }catch(error){
+    getElement("noteMessage").textContent = "清空失败。";
+  }
+}
+
+async function copyNotes(){
+  const value = getElement("personalNotes").value;
+
+  if(!value){
+    getElement("noteMessage").textContent = "目前没有可复制的内容。";
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(value);
+    getElement("noteMessage").textContent = "✓ 已复制笔记。";
+  }catch(error){
+    getElement("personalNotes").select();
+    getElement("noteMessage").textContent =
+      "请长按已选中的文字并选择复制。";
+  }
+}
+
+getElement("search").addEventListener("input",renderGuides);
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click",() => {
+    setCategory(button.dataset.category);
+  });
+});
+
+getElement("saveNotes").addEventListener("click",saveNotes);
+getElement("copyNotes").addEventListener("click",copyNotes);
+getElement("clearNotes").addEventListener("click",clearNotes);
+
+loadNotes();
+renderGuides();
+</script>
+
+</body>
+</html>
