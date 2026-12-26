@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.11 全球平台审计与操作日志中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#249875;--red:#d75e70;--orange:#c58a35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:25px 20px;background:linear-gradient(125deg,#4e62bb,#8794e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}
+header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{font-size:26px;font-weight:700;margin-top:8px}
+.muted{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.field{margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.warn{background:#fff3e5;color:var(--orange)}
+.tag.danger{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){table{font-size:12px}th,td{padding:8px 5px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1>📜 V17.11 全球平台审计与操作日志中心</h1>
+<p>Global Audit & Activity Log Centre · 学习天堂系统管理系列</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">日志总览</button>
+<button data-tab="create">新增日志</button>
+<button data-tab="logs">全部日志</button>
+<button data-tab="archive">日志归档</button>
+<button data-tab="analysis">数据分析</button>
+<button data-tab="settings">日志设置</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">日志总数</div><div class="stat" id="sTotal">0</div></div>
+<div class="card"><div class="muted">一般事件</div><div class="stat" id="sNormal">0</div></div>
+<div class="card"><div class="muted">需要关注</div><div class="stat" id="sWarning">0</div></div>
+<div class="card"><div class="muted">高风险记录</div><div class="stat" id="sHigh">0</div></div>
+</div>
+<div class="card">
+<h2>📊 最近操作</h2>
+<div id="recentLogs"></div>
+</div>
+<div class="card">
+<h2>📌 日志中心说明</h2>
+<p class="muted">本模块记录用户手动登记的审计事件，不会自动读取 GitHub、服务器、其他模块或真实用户的操作。日志内容由当前浏览器本地保存，不具备服务器级审计、防篡改或身份验证能力。</p>
+</div>
+</section>
+
+<section class="panel" id="create">
+<div class="card">
+<h2>✍️ 登记操作日志</h2>
+<div class="grid">
+<div class="field"><label>事件名称</label><input id="eventName" placeholder="例如：更新平台公告"></div>
+<div class="field"><label>事件类别</label><select id="eventType"><option>平台管理</option><option>模块管理</option><option>数据管理</option><option>隐私与安全</option><option>用户反馈</option><option>系统维护</option><option>其他</option></select></div>
+<div class="field"><label>风险等级</label><select id="eventRisk"><option value="normal">一般</option><option value="warning">需要关注</option><option value="high">高风险</option></select></div>
+<div class="field"><label>操作来源</label><select id="eventSource"><option>平台管理员</option><option>模块管理中心</option><option>系统维护</option><option>用户反馈</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>事件详情</label><textarea id="eventDetail" placeholder="记录发生了什么、影响范围和处理情况……"></textarea></div>
+<div class="field"><label>处理状态</label><select id="eventStatus"><option>已记录</option><option>待跟进</option><option>处理中</option><option>已解决</option><option>无需处理</option></select></div>
+<button class="btn primary" onclick="addLog()">保存日志</button>
+</div>
+</section>
+
+<section class="panel" id="logs">
+<div class="card">
+<h2>🔍 日志搜索与筛选</h2>
+<div class="grid">
+<div class="field"><label>关键词</label><input id="searchText" placeholder="搜索事件名称或详情" oninput="renderLogs()"></div>
+<div class="field"><label>类别</label><select id="filterType" onchange="renderLogs()"><option value="">全部类别</option><option>平台管理</option><option>模块管理</option><option>数据管理</option><option>隐私与安全</option><option>用户反馈</option><option>系统维护</option><option>其他</option></select></div>
+<div class="field"><label>风险等级</label><select id="filterRisk" onchange="renderLogs()"><option value="">全部等级</option><option value="normal">一般</option><option value="warning">需要关注</option><option value="high">高风险</option></select></div>
+<div class="field"><label>处理状态</label><select id="filterStatus" onchange="renderLogs()"><option value="">全部状态</option><option>已记录</option><option>待跟进</option><option>处理中</option><option>已解决</option><option>无需处理</option></select></div>
+</div>
+<div class="actions"><button class="btn neutral" onclick="clearFilters()">清除筛选</button><button class="btn primary" onclick="exportCSV()">导出当前筛选 CSV</button></div>
+</div>
+<div class="card">
+<h2>日志列表</h2>
+<div id="logList"></div>
+</div>
+</section>
+
+<section class="panel" id="archive">
+<div class="card">
+<h2>📦 日志归档</h2>
+<p class="muted">将不再需要显示在主要列表中的记录移入归档。归档不会删除记录。</p>
+<div id="archiveList"></div>
+</div>
+</section>
+
+<section class="panel" id="analysis">
+<div class="grid">
+<div class="card"><div class="muted">待跟进事件</div><div class="stat" id="aPending">0</div></div>
+<div class="card"><div class="muted">处理中事件</div><div class="stat" id="aProcessing">0</div></div>
+<div class="card"><div class="muted">已解决事件</div><div class="stat" id="aResolved">0</div></div>
+<div class="card"><div class="muted">归档事件</div><div class="stat" id="aArchived">0</div></div>
+</div>
+<div class="card">
+<h2>风险等级分布</h2>
+<div id="riskAnalysis"></div>
+</div>
+<div class="card">
+<h2>事件类别分布</h2>
+<div id="typeAnalysis"></div>
+</div>
+<div class="card">
+<h2>处理状态分布</h2>
+<div id="statusAnalysis"></div>
+</div>
+</section>
+
+<section class="panel" id="settings">
+<div class="card">
+<h2>⚙️ 日志记录偏好</h2>
+<div class="row"><div><b>自动填写当前时间</b><small>登记日志时自动记录本地时间。</small></div><input type="checkbox" id="autoTime" style="width:20px;height:20px"></div>
+<div class="row"><div><b>高风险事件提示</b><small>登记高风险日志时显示提醒。</small></div><input type="checkbox" id="riskNotice" style="width:20px;height:20px"></div>
+<div class="row"><div><b>显示归档记录</b><small>允许在归档页面查看旧记录。</small></div><input type="checkbox" id="showArchive" style="width:20px;height:20px"></div>
+<div class="field" style="margin-top:14px"><label>日志保留偏好</label><select id="retention"><option>由管理员定期检查</option><option>长期保留</option><option>定期导出后清理</option></select></div>
+<button class="btn primary" onclick="saveSettings()">保存设置</button>
+</div>
+<div class="card">
+<h2>⚠️ 安全提醒</h2>
+<p class="muted">不要在日志中记录密码、访问令牌、身份证号码、家庭住址或其他敏感信息。真实审计系统需要服务器端身份验证、访问控制、时间同步及防篡改存储。</p>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 日志备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportJSON()">导出完整 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)">
+</div>
+</div>
+<div class="card">
+<h2>🧹 日志清理</h2>
+<p class="muted">此操作会删除当前模块的全部日志及归档记录，请先导出备份。</p>
+<button class="btn danger" onclick="clearAll()">删除全部日志</button>
+</div>
+</section>
+
+<footer>Learning Paradise · V17.11 Global Audit & Activity Log Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_audit_log_centre_v1711";
+const defaults={logs:[],settings:{autoTime:true,riskNotice:true,showArchive:true,retention:"由管理员定期检查"}};
+let data=load();
+
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ return x?{...defaults,...x,settings:{...defaults.settings,...x.settings},logs:Array.isArray(x.logs)?x.logs:[]}:JSON.parse(JSON.stringify(defaults))
+ }catch(e){return JSON.parse(JSON.stringify(defaults))}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function val(id){return document.getElementById(id).value}
+function notify(s){
+ let n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2300)
+}
+function riskLabel(r){return r==="high"?"高风险":r==="warning"?"需要关注":"一般"}
+function riskClass(r){return r==="high"?"danger":r==="warning"?"warn":""}
+
+function addLog(){
+ let name=val("eventName").trim(),detail=val("eventDetail").trim();
+ if(!name){notify("请填写事件名称");return}
+ let risk=val("eventRisk");
+ let item={
+ id:Date.now()+Math.random(),
+ name,type:val("eventType"),risk,source:val("eventSource"),
+ detail,status:val("eventStatus"),archived:false,
+ time:new Date().toLocaleString()
+ };
+ data.logs.unshift(item);save();
+ document.getElementById("eventName").value="";
+ document.getElementById("eventDetail").value="";
+ if(risk==="high"&&data.settings.riskNotice)alert("已登记高风险事件，请检查是否需要跟进。");
+ notify("日志已保存")
+}
+function updateStatus(id,status){
+ let x=data.logs.find(x=>x.id===id);if(x){x.status=status;save();notify("状态已更新")}
+}
+function archiveLog(id){
+ let x=data.logs.find(x=>x.id===id);if(x){x.archived=true;save();notify("日志已归档")}
+}
+function restoreLog(id){
+ let x=data.logs.find(x=>x.id===id);if(x){x.archived=false;save();notify("日志已恢复")}
+}
+function deleteLog(id){
+ if(!confirm("确定永久删除这条日志？"))return;
+ data.logs=data.logs.filter(x=>x.id!==id);save();notify("日志已删除")
+}
+function filtered(){
+ let q=val("searchText").toLowerCase(),type=val("filterType"),risk=val("filterRisk"),status=val("filterStatus");
+ return data.logs.filter(x=>!x.archived&&(!q||(x.name+" "+x.detail+" "+x.source).toLowerCase().includes(q))&&(!type||x.type===type)&&(!risk||x.risk===risk)&&(!status||x.status===status))
+}
+function renderLogs(){
+ let arr=filtered(),el=document.getElementById("logList");
+ if(!el)return;
+ if(!arr.length){el.innerHTML='<div class="empty">没有符合条件的日志</div>';return}
+ el.innerHTML=`<table><thead><tr><th>事件</th><th>风险</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody>${arr.map(x=>`<tr>
+<td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.type)} · ${esc(x.source)}</span><br>${esc(x.detail)}</td>
+<td><span class="tag ${riskClass(x.risk)}">${riskLabel(x.risk)}</span></td>
+<td><select onchange="updateStatus('${x.id}',this.value)">${["已记录","待跟进","处理中","已解决","无需处理"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}</select></td>
+<td>${esc(x.time)}</td>
+<td><button class="btn neutral" onclick="archiveLog('${x.id}')">归档</button> <button class="btn danger" onclick="deleteLog('${x.id}')">删除</button></td>
+</tr>`).join("")}</tbody></table>`
+}
+function clearFilters(){
+ ["searchText","filterType","filterRisk","filterStatus"].forEach(id=>document.getElementById(id).value="");
+ renderLogs()
+}
+function renderArchive(){
+ let arr=data.logs.filter(x=>x.archived),el=document.getElementById("archiveList");
+ if(!arr.length){el.innerHTML='<div class="empty">暂无归档记录</div>';return}
+ el.innerHTML=`<table><thead><tr><th>事件</th><th>风险</th><th>时间</th><th>操作</th></tr></thead><tbody>${arr.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.type)}</span><br>${esc(x.detail)}</td><td>${riskLabel(x.risk)}</td><td>${esc(x.time)}</td><td><button class="btn neutral" onclick="restoreLog('${x.id}')">恢复</button> <button class="btn danger" onclick="deleteLog('${x.id}')">删除</button></td></tr>`).join("")}</tbody></table>`
+}
+function countBy(key){
+ let o={};data.logs.forEach(x=>{let k=x[key]||"未分类";o[k]=(o[k]||0)+1});return o
+}
+function renderBars(id,obj){
+ let el=document.getElementById(id),entries=Object.entries(obj);
+ if(!entries.length){el.innerHTML='<div class="empty">暂无数据</div>';return}
+ let max=Math.max(1,...entries.map(x=>x[1]));
+ el.innerHTML=entries.map(([k,v])=>`<div style="margin:13px 0"><div class="row"><span>${esc(k)}</span><b>${v}</b></div><div style="height:9px;background:#edf0f7;border-radius:10px;overflow:hidden"><div style="height:100%;width:${v/max*100}%;background:#7180dc;border-radius:10px"></div></div></div>`).join("")
+}
+function renderAnalysis(){
+ let active=data.logs.filter(x=>!x.archived);
+ document.getElementById("aPending").textContent=active.filter(x=>x.status==="待跟进").length;
+ document.getElementById("aProcessing").textContent=active.filter(x=>x.status==="处理中").length;
+ document.getElementById("aResolved").textContent=active.filter(x=>x.status==="已解决").length;
+ document.getElementById("aArchived").textContent=data.logs.filter(x=>x.archived).length;
+ renderBars("riskAnalysis",countBy("risk"));
+ renderBars("typeAnalysis",countBy("type"));
+ renderBars("statusAnalysis",countBy("status"))
+}
+function render(){
+ let active=data.logs.filter(x=>!x.archived);
+ document.getElementById("sTotal").textContent=data.logs.length;
+ document.getElementById("sNormal").textContent=data.logs.filter(x=>x.risk==="normal").length;
+ document.getElementById("sWarning").textContent=data.logs.filter(x=>x.risk==="warning").length;
+ document.getElementById("sHigh").textContent=data.logs.filter(x=>x.risk==="high").length;
+ let recent=active.slice(0,6);
+ document.getElementById("recentLogs").innerHTML=recent.length?`<table><thead><tr><th>事件</th><th>风险</th><th>时间</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.type)}</span></td><td><span class="tag ${riskClass(x.risk)}">${riskLabel(x.risk)}</span></td><td>${esc(x.time)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">还没有日志记录</div>';
+ renderLogs();renderArchive();renderAnalysis();
+ document.getElementById("autoTime").checked=data.settings.autoTime;
+ document.getElementById("riskNotice").checked=data.settings.riskNotice;
+ document.getElementById("showArchive").checked=data.settings.showArchive;
+ document.getElementById("retention").value=data.settings.retention
+}
+function saveSettings(){
+ data.settings={autoTime:document.getElementById("autoTime").checked,riskNotice:document.getElementById("riskNotice").checked,showArchive:document.getElementById("showArchive").checked,retention:val("retention")};
+ save();notify("日志设置已保存")
+}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function exportCSV(){
+ let arr=filtered();
+ if(!arr.length){notify("没有可导出的记录");return}
+ let rows=[["事件名称","类别","风险等级","来源","详情","状态","时间"],...arr.map(x=>[x.name,x.type,riskLabel(x.risk),x.source,x.detail,x.status,x.time])];
+ let csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+ download(csv,"learning_paradise_v1711_filtered_logs.csv","text/csv;charset=utf-8")
+}
+function download(content,name,type){
+ let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)
+}
+function exportJSON(){
+ download(JSON.stringify(data,null,2),"learning_paradise_v1711_audit_backup.json","application/json");notify("JSON备份已导出")
+}
+function importJSON(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ if(!Array.isArray(x.logs))throw Error();
+ data={...defaults,...x,settings:{...defaults.settings,...x.settings}};
+ save();notify("日志备份已恢复")
+ }catch(err){alert("导入失败：文件格式不正确")}
+ e.target.value=""
+ };r.readAsText(f)
+}
+function clearAll(){
+ if(!confirm("确定删除全部日志，包括归档记录？建议先导出备份。"))return;
+ data.logs=[];save();notify("全部日志已清除")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();
+</script>
+</body>
+</html>
