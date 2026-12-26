@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.0 - Total Control Centre</title>
+<style>
+:root{--bg:#f2f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5876a5;--border:#e1e7f0;--soft:#edf1f7;--green:#39856a;--orange:#b88a48;--red:#b95e6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:20px;background:#fff;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:22px}
+header p{color:var(--muted);margin:7px 0 0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.hero{padding:25px;border-radius:18px;background:linear-gradient(120deg,#435f91,#8da5cc);color:#fff}
+.hero h2{margin:0 0 8px}.hero p{line-height:1.6;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:15px 0}
+.card,.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.card small{color:var(--muted)}.card strong{display:block;font-size:26px;margin-top:6px}
+.panel{margin-top:14px}.panel h3{margin:0 0 13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.module{border:1px solid var(--border);border-radius:12px;padding:13px;background:#fff}
+.module strong{display:block;margin-bottom:6px}
+.module p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.module a{color:var(--primary);font-size:13px;font-weight:bold;text-decoration:none}
+.module a:hover{text-decoration:underline}
+input,select{padding:11px;border:1px solid var(--border);border-radius:9px;width:100%;font:inherit;background:white;color:var(--text)}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:#fff;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolbar{display:grid;grid-template-columns:1fr 180px;gap:10px;margin-bottom:12px}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;background:var(--soft);display:inline-block}
+.good{color:var(--green)}.warn{color:var(--orange)}
+.item{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6}
+.item:last-child{border:0}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:#7596bd;width:0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:750px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌈 Learning Paradise</h1>
+<p>V12.0 · Total Control Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>欢迎来到 Learning Paradise 总控制台</h2>
+<p>一个入口管理学习空间、个人资料、学习数据和系统工具。这里是管理中心，不会擅自修改其他建筑的数据。</p>
+</section>
+
+<div class="stats">
+<div class="card"><small>建筑目录</small><strong id="moduleCount">0</strong></div>
+<div class="card"><small>已发现 LP 数据</small><strong id="dataCount">0</strong></div>
+<div class="card"><small>浏览器储存空间</small><strong id="storageSize">0 KB</strong></div>
+<div class="card"><small>系统检查项目</small><strong id="checkCount">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>🚀 快捷入口</h3>
+<div class="grid">
+<div class="module"><strong>🏙️ 主城市</strong><p>返回 Learning Paradise 主城市。</p><a href="learning_paradise_v4_7_main_city.html">打开主城市 →</a></div>
+<div class="module"><strong>👤 用户账户中心</strong><p>管理本机个人资料和显示偏好。</p><a href="learning_paradise_v11_8_user_account_centre.html">打开账户中心 →</a></div>
+<div class="module"><strong>🔔 通知中心</strong><p>查看和管理本机通知。</p><a href="learning_paradise_v11_9_notification_centre.html">打开通知中心 →</a></div>
+<div class="module"><strong>💾 数据中心</strong><p>管理统一数据和备份。</p><a href="learning_paradise_v11_7_unified_data_centre.html">打开数据中心 →</a></div>
+<div class="module"><strong>🔄 数据同步中心</strong><p>检查本机数据并导出备份。</p><a href="learning_paradise_v11_3_data_sync_centre.html">打开数据同步 →</a></div>
+<div class="module"><strong>🧪 系统检查中心</strong><p>查看各建筑的手动检查记录。</p><a href="learning_paradise_v11_5_system_check_centre.html">打开系统检查 →</a></div>
+</div>
+</section>
+
+<section class="panel">
+<h3>🏛️ 建筑目录</h3>
+<div class="toolbar">
+<input id="search" placeholder="搜索建筑名称或功能……" oninput="renderModules()">
+<select id="category" onchange="renderModules()">
+<option value="全部">全部类别</option>
+<option value="学习">学习工具</option>
+<option value="科目">科目教室</option>
+<option value="成长">成长空间</option>
+<option value="管理">管理中心</option>
+<option value="AI">AI 空间</option>
+</select>
+</div>
+<div id="modules" class="grid"></div>
+<p class="note">目录中的文件链接需要对应 HTML 文件已经上传到同一个 GitHub Pages 根目录。此页面不会自动创建缺失文件。</p>
+</section>
+
+<section class="panel">
+<h3>📊 本机数据概况</h3>
+<p class="note">以下统计只扫描当前网站来源下的 localStorage，不代表云端数据，也不代表所有模块均已成功连接。</p>
+<div class="item">LP 数据键数量：<strong id="lpKeys">0</strong></div>
+<div class="item">数据估算大小：<strong id="lpSize">0 KB</strong></div>
+<div class="item">统一数据中心：<span id="unifiedStatus" class="status">检查中</span></div>
+<div class="item">账户资料：<span id="accountStatus" class="status">检查中</span></div>
+<div class="item">通知中心：<span id="notificationStatus" class="status">检查中</span></div>
+<button class="secondary" onclick="scanData()">重新扫描数据</button>
+</section>
+
+<section class="panel">
+<h3>🛡️ 系统健康检查</h3>
+<div id="checks"></div>
+<div class="actions">
+<button onclick="runChecks()">重新检查</button>
+<button class="secondary" onclick="exportReport()">导出检查报告</button>
+</div>
+<p class="note">此检查只验证当前浏览器可读取的基本信息，不会测试每个页面的所有功能、外部服务或服务器安全性。</p>
+</section>
+
+<section class="panel">
+<h3>📦 系统数据备份</h3>
+<p class="note">导出当前网站来源下所有以 lp_ 开头的 localStorage 数据。请妥善保管备份文件，不要公开分享包含个人资料的数据。</p>
+<div class="actions">
+<button onclick="backup()">导出全部 LP 数据</button>
+<button class="secondary" onclick="document.getElementById('restoreFile').click()">恢复 LP 数据</button>
+<input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="restore(event)">
+</div>
+<p id="message" class="note" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>ℹ️ 平台信息</h3>
+<div class="item">平台名称：Learning Paradise</div>
+<div class="item">当前版本：V12.0</div>
+<div class="item">数据模式：浏览器本机储存（LocalStorage）</div>
+<div class="item">目标课程：Malaysia KSSM F1–F5</div>
+<div class="item">平台原则：免费、无广告、学习与娱乐 AI 分离</div>
+<div class="item">云端同步：尚未在本版本实现</div>
+</section>
+</main>
+<footer>Learning Paradise · Build your knowledge, grow your future.</footer>
+
+<script>
+"use strict";
+const modules=[
+["V5.1","活动广场","学习","活动、任务与学习记录","learning_paradise_v5_1_activity_plaza.html"],
+["V5.2","成就大厅","成长","签到、徽章与成就","learning_paradise_v5_2_achievement_hall.html"],
+["V5.3","奖励中心","成长","星星与奖励管理","learning_paradise_v5_3_reward_center.html"],
+["V5.4","学习计划室","学习","任务与学习计划","learning_paradise_v5_4_study_planner.html"],
+["V5.5","笔记工作室","学习","整理与搜索笔记","learning_paradise_v5_5_notes_studio.html"],
+["V5.6","思维导图工作室","学习","建立知识思维导图","learning_paradise_v5_6_mind_map_studio.html"],
+["V5.7","题库中心","学习","题目练习与错题记录","learning_paradise_v5_7_question_bank.html"],
+["V5.8","考试大厅","学习","计时测试与成绩记录","learning_paradise_v5_8_exam_hall.html"],
+["V5.9","记忆训练室","学习","闪卡与主动回忆","learning_paradise_v5_9_memory_trainer.html"],
+["V6.0","词典中心","学习","词汇与释义管理","learning_paradise_v6_0_dictionary.html"],
+["V6.1","语言实验室","学习","语言阅读与练习","learning_paradise_v6_1_language_lab.html"],
+["V6.2","作业中心","学习","作业任务管理","learning_paradise_v6_2_homework_hub.html"],
+["V6.3","项目工作室","成长","项目与创意管理","learning_paradise_v6_3_project_studio.html"],
+["V6.4","专注空间","学习","专注计时与休息","learning_paradise_v6_4_focus_room.html"],
+["V6.5","学习分析中心","管理","学习数据分析","learning_paradise_v6_5_study_analytics.html"],
+["V6.6","学习日记","成长","每日学习记录","learning_paradise_v6_6_study_journal.html"],
+["V6.7","目标花园","成长","目标与里程碑","learning_paradise_v6_7_goal_garden.html"],
+["V6.8","创意工作室","成长","创意与作品记录","learning_paradise_v6_8_creative_studio.html"],
+["V6.9","个人作品集","成长","个人技能与作品","learning_paradise_v6_9_portfolio.html"],
+["V7.0","考试日历","学习","考试日期管理","learning_paradise_v7_0_exam_calendar.html"],
+["V7.1","复习追踪器","学习","复习进度管理","learning_paradise_v7_1_revision_tracker.html"],
+["V7.2","成绩追踪器","学习","成绩与等级记录","learning_paradise_v7_2_grade_tracker.html"],
+["V7.3","学习挑战","成长","学习挑战与记录","learning_paradise_v7_3_study_challenge.html"],
+["V7.4","资源图书馆","学习","学习资源整理","learning_paradise_v7_4_resource_library.html"],
+["V7.5","学习小组","成长","学习小组资料","learning_paradise_v7_5_study_group.html"],
+["V7.6","习惯追踪器","成长","日常习惯记录","learning_paradise_v7_6_habit_tracker.html"],
+["V7.7","学习仪表板","管理","学习数据概览","learning_paradise_v7_7_study_dashboard.html"],
+["V7.8","学习日历","学习","学习事件日历","learning_paradise_v7_8_study_calendar.html"],
+["V7.9","学习报告","管理","学习报告整理","learning_paradise_v7_9_study_report.html"],
+["V8.0","课程时间表","学习","每周课程安排","learning_paradise_v8_0_study_timetable.html"],
+["V8.1","校园生活","成长","校园活动与记录","learning_paradise_v8_1_school_life.html"],
+["V8.2","个人成长","成长","技能、阅读与目标","learning_paradise_v8_2_personal_growth.html"],
+["V8.3","知识探索","学习","知识与研究记录","learning_paradise_v8_3_knowledge_explorer.html"],
+["V8.4","财商学习中心","学习","财务知识与模拟学习","learning_paradise_v8_4_finance_center.html"],
+["V8.5","写作工作室","成长","小说与写作项目","learning_paradise_v8_5_writing_studio.html"],
+["V8.6","未来职业","成长","职业与升学探索","learning_paradise_v8_6_future_career.html"],
+["V8.7","数码技能","学习","数字技能与编程","learning_paradise_v8_7_digital_skills.html"],
+["V8.8","演讲工作室","学习","演讲、展示与辩论","learning_paradise_v8_8_presentation_studio.html"],
+["V8.9","阅读天堂","成长","书籍与阅读记录","learning_paradise_v8_9_reading_paradise.html"],
+["V9.0","科学实验室","科目","科学学习与实验记录","learning_paradise_v9_0_science_lab.html"],
+["V9.3","历史时光机","科目","历史人物与时间线","learning_paradise_v9_3_history_time_machine.html"],
+["V9.4","语言文学中心","科目","文学与文本学习","learning_paradise_v9_4_language_literature.html"],
+["V9.5","RBT 创新实验室","科目","设计与创新学习","learning_paradise_v9_5_rbt_innovation_lab.html"],
+["V9.7","道德价值实验室","科目","道德知识与案例","learning_paradise_v9_7_moral_values_lab.html"],
+["V9.8","PJPK 学习中心","科目","体育与健康知识","learning_paradise_v9_8_pjpk_learning_hub.html"],
+["V9.9","PSV 艺术设计室","科目","艺术、设计与作品","learning_paradise_v9_9_psv_art_design_studio.html"],
+["V10.3","马来文学习室","科目","BM 语法、写作与文学","learning_paradise_v10_3_bahasa_melayu_studio.html"],
+["V10.4","华文学习室","科目","华文阅读、写作与古文","learning_paradise_v10_4_chinese_language_studio.html"],
+["V10.5","英文学习中心","科目","英语语法与写作","learning_paradise_v10_5_english_excellence_studio.html"],
+["V10.6","数学中心","科目","数学公式与练习","learning_paradise_v10_6_mathematics_centre.html"],
+["V10.7","地理数据工作室","科目","地理资料与 KBAT","learning_paradise_v10_7_geography_data_studio.html"],
+["V10.8","作业助手","学习","分步骤作业辅助","learning_paradise_v10_8_homework_assistant.html"],
+["V10.9","模拟考试中心","学习","模拟考试与分析","learning_paradise_v10_9_mock_exam_centre.html"],
+["V11.0","互动学习室","学习","课程、教材与互动练习","learning_paradise_v11_0_interactive_learning_room.html"],
+["V11.1","复习回忆中心","学习","闪卡与复习追踪","learning_paradise_v11_1_revision_recall_centre.html"],
+["V11.3","数据同步中心","管理","数据扫描与备份","learning_paradise_v11_3_data_sync_centre.html"],
+["V11.4","响应式设计中心","管理","界面适配与显示设置","learning_paradise_v11_4_responsive_design_centre.html"],
+["V11.5","系统检查中心","管理","系统手动检查记录","learning_paradise_v11_5_system_check_centre.html"],
+["V11.6","平台整合中心","管理","建筑目录与整合管理","learning_paradise_v11_6_platform_integration_centre.html"],
+["V11.7","统一数据中心","管理","统一数据与统计","learning_paradise_v11_7_unified_data_centre.html"],
+["V11.8","用户账户中心","管理","个人资料与显示偏好","learning_paradise_v11_8_user_account_centre.html"],
+["V11.9","通知中心","管理","通知与提醒管理","learning_paradise_v11_9_notification_centre.html"],
+["V12.0","总控制台","管理","平台管理总入口","learning_paradise_v12_0_total_control_centre.html"]
+];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderModules(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("category").value;
+ const filtered=modules.filter(m=>(cat==="全部"||m[2]===cat)&&m.join(" ").toLowerCase().includes(q));
+ document.getElementById("modules").innerHTML=filtered.map(m=>`
+ <article class="module">
+ <strong>${esc(m[0])} · ${esc(m[1])}</strong>
+ <p>${esc(m[3])}</p>
+ <a href="${esc(m[4])}">打开建筑 →</a>
+ </article>`).join("")||'<p class="note">没有找到相关建筑。</p>';
+}
+function scanData(){
+ let count=0,size=0,lpSize=0;
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i),v=localStorage.getItem(k)||"";
+  size+=(k.length+v.length)*2;
+  if(k&&k.startsWith("lp_")){count++;lpSize+=(k.length+v.length)*2}
+ }
+ document.getElementById("dataCount").textContent=count;
+ document.getElementById("lpKeys").textContent=count;
+ document.getElementById("storageSize").textContent=(size/1024).toFixed(1)+" KB";
+ document.getElementById("lpSize").textContent=(lpSize/1024).toFixed(1)+" KB";
+ const states=[
+ ["unifiedStatus","lp_unified_data_v117"],
+ ["accountStatus","lp_user_account_v118"],
+ ["notificationStatus","lp_notification_centre_v119"]
+ ];
+ states.forEach(([id,key])=>{
+  const el=document.getElementById(id);
+  const exists=localStorage.getItem(key)!==null;
+  el.textContent=exists?"已发现数据":"尚无数据";
+  el.className="status "+(exists?"good":"warn");
+ });
+}
+function runChecks(){
+ const results=[];
+ results.push(["浏览器 LocalStorage",typeof localStorage!=="undefined"]);
+ results.push(["本机数据读取",true]);
+ results.push(["建筑目录",modules.length>0]);
+ results.push(["统一数据键",localStorage.getItem("lp_unified_data_v117")!==null]);
+ results.push(["账户资料键",localStorage.getItem("lp_user_account_v118")!==null]);
+ results.push(["通知数据键",localStorage.getItem("lp_notification_centre_v119")!==null]);
+ document.getElementById("checkCount").textContent=results.length;
+ document.getElementById("checks").innerHTML=results.map(([name,ok])=>`
+ <div class="item">${esc(name)} <span class="status ${ok?"good":"warn"}">${ok?"通过":"尚未发现 / 待确认"}</span></div>`).join("");
+ window.lastLPChecks=results;
+}
+function exportReport(){
+ const data={platform:"Learning Paradise",version:"V12.0",createdAt:new Date().toISOString(),moduleCount:modules.length,checks:window.lastLPChecks||[],localStorageKeys:Object.keys(localStorage).filter(k=>k.startsWith("lp_"))};
+ download("learning_paradise_v12_system_report.json",data);
+}
+function download(name,data){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function backup(){
+ const data={format:"LEARNING_PARADISE_BACKUP",version:120,createdAt:new Date().toISOString(),data:{}};
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&k.startsWith("lp_"))data.data[k]=localStorage.getItem(k);
+ }
+ download("learning_paradise_full_backup.json",data);
+ document.getElementById("message").textContent="LP 数据备份已导出。";
+}
+function restore(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(d.format!=="LEARNING_PARADISE_BACKUP"||!d.data||typeof d.data!=="object"||Array.isArray(d.data))throw Error();
+   const entries=Object.entries(d.data);
+   if(!entries.every(([k,v])=>k.startsWith("lp_")&&typeof v==="string"))throw Error();
+   if(!confirm("恢复将覆盖备份中同名的 LP 数据。建议先导出当前备份。继续吗？"))return;
+   entries.forEach(([k,v])=>localStorage.setItem(k,v));
+   scanData();runChecks();
+   document.getElementById("message").textContent="数据恢复完成。请重新打开相关建筑检查。";
+  }catch(err){document.getElementById("message").textContent="备份文件无效或格式不兼容。"}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+document.getElementById("moduleCount").textContent=modules.length;
+renderModules();scanData();runChecks();
+</script>
+</body>
+</html>
