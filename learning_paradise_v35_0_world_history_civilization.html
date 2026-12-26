@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V35.0 - 世界历史与文明探索中心</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#39352e;--muted:#8b8378;--main:#a36e43;--soft:#f4e9dc;--line:#ebe3d9;--red:#c75c58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:27px 20px 33px;background:linear-gradient(130deg,#79502f,#bd9567);color:white}
+header h1{font-size:24px;margin:0 0 8px}header p{font-size:13px;opacity:.9;margin:5px 0}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-18px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px}
+.stat span,.muted{font-size:12px;color:var(--muted)}
+.stat strong{display:block;color:var(--main);font-size:25px;margin-top:5px}
+nav{display:flex;gap:8px;overflow:auto;padding:18px 0 12px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 13px;border-radius:10px;font-weight:600}
+nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.panel{margin-bottom:13px}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--main);color:white;padding:10px 14px;border-radius:10px;font-weight:600}
+.btn.light{background:var(--soft);color:var(--main)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{font-size:12px;padding:7px 10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.item{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.item p{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.itemhead{display:flex;justify-content:space-between;gap:10px}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:4px 8px;border-radius:20px;font-size:11px}
+.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+.notice{background:#f8f0e6;color:#80613e;padding:12px;border-radius:10px;font-size:12px;line-height:1.7;margin-bottom:12px}
+.line{border-left:3px solid #d8b38d;margin-left:8px;padding-left:15px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏛️ 世界历史与文明探索中心</h1>
+<p>Explore Civilizations · Discover History · Connect the Past</p>
+<p>Learning Paradise · V35.0</p>
+</header>
+<div class="wrap">
+<section class="stats">
+<div class="stat"><span>文明档案</span><strong id="civilCount">0</strong></div>
+<div class="stat"><span>历史事件</span><strong id="eventCount">0</strong></div>
+<div class="stat"><span>人物档案</span><strong id="personCount">0</strong></div>
+<div class="stat"><span>探索记录</span><strong id="exploreCount">0</strong></div>
+</section>
+<nav id="nav">
+<button class="active" data-page="home">🏠 总览</button>
+<button data-page="civil">🏛️ 文明档案</button>
+<button data-page="timeline">⏳ 历史时间线</button>
+<button data-page="people">👑 历史人物</button>
+<button data-page="events">📜 历史事件</button>
+<button data-page="compare">⚖️ 文明比较</button>
+<button data-page="explore">🔎 历史探索</button>
+<button data-page="quiz">🎮 知识挑战</button>
+<button data-page="report">🏆 学习报告</button>
+<button data-page="settings">⚙️ 数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌍 欢迎来到历史世界</h2>
+<div class="notice">历史不仅是年代和人物，也是文明如何形成、发展、交流与改变的过程。使用可靠资料记录历史，并区分史实、推论与传说。</div>
+<div class="grid">
+<div><h3>🏛️ 最近文明</h3><div id="homeCivil"></div></div>
+<div><h3>👑 最近人物</h3><div id="homePeople"></div></div>
+</div>
+</div>
+<div class="panel"><h2>⏳ 最近历史事件</h2><div id="homeEvents"></div></div>
+<div class="panel"><h2>🔎 最近探索</h2><div id="homeExplore"></div></div>
+</section>
+
+<section class="page" id="civil">
+<div class="panel">
+<h2>➕ 创建文明档案</h2>
+<form id="civilForm">
+<label>文明名称 *</label><input id="cName" required placeholder="例如：古埃及文明">
+<div class="grid">
+<div><label>地区</label><input id="cRegion" placeholder="例如：尼罗河流域"></div>
+<div><label>大致时期</label><input id="cPeriod" placeholder="例如：古代"></div>
+<div><label>主要语言</label><input id="cLanguage"></div>
+<div><label>主要信仰或思想</label><input id="cBelief"></div>
+</div>
+<label>政治与社会制度</label><textarea id="cSystem"></textarea>
+<label>科技、建筑与文化成就</label><textarea id="cAchievement"></textarea>
+<label>经济与生活方式</label><textarea id="cEconomy"></textarea>
+<label>历史影响</label><textarea id="cImpact"></textarea>
+<label>资料来源</label><input id="cSource">
+<button class="btn">保存文明档案</button>
+</form>
+</div>
+<div class="panel"><h2>📚 文明收藏</h2><input id="civilSearch" placeholder="搜索文明"><div id="civilList"></div></div>
+</section>
+
+<section class="page" id="timeline">
+<div class="panel">
+<h2>⏳ 添加历史时间线</h2>
+<form id="timelineForm">
+<label>事件名称 *</label><input id="tTitle" required>
+<div class="grid">
+<div><label>年份</label><input id="tYear" placeholder="例如：公元前 221 年"></div>
+<div><label>所属文明或地区</label><input id="tRegion"></div>
+</div>
+<label>事件简介</label><textarea id="tDescription"></textarea>
+<label>历史意义</label><textarea id="tMeaning"></textarea>
+<label>资料来源</label><input id="tSource">
+<button class="btn">加入时间线</button>
+</form>
+</div>
+<div class="panel"><h2>📅 我的历史时间线</h2><input id="timelineSearch" placeholder="搜索事件或地区"><div id="timelineList"></div></div>
+</section>
+
+<section class="page" id="people">
+<div class="panel">
+<h2>👑 历史人物档案</h2>
+<form id="peopleForm">
+<label>人物姓名 *</label><input id="pName" required>
+<div class="grid">
+<div><label>所属时期</label><input id="pPeriod"></div>
+<div><label>所属地区或文明</label><input id="pRegion"></div>
+<div><label>身份或职业</label><input id="pRole"></div>
+<div><label>人物类别</label><select id="pCategory"><option>政治人物</option><option>科学家</option><option>思想家</option><option>文学家</option><option>艺术家</option><option>探险家</option><option>军事人物</option><option>其他</option></select></div>
+</div>
+<label>生平简介</label><textarea id="pBio"></textarea>
+<label>主要贡献</label><textarea id="pContribution"></textarea>
+<label>历史影响与评价</label><textarea id="pImpact"></textarea>
+<label>资料来源</label><input id="pSource">
+<button class="btn">保存人物档案</button>
+</form>
+</div>
+<div class="panel"><h2>🌟 人物收藏</h2><input id="peopleSearch" placeholder="搜索人物"><div id="peopleList"></div></div>
+</section>
+
+<section class="page" id="events">
+<div class="panel">
+<h2>📜 历史事件档案</h2>
+<form id="eventForm">
+<label>事件名称 *</label><input id="eTitle" required>
+<div class="grid">
+<div><label>发生年份</label><input id="eYear" placeholder="例如：公元 1914 年"></div>
+<div><label>地点</label><input id="ePlace"></div>
+<div><label>事件类别</label><select id="eCategory"><option>政治</option><option>文化</option><option>科技</option><option>经济</option><option>社会</option><option>战争与冲突</option><option>探索与发现</option><option>其他</option></select></div>
+<div><label>相关文明</label><input id="eCivil"></div>
+</div>
+<label>事件背景</label><textarea id="eBackground"></textarea>
+<label>主要经过摘要</label><textarea id="eProcess"></textarea>
+<label>原因与结果</label><textarea id="eCause"></textarea>
+<label>历史影响</label><textarea id="eImpact"></textarea>
+<label>资料来源</label><input id="eSource">
+<button class="btn">保存事件</button>
+</form>
+</div>
+<div class="panel"><h2>📚 事件档案库</h2><input id="eventSearch" placeholder="搜索事件"><div id="eventList"></div></div>
+</section>
+
+<section class="page" id="compare">
+<div class="panel">
+<h2>⚖️ 文明比较工作室</h2>
+<form id="compareForm">
+<label>比较主题 *</label><input id="mTitle" required placeholder="例如：古埃及与古希腊的政治制度">
+<div class="grid">
+<div><label>文明 A</label><input id="mA" required></div>
+<div><label>文明 B</label><input id="mB" required></div>
+</div>
+<label>地理环境比较</label><textarea id="mGeo"></textarea>
+<label>政治制度比较</label><textarea id="mPolitics"></textarea>
+<label>经济生活比较</label><textarea id="mEconomy"></textarea>
+<label>文化与科技比较</label><textarea id="mCulture"></textarea>
+<label>共同点</label><textarea id="mSimilar"></textarea>
+<label>主要差异</label><textarea id="mDifferent"></textarea>
+<label>个人结论</label><textarea id="mConclusion"></textarea>
+<button class="btn">保存比较档案</button>
+</form>
+</div>
+<div class="panel"><h2>📂 比较记录</h2><div id="compareList"></div></div>
+</section>
+
+<section class="page" id="explore">
+<div class="panel">
+<h2>🔎 历史问题探索</h2>
+<form id="exploreForm">
+<label>探索问题 *</label><input id="xTitle" required placeholder="例如：为什么古代文明常在河流附近发展？">
+<div class="grid">
+<div><label>研究领域</label><select id="xCategory"><option>古代文明</option><option>政治制度</option><option>社会文化</option><option>经济贸易</option><option>科技发展</option><option>宗教思想</option><option>其他</option></select></div>
+<div><label>研究状态</label><select id="xStatus"><option>待研究</option><option>研究中</option><option>已完成</option></select></div>
+</div>
+<label>初步假设</label><textarea id="xIdea"></textarea>
+<label>资料与证据</label><textarea id="xEvidence"></textarea>
+<label>研究结论</label><textarea id="xConclusion"></textarea>
+<label>参考来源</label><input id="xSource">
+<button class="btn">保存探索档案</button>
+</form>
+</div>
+<div class="panel"><h2>📖 我的探索</h2><input id="exploreSearch" placeholder="搜索探索问题"><div id="exploreList"></div></div>
+</section>
+
+<section class="page" id="quiz">
+<div class="panel">
+<h2>🎮 历史知识挑战</h2>
+<div class="notice">建立自己的历史题库。题目、答案和解析由你根据教材及可靠历史资料录入。</div>
+<form id="quizForm">
+<label>题目 *</label><textarea id="zQuestion" required></textarea>
+<label>选项 A</label><input id="zA" required>
+<label>选项 B</label><input id="zB" required>
+<label>选项 C</label><input id="zC" required>
+<label>选项 D</label><input id="zD" required>
+<label>正确答案</label><select id="zAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<label>答案解析</label><textarea id="zExplain"></textarea>
+<button class="btn">添加题目</button>
+</form>
+<hr><h3>开始随机挑战</h3>
+<div id="quizArea"></div>
+<div class="actions"><button class="btn" id="startQuiz">随机出题</button><button class="btn light" id="nextQuiz">下一题</button></div>
+<div id="quizResult" class="muted"></div>
+</div>
+<div class="panel"><h2>📚 我的题库</h2><div id="quizList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="panel">
+<h2>🏆 历史学习报告</h2>
+<div class="grid">
+<div class="stat"><span>文明</span><strong id="rCivil">0</strong></div>
+<div class="stat"><span>事件</span><strong id="rEvents">0</strong></div>
+<div class="stat"><span>人物</span><strong id="rPeople">0</strong></div>
+<div class="stat"><span>比较记录</span><strong id="rCompare">0</strong></div>
+</div>
+<hr><h3>📌 学习回顾</h3>
+<textarea id="reflection" placeholder="我认识了哪些文明？哪些历史问题让我印象深刻？"></textarea>
+<button class="btn" id="saveReflection">保存回顾</button>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="panel">
+<h2>💾 数据备份与恢复</h2>
+<div class="notice">所有资料保存在当前浏览器。清除浏览器数据或换设备前，请先导出备份。</div>
+<div class="actions"><button class="btn" id="exportBtn">导出 JSON 备份</button><button class="btn light" id="importBtn">导入 JSON 备份</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+<hr><h3>清空资料</h3>
+<button class="btn danger" id="resetBtn">清空历史中心全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise V35.0 · World History & Civilization Centre</footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const KEY="lp_v350_world_history";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const empty=s=>`<div class="empty">${s}</div>`;
+const blank=()=>({civil:[],timeline:[],people:[],events:[],compare:[],explore:[],quiz:[],reflection:""});
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||blank()}catch{data=blank()}
+let currentQuiz=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function del(type,id){if(!confirm("确定删除这条资料吗？"))return;data[type]=data[type].filter(x=>x.id!==id);save()}
+function delBtn(type,id){return `<button class="btn danger small" data-delete="${type}" data-id="${id}">删除</button>`}
+function renderCivil(){
+const q=$("civilSearch").value.toLowerCase();
+const a=data.civil.filter(x=>(x.name+" "+x.region+" "+x.period).toLowerCase().includes(q));
+$("civilList").innerHTML=a.length?a.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><span class="tag">${esc(x.period)}</span><div class="muted">${esc(x.region)} · ${esc(x.language)}</div><p><b>信仰思想：</b>${esc(x.belief)}</p><p><b>政治社会：</b>${esc(x.system)}</p><p><b>文化成就：</b>${esc(x.achievement)}</p><p><b>经济生活：</b>${esc(x.economy)}</p><p><b>历史影响：</b>${esc(x.impact)}</p><div class="muted">${esc(x.source)}</div>${delBtn("civil",x.id)}</div>`).join(""):empty("还没有文明档案。");
+}
+function renderTimeline(){
+const q=$("timelineSearch").value.toLowerCase();
+const a=data.timeline.filter(x=>(x.title+" "+x.year+" "+x.region).toLowerCase().includes(q));
+$("timelineList").innerHTML=a.length?[...a].sort((x,y)=>x.year.localeCompare(y.year,undefined,{numeric:true})).map(x=>`<div class="item line"><strong>${esc(x.year)} · ${esc(x.title)}</strong><div class="muted">${esc(x.region)}</div><p>${esc(x.description)}</p><p><b>历史意义：</b>${esc(x.meaning)}</p><div class="muted">${esc(x.source)}</div>${delBtn("timeline",x.id)}</div>`).join(""):empty("添加事件后，这里会生成你的个人时间线。");
+}
+function renderPeople(){
+const q=$("peopleSearch").value.toLowerCase();
+const a=data.people.filter(x=>(x.name+" "+x.region+" "+x.role+" "+x.category).toLowerCase().includes(q));
+$("peopleList").innerHTML=a.length?a.map(x=>`<div class="item"><strong>${esc(x.name)}</strong><span class="tag">${esc(x.category)}</span><div class="muted">${esc(x.period)} · ${esc(x.region)} · ${esc(x.role)}</div><p><b>生平：</b>${esc(x.bio)}</p><p><b>贡献：</b>${esc(x.contribution)}</p><p><b>历史影响：</b>${esc(x.impact)}</p><div class="muted">${esc(x.source)}</div>${delBtn("people",x.id)}</div>`).join(""):empty("还没有人物档案。");
+}
+function renderEvents(){
+const q=$("eventSearch").value.toLowerCase();
+const a=data.events.filter(x=>(x.title+" "+x.year+" "+x.place+" "+x.civil).toLowerCase().includes(q));
+$("eventList").innerHTML=a.length?[...a].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.category)}</span><div class="muted">${esc(x.year)} · ${esc(x.place)} · ${esc(x.civil)}</div><p><b>背景：</b>${esc(x.background)}</p><p><b>经过：</b>${esc(x.process)}</p><p><b>原因与结果：</b>${esc(x.cause)}</p><p><b>历史影响：</b>${esc(x.impact)}</p><div class="muted">${esc(x.source)}</div>${delBtn("events",x.id)}</div>`).join(""):empty("还没有历史事件。");
+}
+function renderCompare(){
+$("compareList").innerHTML=data.compare.length?[...data.compare].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><div class="tag">${esc(x.a)} vs ${esc(x.b)}</div><p><b>地理：</b>${esc(x.geo)}</p><p><b>政治：</b>${esc(x.politics)}</p><p><b>经济：</b>${esc(x.economy)}</p><p><b>文化：</b>${esc(x.culture)}</p><p><b>共同点：</b>${esc(x.similar)}</p><p><b>差异：</b>${esc(x.different)}</p><p><b>结论：</b>${esc(x.conclusion)}</p>${delBtn("compare",x.id)}</div>`).join(""):empty("还没有文明比较记录。");
+}
+function renderExplore(){
+const q=$("exploreSearch").value.toLowerCase();
+const a=data.explore.filter(x=>(x.title+" "+x.category).toLowerCase().includes(q));
+$("exploreList").innerHTML=a.length?[...a].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.status)}</span><div class="muted">${esc(x.category)} · ${esc(x.date)}</div><p><b>假设：</b>${esc(x.idea)}</p><p><b>证据：</b>${esc(x.evidence)}</p><p><b>结论：</b>${esc(x.conclusion)}</p><div class="muted">${esc(x.source)}</div><button class="btn light small" data-explore-status="${x.id}">更新状态</button> ${delBtn("explore",x.id)}</div>`).join(""):empty("还没有历史探索记录。");
+}
+function renderQuizList(){
+$("quizList").innerHTML=data.quiz.length?data.quiz.map((x,i)=>`<div class="item"><strong>${i+1}. ${esc(x.question)}</strong><div class="muted">正确答案：${x.answer}</div>${delBtn("quiz",x.id)}</div>`).join(""):empty("题库目前为空。");
+}
+function renderHome(){
+$("homeCivil").innerHTML=data.civil.length?[...data.civil].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.region)}</div></div>`).join(""):empty("尚未添加文明。");
+$("homePeople").innerHTML=data.people.length?[...data.people].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.category)}</div></div>`).join(""):empty("尚未添加人物。");
+$("homeEvents").innerHTML=data.events.length?[...data.events].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.year)}</div></div>`).join(""):empty("尚未添加事件。");
+$("homeExplore").innerHTML=data.explore.length?[...data.explore].slice(-3).reverse().map(x=>`<div class="item">${esc(x.title)} <span class="tag">${esc(x.status)}</span></div>`).join(""):empty("尚未添加探索。");
+}
+function renderReport(){
+$("rCivil").textContent=data.civil.length;$("rEvents").textContent=data.events.length;$("rPeople").textContent=data.people.length;$("rCompare").textContent=data.compare.length;
+$("reflection").value=data.reflection||"";
+}
+function renderStats(){
+$("civilCount").textContent=data.civil.length;$("eventCount").textContent=data.events.length;$("personCount").textContent=data.people.length;$("exploreCount").textContent=data.explore.length;
+}
+function render(){renderStats();renderCivil();renderTimeline();renderPeople();renderEvents();renderCompare();renderExplore();renderQuizList();renderHome();renderReport()}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page))});
+function bind(id,type,build){$(id).addEventListener("submit",e=>{e.preventDefault();data[type].push({id:uid(),date:today(),...build()});e.target.reset();save();alert("资料已保存！")})}
+bind("civilForm","civil",()=>({name:$("cName").value.trim(),region:$("cRegion").value,period:$("cPeriod").value,language:$("cLanguage").value,belief:$("cBelief").value,system:$("cSystem").value,achievement:$("cAchievement").value,economy:$("cEconomy").value,impact:$("cImpact").value,source:$("cSource").value}));
+bind("timelineForm","timeline",()=>({title:$("tTitle").value.trim(),year:$("tYear").value,region:$("tRegion").value,description:$("tDescription").value,meaning:$("tMeaning").value,source:$("tSource").value}));
+bind("peopleForm","people",()=>({name:$("pName").value.trim(),period:$("pPeriod").value,region:$("pRegion").value,role:$("pRole").value,category:$("pCategory").value,bio:$("pBio").value,contribution:$("pContribution").value,impact:$("pImpact").value,source:$("pSource").value}));
+bind("eventForm","events",()=>({title:$("eTitle").value.trim(),year:$("eYear").value,place:$("ePlace").value,category:$("eCategory").value,civil:$("eCivil").value,background:$("eBackground").value,process:$("eProcess").value,cause:$("eCause").value,impact:$("eImpact").value,source:$("eSource").value}));
+bind("compareForm","compare",()=>({title:$("mTitle").value.trim(),a:$("mA").value,b:$("mB").value,geo:$("mGeo").value,politics:$("mPolitics").value,economy:$("mEconomy").value,culture:$("mCulture").value,similar:$("mSimilar").value,different:$("mDifferent").value,conclusion:$("mConclusion").value}));
+bind("exploreForm","explore",()=>({title:$("xTitle").value.trim(),category:$("xCategory").value,status:$("xStatus").value,idea:$("xIdea").value,evidence:$("xEvidence").value,conclusion:$("xConclusion").value,source:$("xSource").value}));
+$("civilSearch").addEventListener("input",renderCivil);$("timelineSearch").addEventListener("input",renderTimeline);$("peopleSearch").addEventListener("input",renderPeople);$("eventSearch").addEventListener("input",renderEvents);$("exploreSearch").addEventListener("input",renderExplore);
+document.body.addEventListener("click",e=>{
+const d=e.target.closest("[data-delete]");if(d){del(d.dataset.delete,d.dataset.id);return}
+const b=e.target.closest("[data-explore-status]");if(b){const x=data.explore.find(a=>a.id===b.dataset.exploreStatus);if(!x)return;const s=["待研究","研究中","已完成"];x.status=s[(s.indexOf(x.status)+1)%s.length];save()}
+});
+$("quizForm").addEventListener("submit",e=>{e.preventDefault();data.quiz.push({id:uid(),question:$("zQuestion").value.trim(),options:[$("zA").value,$("zB").value,$("zC").value,$("zD").value],answer:$("zAnswer").value,explain:$("zExplain").value});e.target.reset();save();alert("题目已加入题库！")});
+function showQuiz(){
+if(!data.quiz.length){$("quizArea").innerHTML=empty("请先添加题目。");return}
+currentQuiz=data.quiz[Math.floor(Math.random()*data.quiz.length)];
+$("quizArea").innerHTML=`<div class="item"><strong>${esc(currentQuiz.question)}</strong>${currentQuiz.options.map((o,i)=>`<label style="display:block;padding:9px"><input style="width:auto" type="radio" name="answer" value="${"ABCD"[i]}"> ${"ABCD"[i]}. ${esc(o)}</label>`).join("")}<button class="btn" id="checkAnswer">提交答案</button><div id="feedback"></div></div>`;
+$("checkAnswer").addEventListener("click",()=>{const a=document.querySelector('input[name="answer"]:checked');if(!a){alert("请先选择答案。");return}$("feedback").innerHTML=`<p><b>${a.value===currentQuiz.answer?"回答正确！🎉":"再复习一下！"}</b></p><p>正确答案：${currentQuiz.answer}</p><p>${esc(currentQuiz.explain||"暂无解析")}</p>`});
+}
+$("startQuiz").addEventListener("click",showQuiz);$("nextQuiz").addEventListener("click",showQuiz);
+$("saveReflection").addEventListener("click",()=>{data.reflection=$("reflection").value;localStorage.setItem(KEY,JSON.stringify(data));alert("回顾已保存！")});
+$("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({app:"Learning Paradise V35.0",data},null,2)],{type:"application/json"});const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Learning_Paradise_V35_Backup.json";a.click();URL.revokeObjectURL(u)});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text()),d=p.data||p;for(const k of ["civil","timeline","people","events","compare","explore","quiz"])if(!Array.isArray(d[k]))throw Error("备份缺少 "+k);if(!confirm("导入会覆盖当前历史中心资料，确定继续吗？"))return;data={...blank(),...d};save();alert("导入成功！")}catch(err){alert("导入失败："+err.message)}finally{e.target.value=""}});
+$("resetBtn").addEventListener("click",()=>{if(!confirm("确定删除所有历史资料吗？"))return;if(!confirm("再次确认：已经备份重要资料了吗？"))return;data=blank();save();alert("资料已清空。")});
+render();
+})();
+</script>
+</body>
+</html>
