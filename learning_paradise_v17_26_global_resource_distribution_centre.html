@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.26 全球平台学习资源分发中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--orange:#c58a37;--red:#d75e70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:28px 20px;background:linear-gradient(125deg,#465a98,#8493db);color:white}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.resource{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 V17.26 全球平台学习资源分发中心</h1>
+<p>Global Learning Resource Distribution Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">资源总览</button>
+<button data-tab="library">资源库</button>
+<button data-tab="distribution">资源分发</button>
+<button data-tab="collections">收藏中心</button>
+<button data-tab="review">资源审核</button>
+<button data-tab="categories">分类管理</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">资源总数</div><div class="stat" id="total">0</div></div>
+<div class="card"><div class="muted">已发布资源</div><div class="stat" id="published">0</div></div>
+<div class="card"><div class="muted">待审核资源</div><div class="stat" id="pending">0</div></div>
+<div class="card"><div class="muted">收藏总数</div><div class="stat" id="favorites">0</div></div>
+</div>
+<div class="card">
+<h2>📊 资源分类分布</h2>
+<div id="categoryStats"></div>
+</div>
+<div class="card">
+<h2>🕘 最近新增资源</h2>
+<div id="recent"></div>
+</div>
+<div class="card">
+<h2>资源分发说明</h2>
+<p class="muted">此模块负责记录和整理学习资源资料。它不会自动上传文件、托管资源或向其他用户推送内容。资源链接需由你自行核实，发布前请确认来源可靠并尊重版权。</p>
+</div>
+</section>
+
+<section class="panel" id="library">
+<div class="card">
+<h2>➕ 新增学习资源</h2>
+<div class="grid">
+<div class="field"><label>资源名称</label><input id="name" placeholder="例如：F3科学复习资料"></div>
+<div class="field"><label>适用年级</label><select id="grade"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>F1–F5</option></select></div>
+<div class="field"><label>科目</label><select id="subject"><option>综合</option><option>数学</option><option>科学</option><option>英语</option><option>华文</option><option>马来文</option><option>历史</option><option>地理</option><option>设计与工艺</option><option>美术</option><option>其他</option></select></div>
+<div class="field"><label>资源类型</label><select id="type"><option>笔记</option><option>练习题</option><option>教学视频</option><option>电子书</option><option>思维导图</option><option>学习工具</option><option>其他</option></select></div>
+</div>
+<div class="field"><label>资源链接（可选）</label><input id="url" type="url" placeholder="https://..."></div>
+<div class="field"><label>资源简介</label><textarea id="description" placeholder="说明资源内容、适用范围和来源"></textarea></div>
+<div class="grid">
+<div class="field"><label>资源状态</label><select id="status"><option>待审核</option><option>已发布</option><option>草稿</option></select></div>
+<div class="field"><label>资源来源</label><input id="source" placeholder="例如：官方教材、教师资料、个人原创"></div>
+</div>
+<button class="btn primary" onclick="addResource()">保存资源</button>
+</div>
+<div class="card">
+<h2>资源库检索</h2>
+<div class="grid">
+<div class="field"><label>关键词</label><input id="search" oninput="renderLibrary()" placeholder="搜索资源名称或简介"></div>
+<div class="field"><label>年级</label><select id="gradeFilter" onchange="renderLibrary()"><option value="">全部年级</option><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>F1–F5</option></select></div>
+<div class="field"><label>科目</label><select id="subjectFilter" onchange="renderLibrary()"><option value="">全部科目</option><option>综合</option><option>数学</option><option>科学</option><option>英语</option><option>华文</option><option>马来文</option><option>历史</option><option>地理</option><option>设计与工艺</option><option>美术</option><option>其他</option></select></div>
+<div class="field"><label>资源状态</label><select id="statusFilter" onchange="renderLibrary()"><option value="">全部状态</option><option>待审核</option><option>已发布</option><option>草稿</option><option>已下架</option></select></div>
+</div>
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section class="panel" id="distribution">
+<div class="card">
+<h2>📤 资源分发管理</h2>
+<p class="muted">这里可以管理资源的发布状态、适用范围和分发记录。实际推送给其他用户需要后端服务支持。</p>
+<div id="distributionList"></div>
+</div>
+</section>
+
+<section class="panel" id="collections">
+<div class="card">
+<h2>⭐ 我的收藏</h2>
+<p class="muted">收藏仅保存在当前浏览器。</p>
+<div id="favoriteList"></div>
+</div>
+</section>
+
+<section class="panel" id="review">
+<div class="card">
+<h2>🛡️ 资源审核管理</h2>
+<p class="muted">审核资源的来源、描述、链接及版权情况。此处是人工记录，不会自动验证外部网站安全性。</p>
+<div id="reviewList"></div>
+</div>
+</section>
+
+<section class="panel" id="categories">
+<div class="card">
+<h2>资源分类管理</h2>
+<div class="field"><label>新增自定义分类</label><input id="newCategory" placeholder="输入分类名称"></div>
+<button class="btn primary" onclick="addCategory()">新增分类</button>
+<div id="categoryList" style="margin-top:15px"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 资源库备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>危险操作</h2>
+<button class="btn danger" onclick="clearData()">清空资源库</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.26 Global Learning Resource Distribution Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_resource_distribution_v1726";
+const DEFAULT_CATEGORIES=["笔记","练习题","教学视频","电子书","思维导图","学习工具","其他"];
+function fresh(){return{resources:[],categories:[...DEFAULT_CATEGORIES],distributionLogs:[]}}
+function load(){
+ try{
+  const x=JSON.parse(localStorage.getItem(KEY));
+  if(!x)return fresh();
+  return{
+   resources:Array.isArray(x.resources)?x.resources:[],
+   categories:Array.isArray(x.categories)?x.categories:[...DEFAULT_CATEGORIES],
+   distributionLogs:Array.isArray(x.distributionLogs)?x.distributionLogs:[]
+  };
+ }catch(e){return fresh()}
+}
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value.trim()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now()+Math.floor(Math.random()*100000)}
+function notify(s){
+ const n=document.getElementById("notice");n.textContent=s;n.style.display="block";
+ setTimeout(()=>n.style.display="none",2200);
+}
+function safeURL(raw){
+ if(!raw)return "";
+ try{
+  const u=new URL(raw);
+  return ["http:","https:"].includes(u.protocol)?u.href:"";
+ }catch(e){return ""}
+}
+function addResource(){
+ const name=val("name"),url=val("url");
+ if(!name){notify("请填写资源名称");return}
+ if(url&&!safeURL(url)){notify("请输入有效的 HTTP 或 HTTPS 链接");return}
+ data.resources.unshift({
+  id:uid(),name,grade:val("grade"),subject:val("subject"),
+  type:val("type"),url:safeURL(url),description:val("description"),
+  status:val("status"),source:val("source"),
+  favorite:false,created:new Date().toISOString(),
+  createdText:new Date().toLocaleString()
+ });
+ save();notify("资源已保存");
+ ["name","url","description","source"].forEach(x=>document.getElementById(x).value="");
+}
+function deleteResource(id){
+ if(!confirm("确定删除这项资源？"))return;
+ data.resources=data.resources.filter(x=>x.id!==id);save();
+}
+function setStatus(id,status){
+ const x=data.resources.find(r=>r.id===id);if(!x)return;
+ x.status=status;
+ if(status==="已发布"){
+  data.distributionLogs.unshift({id:uid(),resourceId:id,action:"标记为已发布",date:new Date().toLocaleString()});
+ }
+ save();notify("资源状态已更新");
+}
+function toggleFavorite(id){
+ const x=data.resources.find(r=>r.id===id);if(!x)return;
+ x.favorite=!x.favorite;save();
+}
+function recordOpen(id){
+ const x=data.resources.find(r=>r.id===id);if(!x||!x.url)return;
+ const u=safeURL(x.url);if(!u){notify("链接无效");return}
+ window.open(u,"_blank","noopener,noreferrer");
+ data.distributionLogs.unshift({id:uid(),resourceId:id,action:"打开资源链接",date:new Date().toLocaleString()});
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+function resourceCard(x){
+ const statusClass=x.status==="已发布"?"":x.status==="待审核"?"orange":"red";
+ return `<div class="resource">
+ <div class="row"><b>${esc(x.name)}</b><span class="tag ${statusClass}">${esc(x.status)}</span></div>
+ <p class="muted">${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.type)}</p>
+ <p>${esc(x.description||"暂无简介")}</p>
+ <p class="muted">来源：${esc(x.source||"未填写")} · ${esc(x.createdText||"")}</p>
+ <div class="actions">
+ <button class="btn ${x.favorite?"orange":"neutral"}" onclick="toggleFavorite(${x.id})">${x.favorite?"★ 已收藏":"☆ 收藏"}</button>
+ ${x.url?`<button class="btn primary" onclick="recordOpen(${x.id})">打开资源</button>`:""}
+ <button class="btn orange" onclick="setStatus(${x.id},'待审核')">待审核</button>
+ <button class="btn primary" onclick="setStatus(${x.id},'已发布')">发布</button>
+ <button class="btn neutral" onclick="setStatus(${x.id},'已下架')">下架</button>
+ <button class="btn danger" onclick="deleteResource(${x.id})">删除</button>
+ </div></div>`;
+}
+function renderLibrary(){
+ const q=val("search").toLowerCase(),g=val("gradeFilter"),s=val("subjectFilter"),st=val("statusFilter");
+ const list=data.resources.filter(x=>
+ (!q||(x.name+" "+x.description+" "+x.source).toLowerCase().includes(q))&&
+ (!g||x.grade===g)&&(!s||x.subject===s)&&(!st||x.status===st)
+ );
+ document.getElementById("resourceList").innerHTML=list.map(resourceCard).join("")||'<div class="empty">没有符合条件的资源</div>';
+}
+function render(){
+ const r=data.resources;
+ document.getElementById("total").textContent=r.length;
+ document.getElementById("published").textContent=r.filter(x=>x.status==="已发布").length;
+ document.getElementById("pending").textContent=r.filter(x=>x.status==="待审核").length;
+ document.getElementById("favorites").textContent=r.filter(x=>x.favorite).length;
+ const cats=[...new Set(r.map(x=>x.type))];
+ document.getElementById("categoryStats").innerHTML=cats.map(c=>{
+  const n=r.filter(x=>x.type===c).length;
+  return `<div class="row"><span>${esc(c)}</span><b>${n}</b></div>`;
+ }).join("")||'<div class="empty">暂无分类数据</div>';
+ document.getElementById("recent").innerHTML=r.slice(0,5).map(x=>`
+ <div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.grade)} · ${esc(x.subject)}</small></div><span class="tag">${esc(x.status)}</span></div>
+ `).join("")||'<div class="empty">暂无资源</div>';
+ document.getElementById("distributionList").innerHTML=r.filter(x=>x.status==="已发布").map(x=>`
+ <div class="row"><div><b>${esc(x.name)}</b><small>${esc(x.grade)} · ${esc(x.subject)} · ${esc(x.type)}</small></div><span class="tag">已发布</span></div>
+ `).join("")||'<div class="empty">暂无已发布资源</div>';
+ document.getElementById("favoriteList").innerHTML=r.filter(x=>x.favorite).map(resourceCard).join("")||'<div class="empty">还没有收藏资源</div>';
+ document.getElementById("reviewList").innerHTML=r.filter(x=>x.status==="待审核").map(resourceCard).join("")||'<div class="empty">目前没有待审核资源</div>';
+ document.getElementById("categoryList").innerHTML=data.categories.map(c=>`
+ <div class="row"><span>${esc(c)}</span><button class="btn danger" onclick="deleteCategory('${encodeURIComponent(c)}')">删除分类</button></div>
+ `).join("");
+ renderLibrary();
+}
+function addCategory(){
+ const c=val("newCategory");
+ if(!c){notify("请填写分类名称");return}
+ if(data.categories.includes(c)){notify("分类已存在");return}
+ data.categories.push(c);save();document.getElementById("newCategory").value="";
+ notify("分类已新增");
+}
+function deleteCategory(encoded){
+ const c=decodeURIComponent(encoded);
+ if(!confirm("确定删除分类："+c+"？"))return;
+ data.categories=data.categories.filter(x=>x!==c);save();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"17.26",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ download(blob,"learning_paradise_v1726_resource_backup.json");notify("备份已导出");
+}
+function download(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result),d=x.data||x;
+   if(!Array.isArray(d.resources)||!Array.isArray(d.categories))throw Error();
+   data={resources:d.resources,categories:d.categories,distributionLogs:Array.isArray(d.distributionLogs)?d.distributionLogs:[]};
+   save();notify("资料导入成功");
+  }catch(e){alert("导入失败：文件格式不正确")}
+  event.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空全部资源和分发记录？此操作无法撤销。"))return;
+ data=fresh();save();notify("资源库已清空");
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");
+ });
+});
+render();
+</script>
+</body>
+</html>
