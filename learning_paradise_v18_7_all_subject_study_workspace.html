@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.7｜全科综合学习工作台</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#6179d8,#9986dc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1200px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:90px;resize:vertical}h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p);border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 学习天堂 · 全科综合学习工作台</h1>
+<p>V18.7｜任务安排 · 科目进度 · 学习时数 · 目标管理 · 每日总结</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>今日任务</span><strong id="todayTasks">0</strong></div>
+<div class="stat"><span>已完成任务</span><strong id="doneTasks">0</strong></div>
+<div class="stat"><span>学习记录</span><strong id="studyCount">0</strong></div>
+<div class="stat"><span>学习总分钟</span><strong id="totalMinutes">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="tasks">任务中心</button>
+<button data-page="subjects">全科进度</button>
+<button data-page="study">学习记录</button>
+<button data-page="goals">目标管理</button>
+<button data-page="reflection">每日总结</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 今日学习总览</h2>
+<div class="notice" id="todayDate"></div>
+<div class="grid">
+<div class="item"><h3>📌 今日任务</h3><div id="homeTasks"></div></div>
+<div class="item"><h3>📚 科目进度</h3><div id="homeSubjects"></div></div>
+<div class="item"><h3>⏱️ 最近学习</h3><div id="homeStudy"></div></div>
+<div class="item"><h3>🎯 当前目标</h3><div id="homeGoals"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="tasks">
+<div class="panel">
+<h2>📋 任务中心</h2>
+<input type="hidden" id="taskEdit">
+<label>任务名称</label><input id="taskName" placeholder="例如：复习 Science 1.1">
+<div class="grid">
+<div><label>科目</label><select id="taskSubject"></select></div>
+<div><label>任务类型</label><select id="taskType"><option>预习</option><option>复习</option><option>整理笔记</option><option>练习</option><option>作业</option><option>检测</option><option>其他</option></select></div>
+<div><label>日期</label><input type="date" id="taskDate"></div>
+<div><label>预计分钟</label><input type="number" id="taskMinutes" min="1" placeholder="例如 20"></div>
+</div>
+<label>备注</label><textarea id="taskMemo" placeholder="选填"></textarea>
+<div class="actions"><button class="primary" onclick="saveTask()">保存任务</button><button onclick="clearTask()">清空</button></div>
+<div class="grid">
+<div><label>日期筛选</label><input type="date" id="filterDate" onchange="renderTasks()"></div>
+<div><label>状态筛选</label><select id="filterStatus" onchange="renderTasks()"><option value="">全部</option><option value="pending">未完成</option><option value="done">已完成</option></select></div>
+</div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="page" id="subjects">
+<div class="panel">
+<h2>📚 全科进度管理</h2>
+<p class="muted">进度由自己填写，不会自动判断考试成绩或课本完成情况。</p>
+<label>科目名称</label><input id="subjectName" placeholder="输入科目">
+<label>目前进度（%）</label><input id="subjectProgress" type="number" min="0" max="100" placeholder="0–100">
+<label>目前学习重点</label><input id="subjectFocus" placeholder="例如：理解概念、整理错题">
+<button class="primary" onclick="addSubject()">新增 / 更新科目</button>
+<div id="subjectList"></div>
+</div>
+</section>
+
+<section class="page" id="study">
+<div class="panel">
+<h2>⏱️ 学习记录</h2>
+<label>学习内容</label><input id="studyName" placeholder="例如：Science 1.1 复习">
+<div class="grid">
+<div><label>科目</label><select id="studySubject"></select></div>
+<div><label>学习日期</label><input type="date" id="studyDate"></div>
+<div><label>学习分钟</label><input type="number" id="studyDuration" min="1" placeholder="例如 25"></div>
+<div><label>学习方式</label><select id="studyMethod"><option>阅读</option><option>做练习</option><option>整理笔记</option><option>观看教学</option><option>背诵</option><option>其他</option></select></div>
+</div>
+<label>学习收获</label><textarea id="studyMemo" placeholder="今天学会了什么？"></textarea>
+<button class="primary" onclick="addStudy()">保存学习记录</button>
+<div id="studyList"></div>
+</div>
+</section>
+
+<section class="page" id="goals">
+<div class="panel">
+<h2>🎯 目标管理</h2>
+<label>目标名称</label><input id="goalName" placeholder="例如：提高 Science 理解能力">
+<div class="grid">
+<div><label>目标分类</label><select id="goalType"><option>学业</option><option>习惯</option><option>技能</option><option>个人成长</option></select></div>
+<div><label>目标期限</label><input type="date" id="goalDate"></div>
+</div>
+<label>目标说明</label><textarea id="goalMemo" placeholder="写下想达到的目标"></textarea>
+<button class="primary" onclick="addGoal()">新增目标</button>
+<div id="goalList"></div>
+</div>
+</section>
+
+<section class="page" id="reflection">
+<div class="panel">
+<h2>🌙 每日学习总结</h2>
+<label>总结日期</label><input type="date" id="reflectionDate">
+<label>今天完成了什么？</label><textarea id="reflectionDone"></textarea>
+<label>今天遇到什么困难？</label><textarea id="reflectionProblem"></textarea>
+<label>今天学会了什么？</label><textarea id="reflectionLearned"></textarea>
+<label>明天想做什么？</label><textarea id="reflectionNext"></textarea>
+<button class="primary" onclick="saveReflection()">保存总结</button>
+<div id="reflectionList"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据只保存在当前浏览器。不同版本页面不会自动共享数据，建议定期备份。</div>
+<button class="danger" onclick="clearData()">清空 V18.7 数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.7 All Subject Study Workspace</footer>
+</main>
+<script>
+const KEY="lp_v187_study_workspace";
+const names=["BM","BI","BC","Mathematics","Science","Sejarah","Geografi","RBT","PSV","PJPK","其他"];
+const initial={tasks:[],subjects:names.map(name=>({name,progress:0,focus:"尚未填写"})),studies:[],goals:[],reflections:[]};
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...clone(initial),...x}:clone(initial)}catch(e){return clone(initial)}}
+let db=load();
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function options(){return names.map(n=>`<option>${n}</option>`).join("")}
+$("taskSubject").innerHTML=options();$("studySubject").innerHTML=options();
+$("taskDate").value=today();$("studyDate").value=today();$("reflectionDate").value=today();
+$("todayDate").textContent="今天是 "+today()+"。按照自己的节奏学习，完成一项也算进步。";
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function clearTask(){["taskEdit","taskName","taskMemo","taskMinutes"].forEach(x=>$(x).value="");$("taskDate").value=today()}
+function saveTask(){
+ if(!v("taskName"))return alert("请填写任务名称");
+ let id=Number(v("taskEdit")),old=db.tasks.find(x=>x.id===id);
+ let item={id:id||Date.now(),name:v("taskName"),subject:v("taskSubject"),type:v("taskType"),date:v("taskDate")||today(),minutes:Number(v("taskMinutes"))||0,memo:v("taskMemo"),done:old?old.done:false};
+ if(id){let i=db.tasks.findIndex(x=>x.id===id);if(i>=0)db.tasks[i]=item;else db.tasks.unshift(item)}else db.tasks.unshift(item);
+ clearTask();save();
+}
+function editTask(id){
+ let t=db.tasks.find(x=>x.id===id);if(!t)return;
+ $("taskEdit").value=t.id;$("taskName").value=t.name;$("taskSubject").value=t.subject;$("taskType").value=t.type;$("taskDate").value=t.date;$("taskMinutes").value=t.minutes;$("taskMemo").value=t.memo;go("tasks");
+}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){if(!confirm("删除这个任务？"))return;db.tasks=db.tasks.filter(x=>x.id!==id);save()}
+function renderTasks(){
+ let date=v("filterDate"),status=v("filterStatus");
+ let arr=db.tasks.filter(t=>(!date||t.date===date)&&(!status||(status==="done"?t.done:!t.done)));
+ $("taskList").innerHTML=arr.map(t=>`<div class="item"><h4>${esc(t.name)}</h4><span class="tag">${esc(t.subject)}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.date)}</span><span class="tag">${t.done?"已完成":"未完成"}</span><p>${esc(t.memo)}</p><p>预计用时：${t.minutes} 分钟</p><div class="actions"><button class="small" onclick="toggleTask(${t.id})">${t.done?"撤销完成":"标记完成"}</button><button class="small" onclick="editTask(${t.id})">编辑</button><button class="small danger" onclick="deleteTask(${t.id})">删除</button></div></div>`).join("")||'<div class="empty">没有符合条件的任务</div>';
+}
+function addSubject(){
+ let name=v("subjectName"),p=Number(v("subjectProgress"));
+ if(!name)return alert("请填写科目名称");if(!Number.isFinite(p)||p<0||p>100)return alert("进度请输入 0–100");
+ let x=db.subjects.find(s=>s.name.toLowerCase()===name.toLowerCase());
+ if(x){x.progress=p;x.focus=v("subjectFocus")||x.focus}else db.subjects.push({name,progress:p,focus:v("subjectFocus")||"尚未填写"});
+ ["subjectName","subjectProgress","subjectFocus"].forEach(id=>$(id).value="");save();
+}
+function removeSubject(name){if(!confirm("删除这个自定义科目记录？"))return;db.subjects=db.subjects.filter(s=>s.name!==name);save()}
+function renderSubjects(){
+ $("subjectList").innerHTML=db.subjects.map(s=>`<div class="item"><h4>${esc(s.name)} <span class="tag">${s.progress}%</span></h4><div class="progress"><div style="width:${s.progress}%"></div></div><p>目前重点：${esc(s.focus)}</p><div class="actions"><button class="small" onclick="changeProgress('${esc(s.name)}')">更新进度</button><button class="small danger" onclick="removeSubject('${esc(s.name)}')">删除</button></div></div>`).join("");
+}
+function changeProgress(name){
+ let s=db.subjects.find(x=>x.name===name);if(!s)return;
+ let p=prompt("输入新的进度（0–100）",s.progress);if(p===null)return;
+ if(p.trim()===""||!Number.isFinite(Number(p))||Number(p)<0||Number(p)>100)return alert("请输入 0–100 的数字");
+ s.progress=Number(p);save();
+}
+function addStudy(){
+ if(!v("studyName"))return alert("请填写学习内容");
+ let m=Number(v("studyDuration"));if(!Number.isFinite(m)||m<=0)return alert("请输入有效学习分钟数");
+ db.studies.unshift({id:Date.now(),name:v("studyName"),subject:v("studySubject"),date:v("studyDate")||today(),duration:m,method:v("studyMethod"),memo:v("studyMemo")});
+ ["studyName","studyDuration","studyMemo"].forEach(x=>$(x).value="");save();
+}
+function deleteStudy(id){if(!confirm("删除这条记录？"))return;db.studies=db.studies.filter(x=>x.id!==id);save()}
+function renderStudies(){
+ $("studyList").innerHTML=db.studies.map(s=>`<div class="item"><h4>${esc(s.name)}</h4><span class="tag">${esc(s.subject)}</span><span class="tag">${esc(s.date)}</span><span class="tag">${s.duration} 分钟</span><span class="tag">${esc(s.method)}</span><p>${esc(s.memo)}</p><button class="small danger" onclick="deleteStudy(${s.id})">删除记录</button></div>`).join("")||'<div class="empty">还没有学习记录</div>';
+}
+function addGoal(){
+ if(!v("goalName"))return alert("请填写目标名称");
+ db.goals.unshift({id:Date.now(),name:v("goalName"),type:v("goalType"),date:v("goalDate"),memo:v("goalMemo"),progress:0,done:false});
+ ["goalName","goalDate","goalMemo"].forEach(x=>$(x).value="");save();
+}
+function goalProgress(id){
+ let g=db.goals.find(x=>x.id===id);if(!g)return;
+ let p=prompt("目标进度（0–100）",g.progress);if(p===null)return;
+ if(p.trim()===""||!Number.isFinite(Number(p))||Number(p)<0||Number(p)>100)return alert("请输入 0–100 的数字");
+ g.progress=Number(p);g.done=g.progress===100;save();
+}
+function deleteGoal(id){if(!confirm("删除这个目标？"))return;db.goals=db.goals.filter(x=>x.id!==id);save()}
+function renderGoals(){
+ $("goalList").innerHTML=db.goals.map(g=>`<div class="item"><h4>${esc(g.name)}</h4><span class="tag">${esc(g.type)}</span><span class="tag">${g.done?"已完成": "进行中"}</span><p>期限：${esc(g.date||"未设置")}</p><p>${esc(g.memo)}</p><p>进度：${g.progress}%</p><div class="progress"><div style="width:${g.progress}%"></div></div><div class="actions"><button class="small" onclick="goalProgress(${g.id})">更新进度</button><button class="small danger" onclick="deleteGoal(${g.id})">删除</button></div></div>`).join("")||'<div class="empty">还没有目标</div>';
+}
+function saveReflection(){
+ let date=v("reflectionDate")||today();
+ let x={date,done:v("reflectionDone"),problem:v("reflectionProblem"),learned:v("reflectionLearned"),next:v("reflectionNext")};
+ if(!x.done&&!x.problem&&!x.learned&&!x.next)return alert("请至少填写一项总结");
+ let i=db.reflections.findIndex(r=>r.date===date);if(i>=0)db.reflections[i]=x;else db.reflections.unshift(x);
+ save();
+}
+function loadReflection(date){
+ let r=db.reflections.find(x=>x.date===date);if(!r)return;
+ $("reflectionDone").value=r.done;$("reflectionProblem").value=r.problem;$("reflectionLearned").value=r.learned;$("reflectionNext").value=r.next;
+}
+$("reflectionDate").addEventListener("change",()=>loadReflection(v("reflectionDate")));
+function renderReflections(){
+ $("reflectionList").innerHTML=db.reflections.map(r=>`<div class="item"><h4>${esc(r.date)}</h4><p>完成：${esc(r.done)}</p><p>困难：${esc(r.problem)}</p><p>收获：${esc(r.learned)}</p><p>明日计划：${esc(r.next)}</p><button class="small danger" onclick="deleteReflection('${esc(r.date)}')">删除总结</button></div>`).join("")||'<div class="empty">暂无每日总结</div>';
+}
+function deleteReflection(date){if(!confirm("删除这篇总结？"))return;db.reflections=db.reflections.filter(x=>x.date!==date);save()}
+function renderHome(){
+ let ts=db.tasks.filter(t=>t.date===today());
+ $("homeTasks").innerHTML=ts.slice(0,5).map(t=>`<p>${t.done?"☑":"○"} ${esc(t.name)}</p>`).join("")||'<p class="muted">今天还没有任务</p>';
+ $("homeSubjects").innerHTML=db.subjects.slice(0,7).map(s=>`<p>${esc(s.name)} · ${s.progress}%</p>`).join("");
+ $("homeStudy").innerHTML=db.studies.slice(0,4).map(s=>`<p>${esc(s.name)} · ${s.duration}分钟</p>`).join("")||'<p class="muted">暂无学习记录</p>';
+ $("homeGoals").innerHTML=db.goals.slice(0,4).map(g=>`<p>${esc(g.name)} · ${g.progress}%</p>`).join("")||'<p class="muted">暂无目标</p>';
+}
+function renderStats(){
+ let t=db.tasks.filter(x=>x.date===today());
+ $("todayTasks").textContent=t.length;$("doneTasks").textContent=t.filter(x=>x.done).length;
+ $("studyCount").textContent=db.studies.length;
+ $("totalMinutes").textContent=db.studies.reduce((a,x)=>a+(Number(x.duration)||0),0);
+}
+function renderAll(){renderStats();renderTasks();renderSubjects();renderStudies();renderGoals();renderReflections();renderHome()}
+function exportData(){
+ let a=document.createElement("a"),blob=new Blob([JSON.stringify({app:"Learning Paradise V18.7",data:db},null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_7_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{try{
+ let x=JSON.parse(r.result),d=x.data||x;
+ for(let k of ["tasks","subjects","studies","goals","reflections"])if(!Array.isArray(d[k]))throw Error();
+ if(!confirm("导入会覆盖当前 V18.7 数据，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空 V18.7 全部数据？建议先备份。"))return;db=clone(initial);save()}
+renderAll();
+</script>
+</body>
+</html>
