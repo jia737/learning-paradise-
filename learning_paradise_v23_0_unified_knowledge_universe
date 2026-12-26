@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V23.0｜Knowledge Universe</title>
+<style>
+:root{--p:#7165d8;--bg:#f4f4fc;--ink:#272943;--muted:#7d8198;--line:#e8e8f1;--soft:#efedff;--green:#3ca681;--orange:#df984c;--red:#d96879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+header{padding:25px 18px;background:linear-gradient(130deg,#5e55c7,#a38fe9);color:white}
+header h1{margin:0;font-size:23px}header p{font-size:13px;margin:7px 0 0}
+main{max-width:1100px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 13px}
+nav button{white-space:nowrap;border:0;background:white;color:var(--muted);padding:10px 14px;border-radius:20px}
+nav button.active{background:var(--p);color:white}
+.page{display:none}.page.active{display:block}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:13px}
+.stat strong{display:block;font-size:23px;color:var(--p)}.stat span{font-size:11px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;color:var(--ink);background:white}
+textarea{min-height:80px;resize:vertical}label{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--p);color:white;font-size:13px;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--p)}.btn.red{background:#fff0f1;color:var(--red)}.btn.green{background:#e9f7f0;color:#278364}.btn.small{font-size:12px;padding:6px 9px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:8px 0;background:white}
+.item strong{font-size:14px}.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--p);font-size:11px;margin:2px}
+.progress{height:8px;background:#eeeef6;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#7165d8,#a18be7)}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+.notice{padding:11px;background:#fff8e9;color:#946b36;border-radius:10px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;margin:10px 0}
+.card .answer{display:none;background:var(--soft);border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.7}
+.card.show .answer{display:block}
+.mapnode{border:1px solid #ddd9fb;background:#f7f6ff;border-radius:12px;padding:12px;margin:7px 0}
+.mapnode strong{color:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ Knowledge Universe</h1>
+<p>V23.0 · 全科知识宇宙｜建立属于自己的知识世界</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="sTopics">0</strong><span>知识主题</span></div>
+<div class="stat"><strong id="sCards">0</strong><span>知识卡片</span></div>
+<div class="stat"><strong id="sMastered">0</strong><span>已掌握知识</span></div>
+<div class="stat"><strong id="sDue">0</strong><span>待复习知识</span></div>
+</div>
+<nav>
+<button class="active" data-page="home">知识总览</button>
+<button data-page="topics">主题管理</button>
+<button data-page="cards">知识卡片</button>
+<button data-page="map">知识地图</button>
+<button data-page="explore">随机探索</button>
+<button data-page="review">复习中心</button>
+<button data-page="report">学习分析</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌌 我的知识宇宙</h2>
+<p class="muted">将不同科目的知识点整理成主题、章节和卡片，再用关联功能建立知识之间的联系。</p>
+<div class="grid">
+<div><h3>知识主题</h3><strong id="homeTopics">0</strong></div>
+<div><h3>知识内容</h3><strong id="homeCards">0</strong></div>
+</div>
+</div>
+<div class="panel"><h2>📚 科目知识分布</h2><div id="subjectDistribution"></div></div>
+<div class="panel"><h2>🔔 复习提醒</h2><div id="homeDue"></div></div>
+<div class="panel"><h2>✨ 最近新增</h2><div id="recent"></div></div>
+</section>
+
+<section class="page" id="topics">
+<div class="panel">
+<h2>➕ 建立知识主题</h2>
+<input type="hidden" id="topicId">
+<div class="grid">
+<div><label>主题名称</label><input id="topicName" placeholder="例如：Human Nervous System"></div>
+<div><label>所属科目</label><select id="topicSubject"><option>Science</option><option>Mathematics</option><option>Sejarah</option><option>Geography</option><option>RBT</option><option>BM</option><option>BI</option><option>BC</option><option>PJPK</option><option>PSV</option><option>PM</option><option>Other</option></select></div>
+<div><label>年级</label><select id="topicForm"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>章节</label><input id="topicChapter" placeholder="例如：Bab 1"></div>
+</div>
+<label>主题简介</label><textarea id="topicDescription" placeholder="这个主题主要学习什么？"></textarea>
+<div class="actions"><button class="btn" onclick="saveTopic()">保存主题</button><button class="btn alt" onclick="clearTopic()">清空</button></div>
+</div>
+<div class="panel"><h2>主题目录</h2><div id="topicList"></div></div>
+</section>
+
+<section class="page" id="cards">
+<div class="panel">
+<h2>🧠 建立知识卡片</h2>
+<input type="hidden" id="cardId">
+<div class="grid">
+<div><label>知识主题</label><select id="cardTopic"></select></div>
+<div><label>知识类型</label><select id="cardType"><option>概念</option><option>定义</option><option>原理</option><option>公式</option><option>人物</option><option>事件</option><option>例子</option><option>易错点</option><option>考试重点</option><option>其他</option></select></div>
+</div>
+<label>知识点名称</label><input id="cardTitle" placeholder="例如：Neuron">
+<label>问题 / 提示</label><textarea id="cardQuestion" placeholder="例如：什么是 neuron？"></textarea>
+<label>答案 / 知识解释</label><textarea id="cardAnswer" placeholder="写下完整解释、重点或例子……"></textarea>
+<label>关键词（用逗号分隔）</label><input id="cardKeywords" placeholder="例如：nerve, impulse, response">
+<label>关联知识卡片</label><select id="cardRelated" multiple size="4"></select>
+<div class="muted">可按住 Ctrl（电脑）或使用设备的多选操作选择关联卡片。</div>
+<div class="actions"><button class="btn" onclick="saveCard()">保存卡片</button><button class="btn alt" onclick="clearCard()">清空</button></div>
+</div>
+<div class="panel">
+<h2>知识卡片库</h2>
+<div class="grid">
+<div><label>主题筛选</label><select id="cardFilterTopic" onchange="renderCards()"></select></div>
+<div><label>关键词搜索</label><input id="cardSearch" oninput="renderCards()" placeholder="搜索知识点"></div>
+</div>
+<div id="cardList"></div>
+</div>
+</section>
+
+<section class="page" id="map">
+<div class="panel">
+<h2>🗺️ 知识地图</h2>
+<p class="muted">按照科目 → 主题 → 知识点查看你的知识结构。知识地图根据你录入的内容生成。</p>
+<div id="knowledgeMap"></div>
+</div>
+</section>
+
+<section class="page" id="explore">
+<div class="panel">
+<h2>🎲 随机知识探索</h2>
+<div class="grid">
+<div><label>科目</label><select id="exploreSubject"><option value="">全部科目</option></select></div>
+<div><label>知识类型</label><select id="exploreType"><option value="">全部类型</option><option>概念</option><option>定义</option><option>原理</option><option>公式</option><option>人物</option><option>事件</option><option>例子</option><option>易错点</option><option>考试重点</option><option>其他</option></select></div>
+</div>
+<button class="btn" onclick="randomExplore()">抽取知识</button>
+<div id="exploreResult"></div>
+</div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🔁 主动回忆复习</h2>
+<div class="notice">先看问题，尝试自己回答，再揭晓答案。完成后根据实际掌握程度记录复习状态。</div>
+<div class="grid">
+<div><label>复习范围</label><select id="reviewScope"><option value="due">待复习</option><option value="all">全部知识</option><option value="weak">需要加强</option></select></div>
+<div><label>科目</label><select id="reviewSubject"><option value="">全部科目</option></select></div>
+</div>
+<button class="btn" onclick="startReview()">开始复习</button>
+<div id="reviewArea"></div>
+</div>
+<div class="panel"><h2>复习历史</h2><div id="reviewHistory"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="panel">
+<h2>📊 知识掌握分析</h2>
+<div id="reportSummary"></div>
+<h3>科目掌握分布</h3><div id="reportSubjects"></div>
+<h3>知识类型分布</h3><div id="reportTypes"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据备份与恢复</h2>
+<div class="notice">资料保存在当前浏览器的本地储存空间。更换设备或清除浏览器资料可能造成数据丢失，请定期备份。</div>
+<div class="actions">
+<button class="btn" onclick="exportData()">导出 JSON 备份</button>
+<button class="btn alt" onclick="$('importFile').click()">导入 JSON 备份</button>
+<input type="file" id="importFile" hidden accept=".json,application/json" onchange="importData(event)">
+</div>
+<h3>数据统计</h3><div id="dataInfo" class="muted"></div>
+</div>
+<div class="panel">
+<h2>⚠️ 重置中心</h2>
+<p class="muted">此操作会删除本页面的全部主题、知识卡片和复习历史。</p>
+<button class="btn red" onclick="resetData()">清空全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise V23.0 · Knowledge Universe</footer>
+</main>
+<script>
+const KEY="lp_v230_knowledge_universe";
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toLocaleDateString("en-CA");
+const blank=()=>({topics:[],cards:[],history:[]});
+let db=load(),reviewQueue=[],reviewIndex=0;
+function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY))}}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll()}catch(e){alert("储存空间不足，请先导出备份。")}}
+function topic(id){return db.topics.find(t=>t.id===id)}
+function card(id){return db.cards.find(c=>c.id===id)}
+function page(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===name));renderAll()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+function clearTopic(){["topicId","topicName","topicChapter","topicDescription"].forEach(x=>$(x).value="")}
+function saveTopic(){const name=$("topicName").value.trim();if(!name)return alert("请填写主题名称。");const id=$("topicId").value;const obj={id:id||uid(),name,subject:$("topicSubject").value,form:$("topicForm").value,chapter:$("topicChapter").value.trim(),description:$("topicDescription").value.trim(),created:id?(topic(id)?.created||today()):today()};if(id)db.topics=db.topics.map(t=>t.id===id?obj:t);else db.topics.push(obj);clearTopic();save()}
+function editTopic(id){const t=topic(id);if(!t)return;$("topicId").value=t.id;$("topicName").value=t.name;$("topicSubject").value=t.subject;$("topicForm").value=t.form;$("topicChapter").value=t.chapter;$("topicDescription").value=t.description;page("topics");window.scrollTo(0,0)}
+function deleteTopic(id){if(!confirm("删除主题？该主题下的知识卡片会保留，但会变成未分类。"))return;db.topics=db.topics.filter(t=>t.id!==id);db.cards=db.cards.map(c=>({...c,topicId:c.topicId===id?"":c.topicId,related:(c.related||[]).filter(x=>db.cards.some(k=>k.id===x&&k.topicId!==id))}));save()}
+function renderTopics(){$("topicList").innerHTML=db.topics.length?db.topics.map(t=>`<div class="item"><div class="item-top"><strong>${esc(t.name)}</strong><span class="tag">${esc(t.subject)}</span></div><div class="muted">${esc(t.form)} · ${esc(t.chapter)} · ${db.cards.filter(c=>c.topicId===t.id).length} 张知识卡</div><div class="muted">${esc(t.description)}</div><div class="actions"><button class="btn alt small" onclick="editTopic('${t.id}')">编辑</button><button class="btn red small" onclick="deleteTopic('${t.id}')">删除</button></div></div>`).join(""):'<div class="empty">还没有主题。先建立一个知识主题。</div>'}
+function fillSelect(id,allLabel){const el=$(id),old=[...el.selectedOptions].map(o=>o.value);el.innerHTML=(allLabel!==null?`<option value="">${esc(allLabel)}</option>`:"")+db.topics.map(t=>`<option value="${t.id}">${esc(t.subject)} · ${esc(t.name)}</option>`).join("");if(el.multiple){[...el.options].forEach(o=>o.selected=old.includes(o.value))}else if([...el.options].some(o=>o.value===old[0]))el.value=old[0]}
+function clearCard(){["cardId","cardTitle","cardQuestion","cardAnswer","cardKeywords"].forEach(x=>$(x).value="");$("cardRelated").selectedIndex=-1}
+function saveCard(){const title=$("cardTitle").value.trim(),answer=$("cardAnswer").value.trim();if(!title||!answer)return alert("请填写知识点名称和答案。");const id=$("cardId").value;const old=card(id);const obj={id:id||uid(),topicId:$("cardTopic").value,title,question:$("cardQuestion").value.trim()||title,answer,type:$("cardType").value,keywords:$("cardKeywords").value.split(",").map(x=>x.trim()).filter(Boolean),related:[...$("cardRelated").selectedOptions].map(x=>x.value).filter(x=>x!==id),mastery:old?.mastery||"new",due:old?.due||today(),lastReviewed:old?.lastReviewed||"",reviewCount:old?.reviewCount||0,created:old?.created||today()};if(id)db.cards=db.cards.map(c=>c.id===id?obj:c);else db.cards.push(obj);clearCard();save()}
+function editCard(id){const c=card(id);if(!c)return;$("cardId").value=c.id;$("cardTopic").value=c.topicId;$("cardTitle").value=c.title;$("cardQuestion").value=c.question;$("cardAnswer").value=c.answer;$("cardType").value=c.type;$("cardKeywords").value=c.keywords.join(", ");fillSelect("cardRelated",null);[...$("cardRelated").options].forEach(o=>o.selected=(c.related||[]).includes(o.value));page("cards");window.scrollTo(0,0)}
+function deleteCard(id){if(!confirm("删除这张知识卡片？"))return;db.cards=db.cards.filter(c=>c.id!==id);db.cards.forEach(c=>c.related=(c.related||[]).filter(x=>x!==id));save()}
+function mastery(c){return c.mastery==="mastered"?"已掌握":c.mastery==="weak"?"需要加强":"未评估"}
+function renderCards(){const tid=$("cardFilterTopic").value,search=$("cardSearch").value.toLowerCase();const arr=db.cards.filter(c=>(!tid||c.topicId===tid)&&(`${c.title} ${c.question} ${c.answer} ${c.keywords.join(" ")}`).toLowerCase().includes(search));$("cardList").innerHTML=arr.length?arr.map(c=>`<div class="item"><div class="item-top"><strong>${esc(c.title)}</strong><span class="tag">${mastery(c)}</span></div><div class="muted">${esc(topic(c.topicId)?.name||"未分类")} · ${esc(c.type)}</div><div class="muted">${esc(c.question)}</div><div class="actions"><button class="btn alt small" onclick="editCard('${c.id}')">编辑</button><button class="btn red small" onclick="deleteCard('${c.id}')">删除</button></div></div>`).join(""):'<div class="empty">没有找到知识卡片。</div>'}
+function renderMap(){const subjects=[...new Set(db.topics.map(t=>t.subject))];$("knowledgeMap").innerHTML=subjects.length?subjects.map(s=>`<div class="item"><h3>📚 ${esc(s)}</h3>${db.topics.filter(t=>t.subject===s).map(t=>`<div class="mapnode"><strong>${esc(t.name)}</strong><div class="muted">${esc(t.form)} · ${esc(t.chapter)} · ${db.cards.filter(c=>c.topicId===t.id).length} 个知识点</div>${db.cards.filter(c=>c.topicId===t.id).map(c=>`<div class="muted">↳ ${esc(c.title)} <span class="tag">${mastery(c)}</span></div>`).join("")||'<div class="muted">尚未添加知识卡片</div>'}</div>`).join("")}</div>`).join(""):'<div class="empty">添加主题后，这里会自动生成知识地图。</div>'}
+function randomExplore(){let arr=db.cards.filter(c=>(!$("exploreSubject").value||topic(c.topicId)?.subject===$("exploreSubject").value)&&(!$("exploreType").value||c.type===$("exploreType").value));if(!arr.length){$("exploreResult").innerHTML='<div class="empty">没有符合条件的知识，请先添加卡片。</div>';return}const c=arr[Math.floor(Math.random()*arr.length)];$("exploreResult").innerHTML=`<div class="card"><span class="tag">${esc(topic(c.topicId)?.subject||"未分类")}</span><span class="tag">${esc(c.type)}</span><h3>${esc(c.title)}</h3><p>${esc(c.question)}</p><button class="btn alt" onclick="this.nextElementSibling.style.display='block'">揭晓知识</button><div class="answer">${esc(c.answer)}<hr><small>${esc(c.keywords.join(" · "))}</small></div></div>`}
+function due(c){return !c.due||c.due<=today()}
+function startReview(){const scope=$("reviewScope").value,sub=$("reviewSubject").value;reviewQueue=db.cards.filter(c=>(!sub||topic(c.topicId)?.subject===sub)&&(scope==="all"||scope==="weak"&&c.mastery==="weak"||scope==="due"&&due(c)));reviewQueue.sort((a,b)=>(a.due||"").localeCompare(b.due||""));reviewQueue.sort((a,b)=>(a.mastery==="weak"?0:1)-(b.mastery==="weak"?0:1));reviewIndex=0;showReviewCard()}
+function showReviewCard(){if(reviewIndex>=reviewQueue.length){$("reviewArea").innerHTML='<div class="empty">🎉 本轮复习完成！</div>';return}const c=reviewQueue[reviewIndex];$("reviewArea").innerHTML=`<div class="card"><div class="muted">第 ${reviewIndex+1} / ${reviewQueue.length} 张 · ${esc(topic(c.topicId)?.subject||"未分类")} · ${esc(c.type)}</div><h3>${esc(c.title)}</h3><p>${esc(c.question)}</p><button class="btn alt" onclick="this.nextElementSibling.style.display='block'">显示答案</button><div class="answer">${esc(c.answer)}</div><div class="actions"><button class="btn red" onclick="reviewCard('${c.id}','weak')">还不熟悉</button><button class="btn" onclick="reviewCard('${c.id}','learning')">基本掌握</button><button class="btn green" onclick="reviewCard('${c.id}','mastered')">完全掌握</button></div></div>`}
+function reviewCard(id,level){const c=card(id);if(!c)return;c.mastery=level;c.reviewCount++;c.lastReviewed=today();c.due=level==="weak"?addDays(1):level==="learning"?addDays(3):addDays(7);db.history.unshift({id:uid(),cardId:id,title:c.title,level,date:today(),next:c.due});save();reviewIndex++;showReviewCard()}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")}
+function renderHistory(){$("reviewHistory").innerHTML=db.history.slice(0,20).map(h=>`<div class="item"><strong>${esc(h.title)}</strong><div class="muted">${h.date} · ${h.level==="mastered"?"完全掌握":h.level==="learning"?"基本掌握":"需要加强"} · 下次复习：${h.next}</div></div>`).join("")||'<div class="empty">还没有复习记录。</div>'}
+function renderHome(){const dueCards=db.cards.filter(due);$("homeTopics").textContent=db.topics.length;$("homeCards").textContent=db.cards.length;const subs=[...new Set(db.topics.map(t=>t.subject))];$("subjectDistribution").innerHTML=subs.length?subs.map(s=>`<div class="item"><strong>${esc(s)}</strong><div class="muted">${db.topics.filter(t=>t.subject===s).length} 个主题 · ${db.cards.filter(c=>topic(c.topicId)?.subject===s).length} 张知识卡</div></div>`).join(""):'<div class="empty">尚未建立知识主题。</div>';$("homeDue").innerHTML=dueCards.length?dueCards.slice(0,6).map(c=>`<div class="item"><strong>${esc(c.title)}</strong><div class="muted">${esc(topic(c.topicId)?.subject||"未分类")} · ${mastery(c)}</div></div>`).join(""):'<div class="empty">目前没有待复习知识。</div>';$("recent").innerHTML=[...db.cards].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5).map(c=>`<div class="item"><strong>${esc(c.title)}</strong><div class="muted">${esc(topic(c.topicId)?.name||"未分类")} · ${c.created}</div></div>`).join("")||'<div class="empty">尚未添加知识卡片。</div>'}
+function renderReport(){const mastered=db.cards.filter(c=>c.mastery==="mastered").length,weak=db.cards.filter(c=>c.mastery==="weak").length,percent=db.cards.length?Math.round(mastered/db.cards.length*100):0;$("reportSummary").innerHTML=`<div class="stats"><div class="stat"><strong>${db.cards.length}</strong><span>知识总数</span></div><div class="stat"><strong>${mastered}</strong><span>已掌握</span></div><div class="stat"><strong>${weak}</strong><span>需加强</span></div><div class="stat"><strong>${percent}%</strong><span>掌握比例</span></div></div>`;const subs=[...new Set(db.topics.map(t=>t.subject))];$("reportSubjects").innerHTML=subs.map(s=>{const arr=db.cards.filter(c=>topic(c.topicId)?.subject===s),n=arr.filter(c=>c.mastery==="mastered").length,p=arr.length?Math.round(n/arr.length*100):0;return `<div class="item"><strong>${esc(s)} · ${p}%</strong><div class="progress"><i style="width:${p}%"></i></div><div class="muted">${n}/${arr.length} 张卡片已掌握</div></div>`}).join("")||'<div class="empty">尚无数据。</div>';const types=[...new Set(db.cards.map(c=>c.type))];$("reportTypes").innerHTML=types.map(t=>`<span class="tag">${esc(t)}：${db.cards.filter(c=>c.type===t).length}</span>`).join("")||'<div class="empty">尚无知识类型。</div>'}
+function renderAll(){fillSelect("cardTopic", "请选择主题");fillSelect("cardFilterTopic","全部主题");fillSelect("reviewSubject","全部科目");const subOpts=[...new Set(db.topics.map(t=>t.subject))];["exploreSubject"].forEach(id=>{const old=$(id).value;$(id).innerHTML='<option value="">全部科目</option>'+subOpts.map(s=>`<option>${esc(s)}</option>`).join("");$(id).value=old});fillSelect("cardRelated",null);$("sTopics").textContent=db.topics.length;$("sCards").textContent=db.cards.length;$("sMastered").textContent=db.cards.filter(c=>c.mastery==="mastered").length;$("sDue").textContent=db.cards.filter(due).length;renderTopics();renderCards();renderMap();renderHome();renderHistory();renderReport();$("dataInfo").textContent=`主题 ${db.topics.length} 个 · 知识卡 ${db.cards.length} 张 · 复习记录 ${db.history.length} 条`}
+function exportData(){const blob=new Blob([JSON.stringify({version:"23.0",data:db},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v23_backup.json";a.click();URL.revokeObjectURL(url)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.topics)||!Array.isArray(d.cards)||!Array.isArray(d.history))throw Error();if(!confirm("导入会覆盖目前资料，确定继续？"))return;db=d;save();alert("导入成功。")}catch(err){alert("文件格式不正确。")}e.target.value=""};r.readAsText(f)}
+function resetData(){if(!confirm("确定清空所有知识宇宙资料？"))return;if(!confirm("此操作无法撤销，请再次确认。"))return;db=blank();save()}
+renderAll();
+</script>
+</body>
+</html>
