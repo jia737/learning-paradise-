@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.8｜主动回忆训练中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;background:linear-gradient(120deg,#6179d8,#9986dc);color:white}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:90px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.flash{min-height:210px;border:1px solid var(--line);border-radius:16px;padding:25px;text-align:center;background:linear-gradient(145deg,#f7f8ff,#fff);display:flex;flex-direction:column;justify-content:center;align-items:center}
+.flash .big{font-size:22px;font-weight:bold;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.flash .smalltext{font-size:12px;color:var(--muted);margin-bottom:15px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧠 学习天堂 · 主动回忆训练中心</h1>
+<p>V18.8｜知识闪卡 · 主动回忆 · 记忆检测 · 掌握追踪 · 复习安排</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>知识卡片</span><strong id="total">0</strong></div>
+<div class="stat"><span>待复习</span><strong id="pending">0</strong></div>
+<div class="stat"><span>已掌握</span><strong id="mastered">0</strong></div>
+<div class="stat"><span>累计练习</span><strong id="attempts">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="cards">知识卡片库</button>
+<button data-page="create">新增卡片</button>
+<button data-page="train">记忆训练</button>
+<button data-page="review">复习清单</button>
+<button data-page="stats">学习统计</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 记忆训练总览</h2>
+<div class="notice">主动回忆：先尝试自己回答，再查看答案。记不住也没关系，可以标记为需要复习。</div>
+<div class="grid">
+<div class="item"><h3>📌 今日训练</h3><p id="homeToday">准备开始今天的训练吧！</p><button class="primary" onclick="startTraining()">开始训练</button></div>
+<div class="item"><h3>🔁 复习提醒</h3><p id="homePending">目前没有待复习卡片。</p><button onclick="go('review')">查看清单</button></div>
+<div class="item"><h3>🌟 掌握情况</h3><p id="homeMastered"></p><div class="progress"><div id="masterBar" style="width:0%"></div></div></div>
+<div class="item"><h3>📚 科目分布</h3><div id="homeSubjects"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="cards">
+<div class="panel">
+<h2>📚 知识卡片库</h2>
+<div class="grid">
+<div><label>搜索卡片</label><input id="search" oninput="renderCards()" placeholder="输入问题、答案或关键词"></div>
+<div><label>科目筛选</label><select id="filterSubject" onchange="renderCards()"><option value="">全部科目</option></select></div>
+<div><label>掌握状态</label><select id="filterStatus" onchange="renderCards()"><option value="">全部状态</option><option value="new">未训练</option><option value="review">需要复习</option><option value="mastered">已掌握</option></select></div>
+<div><label>卡片排序</label><select id="sortCards" onchange="renderCards()"><option value="newest">最新添加</option><option value="oldest">最早添加</option><option value="due">优先复习</option></select></div>
+</div>
+<div id="cardList"></div>
+</div>
+</section>
+
+<section class="page" id="create">
+<div class="panel">
+<h2>✍️ 新增 / 编辑知识卡片</h2>
+<input type="hidden" id="editId">
+<label>问题 / 提示</label><textarea id="question" placeholder="例如：Human nervous system 的主要功能是什么？"></textarea>
+<label>答案 / 解释</label><textarea id="answer" placeholder="写下完整答案或自己的理解"></textarea>
+<div class="grid">
+<div><label>科目</label><select id="subject"></select></div>
+<div><label>章节 / 知识点</label><input id="topic" placeholder="例如：Science 1.1"></div>
+</div>
+<label>关键词</label><input id="tags" placeholder="用逗号分隔">
+<div class="actions"><button class="primary" onclick="saveCard()">保存卡片</button><button onclick="clearForm()">清空</button></div>
+</div>
+</section>
+
+<section class="page" id="train">
+<div class="panel">
+<h2>🎴 主动回忆训练</h2>
+<div class="grid">
+<div><label>训练科目</label><select id="trainSubject"><option value="">全部科目</option></select></div>
+<div><label>训练数量</label><select id="trainAmount"><option value="5">5 张</option><option value="10" selected>10 张</option><option value="20">20 张</option><option value="9999">全部</option></select></div>
+</div>
+<div class="actions"><button class="primary" onclick="startTraining()">开始 / 重新开始</button><button onclick="shuffleTraining()">重新随机</button></div>
+<div id="trainingArea" class="item">
+<div class="empty">选择科目和数量，然后开始训练。</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🔁 复习清单</h2>
+<p class="muted">这里会显示未掌握、需要复习和已经安排复习的卡片。</p>
+<div id="reviewList"></div>
+</div>
+</section>
+
+<section class="page" id="stats">
+<div class="panel">
+<h2>📊 记忆学习统计</h2>
+<div class="grid">
+<div class="item"><h3>累计训练次数</h3><p id="statAttempts"></p></div>
+<div class="item"><h3>最近训练日期</h3><p id="statDate"></p></div>
+<div class="item"><h3>当前掌握率</h3><p id="statRate"></p></div>
+<div class="item"><h3>需要继续复习</h3><p id="statNeed"></p></div>
+</div>
+<h3 style="margin-top:18px">各科掌握情况</h3>
+<div id="subjectStats"></div>
+<h3 style="margin-top:18px">最近训练记录</h3>
+<div id="history"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据保存在当前浏览器，不会自动同步到其他页面或设备。建议定期导出备份。</div>
+<button class="danger" onclick="clearData()">清空 V18.8 数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.8 Active Recall & Memory Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v188_active_recall";
+const subjects=["BM","BI","BC","Mathematics","Science","Sejarah","Geografi","RBT","PSV","PJPK","其他"];
+const initial={cards:[],history:[],attempts:0};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load(),queue=[],position=0,revealed=false,sessionCount=0;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(initial)),...x}:JSON.parse(JSON.stringify(initial))}catch(e){return JSON.parse(JSON.stringify(initial))}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function fillSubjects(){
+ ["subject","filterSubject","trainSubject"].forEach(id=>{
+ let el=$(id),old=el.value;
+ el.innerHTML=(id==="filterSubject"||id==="trainSubject"?'<option value="">全部科目</option>':"")+subjects.map(s=>`<option>${s}</option>`).join("");
+ if(old)el.value=old;
+ });
+}
+function clearForm(){["editId","question","answer","topic","tags"].forEach(id=>$(id).value="")}
+function saveCard(){
+ if(!v("question")||!v("answer"))return alert("请填写问题和答案");
+ let id=Number(v("editId")),old=db.cards.find(c=>c.id===id);
+ let c={id:id||Date.now(),question:v("question"),answer:v("answer"),subject:v("subject"),topic:v("topic"),tags:v("tags"),status:old?old.status:"new",created:old?old.created:today(),last:old?old.last:"",count:old?old.count:0,due:old?old.due:today()};
+ if(id){let i=db.cards.findIndex(x=>x.id===id);if(i>=0)db.cards[i]=c;else db.cards.unshift(c)}else db.cards.unshift(c);
+ clearForm();save();go("cards");
+}
+function editCard(id){
+ let c=db.cards.find(x=>x.id===id);if(!c)return;
+ $("editId").value=c.id;$("question").value=c.question;$("answer").value=c.answer;
+ $("subject").value=c.subject;$("topic").value=c.topic;$("tags").value=c.tags;go("create");
+}
+function deleteCard(id){if(!confirm("确定删除这张知识卡片？"))return;db.cards=db.cards.filter(c=>c.id!==id);save()}
+function statusText(s){return s==="mastered"?"已掌握":s==="review"?"需要复习":"未训练"}
+function renderCards(){
+ let q=v("search").toLowerCase(),s=v("filterSubject"),st=v("filterStatus"),sort=v("sortCards");
+ let a=db.cards.filter(c=>(!s||c.subject===s)&&(!st||c.status===st)&&(c.question+" "+c.answer+" "+c.topic+" "+c.tags).toLowerCase().includes(q));
+ if(sort==="oldest")a.sort((x,y)=>x.id-y.id);
+ else if(sort==="due")a.sort((x,y)=>(x.due||"").localeCompare(y.due||""));
+ else a.sort((x,y)=>y.id-x.id);
+ $("cardList").innerHTML=a.map(c=>`<div class="item"><h4>${esc(c.question)}</h4><span class="tag">${esc(c.subject)}</span><span class="tag">${esc(c.topic)}</span><span class="tag">${statusText(c.status)}</span><p>${esc(c.answer)}</p><p>关键词：${esc(c.tags||"无")} · 训练 ${c.count} 次 · 下次复习：${esc(c.due||"未安排")}</p><div class="actions"><button class="small" onclick="editCard(${c.id})">编辑</button><button class="small" onclick="addToQueue(${c.id})">单独练习</button><button class="small danger" onclick="deleteCard(${c.id})">删除</button></div></div>`).join("")||'<div class="empty">还没有符合条件的卡片</div>';
+}
+function addToQueue(id){queue=[id];position=0;revealed=false;sessionCount=0;go("train");renderTraining()}
+function startTraining(){
+ let s=v("trainSubject"),n=Number(v("trainAmount"))||10;
+ let a=db.cards.filter(c=>!s||c.subject===s);
+ a.sort(()=>Math.random()-.5);queue=a.slice(0,n).map(c=>c.id);
+ position=0;revealed=false;sessionCount=0;go("train");renderTraining();
+}
+function shuffleTraining(){startTraining()}
+function renderTraining(){
+ let area=$("trainingArea");
+ if(!queue.length){area.innerHTML='<div class="empty">没有可训练的卡片。请先新增知识卡片。</div>';return}
+ if(position>=queue.length){
+ area.innerHTML=`<div class="flash"><div class="big">🎉 本轮训练完成！</div><p>本轮练习了 ${sessionCount} 张卡片。</p><p>记得回顾需要复习的内容。</p><button class="primary" onclick="startTraining()">再练一轮</button><button onclick="go('review')">查看复习清单</button></div>`;
+ return;
+ }
+ let c=db.cards.find(x=>x.id===queue[position]);
+ if(!c){position++;renderTraining();return}
+ area.innerHTML=`<p class="muted">第 ${position+1} / ${queue.length} 张 · ${esc(c.subject)} · ${esc(c.topic)}</p><div class="flash"><div class="smalltext">先尝试自己回忆，再查看答案</div><div class="big">${esc(c.question)}</div>${revealed?`<hr style="width:100%;border:0;border-top:1px solid #e6eaf3;margin:18px 0"><div class="smalltext">参考答案</div><div class="big" style="font-size:17px;font-weight:normal">${esc(c.answer)}</div>`:""}</div><div class="actions" style="justify-content:center">${revealed?`<button class="danger" onclick="markCard('review')">还不熟悉</button><button class="good" onclick="markCard('mastered')">已经掌握</button>`:`<button class="primary" onclick="revealAnswer()">查看答案</button>`}</div>`;
+}
+function revealAnswer(){revealed=true;renderTraining()}
+function markCard(status){
+ let c=db.cards.find(x=>x.id===queue[position]);if(!c)return;
+ c.status=status;c.count=(c.count||0)+1;c.last=today();c.due=status==="mastered"?addDays(today(),7):addDays(today(),1);
+ db.attempts=(db.attempts||0)+1;sessionCount++;
+ db.history.unshift({date:today(),subject:c.subject,question:c.question,result:status});
+ if(db.history.length>100)db.history.length=100;
+ save();position++;revealed=false;renderTraining();
+}
+function addDays(date,days){let d=new Date(date+"T12:00:00");d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function renderReview(){
+ let a=db.cards.filter(c=>c.status!=="mastered"||(c.due&&c.due<=today()));
+ $("reviewList").innerHTML=a.map(c=>`<div class="item"><h4>${esc(c.question)}</h4><span class="tag">${esc(c.subject)}</span><span class="tag">${statusText(c.status)}</span><p>下次复习：${esc(c.due||"今天")}</p><div class="actions"><button class="small primary" onclick="addToQueue(${c.id})">开始复习</button><button class="small" onclick="editCard(${c.id})">查看 / 编辑</button></div></div>`).join("")||'<div class="empty">太好了！目前没有需要复习的卡片。</div>';
+}
+function renderStats(){
+ let total=db.cards.length,master=db.cards.filter(c=>c.status==="mastered").length;
+ $("total").textContent=total;$("pending").textContent=db.cards.filter(c=>c.status!=="mastered"||(c.due&&c.due<=today())).length;
+ $("mastered").textContent=master;$("attempts").textContent=db.attempts||0;
+ $("homeToday").textContent="今天已记录 "+db.history.filter(x=>x.date===today()).length+" 次训练。";
+ $("homePending").textContent="目前有 "+$("pending").textContent+" 张卡片需要复习。";
+ $("homeMastered").textContent=`已掌握 ${master} / ${total} 张`;
+ $("masterBar").style.width=(total?master/total*100:0)+"%";
+ $("homeSubjects").innerHTML=subjects.map(s=>{let n=db.cards.filter(c=>c.subject===s).length;return n?`<p>${s}：${n} 张</p>`:""}).join("")||'<p class="muted">还没有卡片</p>';
+ $("statAttempts").textContent=(db.attempts||0)+" 次";
+ $("statDate").textContent=db.history[0]?.date||"暂无记录";
+ $("statRate").textContent=(total?Math.round(master/total*100):0)+"%";
+ $("statNeed").textContent=$("pending").textContent+" 张";
+ $("subjectStats").innerHTML=subjects.map(s=>{let a=db.cards.filter(c=>c.subject===s),m=a.filter(c=>c.status==="mastered").length;if(!a.length)return "";return `<div class="item"><b>${s}</b><p>${m} / ${a.length} 张已掌握</p><div class="progress"><div style="width:${m/a.length*100}%"></div></div></div>`}).join("")||'<p class="muted">暂无统计</p>';
+ $("history").innerHTML=db.history.slice(0,15).map(h=>`<div class="item"><b>${esc(h.subject)}</b><p>${esc(h.question)}</p><span class="tag">${esc(h.date)}</span><span class="tag">${statusText(h.result)}</span></div>`).join("")||'<div class="empty">暂无训练记录</div>';
+}
+function renderAll(){renderStats();renderCards();renderReview()}
+function exportData(){
+ let a=document.createElement("a"),blob=new Blob([JSON.stringify({app:"Learning Paradise V18.8",data:db},null,2)],{type:"application/json"});
+ a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_8_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{try{
+ let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.cards)||!Array.isArray(d.history))throw Error();
+ if(!confirm("导入会覆盖当前 V18.8 数据，确定继续？"))return;
+ db={...initial,...d};save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空 V18.8 全部数据？建议先备份。"))return;db=JSON.parse(JSON.stringify(initial));queue=[];save();renderTraining()}
+fillSubjects();renderAll();
+</script>
+</body>
+</html>
