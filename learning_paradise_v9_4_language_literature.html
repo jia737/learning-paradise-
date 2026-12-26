@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Language & Literature V9.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1f7;color:#484258;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#66517e,#a28bb7);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #49345e0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#92869f;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e6dfed;border-radius:9px;background:white;color:#484258;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#80659d;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#f1edf6;color:#66517e}
+button.danger{background:#fff0ef;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f1edf6;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#66517e;display:block}
+.muted{font-size:13px;color:#978da1;line-height:1.6}
+.item{border:1px solid #eae3ef;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#f1edf6;color:#66517e;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#a59baa}
+.hidden{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f4f9;padding:10px;border-radius:8px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>📚 Language & Literature</h1>
+<p>文学语言馆 · Read deeply, write beautifully.</p>
+<span class="tag">V9.4</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌷 我的文学学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="bookCount">0</strong><span class="muted">文学作品</span></div>
+<div class="stat"><strong id="characterCount">0</strong><span class="muted">人物档案</span></div>
+<div class="stat"><strong id="literaryCount">0</strong><span class="muted">文学分析</span></div>
+<div class="stat"><strong id="writingCount">0</strong><span class="muted">写作记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 文学作品资料库</h2>
+<label>作品名称</label>
+<input id="bTitle" maxlength="180" placeholder="小说、短篇故事、诗歌等">
+<div class="grid">
+<div><label>科目</label><select id="bSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>其他</option></select></div>
+<div><label>作品类型</label><select id="bType"><option>小说</option><option>短篇故事</option><option>诗歌</option><option>散文</option><option>戏剧</option><option>文言文</option><option>其他</option></select></div>
+</div>
+<label>作者</label>
+<input id="bAuthor" maxlength="150">
+<label>作品简介</label>
+<textarea id="bIntro" rows="4" maxlength="4000"></textarea>
+<label>章节 / 页数 / 课本来源</label>
+<input id="bSource" maxlength="300">
+<label>阅读心得</label>
+<textarea id="bThought" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('books')">保存作品</button></div>
+<div id="booksList"></div>
+</section>
+
+<section class="panel">
+<h2>👥 小说人物档案</h2>
+<label>人物姓名</label>
+<input id="cName" maxlength="150">
+<div class="grid">
+<div><label>所属作品</label><input id="cBook" maxlength="150"></div>
+<div><label>人物身份</label><input id="cRole" maxlength="150"></div>
+</div>
+<label>人物性格</label>
+<textarea id="cPersonality" rows="3" maxlength="3000"></textarea>
+<label>人物经历与重要事件</label>
+<textarea id="cExperience" rows="4" maxlength="4000"></textarea>
+<label>人物变化 / 成长</label>
+<textarea id="cGrowth" rows="3" maxlength="3000"></textarea>
+<label>相关证据 / 原文位置</label>
+<textarea id="cEvidence" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('characters')">保存人物档案</button></div>
+<div id="charactersList"></div>
+</section>
+
+<section class="panel">
+<h2>🧩 故事情节整理</h2>
+<label>作品名称</label>
+<input id="pBook" maxlength="150">
+<label>故事背景</label>
+<textarea id="pBackground" rows="2" maxlength="2500"></textarea>
+<label>开端</label>
+<textarea id="pBeginning" rows="3" maxlength="3000"></textarea>
+<label>发展</label>
+<textarea id="pDevelopment" rows="3" maxlength="3000"></textarea>
+<label>高潮</label>
+<textarea id="pClimax" rows="3" maxlength="3000"></textarea>
+<label>结局</label>
+<textarea id="pEnding" rows="3" maxlength="3000"></textarea>
+<label>故事主线总结</label>
+<textarea id="pSummary" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('plots')">保存情节</button></div>
+<div id="plotsList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 主题与价值观分析</h2>
+<label>作品名称</label>
+<input id="aBook" maxlength="150">
+<div class="grid">
+<div><label>科目</label><select id="aSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>其他</option></select></div>
+<div><label>分析类型</label><select id="aType"><option>主题</option><option>价值观 / Nilai</option><option>道德教训 / Pengajaran</option><option>中心思想</option><option>其他</option></select></div>
+</div>
+<label>分析内容</label>
+<textarea id="aContent" rows="4" maxlength="4000"></textarea>
+<label>作品中的证据 / 情节</label>
+<textarea id="aEvidence" rows="3" maxlength="3000"></textarea>
+<label>自己的解释</label>
+<textarea id="aExplanation" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('analyses')">保存分析</button></div>
+<div id="analysesList"></div>
+</section>
+
+<section class="panel">
+<h2>🎨 文学手法收藏</h2>
+<label>文学手法名称</label>
+<input id="lName" maxlength="150" placeholder="例如：比喻、拟人、象征">
+<div class="grid">
+<div><label>科目</label><select id="lSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>其他</option></select></div>
+<div><label>手法类别</label><select id="lType"><option>修辞手法</option><option>描写手法</option><option>表达技巧</option><option>叙事技巧</option><option>其他</option></select></div>
+</div>
+<label>定义 / Definition</label>
+<textarea id="lDefinition" rows="2" maxlength="2000"></textarea>
+<label>例子</label>
+<textarea id="lExample" rows="3" maxlength="2500"></textarea>
+<label>作用与效果</label>
+<textarea id="lEffect" rows="3" maxlength="2500"></textarea>
+<div class="actions"><button onclick="add('literary')">收藏手法</button></div>
+<div id="literaryList"></div>
+</section>
+
+<section class="panel">
+<h2>🎼 诗歌与文言文赏析</h2>
+<label>作品名称</label>
+<input id="sTitle" maxlength="150">
+<div class="grid">
+<div><label>科目</label><select id="sSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option></select></div>
+<div><label>作品类型</label><select id="sType"><option>古诗</option><option>现代诗</option><option>文言文</option><option>其他</option></select></div>
+</div>
+<label>内容大意</label>
+<textarea id="sMeaning" rows="3" maxlength="3000"></textarea>
+<label>重点词语解释</label>
+<textarea id="sWords" rows="3" maxlength="3000"></textarea>
+<label>情感 / 意境</label>
+<textarea id="sEmotion" rows="3" maxlength="3000"></textarea>
+<label>写作手法与表达效果</label>
+<textarea id="sTechnique" rows="3" maxlength="3000"></textarea>
+<label>个人赏析</label>
+<textarea id="sThought" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('poetry')">保存赏析</button></div>
+<div id="poetryList"></div>
+</section>
+
+<section class="panel">
+<h2>📝 作文素材库</h2>
+<label>素材标题</label>
+<input id="mTitle" maxlength="150">
+<div class="grid">
+<div><label>科目</label><select id="mSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option></select></div>
+<div><label>素材类型</label><select id="mType"><option>好词佳句</option><option>名言</option><option>例子</option><option>开头</option><option>结尾</option><option>论点</option><option>其他</option></select></div>
+</div>
+<label>素材内容</label>
+<textarea id="mContent" rows="4" maxlength="4000"></textarea>
+<label>华文解释 / 翻译</label>
+<textarea id="mTranslation" rows="3" maxlength="3000"></textarea>
+<label>适用作文主题</label>
+<input id="mTopic" maxlength="300">
+<label>资料来源</label>
+<input id="mSource" maxlength="300">
+<div class="actions"><button onclick="add('materials')">收藏素材</button></div>
+<div id="materialsList"></div>
+</section>
+
+<section class="panel">
+<h2>✍️ 写作练习记录</h2>
+<label>作文题目</label>
+<input id="wTitle" maxlength="180">
+<div class="grid">
+<div><label>科目</label><select id="wSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option></select></div>
+<div><label>写作类型</label><select id="wType"><option>记叙文</option><option>说明文</option><option>议论文</option><option>书信</option><option>演讲稿</option><option>其他</option></select></div>
+</div>
+<label>写作日期</label>
+<input id="wDate" type="date">
+<label>作文内容</label>
+<textarea id="wContent" rows="8" maxlength="12000"></textarea>
+<label>自我评价</label>
+<textarea id="wReview" rows="3" maxlength="3000"></textarea>
+<label>下次改进方向</label>
+<textarea id="wImprove" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('writing')">保存写作记录</button></div>
+<div id="writingList"></div>
+</section>
+
+<section class="panel">
+<h2>🔤 生词与优美词句</h2>
+<label>单词 / 词语 / 句子</label>
+<input id="vWord" maxlength="300">
+<div class="grid">
+<div><label>科目</label><select id="vSubject"><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option></select></div>
+<div><label>类型</label><select id="vType"><option>生词</option><option>优美词语</option><option>优美句子</option><option>成语</option><option>其他</option></select></div>
+</div>
+<label>意思 / Definition</label>
+<textarea id="vMeaning" rows="2" maxlength="2000"></textarea>
+<label>例句 / 使用方式</label>
+<textarea id="vExample" rows="3" maxlength="2500"></textarea>
+<div class="actions"><button onclick="add('vocabulary')">加入收藏</button></div>
+<div id="vocabularyList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索文学资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索作品、人物、主题、词语或作文素材……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器。请定期导出备份。课本文学作品的情节、人物、主题及答案，请以指定课本内容为准。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#978da1;font-size:12px">Learning Paradise · Language & Literature V9.4</footer>
+
+<script>
+const KEY="lp_language_literature_v94";
+const $=id=>document.getElementById(id);
+let data={
+ books:[],characters:[],plots:[],analyses:[],
+ literary:[],poetry:[],materials:[],writing:[],vocabulary:[]
+};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+const fields={
+ books:["bTitle","bSubject","bType","bAuthor","bIntro","bSource","bThought"],
+ characters:["cName","cBook","cRole","cPersonality","cExperience","cGrowth","cEvidence"],
+ plots:["pBook","pBackground","pBeginning","pDevelopment","pClimax","pEnding","pSummary"],
+ analyses:["aBook","aSubject","aType","aContent","aEvidence","aExplanation"],
+ literary:["lName","lSubject","lType","lDefinition","lExample","lEffect"],
+ poetry:["sTitle","sSubject","sType","sMeaning","sWords","sEmotion","sTechnique","sThought"],
+ materials:["mTitle","mSubject","mType","mContent","mTranslation","mTopic","mSource"],
+ writing:["wTitle","wSubject","wType","wDate","wContent","wReview","wImprove"],
+ vocabulary:["vWord","vSubject","vType","vMeaning","vExample"]
+};
+const names={
+ books:"文学作品",characters:"人物档案",plots:"故事情节",
+ analyses:"主题分析",literary:"文学手法",poetry:"诗歌赏析",
+ materials:"作文素材",writing:"写作练习",vocabulary:"词语收藏"
+};
+const titleKeys={
+ books:"bTitle",characters:"cName",plots:"pBook",analyses:"aBook",
+ literary:"lName",poetry:"sTitle",materials:"mTitle",
+ writing:"wTitle",vocabulary:"vWord"
+};
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写标题或名称。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);save();render();
+}
+function del(type,id){return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`}
+function card(type,x){
+ const title=x[titleKeys[type]]||"未命名记录";
+ const detail=Object.entries(x).filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==titleKeys[type])
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+ return `<div class="item"><span class="tag">${names[type]}</span><h3>${esc(title)}</h3>
+ <details><summary>查看完整内容</summary>${detail}</details>
+ <div class="actions">${del(type,x.id)}</div></div>`;
+}
+function renderList(type){
+ $(type+"List").innerHTML=data[type].length?[...data[type]].reverse().map(x=>card(type,x)).join(""):'<div class="empty">还没有记录。</div>';
+}
+function renderStats(){
+ $("bookCount").textContent=data.books.length;
+ $("characterCount").textContent=data.characters.length;
+ $("literaryCount").textContent=data.analyses.length+data.literary.length+data.poetry.length;
+ $("writingCount").textContent=data.writing.length;
+}
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';return}
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?found.map(({type,x})=>card(type,x)).join(""):'<div class="empty">没有找到相关资料。</div>';
+}
+function render(){
+ renderStats();Object.keys(data).forEach(renderList);searchAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Language Literature",version:"V9.4",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_LanguageLiterature.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前文学资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定清空全部文学资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+load();render();
+</script>
+</body>
+</html>
