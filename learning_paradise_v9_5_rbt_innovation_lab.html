@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | RBT Innovation Lab V9.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f7;color:#34465a;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#345b78,#78a6b4);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+h1{font-size:25px;margin:0}
+header p{opacity:.9}
+.panel{background:white;border-radius:16px;padding:18px;margin:13px 0;box-shadow:0 4px 16px #29465b0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;color:#8393a1;margin:10px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce5eb;border-radius:9px;background:white;color:#34465a;font:14px Arial,"Microsoft YaHei"}
+textarea{line-height:1.6}
+button{border:0;border-radius:9px;padding:10px 14px;background:#477b96;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf3f6;color:#345b78}
+button.danger{background:#fff0ed;color:#b65d50}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#edf3f6;padding:13px;border-radius:12px;text-align:center}
+.stat strong{font-size:23px;color:#345b78;display:block}
+.muted{font-size:13px;color:#8998a5;line-height:1.6}
+.item{border:1px solid #e2eaf0;border-radius:12px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf3f6;color:#345b78;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;padding:18px;color:#9aa6b0}
+.hidden{display:none}
+.bar{height:8px;background:#edf0f2;border-radius:20px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:#75a6b5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f8;padding:10px;border-radius:8px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🛠️ RBT Innovation Lab</h1>
+<p>设计与科技创新实验室 · Imagine, Design, Create.</p>
+<span class="tag">V9.5</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>🌟 我的创新学习概况</h2>
+<div class="stats">
+<div class="stat"><strong id="knowledgeCount">0</strong><span class="muted">知识记录</span></div>
+<div class="stat"><strong id="designCount">0</strong><span class="muted">设计方案</span></div>
+<div class="stat"><strong id="projectCount">0</strong><span class="muted">创新项目</span></div>
+<div class="stat"><strong id="ideaCount">0</strong><span class="muted">灵感收藏</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📘 RBT 知识点整理</h2>
+<label>知识点名称</label>
+<input id="kTitle" maxlength="150" placeholder="输入课本知识点">
+<div class="grid">
+<div><label>年级</label><select id="kForm"><option>Form 3</option><option>Form 1</option><option>Form 2</option><option>Form 4</option><option>Form 5</option></select></div>
+<div><label>章节</label><input id="kChapter" maxlength="100" placeholder="Chapter / Subtopic"></div>
+</div>
+<label>课本重点</label>
+<textarea id="kContent" rows="4" maxlength="5000" placeholder="记录课本定义、概念、原则及重点……"></textarea>
+<label>华文解释</label>
+<textarea id="kChinese" rows="3" maxlength="3000"></textarea>
+<label>例子与补充说明</label>
+<textarea id="kExample" rows="3" maxlength="3000"></textarea>
+<label>课本页数 / 资料来源</label>
+<input id="kSource" maxlength="300">
+<div class="actions"><button onclick="add('knowledge')">保存知识点</button></div>
+<div id="knowledgeList"></div>
+</section>
+
+<section class="panel">
+<h2>💡 设计思维记录</h2>
+<label>设计主题</label>
+<input id="dTitle" maxlength="150" placeholder="例如：改善书桌收纳">
+<label>发现的问题 / 用户需求</label>
+<textarea id="dProblem" rows="3" maxlength="3000"></textarea>
+<label>设计目标</label>
+<textarea id="dGoal" rows="2" maxlength="2000"></textarea>
+<label>初步构思</label>
+<textarea id="dIdeas" rows="4" maxlength="4000"></textarea>
+<label>方案比较与选择理由</label>
+<textarea id="dCompare" rows="4" maxlength="4000"></textarea>
+<label>最终设计说明</label>
+<textarea id="dFinal" rows="4" maxlength="4000"></textarea>
+<div class="actions"><button onclick="add('designs')">保存设计思维</button></div>
+<div id="designsList"></div>
+</section>
+
+<section class="panel">
+<h2>📐 产品设计档案</h2>
+<label>产品名称</label>
+<input id="pTitle" maxlength="150">
+<div class="grid">
+<div><label>产品类别</label><select id="pType"><option>生活用品</option><option>收纳设计</option><option>家具设计</option><option>环保设计</option><option>电子产品概念</option><option>其他</option></select></div>
+<div><label>设计状态</label><select id="pStatus"><option>构思中</option><option>设计中</option><option>待改进</option><option>已完成</option></select></div>
+</div>
+<label>产品用途</label>
+<textarea id="pPurpose" rows="2" maxlength="2000"></textarea>
+<label>产品特点与功能</label>
+<textarea id="pFeatures" rows="3" maxlength="3000"></textarea>
+<label>尺寸与结构说明</label>
+<textarea id="pStructure" rows="3" maxlength="3000"></textarea>
+<label>设计草图图片链接（选填）</label>
+<input id="pImage" maxlength="1000" placeholder="填写图片链接">
+<label>设计备注</label>
+<textarea id="pNotes" rows="2" maxlength="2000"></textarea>
+<div class="actions"><button onclick="add('products')">保存产品档案</button></div>
+<div id="productsList"></div>
+</section>
+
+<section class="panel">
+<h2>🧰 材料与工具资料库</h2>
+<label>材料 / 工具名称</label>
+<input id="mName" maxlength="150">
+<div class="grid">
+<div><label>资料类别</label><select id="mType"><option>材料</option><option>工具</option><option>零件</option><option>连接方式</option><option>其他</option></select></div>
+<div><label>所属主题</label><input id="mTopic" maxlength="120"></div>
+</div>
+<label>用途与特点</label>
+<textarea id="mUsage" rows="3" maxlength="3000"></textarea>
+<label>优点与限制</label>
+<textarea id="mPros" rows="3" maxlength="3000"></textarea>
+<label>安全与使用注意事项</label>
+<textarea id="mSafety" rows="2" maxlength="2000"></textarea>
+<label>资料来源</label>
+<input id="mSource" maxlength="300">
+<div class="actions"><button onclick="add('materials')">保存资料</button></div>
+<div id="materialsList"></div>
+</section>
+
+<section class="panel">
+<h2>🚀 创新项目管理</h2>
+<label>项目名称</label>
+<input id="jTitle" maxlength="150">
+<div class="grid">
+<div><label>开始日期</label><input id="jStart" type="date"></div>
+<div><label>目标完成日期</label><input id="jEnd" type="date"></div>
+</div>
+<div class="grid">
+<div><label>项目状态</label><select id="jStatus"><option>计划中</option><option>进行中</option><option>测试中</option><option>待改进</option><option>已完成</option></select></div>
+<div><label>目前进度</label><select id="jProgress"><option value="0">0%</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option></select></div>
+</div>
+<label>项目目标</label>
+<textarea id="jGoal" rows="2" maxlength="2000"></textarea>
+<label>制作过程</label>
+<textarea id="jProcess" rows="4" maxlength="4000"></textarea>
+<label>成果与展示说明</label>
+<textarea id="jResult" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('projects')">创建项目</button></div>
+<div id="projectsList"></div>
+</section>
+
+<section class="panel">
+<h2>🔧 问题与改进记录</h2>
+<label>相关产品 / 项目</label>
+<input id="iProject" maxlength="150">
+<label>发现的问题</label>
+<textarea id="iProblem" rows="3" maxlength="3000"></textarea>
+<label>可能原因</label>
+<textarea id="iReason" rows="3" maxlength="3000"></textarea>
+<label>改进方案</label>
+<textarea id="iSolution" rows="3" maxlength="3000"></textarea>
+<label>改进后的结果</label>
+<textarea id="iResult" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('improvements')">保存改进记录</button></div>
+<div id="improvementsList"></div>
+</section>
+
+<section class="panel">
+<h2>✨ 创新灵感收藏夹</h2>
+<label>灵感标题</label>
+<input id="aTitle" maxlength="150">
+<div class="grid">
+<div><label>灵感类别</label><select id="aType"><option>产品设计</option><option>生活改善</option><option>环保创意</option><option>科技应用</option><option>校园创意</option><option>其他</option></select></div>
+<div><label>灵感来源</label><input id="aSource" maxlength="150"></div>
+</div>
+<label>灵感内容</label>
+<textarea id="aContent" rows="4" maxlength="4000"></textarea>
+<label>未来可以怎样发展？</label>
+<textarea id="aFuture" rows="3" maxlength="3000"></textarea>
+<div class="actions"><button onclick="add('ideas')">收藏灵感</button></div>
+<div id="ideasList"></div>
+</section>
+
+<section class="panel">
+<h2>🔍 搜索创新资料</h2>
+<input id="search" oninput="searchAll()" placeholder="搜索知识点、设计、产品或项目……">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出全部资料</button>
+<button class="secondary" onclick="$('file').click()">导入资料</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部资料</button>
+</div>
+<p class="muted">资料保存在当前浏览器，请定期导出备份。课本知识以马来西亚 KSSM RBT 课本及教师指定资料为准。实际制作活动应遵守教师指导和安全要求。</p>
+</section>
+
+</main>
+<footer style="text-align:center;padding:22px;color:#8998a5;font-size:12px">Learning Paradise · RBT Innovation Lab V9.5</footer>
+
+<script>
+const KEY="lp_rbt_innovation_lab_v95";
+const $=id=>document.getElementById(id);
+let data={
+ knowledge:[],designs:[],products:[],materials:[],
+ projects:[],improvements:[],ideas:[]
+};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d)Object.keys(data).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k]});
+ }catch(e){}
+}
+
+const fields={
+ knowledge:["kTitle","kForm","kChapter","kContent","kChinese","kExample","kSource"],
+ designs:["dTitle","dProblem","dGoal","dIdeas","dCompare","dFinal"],
+ products:["pTitle","pType","pStatus","pPurpose","pFeatures","pStructure","pImage","pNotes"],
+ materials:["mName","mType","mTopic","mUsage","mPros","mSafety","mSource"],
+ projects:["jTitle","jStart","jEnd","jStatus","jProgress","jGoal","jProcess","jResult"],
+ improvements:["iProject","iProblem","iReason","iSolution","iResult"],
+ ideas:["aTitle","aType","aSource","aContent","aFuture"]
+};
+
+const names={
+ knowledge:"知识点",designs:"设计思维",products:"产品档案",
+ materials:"材料与工具",projects:"创新项目",
+ improvements:"改进记录",ideas:"灵感收藏"
+};
+
+const titleKeys={
+ knowledge:"kTitle",designs:"dTitle",products:"pTitle",
+ materials:"mName",projects:"jTitle",
+ improvements:"iProject",ideas:"aTitle"
+};
+
+function add(type){
+ const ids=fields[type],values=ids.map(id=>$(id).value.trim());
+ if(!values[0]){alert("请先填写名称或标题。");return}
+ const obj={id:uid(),created:new Date().toISOString()};
+ ids.forEach((id,i)=>obj[id]=values[i]);
+ data[type].push(obj);
+ ids.forEach(id=>$(id).value="");
+ save();render();
+}
+
+function removeItem(type,id){
+ if(!confirm("确定删除这项记录吗？"))return;
+ data[type]=data[type].filter(x=>x.id!==id);
+ save();render();
+}
+
+function del(type,id){
+ return `<button class="danger small" onclick="removeItem('${type}','${id}')">删除</button>`;
+}
+
+function card(type,x){
+ const title=x[titleKeys[type]]||"未命名记录";
+ const detail=Object.entries(x)
+ .filter(([k,v])=>k!=="id"&&k!=="created"&&v&&k!==titleKeys[type])
+ .map(([k,v])=>`<p><b>${esc(k)}：</b>${esc(v)}</p>`).join("");
+
+ let progress="";
+ if(type==="projects"){
+  const n=Math.max(0,Math.min(100,Number(x.jProgress)||0));
+  progress=`<div class="bar"><span style="width:${n}%"></span></div><p class="muted">项目进度：${n}%</p>`;
+ }
+
+ let image="";
+ if(type==="products"&&x.pImage){
+  const safe=/^https?:\/\//i.test(x.pImage);
+  image=safe?`<p><a href="${esc(x.pImage)}" target="_blank" rel="noopener">打开设计图片</a></p>`:
+  `<p class="muted">图片链接不是有效的 HTTP/HTTPS 地址。</p>`;
+ }
+
+ return `<div class="item"><span class="tag">${names[type]}</span>
+ <h3>${esc(title)}</h3>${progress}${image}
+ <details><summary>查看完整记录</summary>${detail}</details>
+ <div class="actions">${del(type,x.id)}</div></div>`;
+}
+
+function renderList(type){
+ $(type+"List").innerHTML=data[type].length?
+ [...data[type]].reverse().map(x=>card(type,x)).join("") :
+ '<div class="empty">还没有记录。</div>';
+}
+
+function renderStats(){
+ $("knowledgeCount").textContent=data.knowledge.length;
+ $("designCount").textContent=data.designs.length+data.products.length;
+ $("projectCount").textContent=data.projects.length;
+ $("ideaCount").textContent=data.ideas.length;
+}
+
+function searchAll(){
+ const q=$("search").value.trim().toLowerCase();
+ if(!q){
+  $("searchResults").innerHTML='<div class="empty">输入关键词开始搜索。</div>';
+  return;
+ }
+ const found=[];
+ Object.keys(data).forEach(type=>data[type].forEach(x=>{
+  const text=Object.entries(x).filter(([k])=>k!=="id").map(([,v])=>v).join(" ");
+  if(text.toLowerCase().includes(q))found.push({type,x});
+ }));
+ $("searchResults").innerHTML=found.length?
+ found.map(({type,x})=>card(type,x)).join("") :
+ '<div class="empty">没有找到相关资料。</div>';
+}
+
+function render(){
+ renderStats();
+ Object.keys(data).forEach(renderList);
+ searchAll();
+}
+
+function exportData(){
+ const blob=new Blob([
+  JSON.stringify({app:"Learning Paradise RBT Innovation Lab",version:"V9.5",data},null,2)
+ ],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="LearningParadise_RBT_InnovationLab.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const f=e.target.files[0];
+ if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!Object.keys(data).every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会覆盖当前 RBT 资料，确定继续吗？"))return;
+   Object.keys(data).forEach(k=>data[k]=d[k]);
+   save();render();alert("导入成功！");
+  }catch(err){
+   alert("文件格式不正确，无法导入。");
+  }finally{
+   e.target.value="";
+  }
+ };
+ r.readAsText(f);
+}
+
+function clearAll(){
+ if(!confirm("确定清空全部 RBT 资料吗？此操作无法恢复。"))return;
+ Object.keys(data).forEach(k=>data[k]=[]);
+ save();render();
+}
+
+load();
+render();
+</script>
+</body>
+</html>
