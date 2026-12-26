@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.3｜统一学习中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78;--red:#d66e7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;color:white;background:linear-gradient(120deg,#6179d8,#9986dc)}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1250px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}
+button.danger{background:#fff0f1;color:var(--red)}button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.progress{height:8px;background:#edf0f6;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:var(--p);border-radius:20px}
+.check{width:auto;margin-right:6px}
+.day{border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌈 学习天堂 · 统一学习中心</h1>
+<p>V18.3｜个人中心 · 学习计划 · 任务管理 · 成长记录 · 知识库</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>学习目标</span><strong id="goalCount">0</strong></div>
+<div class="stat"><span>待完成任务</span><strong id="pendingCount">0</strong></div>
+<div class="stat"><span>已完成任务</span><strong id="doneCount">0</strong></div>
+<div class="stat"><span>知识库资源</span><strong id="resourceCount">0</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="profile">个人中心</button>
+<button data-page="goals">学习目标</button>
+<button data-page="tasks">任务管理</button>
+<button data-page="calendar">学习日历</button>
+<button data-page="growth">成长统计</button>
+<button data-page="library">知识库</button>
+<button data-page="notes">笔记</button>
+<button data-page="cards">知识卡片</button>
+<button data-page="modules">模块管理</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 我的学习空间</h2>
+<div class="notice">今天完成一点也算进步。任务可以按照自己的时间安排，不需要为了完成计划而熬夜或牺牲休息。</div>
+<div class="grid">
+<div class="item"><h3>🎯 当前目标</h3><div id="homeGoals"></div></div>
+<div class="item"><h3>📌 今日任务</h3><div id="todayTasks"></div></div>
+<div class="item"><h3>📈 学习进度</h3><div id="homeProgress"></div></div>
+<div class="item"><h3>🗂️ 知识库概况</h3><div id="homeLibrary"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="profile">
+<div class="panel">
+<h2>👤 个人资料</h2>
+<label>昵称</label><input id="pName" placeholder="我的学习昵称">
+<div class="grid">
+<div><label>当前年级</label><select id="pGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>学习座右铭</label><input id="pMotto" placeholder="每天进步一点点"></div>
+</div>
+<label>本阶段主要目标</label><textarea id="pGoal" placeholder="写下近期想完成的事情"></textarea>
+<button class="primary" onclick="saveProfile()">保存个人资料</button>
+<div id="profilePreview" class="item"></div>
+</div>
+</section>
+
+<section class="page" id="goals">
+<div class="panel">
+<h2>🎯 学习目标管理</h2>
+<label>目标名称</label><input id="gTitle" placeholder="例如：巩固 Science Chapter 1">
+<div class="grid">
+<div><label>目标科目</label><input id="gSubject" placeholder="Science / BM / Mathematics"></div>
+<div><label>目标期限</label><input id="gDate" type="date"></div>
+</div>
+<label>目标说明</label><textarea id="gDesc" placeholder="想达到什么成果？"></textarea>
+<button class="primary" onclick="addGoal()">添加目标</button>
+</div>
+<div class="panel" style="margin-top:12px"><h3>我的目标</h3><div id="goalList"></div></div>
+</section>
+
+<section class="page" id="tasks">
+<div class="panel">
+<h2>📝 任务管理</h2>
+<label>任务名称</label><input id="tTitle" placeholder="例如：复习 1.1 Human Nervous System">
+<div class="grid">
+<div><label>科目</label><input id="tSubject" placeholder="Science"></div>
+<div><label>任务日期</label><input id="tDate" type="date"></div>
+<div><label>任务类型</label><select id="tType"><option>预习</option><option>复习</option><option>整理笔记</option><option>复习巩固</option><option>练习</option><option>学校作业</option><option>其他</option></select></div>
+<div><label>预计时间（分钟）</label><input id="tMinutes" type="number" min="1" max="300" placeholder="15"></div>
+</div>
+<label>补充说明</label><textarea id="tDesc" placeholder="可选"></textarea>
+<button class="primary" onclick="addTask()">添加任务</button>
+</div>
+<div class="panel" style="margin-top:12px">
+<h3>任务列表</h3>
+<div class="grid">
+<div><label>筛选日期</label><input id="taskFilterDate" type="date" onchange="renderTasks()"></div>
+<div><label>任务状态</label><select id="taskFilterStatus" onchange="renderTasks()"><option value="">全部</option><option value="pending">待完成</option><option value="done">已完成</option></select></div>
+</div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="page" id="calendar">
+<div class="panel">
+<h2>📅 学习日历</h2>
+<label>选择日期</label><input type="date" id="calendarDate" onchange="renderCalendar()">
+<div id="calendarResult"></div>
+</div>
+</section>
+
+<section class="page" id="growth">
+<div class="panel">
+<h2>🌱 我的成长记录</h2>
+<div id="growthSummary"></div>
+<h3 style="margin-top:18px">每日完成记录</h3>
+<div id="growthHistory"></div>
+</div>
+</section>
+
+<section class="page" id="library">
+<div class="panel">
+<h2>📚 统一知识库</h2>
+<label>资源标题</label><input id="rTitle" placeholder="资源名称">
+<div class="grid">
+<div><label>资源类型</label><select id="rType"><option>教材资料</option><option>学习笔记</option><option>视频课程</option><option>学习网站</option><option>练习资料</option><option>其他</option></select></div>
+<div><label>年级</label><select id="rGrade"><option>F1</option><option>F2</option><option selected>F3</option><option>F4</option><option>F5</option></select></div>
+<div><label>科目</label><input id="rSubject" placeholder="Science"></div>
+<div><label>章节</label><input id="rChapter" placeholder="Bab 1"></div>
+</div>
+<label>内容说明</label><textarea id="rContent"></textarea>
+<label>资源网址（可选）</label><input id="rUrl" placeholder="https://...">
+<button class="primary" onclick="addResource()">保存资源</button>
+<label>搜索资源</label><input id="rSearch" placeholder="输入关键词" oninput="renderResources()">
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>✏️ 学习笔记</h2>
+<label>笔记标题</label><input id="nTitle" placeholder="笔记标题">
+<label>科目 / 章节</label><div class="grid"><input id="nSubject" placeholder="科目"><input id="nChapter" placeholder="章节"></div>
+<label>笔记正文</label><textarea id="nContent" style="min-height:150px"></textarea>
+<label>重点提醒</label><textarea id="nImportant"></textarea>
+<button class="primary" onclick="addNote()">保存笔记</button>
+<div id="noteList"></div>
+</div>
+</section>
+
+<section class="page" id="cards">
+<div class="panel">
+<h2>🧠 知识卡片</h2>
+<label>卡片主题</label><input id="cTitle" placeholder="主题">
+<label>问题</label><textarea id="cQuestion"></textarea>
+<label>答案</label><textarea id="cAnswer"></textarea>
+<label>科目</label><input id="cSubject" placeholder="Science">
+<button class="primary" onclick="addCard()">添加卡片</button>
+<div class="item" id="cardPractice">点击抽卡，开始回忆练习。</div>
+<div class="actions"><button onclick="drawCard()">抽取卡片</button><button onclick="showAnswer()">显示答案</button><button onclick="masterCard()">标记掌握</button></div>
+<div id="cardList"></div>
+</div>
+</section>
+
+<section class="page" id="modules">
+<div class="panel">
+<h2>🧩 学习天堂模块目录</h2>
+<p class="muted">登记其他页面的文件名或网址，方便集中管理。登记不代表系统已经自动连接或验证文件存在。</p>
+<label>模块名称</label><input id="mTitle" placeholder="模块名称">
+<label>文件名或网址</label><input id="mUrl" placeholder="module.html 或 https://...">
+<label>模块分类</label><select id="mCategory"><option>学习</option><option>管理</option><option>娱乐</option><option>其他</option></select>
+<button class="primary" onclick="addModule()">登记模块</button>
+<div id="moduleList"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 统一数据管理</h2>
+<button class="primary" onclick="exportAll()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input id="importFile" type="file" accept=".json" style="display:none" onchange="importAll(event)">
+<div class="notice">数据保存在当前浏览器。备份文件包含个人资料、目标、任务、日历记录、知识库、笔记、卡片和模块目录。不会自动同步到其他设备。</div>
+<button class="danger" onclick="resetAll()">清空本页面全部数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.3 Unified Student Workspace</footer>
+</main>
+
+<script>
+const KEY="lp_unified_student_workspace_v183";
+const blank={profile:{name:"",grade:"F3",motto:"",goal:""},goals:[],tasks:[],resources:[],notes:[],cards:[],modules:[],mastered:[]};
+function copy(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x&&typeof x==="object"?{...copy(blank),...x}:copy(blank)}catch(e){return copy(blank)}}
+let db=load(),activeCard=null,answerShown=false;
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+const today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>page(b.dataset.page));
+function saveProfile(){db.profile={name:val("pName"),grade:val("pGrade"),motto:val("pMotto"),goal:val("pGoal")};save();alert("个人资料已保存")}
+function addGoal(){if(!val("gTitle"))return alert("请填写目标名称");db.goals.unshift({id:Date.now(),title:val("gTitle"),subject:val("gSubject"),date:val("gDate"),desc:val("gDesc"),progress:0,done:false});["gTitle","gSubject","gDate","gDesc"].forEach(x=>$(x).value="");save()}
+function setGoalProgress(id,n){let g=db.goals.find(x=>x.id===id);if(g){g.progress=Number(n);g.done=g.progress>=100;save()}}
+function deleteGoal(id){if(!confirm("删除这个目标？"))return;db.goals=db.goals.filter(x=>x.id!==id);save()}
+function renderGoals(){
+ $("goalList").innerHTML=db.goals.length?db.goals.map(g=>`<div class="item"><h4>${esc(g.title)}</h4><span class="tag">${esc(g.subject)}</span><span class="tag">${esc(g.date||"未设期限")}</span><p>${esc(g.desc)}</p><div class="progress"><span style="width:${g.progress}%"></span></div><p>完成进度：${g.progress}%</p><input type="range" min="0" max="100" value="${g.progress}" oninput="this.previousElementSibling.textContent='完成进度：'+this.value+'%';this.previousElementSibling.previousElementSibling.firstElementChild.style.width=this.value+'%'" onchange="setGoalProgress(${g.id},this.value)"><div class="actions"><button class="small danger" onclick="deleteGoal(${g.id})">删除目标</button></div></div>`).join(""):'<div class="empty">还没有学习目标</div>';
+}
+function addTask(){if(!val("tTitle"))return alert("请填写任务名称");db.tasks.unshift({id:Date.now(),title:val("tTitle"),subject:val("tSubject"),date:val("tDate")||today(),type:val("tType"),minutes:Number(val("tMinutes"))||0,desc:val("tDesc"),done:false,completedAt:""});["tTitle","tSubject","tDate","tMinutes","tDesc"].forEach(x=>$(x).value="");save()}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);if(t){t.done=!t.done;t.completedAt=t.done?today():"";save()}}
+function deleteTask(id){if(!confirm("删除任务？"))return;db.tasks=db.tasks.filter(x=>x.id!==id);save()}
+function renderTasks(){
+ let date=val("taskFilterDate"),status=val("taskFilterStatus");
+ let a=db.tasks.filter(t=>(!date||t.date===date)&&(!status||(status==="done"?t.done:!t.done)));
+ $("taskList").innerHTML=a.length?a.map(t=>`<div class="item"><h4>${t.done?"✅":"⬜"} ${esc(t.title)}</h4><span class="tag">${esc(t.subject)}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.date)}</span><span class="tag">${t.minutes} 分钟</span><p>${esc(t.desc)}</p><div class="actions"><button class="small" onclick="toggleTask(${t.id})">${t.done?"标记未完成":"完成任务"}</button><button class="small danger" onclick="deleteTask(${t.id})">删除</button></div></div>`).join(""):'<div class="empty">没有符合条件的任务</div>';
+}
+function renderCalendar(){let d=val("calendarDate")||today();$("calendarResult").innerHTML=`<h3>${esc(d)} 的任务</h3>`+(db.tasks.filter(t=>t.date===d).map(t=>`<div class="day">${t.done?"✅":"⬜"} ${esc(t.title)} <span class="tag">${esc(t.subject)}</span></div>`).join("")||'<div class="empty">这一天还没有安排任务</div>')}
+function addResource(){if(!val("rTitle"))return alert("请填写资源标题");let url=val("rUrl");if(url&&!/^https?:\/\//i.test(url))return alert("网址格式不正确");db.resources.unshift({id:Date.now(),title:val("rTitle"),type:val("rType"),grade:val("rGrade"),subject:val("rSubject"),chapter:val("rChapter"),content:val("rContent"),url});["rTitle","rSubject","rChapter","rContent","rUrl"].forEach(x=>$(x).value="");save()}
+function renderResources(){let q=val("rSearch").toLowerCase(),a=db.resources.filter(x=>(x.title+" "+x.subject+" "+x.chapter+" "+x.content).toLowerCase().includes(q));$("resourceList").innerHTML=a.length?a.map(x=>`<div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.grade)}</span><span class="tag">${esc(x.subject)}</span><span class="tag">${esc(x.type)}</span><p>${esc(x.chapter)} · ${esc(x.content)}</p>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">打开资源</a>`:""}<div class="actions"><button class="small danger" onclick="removeEntry('resources',${x.id})">删除</button></div></div>`).join(""):'<div class="empty">暂无资源</div>'}
+function addNote(){if(!val("nTitle")||!val("nContent"))return alert("请填写标题和正文");db.notes.unshift({id:Date.now(),title:val("nTitle"),subject:val("nSubject"),chapter:val("nChapter"),content:val("nContent"),important:val("nImportant")});["nTitle","nSubject","nChapter","nContent","nImportant"].forEach(x=>$(x).value="");save()}
+function renderNotes(){$("noteList").innerHTML=db.notes.map(n=>`<div class="item"><h4>${esc(n.title)}</h4><span class="tag">${esc(n.subject)}</span><span class="tag">${esc(n.chapter)}</span><p>${esc(n.content)}</p><p><b>重点：</b>${esc(n.important)}</p><button class="small danger" onclick="removeEntry('notes',${n.id})">删除</button></div>`).join("")||'<div class="empty">暂无笔记</div>'}
+function addCard(){if(!val("cTitle")||!val("cQuestion")||!val("cAnswer"))return alert("请填写卡片主题、问题和答案");db.cards.unshift({id:Date.now(),title:val("cTitle"),question:val("cQuestion"),answer:val("cAnswer"),subject:val("cSubject")});["cTitle","cQuestion","cAnswer","cSubject"].forEach(x=>$(x).value="");save()}
+function drawCard(){if(!db.cards.length)return alert("请先添加卡片");activeCard=db.cards[Math.floor(Math.random()*db.cards.length)];answerShown=false;$("cardPractice").textContent=activeCard.title+"\n\n问题：\n"+activeCard.question}
+function showAnswer(){if(!activeCard)return alert("请先抽取卡片");answerShown=true;$("cardPractice").textContent=activeCard.title+"\n\n问题：\n"+activeCard.question+"\n\n答案：\n"+activeCard.answer}
+function masterCard(){if(!activeCard||!answerShown)return alert("请先抽卡并显示答案");if(!db.mastered.includes(activeCard.id))db.mastered.push(activeCard.id);save();alert("已记录掌握")}
+function renderCards(){$("cardList").innerHTML=db.cards.map(c=>`<div class="item"><h4>${esc(c.title)}</h4><span class="tag">${esc(c.subject)}</span><p>问题：${esc(c.question)}</p><p>答案：${esc(c.answer)}</p><span class="tag">${db.mastered.includes(c.id)?"已掌握":"待复习"}</span><button class="small danger" onclick="removeCard(${c.id})">删除</button></div>`).join("")||'<div class="empty">暂无卡片</div>'}
+function removeCard(id){if(!confirm("删除卡片？"))return;db.cards=db.cards.filter(x=>x.id!==id);db.mastered=db.mastered.filter(x=>x!==id);save()}
+function addModule(){if(!val("mTitle")||!val("mUrl"))return alert("请填写模块名称和地址");db.modules.unshift({id:Date.now(),title:val("mTitle"),url:val("mUrl"),category:val("mCategory")});$("mTitle").value="";$("mUrl").value="";save()}
+function renderModules(){$("moduleList").innerHTML=db.modules.map(m=>`<div class="item"><h4>${esc(m.title)}</h4><span class="tag">${esc(m.category)}</span><p>${esc(m.url)}</p><div class="actions"><button class="small" onclick="openModule(${m.id})">打开模块</button><button class="small danger" onclick="removeEntry('modules',${m.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无登记模块</div>'}
+function openModule(id){let m=db.modules.find(x=>x.id===id);if(!m)return;let u=m.url;if(/^https?:\/\//i.test(u)){window.open(u,"_blank","noopener");return}if(u.includes("/")||u.includes("\\")||u.includes(".."))return alert("为安全起见，请只填写同目录下的 HTML 文件名");window.open(u,"_blank")}
+function removeEntry(type,id){if(!confirm("确定删除？"))return;db[type]=db[type].filter(x=>x.id!==id);save()}
+function renderProfile(){$("pName").value=db.profile.name||"";$("pGrade").value=db.profile.grade||"F3";$("pMotto").value=db.profile.motto||"";$("pGoal").value=db.profile.goal||"";$("profilePreview").innerHTML=`<h3>${esc(db.profile.name||"我的学习空间")}</h3><p>${esc(db.profile.grade)} · ${esc(db.profile.motto)}</p><p>${esc(db.profile.goal)}</p>`}
+function renderGrowth(){
+ let done=db.tasks.filter(x=>x.done).length,total=db.tasks.length,minutes=db.tasks.filter(x=>x.done).reduce((s,x)=>s+(x.minutes||0),0);
+ $("growthSummary").innerHTML=`<div class="grid"><div class="item"><h3>任务完成率</h3><strong>${total?Math.round(done/total*100):0}%</strong></div><div class="item"><h3>累计学习时间</h3><strong>${minutes} 分钟</strong></div><div class="item"><h3>完成目标</h3><strong>${db.goals.filter(x=>x.progress>=100).length}</strong></div><div class="item"><h3>掌握卡片</h3><strong>${db.mastered.length}</strong></div></div>`;
+ let days={};db.tasks.filter(x=>x.done).forEach(x=>days[x.completedAt||x.date]=(days[x.completedAt||x.date]||0)+1);
+ $("growthHistory").innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,n])=>`<div class="day">${esc(d)}：完成 ${n} 项任务</div>`).join("")||'<div class="empty">完成任务后，这里会出现成长记录</div>';
+}
+function renderHome(){
+ $("homeGoals").innerHTML=db.goals.slice(0,4).map(g=>`<p>${esc(g.title)} · ${g.progress}%</p>`).join("")||'<p class="muted">暂时没有目标</p>';
+ $("todayTasks").innerHTML=db.tasks.filter(t=>t.date===today()).map(t=>`<p>${t.done?"✅":"⬜"} ${esc(t.title)}</p>`).join("")||'<p class="muted">今天没有安排任务</p>';
+ let total=db.tasks.length,done=db.tasks.filter(t=>t.done).length;
+ $("homeProgress").innerHTML=`<p>任务总数：${total}</p><p>已完成：${done}</p><div class="progress"><span style="width:${total?done/total*100:0}%"></span></div>`;
+ $("homeLibrary").innerHTML=`<p>资源：${db.resources.length}</p><p>笔记：${db.notes.length}</p><p>知识卡片：${db.cards.length}</p><p>登记模块：${db.modules.length}</p>`;
+}
+function renderStats(){$("goalCount").textContent=db.goals.length;$("pendingCount").textContent=db.tasks.filter(x=>!x.done).length;$("doneCount").textContent=db.tasks.filter(x=>x.done).length;$("resourceCount").textContent=db.resources.length}
+function renderAll(){renderStats();renderProfile();renderGoals();renderTasks();renderCalendar();renderGrowth();renderResources();renderNotes();renderCards();renderModules();renderHome()}
+function exportAll(){let blob=new Blob([JSON.stringify({app:"Learning Paradise V18.3",data:db},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_3_backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importAll(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!d.profile||!Array.isArray(d.goals)||!Array.isArray(d.tasks)||!Array.isArray(d.resources)||!Array.isArray(d.notes)||!Array.isArray(d.cards)||!Array.isArray(d.modules)||!Array.isArray(d.mastered))throw Error();if(!confirm("导入将覆盖当前页面数据，确定继续？"))return;db=d;save();alert("导入成功")}catch(err){alert("备份文件格式不正确")}e.target.value=""};r.readAsText(f)}
+function resetAll(){if(!confirm("确定清空本页面所有资料？建议先备份。"))return;db=copy(blank);save()}
+$("calendarDate").value=today();
+renderAll();
+</script>
+</body>
+</html>
