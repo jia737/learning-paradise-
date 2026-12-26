@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V11.5 - System Check Centre</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--text:#34445a;--muted:#8794a8;--primary:#5977a8;--border:#e3e9f1;--green:#32866a;--red:#c45e69;--orange:#c28a3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--card);padding:18px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:22px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:18px}
+.hero{padding:22px;border-radius:18px;background:linear-gradient(120deg,#526d9c,#91a4c9);color:white;margin-bottom:16px}
+.hero h2{margin:0 0 8px}
+.hero p{line-height:1.6;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.card,.section{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px}
+.stat{font-size:25px;font-weight:800;margin-top:5px}
+small,.muted{color:var(--muted)}
+.section{margin-top:14px}
+.section h3{margin:0 0 12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);margin:5px 0 10px;font:inherit}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer;min-height:40px}
+button.secondary{background:#edf1f7;color:var(--text)}
+button.danger{background:#bd6570}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9a5c6;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:grid;grid-template-columns:1fr 180px;gap:10px}
+.item{border:1px solid var(--border);border-radius:12px;padding:13px;margin:9px 0;background:var(--card)}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item-name{font-weight:700}
+.tag{font-size:11px;border-radius:20px;padding:5px 9px;background:#edf1f7;color:#526d9c;white-space:nowrap}
+.tag.ok{background:#e4f4ec;color:var(--green)}
+.tag.bad{background:#f9e8e9;color:var(--red)}
+.tag.warn{background:#fff1dc;color:var(--orange)}
+.item p{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap}
+.progress{height:9px;background:#e9edf4;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:var(--green);width:0}
+.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.item-top{align-items:flex-start;flex-direction:column}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🧪 Learning Paradise · System Check Centre</h1>
+<p>V11.5 · 建筑检查、问题追踪与修复记录</p>
+</header>
+<main>
+<section class="hero">
+<h2>让每一座学习建筑都稳定运行。</h2>
+<p>集中记录模块测试结果，追踪问题，逐步完成上线前检查。此页面不会自动访问或修改其他 HTML 文件。</p>
+</section>
+
+<div class="grid">
+<div class="card"><small>建筑总数</small><div class="stat" id="total">0</div></div>
+<div class="card"><small>通过检查</small><div class="stat" id="passed">0</div></div>
+<div class="card"><small>待检查</small><div class="stat" id="pending">0</div></div>
+<div class="card"><small>发现问题</small><div class="stat" id="issues">0</div></div>
+</div>
+
+<section class="section">
+<h3>📊 总体检查进度</h3>
+<div id="progressText" class="muted">尚未开始检查</div>
+<div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<section class="section">
+<h3>➕ 添加检查项目</h3>
+<label>建筑名称</label>
+<input id="name" placeholder="例如：Science Lab">
+<label>文件名称</label>
+<input id="filename" placeholder="例如：learning_paradise_v9_0_science_lab.html">
+<label>检查类别</label>
+<select id="category">
+<option>页面显示</option><option>按钮功能</option><option>数据储存</option>
+<option>导入与导出</option><option>手机适配</option><option>内容准确性</option>
+<option>安全与隐私</option><option>其他</option>
+</select>
+<label>检查备注</label>
+<textarea id="note" placeholder="记录要检查的功能或问题"></textarea>
+<button onclick="addItem()">添加项目</button>
+</section>
+
+<section class="section">
+<h3>🔍 检查清单</h3>
+<div class="toolbar">
+<input id="search" placeholder="搜索建筑名称或文件..." oninput="render()">
+<select id="filter" onchange="render()">
+<option value="all">全部状态</option>
+<option value="待检查">待检查</option>
+<option value="通过">通过</option>
+<option value="有问题">有问题</option>
+<option value="修复中">修复中</option>
+</select>
+</div>
+<div id="list"></div>
+</section>
+
+<section class="section">
+<h3>📝 检查记录</h3>
+<div id="history" class="muted">还没有检查记录。</div>
+</section>
+
+<section class="section">
+<h3>💾 数据管理</h3>
+<p class="muted">数据保存在当前浏览器。可导出备份，之后在其他设备导入。</p>
+<div class="actions">
+<button onclick="exportData()">导出检查数据</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<button class="danger" onclick="clearData()">清空全部记录</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<p id="message" aria-live="polite"></p>
+</section>
+</main>
+<footer>Learning Paradise V11.5 · System Check Centre</footer>
+
+<script>
+const KEY="lp_system_check_centre_v115";
+let items=[];
+let history=[];
+const initial=[
+["Main City","learning_paradise_v4_7_main_city.html"],
+["Academy","learning_paradise_v3_1_academy.html"],
+["Personal Room","learning_paradise_v4_6_complete_room.html"],
+["Library","learning_paradise_v4_8_library.html"],
+["Activity Plaza","learning_paradise_v5_1_activity_plaza.html"],
+["Achievement Hall","learning_paradise_v5_2_achievement_hall.html"],
+["Reward Center","learning_paradise_v5_3_reward_center.html"],
+["Study Planner","learning_paradise_v5_4_study_planner.html"],
+["Notes Studio","learning_paradise_v5_5_notes_studio.html"],
+["Mind Map Studio","learning_paradise_v5_6_mind_map_studio.html"],
+["Question Bank","learning_paradise_v5_7_question_bank.html"],
+["Exam Hall","learning_paradise_v5_8_exam_hall.html"],
+["Memory Trainer","learning_paradise_v5_9_memory_trainer.html"],
+["Dictionary","learning_paradise_v6_0_dictionary.html"],
+["Language Lab","learning_paradise_v6_1_language_lab.html"],
+["Homework Hub","learning_paradise_v6_2_homework_hub.html"],
+["Project Studio","learning_paradise_v6_3_project_studio.html"],
+["Focus Room","learning_paradise_v6_4_focus_room.html"],
+["Study Analytics","learning_paradise_v6_5_study_analytics.html"],
+["Study Journal","learning_paradise_v6_6_study_journal.html"],
+["Goal Garden","learning_paradise_v6_7_goal_garden.html"],
+["Creative Studio","learning_paradise_v6_8_creative_studio.html"],
+["Portfolio","learning_paradise_v6_9_portfolio.html"],
+["Exam Calendar","learning_paradise_v7_0_exam_calendar.html"],
+["Revision Tracker","learning_paradise_v7_1_revision_tracker.html"],
+["Grade Tracker","learning_paradise_v7_2_grade_tracker.html"],
+["Study Challenge","learning_paradise_v7_3_study_challenge.html"],
+["Resource Library","learning_paradise_v7_4_resource_library.html"],
+["Study Group","learning_paradise_v7_5_study_group.html"],
+["Habit Tracker","learning_paradise_v7_6_habit_tracker.html"],
+["Study Dashboard","learning_paradise_v7_7_study_dashboard.html"],
+["Study Calendar","learning_paradise_v7_8_study_calendar.html"],
+["Study Report","learning_paradise_v7_9_study_report.html"],
+["Study Timetable","learning_paradise_v8_0_study_timetable.html"],
+["School Life","learning_paradise_v8_1_school_life.html"],
+["Personal Growth","learning_paradise_v8_2_personal_growth.html"],
+["Knowledge Explorer","learning_paradise_v8_3_knowledge_explorer.html"],
+["Finance Center","learning_paradise_v8_4_finance_center.html"],
+["Writing Studio","learning_paradise_v8_5_writing_studio.html"],
+["Future Career","learning_paradise_v8_6_future_career.html"],
+["Digital Skills","learning_paradise_v8_7_digital_skills.html"],
+["Presentation Studio","learning_paradise_v8_8_presentation_studio.html"],
+["Reading Paradise","learning_paradise_v8_9_reading_paradise.html"],
+["Science Lab","learning_paradise_v9_0_science_lab.html"],
+["History Time Machine","learning_paradise_v9_3_history_time_machine.html"],
+["Language Literature","learning_paradise_v9_4_language_literature.html"],
+["RBT Innovation Lab","learning_paradise_v9_5_rbt_innovation_lab.html"],
+["Moral Values Lab","learning_paradise_v9_7_moral_values_lab.html"],
+["PJPK Learning Hub","learning_paradise_v9_8_pjpk_learning_hub.html"],
+["PSV Art Design Studio","learning_paradise_v9_9_psv_art_design_studio.html"],
+["Bahasa Melayu Studio","learning_paradise_v10_3_bahasa_melayu_studio.html"],
+["Chinese Language Studio","learning_paradise_v10_4_chinese_language_studio.html"],
+["English Excellence Studio","learning_paradise_v10_5_english_excellence_studio.html"],
+["Mathematics Centre","learning_paradise_v10_6_mathematics_centre.html"],
+["Geography Data Studio","learning_paradise_v10_7_geography_data_studio.html"],
+["Homework Assistant","learning_paradise_v10_8_homework_assistant.html"],
+["Mock Exam Centre","learning_paradise_v10_9_mock_exam_centre.html"],
+["Interactive Learning Room","learning_paradise_v11_0_interactive_learning_room.html"],
+["Revision Recall Centre","learning_paradise_v11_1_revision_recall_centre.html"],
+["Data Sync Centre","learning_paradise_v11_3_data_sync_centre.html"],
+["Responsive Design Centre","learning_paradise_v11_4_responsive_design_centre.html"]
+];
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d&&Array.isArray(d.items)){items=d.items;history=Array.isArray(d.history)?d.history:[]}
+ }catch(e){}
+ if(!items.length){
+  items=initial.map(([name,file])=>({id:uid(),name,file,category:"综合检查",note:"检查页面能否打开、主要功能、数据保存及手机显示。",status:"待检查",updated:"尚未检查"}));
+ }
+ render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items,history,updated:new Date().toISOString()}))}catch(e){msg("保存失败，请检查浏览器储存空间。")}}
+function msg(t){document.getElementById("message").textContent=t}
+function addItem(){
+ const name=document.getElementById("name").value.trim();
+ const file=document.getElementById("filename").value.trim();
+ if(!name){msg("请填写建筑名称。");return}
+ items.unshift({id:uid(),name,file,category:document.getElementById("category").value,note:document.getElementById("note").value.trim(),status:"待检查",updated:"尚未检查"});
+ ["name","filename","note"].forEach(id=>document.getElementById(id).value="");
+ save();render();msg("已添加检查项目。");
+}
+function update(id,status){
+ const x=items.find(i=>i.id===id);if(!x)return;
+ x.status=status;x.updated=new Date().toLocaleString();
+ history.unshift({name:x.name,status,time:x.updated});
+ history=history.slice(0,100);save();render();
+}
+function editNote(id){
+ const x=items.find(i=>i.id===id);if(!x)return;
+ const n=prompt("更新检查备注：",x.note||"");
+ if(n===null)return;x.note=n;x.updated=new Date().toLocaleString();save();render();
+}
+function removeItem(id){
+ if(!confirm("确定删除这个检查项目？"))return;
+ items=items.filter(i=>i.id!==id);save();render();
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const f=document.getElementById("filter").value;
+ const filtered=items.filter(x=>(x.name+" "+x.file).toLowerCase().includes(q)&&(f==="all"||x.status===f));
+ const passed=items.filter(x=>x.status==="通过").length;
+ const pending=items.filter(x=>x.status==="待检查").length;
+ const issues=items.filter(x=>x.status==="有问题").length;
+ const fixed=items.filter(x=>x.status==="修复中").length;
+ document.getElementById("total").textContent=items.length;
+ document.getElementById("passed").textContent=passed;
+ document.getElementById("pending").textContent=pending;
+ document.getElementById("issues").textContent=issues;
+ const percent=items.length?Math.round(passed/items.length*100):0;
+ document.getElementById("progressBar").style.width=percent+"%";
+ document.getElementById("progressText").textContent=percent+"% 已通过 · "+fixed+" 项修复中 · "+issues+" 项有问题";
+ const list=document.getElementById("list");
+ if(!filtered.length){list.innerHTML='<div class="empty">没有符合条件的项目。</div>'}
+ else{
+  list.innerHTML=filtered.map(x=>{
+   const tag=x.status==="通过"?"ok":x.status==="有问题"?"bad":x.status==="修复中"?"warn":"";
+   return `<article class="item">
+    <div class="item-top"><div class="item-name">${esc(x.name)}</div><span class="tag ${tag}">${esc(x.status)}</span></div>
+    <p>${esc(x.file||"未填写文件名")}<br>类别：${esc(x.category)}<br>${esc(x.note||"暂无备注")}<br>最近更新：${esc(x.updated)}</p>
+    <div class="item-actions">
+    <button onclick="update('${x.id}','通过')">✓ 通过</button>
+    <button onclick="update('${x.id}','有问题')" style="background:#bd6570">发现问题</button>
+    <button onclick="update('${x.id}','修复中')" style="background:#bd8b48">修复中</button>
+    <button class="secondary" onclick="update('${x.id}','待检查')">重置状态</button>
+    <button class="secondary" onclick="editNote('${x.id}')">编辑备注</button>
+    <button class="danger" onclick="removeItem('${x.id}')">删除</button>
+    </div></article>`;
+  }).join("");
+ }
+ document.getElementById("history").innerHTML=history.length?history.slice(0,20).map(h=>`<div class="item"><b>${esc(h.name)}</b> · ${esc(h.status)}<p>${esc(h.time)}</p></div>`).join(""):"还没有检查记录。";
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportData(){
+ const blob=new Blob([JSON.stringify({version:"11.5",items,history},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_system_check_backup.json";a.click();URL.revokeObjectURL(a.href);msg("检查数据已导出。");
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!d||!Array.isArray(d.items)||!d.items.every(x=>x&&typeof x.name==="string"&&typeof x.status==="string"))throw Error();
+   if(!confirm("导入会替换目前的检查清单，确定继续？"))return;
+   items=d.items;history=Array.isArray(d.history)?d.history:[];save();render();msg("备份导入成功。");
+  }catch(err){msg("文件格式不正确，无法导入。")}
+  e.target.value="";
+ };
+ r.readAsText(file);
+}
+function clearData(){
+ if(!confirm("确定清空所有检查记录？此操作无法撤销。"))return;
+ items=[];history=[];save();render();msg("已清空。");
+}
+load();
+</script>
+</body>
+</html>
