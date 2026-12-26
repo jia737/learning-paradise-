@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7c3aed">
+<title>Mind Map Studio V5.6</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ff;color:#30234b;font-family:Arial,sans-serif}
+header{padding:28px 18px;text-align:center;color:white;background:linear-gradient(130deg,#4c1d95,#7c3aed,#c084fc)}
+header h1{margin:0;font-size:27px}
+header p{color:#ede9fe}
+main{max-width:1050px;margin:auto;padding:15px}
+.card{background:white;border:1px solid #e9ddff;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 4px 14px #4c1d9509}
+h2{font-size:19px;margin:0 0 13px}
+.muted{color:#8b8299;font-size:13px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd0f5;border-radius:9px;margin:5px 0 12px;background:white;color:#30234b;font:inherit}
+label{font-size:13px}
+button{border:0;border-radius:10px;padding:10px 13px;background:#7c3aed;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#ede9fe;color:#5b21b6}
+button.danger{background:#fee2e2;color:#991b1b}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.mapcard{border:1px solid #e9ddff;border-radius:14px;padding:14px;margin:9px 0;background:#fdfcff}
+.node{padding:11px 13px;border-radius:11px;margin:8px 0;background:#f3e8ff;border-left:5px solid #7c3aed}
+.node.level2{margin-left:22px;background:#f5f3ff;border-left-color:#a78bfa}
+.node.level3{margin-left:44px;background:#faf5ff;border-left-color:#c084fc}
+.node-title{font-weight:bold}
+.node-note{font-size:13px;color:#786b8b;white-space:pre-wrap;margin-top:5px}
+.tag{display:inline-block;font-size:11px;padding:4px 8px;border-radius:20px;background:#ede9fe;color:#5b21b6;margin:2px}
+.empty{text-align:center;padding:25px;color:#8b8299}
+#editor{display:none}
+footer{text-align:center;padding:20px;color:#9589a8;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🧠 Mind Map Studio</h1>
+<p>思维导图中心 · 把复杂知识变得清晰</p>
+</header>
+
+<main>
+<section class="card">
+<h2>📊 我的导图</h2>
+<div class="grid">
+<div><h2 id="total">0</h2><span class="muted">全部导图</span></div>
+<div><h2 id="nodes">0</h2><span class="muted">全部知识节点</span></div>
+<div><h2 id="subjects">0</h2><span class="muted">涉及科目</span></div>
+</div>
+</section>
+
+<section class="card">
+<div class="row">
+<h2>🔎 导图库</h2>
+<button onclick="newMap()">＋ 创建导图</button>
+</div>
+<input id="search" placeholder="搜索导图名称、科目或节点内容……" oninput="renderMaps()">
+<select id="filter" onchange="renderMaps()">
+<option value="">全部科目</option>
+</select>
+<div id="mapList"></div>
+</section>
+
+<section class="card" id="editor">
+<div class="row">
+<h2 id="editorTitle">✨ 创建新导图</h2>
+<button class="secondary" onclick="closeEditor()">关闭</button>
+</div>
+
+<label>导图名称</label>
+<input id="mapTitle" maxlength="100" placeholder="例如：Chapter 1 Human Nervous System">
+
+<label>科目</label>
+<select id="mapSubject"></select>
+
+<label>章节</label>
+<input id="mapChapter" maxlength="60" placeholder="例如：1.1">
+
+<label>中心主题</label>
+<input id="rootTitle" maxlength="100" placeholder="输入这张导图的核心主题">
+
+<label>中心主题说明（可选）</label>
+<textarea id="rootNote" rows="2" maxlength="500" placeholder="简短说明中心主题……"></textarea>
+
+<div class="row">
+<h2>🌿 分支节点</h2>
+<button class="secondary" onclick="addNode()">＋ 添加分支</button>
+</div>
+<div id="nodeEditor"></div>
+
+<div class="row">
+<button onclick="saveMap()">保存导图</button>
+<button class="secondary" onclick="closeEditor()">取消</button>
+</div>
+</section>
+
+<section class="card">
+<h2>💾 数据管理</h2>
+<div class="row">
+<button class="secondary" onclick="exportAll()">导出全部导图</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+<p class="muted">导图保存在当前浏览器。导出 JSON 可以备份或转移数据。</p>
+</section>
+</main>
+
+<footer>Learning Paradise · Mind Map Studio V5.6</footer>
+
+<script>
+const KEY="lp_mind_map_studio_v56";
+
+const SUBJECT_LIST=[
+"Science","Mathematics","Sejarah","Bahasa Melayu","English",
+"Bahasa Cina","Geography","RBT","Pendidikan Moral","PSV","PJPK"
+];
+
+function emptyData(){return {maps:[]}}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  return d&&Array.isArray(d.maps)?d:emptyData();
+ }catch(e){return emptyData()}
+}
+
+let data=load();
+let editingId=null;
+let editingNodes=[];
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function uid(){
+ return "node_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+}
+
+function initSubjects(){
+ const options=SUBJECT_LIST.map(s=>`<option>${esc(s)}</option>`).join("");
+ document.getElementById("mapSubject").innerHTML=options;
+ document.getElementById("filter").innerHTML='<option value="">全部科目</option>'+options;
+}
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+
+function newMap(){
+ editingId=null;
+ editingNodes=[];
+ document.getElementById("editorTitle").textContent="✨ 创建新导图";
+ document.getElementById("mapTitle").value="";
+ document.getElementById("mapChapter").value="";
+ document.getElementById("rootTitle").value="";
+ document.getElementById("rootNote").value="";
+ document.getElementById("nodeEditor").innerHTML="";
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function closeEditor(){
+ document.getElementById("editor").style.display="none";
+ editingId=null;
+ editingNodes=[];
+}
+
+function addNode(parentId=null){
+ const node={
+  id:uid(),
+  parentId,
+  title:"",
+  note:"",
+  color:"purple"
+ };
+ editingNodes.push(node);
+ renderNodeEditor();
+}
+
+function removeNode(id){
+ const ids=new Set([id]);
+ let changed=true;
+ while(changed){
+  changed=false;
+  editingNodes.forEach(n=>{
+   if(ids.has(n.parentId)&&!ids.has(n.id)){
+    ids.add(n.id);
+    changed=true;
+   }
+  });
+ }
+ editingNodes=editingNodes.filter(n=>!ids.has(n.id));
+ renderNodeEditor();
+}
+
+function renderNodeEditor(){
+ const root=document.getElementById("nodeEditor");
+ if(!editingNodes.length){
+  root.innerHTML='<p class="empty">还没有分支，点击「添加分支」开始。</p>';
+  return;
+ }
+
+ root.innerHTML=editingNodes.map((n,i)=>`
+  <div class="mapcard">
+   <div class="row">
+    <b>分支 ${i+1}</b>
+    <button class="danger" onclick="removeNode('${n.id}')">删除</button>
+   </div>
+   <label>父节点</label>
+   <select onchange="changeParent('${n.id}',this.value)">
+    <option value="">中心主题</option>
+    ${editingNodes.filter(p=>p.id!==n.id).map(p=>
+     `<option value="${p.id}" ${n.parentId===p.id?"selected":""}>${esc(p.title||"未命名节点")}</option>`
+    ).join("")}
+   </select>
+   <label>分支标题</label>
+   <input maxlength="100" value="${esc(n.title)}"
+    oninput="updateNode('${n.id}','title',this.value)" placeholder="输入知识点">
+   <label>说明或例子</label>
+   <textarea rows="2" maxlength="500"
+    oninput="updateNode('${n.id}','note',this.value)"
+    placeholder="填写解释、例子或记忆提示……">${esc(n.note)}</textarea>
+   <label>颜色</label>
+   <select onchange="updateNode('${n.id}','color',this.value)">
+    <option value="purple" ${n.color==="purple"?"selected":""}>紫色</option>
+    <option value="blue" ${n.color==="blue"?"selected":""}>蓝色</option>
+    <option value="green" ${n.color==="green"?"selected":""}>绿色</option>
+    <option value="orange" ${n.color==="orange"?"selected":""}>橙色</option>
+    <option value="pink" ${n.color==="pink"?"selected":""}>粉色</option>
+   </select>
+   <button class="secondary" onclick="addNode('${n.id}')">＋ 添加子分支</button>
+  </div>
+ `).join("");
+}
+
+function updateNode(id,key,value){
+ const n=editingNodes.find(x=>x.id===id);
+ if(n)n[key]=value;
+}
+
+function changeParent(id,parentId){
+ const n=editingNodes.find(x=>x.id===id);
+ if(!n)return;
+
+ if(parentId===id||isDescendant(parentId,id)){
+  alert("不能把节点放到自己的子节点下面。");
+  renderNodeEditor();
+  return;
+ }
+ n.parentId=parentId||null;
+}
+
+function isDescendant(candidate,parent){
+ let current=editingNodes.find(x=>x.id===candidate);
+ while(current){
+  if(current.parentId===parent)return true;
+  current=editingNodes.find(x=>x.id===current.parentId);
+ }
+ return false;
+}
+
+function saveMap(){
+ const title=document.getElementById("mapTitle").value.trim();
+ const subject=document.getElementById("mapSubject").value;
+ const chapter=document.getElementById("mapChapter").value.trim();
+ const rootTitle=document.getElementById("rootTitle").value.trim();
+ const rootNote=document.getElementById("rootNote").value.trim();
+
+ if(!title||!rootTitle){
+  alert("请填写导图名称和中心主题。");
+  return;
+ }
+
+ if(editingNodes.some(n=>!n.title.trim())){
+  alert("请填写所有分支标题，或删除空白分支。");
+  return;
+ }
+
+ const map={
+  id:editingId||uid(),
+  title,subject,chapter,rootTitle,rootNote,
+  nodes:editingNodes.map(n=>({...n})),
+  updated:new Date().toISOString()
+ };
+
+ if(editingId){
+  const index=data.maps.findIndex(m=>m.id===editingId);
+  if(index<0)return;
+  data.maps[index]=map;
+ }else{
+  map.created=new Date().toISOString();
+  data.maps.unshift(map);
+ }
+
+ saveData();
+ closeEditor();
+}
+
+function editMap(id){
+ const m=data.maps.find(x=>x.id===id);
+ if(!m)return;
+
+ editingId=id;
+ editingNodes=(m.nodes||[]).map(n=>({...n}));
+
+ document.getElementById("editorTitle").textContent="✏️ 编辑导图";
+ document.getElementById("mapTitle").value=m.title;
+ document.getElementById("mapSubject").value=m.subject;
+ document.getElementById("mapChapter").value=m.chapter||"";
+ document.getElementById("rootTitle").value=m.rootTitle;
+ document.getElementById("rootNote").value=m.rootNote||"";
+
+ renderNodeEditor();
+ document.getElementById("editor").style.display="block";
+ document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteMap(id){
+ if(!confirm("确定删除这张思维导图吗？"))return;
+ data.maps=data.maps.filter(m=>m.id!==id);
+ saveData();
+}
+
+function renderTree(m,parentId=null,depth=0,visited=new Set()){
+ if(depth>20)return "";
+ const children=(m.nodes||[]).filter(n=>(n.parentId||null)===parentId);
+ return children.map(n=>{
+  if(visited.has(n.id))return "";
+  visited.add(n.id);
+  const colors={
+   purple:"#7c3aed",blue:"#2563eb",green:"#16a34a",
+   orange:"#ea580c",pink:"#db2777"
+  };
+  return `
+   <div class="node ${depth===0?"level2":"level3"}"
+    style="border-left-color:${colors[n.color]||colors.purple}">
+    <div class="node-title">${esc(n.title)}</div>
+    ${n.note?`<div class="node-note">${esc(n.note)}</div>`:""}
+   </div>
+   ${renderTree(m,n.id,depth+1,visited)}
+  `;
+ }).join("");
+}
+
+function renderMaps(){
+ const q=document.getElementById("search").value.toLowerCase().trim();
+ const subject=document.getElementById("filter").value;
+
+ const maps=data.maps.filter(m=>{
+  if(subject&&m.subject!==subject)return false;
+  const text=[
+   m.title,m.subject,m.chapter,m.rootTitle,m.rootNote,
+   ...(m.nodes||[]).flatMap(n=>[n.title,n.note])
+  ].join(" ").toLowerCase();
+  return !q||text.includes(q);
+ });
+
+ const el=document.getElementById("mapList");
+ if(!maps.length){
+  el.innerHTML='<div class="empty">🧠 暂时没有导图，创建你的第一张吧！</div>';
+  return;
+ }
+
+ el.innerHTML=maps.map(m=>`
+  <article class="mapcard">
+   <div class="row">
+    <div>
+     <span class="tag">${esc(m.subject)}</span>
+     ${m.chapter?`<span class="tag">${esc(m.chapter)}</span>`:""}
+    </div>
+    <span class="muted">${(m.nodes||[]).length} 个节点</span>
+   </div>
+   <h2>${esc(m.title)}</h2>
+   <div class="node" style="border-left-color:#4c1d95;background:#ede9fe">
+    <div class="node-title">🌟 ${esc(m.rootTitle)}</div>
+    ${m.rootNote?`<div class="node-note">${esc(m.rootNote)}</div>`:""}
+   </div>
+   ${renderTree(m)}
+   <div class="row" style="margin-top:12px">
+    <button onclick="editMap('${m.id}')">编辑导图</button>
+    <button class="secondary" onclick="exportOne('${m.id}')">导出</button>
+    <button class="danger" onclick="deleteMap('${m.id}')">删除</button>
+   </div>
+  </article>
+ `).join("");
+}
+
+function renderStats(){
+ document.getElementById("total").textContent=data.maps.length;
+ document.getElementById("nodes").textContent=data.maps.reduce((sum,m)=>sum+(m.nodes||[]).length,0);
+ document.getElementById("subjects").textContent=new Set(data.maps.map(m=>m.subject)).size;
+}
+
+function render(){
+ renderStats();
+ renderMaps();
+}
+
+function download(obj,name){
+ const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function exportOne(id){
+ const m=data.maps.find(x=>x.id===id);
+ if(m)download(m,"Mind_Map.json");
+}
+
+function exportAll(){
+ download(data,"Learning_Paradise_Mind_Maps.json");
+}
+
+function importData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   const maps=Array.isArray(parsed)?parsed:parsed.maps;
+   if(!Array.isArray(maps))throw new Error("文件格式不正确");
+
+   const valid=maps.filter(m=>
+    m&&typeof m.title==="string"&&
+    typeof m.rootTitle==="string"&&
+    Array.isArray(m.nodes)
+   );
+
+   if(!valid.length)throw new Error("没有找到有效导图");
+   if(!confirm("找到 "+valid.length+" 张导图，导入后会加入现有导图库。继续吗？"))return;
+
+   data.maps=[...valid.map(m=>({...m,id:uid()})),...data.maps];
+   saveData();
+   alert("导入成功！");
+  }catch(e){
+   alert("导入失败："+e.message);
+  }finally{
+   event.target.value="";
+  }
+ };
+ reader.readAsText(file);
+}
+
+initSubjects();
+render();
+</script>
+</body>
+</html>
