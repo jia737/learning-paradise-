@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise｜Focus Room V6.4</title>
+<style>
+:root{--bg:#f4f3ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--green:#43a987}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#7465d3,#a18de9);color:white;padding:25px 20px}
+.wrap{max-width:900px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}header p{opacity:.9;margin:8px 0}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:14px}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.green{background:#e4f6ee;color:#23845f}
+button.danger{background:#fff0f1;color:#c65365}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f7f5ff;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--main)}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.timer{text-align:center;padding:24px 10px}
+.time{font-size:clamp(54px,14vw,90px);font-weight:bold;letter-spacing:3px;color:var(--main);font-variant-numeric:tabular-nums}
+.mode{display:inline-block;background:var(--soft);color:var(--main);padding:7px 13px;border-radius:30px;font-size:13px}
+.progress{height:9px;background:#eceaf5;border-radius:20px;overflow:hidden;margin:20px auto;max-width:420px}
+.progress div{height:100%;background:var(--main);width:0%;transition:width .3s}
+.history{padding:12px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>⏳ Focus Room</h1>
+<p>专注空间 · One step at a time.</p>
+<span class="mode">V6.4</span>
+<span class="mode">Focus Timer</span>
+<span class="mode">Study History</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>📊 今日专注统计</h2>
+<div class="stats">
+<div class="stat"><strong id="todayTime">0</strong><span class="muted">今日分钟</span></div>
+<div class="stat"><strong id="todaySessions">0</strong><span class="muted">完成次数</span></div>
+<div class="stat"><strong id="totalTime">0</strong><span class="muted">累计分钟</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🎯 专注计时器</h2>
+<div class="timer">
+<span id="modeLabel" class="mode">专注模式</span>
+<div class="time" id="clock">25:00</div>
+<div class="muted" id="timerHint">准备好后，开始你的专注时光。</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="actions" style="justify-content:center">
+<button id="startBtn" onclick="startTimer()">开始</button>
+<button class="secondary" onclick="pauseTimer()">暂停</button>
+<button class="secondary" onclick="resetTimer()">重置</button>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>⚙️ 自定义设置</h2>
+<div class="grid">
+<div><label>专注时间（分钟）</label><input id="focusMin" type="number" min="1" max="180" value="25"></div>
+<div><label>短休息（分钟）</label><input id="shortMin" type="number" min="1" max="60" value="5"></div>
+<div><label>长休息（分钟）</label><input id="longMin" type="number" min="1" max="90" value="15"></div>
+<div><label>科目</label>
+<select id="subject">
+<option>Science</option><option>Mathematics</option><option>Sejarah</option>
+<option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option>
+<option>Geography</option><option>RBT</option><option>Pendidikan Moral</option>
+<option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+</div>
+<label>本次学习内容</label>
+<input id="task" placeholder="例如：Revision Chapter 1">
+<div class="actions"><button onclick="applySettings()" class="secondary">应用设置</button></div>
+<p class="muted">时间可以根据自己的状态调整。休息也是学习的一部分。</p>
+</section>
+
+<section class="panel">
+<h2>🌿 休息空间</h2>
+<p>完成专注后，可以选择短休息或长休息。也可以直接结束计时，自由安排。</p>
+<div class="actions">
+<button class="green" onclick="setBreak('short')">短休息</button>
+<button class="green" onclick="setBreak('long')">长休息</button>
+<button class="secondary" onclick="setFocus()">返回专注模式</button>
+</div>
+<p class="muted">休息时可以喝水、走动、看看远处，或暂时离开屏幕。</p>
+</section>
+
+<section class="panel">
+<h2>📚 专注历史</h2>
+<div class="grid">
+<div><label>查看日期</label><input type="date" id="historyDate" onchange="renderHistory()"></div>
+<div><label>筛选科目</label><select id="historySubject" onchange="renderHistory()">
+<option value="">全部科目</option>
+<option>Science</option><option>Mathematics</option><option>Sejarah</option><option>Bahasa Melayu</option><option>English</option><option>Bahasa Cina</option><option>Geography</option><option>RBT</option><option>Pendidikan Moral</option><option>PSV</option><option>PJPK</option><option>其他</option>
+</select></div>
+</div>
+<div id="historyList"></div>
+<div class="actions">
+<button class="secondary" onclick="exportHistory()">导出记录</button>
+<button class="danger" onclick="clearHistory()">清空记录</button>
+</div>
+</section>
+</main>
+<footer>Learning Paradise · Focus Room V6.4</footer>
+
+<script>
+const KEY="lp_focus_room_v64";
+let records=[];
+let mode="focus",totalSeconds=1500,remaining=1500;
+let running=false,interval=null,lastTick=0;
+let completedFocus=0;
+const $=id=>document.getElementById(id);
+function today(){return new Date().toLocaleDateString("en-CA")}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"[]");records=Array.isArray(d)?d:[]}
+ catch(e){records=[]}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(records))}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function renderClock(){
+ $("clock").textContent=fmt(remaining);
+ $("bar").style.width=((totalSeconds-remaining)/totalSeconds*100)+"%";
+ $("modeLabel").textContent=mode==="focus"?"专注模式":mode==="short"?"短休息":"长休息";
+ $("timerHint").textContent=running?"正在计时……":remaining===0?"本轮计时已结束。": "准备好后，开始你的专注时光。";
+ $("startBtn").textContent=running?"计时中":"开始";
+}
+function stopInterval(){if(interval){clearInterval(interval);interval=null}running=false}
+function startTimer(){
+ if(running)return;
+ if(remaining<=0)resetTimer();
+ running=true;lastTick=Date.now();
+ interval=setInterval(()=>{
+  const now=Date.now();
+  const elapsed=Math.floor((now-lastTick)/1000);
+  if(elapsed>0){remaining=Math.max(0,remaining-elapsed);lastTick+=elapsed*1000;renderClock()}
+  if(remaining<=0){stopInterval();finishTimer()}
+ },250);
+ renderClock();
+}
+function pauseTimer(){stopInterval();renderClock()}
+function resetTimer(){
+ stopInterval();remaining=totalSeconds;renderClock();
+}
+function applySettings(){
+ const f=Number($("focusMin").value),s=Number($("shortMin").value),l=Number($("longMin").value);
+ if(!Number.isInteger(f)||f<1||f>180||!Number.isInteger(s)||s<1||s>60||!Number.isInteger(l)||l<1||l>90){alert("请填写有效时间。");return}
+ stopInterval();mode="focus";totalSeconds=f*60;remaining=totalSeconds;renderClock();
+}
+function setMode(m,mins){
+ stopInterval();mode=m;totalSeconds=mins*60;remaining=totalSeconds;renderClock();
+}
+function setBreak(type){
+ const mins=Number(type==="short"?$("shortMin").value:$("longMin").value);
+ if(!Number.isInteger(mins)||mins<1){alert("请先设置有效的休息时间。");return}
+ setMode(type,mins);
+}
+function setFocus(){
+ const mins=Number($("focusMin").value);
+ if(!Number.isInteger(mins)||mins<1){alert("请先设置有效的专注时间。");return}
+ setMode("focus",mins);
+}
+function finishTimer(){
+ if(mode==="focus"){
+  const mins=Math.round(totalSeconds/60);
+  records.unshift({id:Date.now(),date:today(),time:new Date().toLocaleTimeString(),minutes:mins,subject:$("subject").value,task:$("task").value.trim()});
+  save();completedFocus++;renderStats();renderHistory();
+  alert("本轮专注完成！记得适当休息。");
+ }else{
+  alert("休息时间结束。可以继续，也可以再休息一会儿。");
+ }
+ renderClock();
+}
+function renderStats(){
+ const t=today(),todayRows=records.filter(r=>r.date===t);
+ $("todayTime").textContent=todayRows.reduce((n,r)=>n+r.minutes,0);
+ $("todaySessions").textContent=todayRows.length;
+ $("totalTime").textContent=records.reduce((n,r)=>n+r.minutes,0);
+}
+function renderHistory(){
+ const date=$("historyDate").value,subject=$("historySubject").value;
+ const arr=records.filter(r=>(!date||r.date===date)&&(!subject||r.subject===subject));
+ $("historyList").innerHTML=arr.length?arr.map(r=>`
+ <div class="history">
+ <strong>${r.minutes} 分钟 · ${esc(r.subject)}</strong>
+ <div class="muted">${esc(r.date)} ${esc(r.time)} · ${esc(r.task||"未填写学习内容")}</div>
+ </div>`).join(""):'<p class="muted">没有找到专注记录。</p>';
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportHistory(){
+ const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_FocusHistory.json";a.click();URL.revokeObjectURL(url);
+}
+function clearHistory(){
+ if(!confirm("确定清空全部专注历史吗？"))return;
+ records=[];save();renderStats();renderHistory();
+}
+load();
+$("historyDate").value=today();
+renderStats();renderHistory();renderClock();
+</script>
+</body>
+</html>
