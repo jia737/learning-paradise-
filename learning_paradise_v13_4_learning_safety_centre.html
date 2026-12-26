@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5275bd">
+<title>Learning Paradise - Learning Safety Centre</title>
+<style>
+:root{
+--bg:#f4f6fb;--card:#fff;--text:#292e3b;--muted:#777f91;
+--primary:#5275bd;--soft:#eaf0ff;--border:#e5e9f2;
+--shadow:0 5px 22px rgba(35,55,100,.06)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65}
+header{padding:28px 20px 36px;background:linear-gradient(135deg,#5275bd,#7e9fe0);color:white;border-radius:0 0 26px 26px}
+.head,main{max-width:950px;margin:auto}
+.back{color:white;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:20px 0 5px}
+header p{font-size:13px;opacity:.9;margin:0}
+main{padding:22px 15px 50px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);margin:0 0 15px}
+.notice{padding:14px;background:var(--soft);border-radius:12px;font-size:12px;line-height:1.8;margin:12px 0}
+.item{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.item:last-child{border:0}
+.item input{margin-top:5px;accent-color:var(--primary);width:17px;height:17px}
+.item strong{font-size:13px;display:block}
+.item small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+label{font-size:12px;font-weight:650;display:block;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:white;color:#292e3b;font:inherit;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-size:12px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--primary)}
+button.danger{background:#ffeded;color:#ad3434}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.stat{background:var(--soft);padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:21px;color:var(--primary)}
+.stat span{font-size:11px;color:var(--muted)}
+.record{padding:13px 0;border-bottom:1px solid var(--border)}
+.record:last-child{border:0}
+.record strong{font-size:13px}
+.record p{font-size:12px;color:var(--muted);margin:5px 0}
+.record small{font-size:10px;color:var(--muted)}
+.empty{color:var(--muted);font-size:12px}
+.badge{display:inline-block;background:var(--soft);color:var(--primary);border-radius:20px;padding:3px 9px;font-size:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:550px){h1{font-size:22px}.stats{gap:6px}.stat{padding:10px 5px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="head">
+<a class="back" href="learning_paradise_v4_7_main_city.html">← 返回学习天堂主城</a>
+<h1>🛡️ 学习安全中心</h1>
+<p>Learning Safety Centre · Learn safely, grow confidently.</p>
+</div>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>🛡️ 安全状态概览</h2>
+<p class="desc">记录自己的安全检查进度。此页面不会自动扫描设备或检测账号安全。</p>
+<div class="stats">
+<div class="stat"><strong id="checkedCount">0</strong><span>已完成检查</span></div>
+<div class="stat"><strong id="totalCount">10</strong><span>检查项目</span></div>
+<div class="stat"><strong id="reportCount">0</strong><span>举报记录</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔐 个人隐私安全检查</h2>
+<p class="desc">定期检查以下项目，保护自己的个人资料。</p>
+<div id="checklist">
+<div class="item"><input type="checkbox" id="c1"><div><strong>不公开密码</strong><small>不向任何人分享账号密码或验证码。</small></div></div>
+<div class="item"><input type="checkbox" id="c2"><div><strong>不公开敏感资料</strong><small>不随意公开身份证号码、住址、电话号码等。</small></div></div>
+<div class="item"><input type="checkbox" id="c3"><div><strong>检查分享内容</strong><small>分享文件或截图前，确认没有私人资料。</small></div></div>
+<div class="item"><input type="checkbox" id="c4"><div><strong>使用可信链接</strong><small>不要随意打开陌生人发送的可疑链接。</small></div></div>
+<div class="item"><input type="checkbox" id="c5"><div><strong>保护个人设备</strong><small>使用设备锁屏，并避免在公共设备保存账号。</small></div></div>
+<div class="item"><input type="checkbox" id="c6"><div><strong>检查应用权限</strong><small>只允许应用使用必要的设备权限。</small></div></div>
+<div class="item"><input type="checkbox" id="c7"><div><strong>谨慎下载文件</strong><small>不随意下载来源不明的文件。</small></div></div>
+<div class="item"><input type="checkbox" id="c8"><div><strong>保持软件更新</strong><small>及时安装可信来源提供的安全更新。</small></div></div>
+<div class="item"><input type="checkbox" id="c9"><div><strong>留意异常活动</strong><small>发现不认识的登录或操作时，及时寻求协助。</small></div></div>
+<div class="item"><input type="checkbox" id="c10"><div><strong>了解求助渠道</strong><small>知道遇到网络骚扰或诈骗时可以向谁求助。</small></div></div>
+</div>
+<div class="actions">
+<button id="saveChecks">保存检查进度</button>
+<button class="secondary" id="resetChecks">重置检查</button>
+</div>
+<p class="desc" id="checkStatus" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h2>📚 平台安全使用守则</h2>
+<div class="item"><div>🔒</div><div><strong>尊重隐私</strong><small>不得未经允许收集、公开或传播他人的私人资料。</small></div></div>
+<div class="item"><div>🤝</div><div><strong>友善交流</strong><small>不进行网络欺凌、辱骂、威胁或恶意骚扰。</small></div></div>
+<div class="item"><div>📖</div><div><strong>尊重版权</strong><small>使用学习资源时注明来源，并遵守版权规定。</small></div></div>
+<div class="item"><div>🧠</div><div><strong>理性使用 AI</strong><small>核对 AI 提供的内容，不把未经验证的信息当成事实。</small></div></div>
+<div class="item"><div>⚖️</div><div><strong>公平使用</strong><small>不利用系统漏洞破坏其他学生的学习体验。</small></div></div>
+<div class="item"><div>🚨</div><div><strong>及时求助</strong><small>遇到威胁、诈骗或令人不安的内容，应向可信任的成年人或平台管理人员求助。</small></div></div>
+</section>
+
+<section class="panel">
+<h2>🚨 内容举报记录</h2>
+<p class="desc">记录你遇到的问题。当前版本只保存在本地，不会自动发送给平台管理人员。</p>
+
+<label for="reportType">问题类别</label>
+<select id="reportType">
+<option>不当内容</option>
+<option>网络欺凌或骚扰</option>
+<option>隐私泄露</option>
+<option>错误或误导信息</option>
+<option>版权问题</option>
+<option>技术故障</option>
+<option>其他问题</option>
+</select>
+
+<label for="reportTitle">问题标题</label>
+<input id="reportTitle" maxlength="100" placeholder="简短描述问题">
+
+<label for="reportDetail">问题详情</label>
+<textarea id="reportDetail" maxlength="1000" placeholder="请描述发生了什么。不要填写密码、住址或其他敏感资料。"></textarea>
+
+<label for="reportUrgency">问题程度</label>
+<select id="reportUrgency">
+<option>一般</option>
+<option>需要关注</option>
+<option>严重</option>
+</select>
+
+<div class="actions">
+<button id="addReport">保存举报记录</button>
+</div>
+<div id="reportList" style="margin-top:15px">
+<p class="empty">目前没有举报记录。</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>🆘 遇到网络安全问题怎么办？</h2>
+<div class="notice">
+<strong>第一步：停止互动</strong><br>
+遇到可疑信息、威胁或骚扰时，不要继续争论或提供个人资料。
+</div>
+<div class="notice">
+<strong>第二步：保留必要记录</strong><br>
+在不进一步传播不当内容的前提下，保留相关证据。
+</div>
+<div class="notice">
+<strong>第三步：寻求可信任的帮助</strong><br>
+可以向家长、老师、学校辅导人员或相关平台的安全团队求助。
+</div>
+<div class="notice">
+<strong>第四步：使用正式举报渠道</strong><br>
+如果涉及诈骗、威胁或现实安全风险，应寻求可信任成年人协助，并联系当地相关机构。
+</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<p class="desc">导出或清除本页面保存的安全检查和举报记录。</p>
+<div class="actions">
+<button id="exportData">导出安全记录</button>
+<button class="secondary" id="clearReports">清除举报记录</button>
+</div>
+<p class="desc" id="dataStatus" aria-live="polite"></p>
+</section>
+
+<div class="notice">
+<strong>版本说明</strong><br>
+V13.4 是本地安全管理页面，不是真正的安全监控系统。举报内容不会自动发送，平台也尚未接入真实账号验证、自动内容审核或后台安全团队。
+</div>
+
+</main>
+
+<footer>Learning Paradise · Learning Safety Centre</footer>
+
+<script>
+"use strict";
+
+const CHECK_KEY="lp_safety_checks_v134";
+const REPORT_KEY="lp_safety_reports_v134";
+
+function $(id){return document.getElementById(id)}
+
+function readJSON(key,fallback){
+try{
+const value=JSON.parse(localStorage.getItem(key)||"null");
+return value===null?fallback:value;
+}catch(e){return fallback}
+}
+
+let checks=readJSON(CHECK_KEY,{});
+let reports=readJSON(REPORT_KEY,[]);
+
+function renderChecks(){
+let count=0;
+for(let i=1;i<=10;i++){
+const id="c"+i;
+$(id).checked=checks[id]===true;
+if($(id).checked)count++;
+}
+$("checkedCount").textContent=count;
+$("totalCount").textContent=10;
+}
+
+function saveChecks(){
+checks={};
+for(let i=1;i<=10;i++){
+checks["c"+i]=$("c"+i).checked;
+}
+localStorage.setItem(CHECK_KEY,JSON.stringify(checks));
+renderChecks();
+$("checkStatus").textContent="检查进度已保存。";
+}
+
+$("saveChecks").addEventListener("click",saveChecks);
+
+$("resetChecks").addEventListener("click",()=>{
+if(!confirm("确定重置所有检查项目吗？"))return;
+checks={};
+localStorage.removeItem(CHECK_KEY);
+renderChecks();
+$("checkStatus").textContent="检查进度已重置。";
+});
+
+function renderReports(){
+$("reportCount").textContent=reports.length;
+const box=$("reportList");
+box.innerHTML="";
+
+if(!reports.length){
+const p=document.createElement("p");
+p.className="empty";
+p.textContent="目前没有举报记录。";
+box.appendChild(p);
+return;
+}
+
+[...reports].reverse().forEach(report=>{
+const article=document.createElement("article");
+article.className="record";
+
+const title=document.createElement("strong");
+title.textContent=report.title;
+
+const badge=document.createElement("span");
+badge.className="badge";
+badge.textContent=report.type+" · "+report.urgency;
+
+const detail=document.createElement("p");
+detail.textContent=report.detail||"没有补充详情。";
+
+const date=document.createElement("small");
+date.textContent=report.date;
+
+const remove=document.createElement("button");
+remove.className="secondary";
+remove.textContent="删除记录";
+remove.style.marginTop="9px";
+remove.addEventListener("click",()=>{
+reports=reports.filter(item=>item.id!==report.id);
+saveReports();
+});
+
+article.append(title,badge,detail,date,document.createElement("br"),remove);
+box.appendChild(article);
+});
+}
+
+function saveReports(){
+localStorage.setItem(REPORT_KEY,JSON.stringify(reports));
+renderReports();
+}
+
+$("addReport").addEventListener("click",()=>{
+const title=$("reportTitle").value.trim();
+const detail=$("reportDetail").value.trim();
+
+if(!title){
+alert("请填写问题标题。");
+return;
+}
+
+reports.push({
+id:Date.now().toString(),
+type:$("reportType").value,
+title,
+detail,
+urgency:$("reportUrgency").value,
+date:new Date().toLocaleString()
+});
+
+saveReports();
+
+$("reportTitle").value="";
+$("reportDetail").value="";
+$("dataStatus").textContent="举报记录已保存在当前浏览器。";
+});
+
+$("clearReports").addEventListener("click",()=>{
+if(!confirm("确定清除所有举报记录吗？"))return;
+reports=[];
+saveReports();
+$("dataStatus").textContent="举报记录已清除。";
+});
+
+$("exportData").addEventListener("click",()=>{
+const data={
+checks,
+reports,
+exportedAt:new Date().toISOString(),
+version:"13.4"
+};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="learning-paradise-safety-records.json";
+a.click();
+URL.revokeObjectURL(url);
+$("dataStatus").textContent="安全记录已导出。";
+});
+
+renderChecks();
+renderReports();
+</script>
+</body>
+</html>
