@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V10.7 - Geography Data Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f4;color:#344c47;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#397d70,#86b9a1);color:white;padding:27px 18px}
+.wrap{max-width:1050px;margin:auto;padding:16px}h1{margin:0;font-size:24px}
+.panel{background:white;border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #25483d0c}
+h2{font-size:18px;margin:0 0 13px}label{display:block;font-size:13px;color:#84968f;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce8e2;border-radius:9px;font:14px Arial;color:#344c47}
+textarea{line-height:1.6}button{border:0;border-radius:9px;padding:10px 14px;background:#438675;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#edf5f1;color:#397d70}button.danger{background:#fff0ee;color:#b45d55}
+button.small{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat{background:#edf5f1;padding:13px;border-radius:11px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#397d70}
+.item{border:1px solid #e2ebe6;border-radius:11px;padding:13px;margin:10px 0}
+.tag{display:inline-block;background:#edf5f1;color:#397d70;padding:4px 8px;border-radius:20px;font-size:12px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{font-size:12px;color:#94a39c;line-height:1.6}
+.empty{text-align:center;padding:18px;color:#9aa9a2}
+details{margin-top:9px}summary{cursor:pointer;color:#438675;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+td,th{border:1px solid #e1eae5;padding:8px;text-align:left}
+.bar{height:12px;background:#edf2ef;border-radius:20px;overflow:hidden;margin:5px 0 12px}
+.fill{height:100%;background:#69a990;border-radius:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🌏 Geography Data & Case Study Studio</h1>
+<p>地理数据 · 图表分析 · 实地考察 · 案例研究 · KBAT</p>
+<span class="tag">V10.7</span>
+</div></header>
+<main class="wrap">
+
+<section class="panel">
+<h2>📊 My Geography Dashboard</h2>
+<div class="stats">
+<div class="stat"><strong id="dataCount">0</strong><span class="muted">数据记录</span></div>
+<div class="stat"><strong id="caseCount">0</strong><span class="muted">案例研究</span></div>
+<div class="stat"><strong id="fieldCount">0</strong><span class="muted">实地考察</span></div>
+<div class="stat"><strong id="kbatCount">0</strong><span class="muted">KBAT练习</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📈 Geography Data Collection</h2>
+<div class="grid">
+<div><label>数据标题</label><input id="dTitle" placeholder="例如：每日降雨量"></div>
+<div><label>地理主题</label><select id="dTopic"><option>Weather and Climate</option><option>Population</option><option>Natural Resources</option><option>Transportation</option><option>Settlement</option><option>Economic Activities</option><option>Environment</option><option>Other</option></select></div>
+<div><label>地点</label><input id="dPlace"></div>
+<div><label>单位</label><input id="dUnit" placeholder="例如：mm、people、km"></div>
+</div>
+<label>数据来源</label><input id="dSource" placeholder="课本、调查、官方资料等">
+<label>数据说明</label><textarea id="dNote" rows="2"></textarea>
+<label>数据项目（每行一项，格式：名称,数值）</label>
+<textarea id="dValues" rows="5" placeholder="Monday,12&#10;Tuesday,18&#10;Wednesday,15"></textarea>
+<p class="muted">每行填写名称和数字，中间用英文逗号分隔。</p>
+<div class="actions"><button onclick="addData()">保存数据</button></div>
+<div id="dataList"></div>
+</section>
+
+<section class="panel">
+<h2>📊 Data Chart Viewer</h2>
+<label>选择数据集</label>
+<select id="chartSelect" onchange="drawChart()"><option value="">请选择数据集</option></select>
+<div id="chartArea" class="muted">选择数据集后显示数据图表。</div>
+</section>
+
+<section class="panel">
+<h2>🔬 Fieldwork Record 实地考察</h2>
+<div class="grid">
+<div><label>考察标题</label><input id="fTitle"></div>
+<div><label>考察日期</label><input id="fDate" type="date"></div>
+<div><label>考察地点</label><input id="fPlace"></div>
+<div><label>考察主题</label><select id="fTopic"><option>Weather</option><option>Environment</option><option>Settlement</option><option>Transportation</option><option>Population</option><option>Other</option></select></div>
+</div>
+<label>考察目的</label><textarea id="fAim" rows="2"></textarea>
+<label>观察方法</label><textarea id="fMethod" rows="2"></textarea>
+<label>观察结果</label><textarea id="fResult" rows="3"></textarea>
+<label>发现的问题</label><textarea id="fProblem" rows="2"></textarea>
+<label>结论与建议</label><textarea id="fConclusion" rows="3"></textarea>
+<div class="actions"><button onclick="addField()">保存考察记录</button></div>
+<div id="fieldList"></div>
+</section>
+
+<section class="panel">
+<h2>🌍 Case Study Library 案例研究</h2>
+<div class="grid">
+<div><label>案例名称</label><input id="cTitle"></div>
+<div><label>地理主题</label><input id="cTopic"></div>
+<div><label>国家 / 地区</label><input id="cPlace"></div>
+<div><label>资料来源</label><input id="cSource"></div>
+</div>
+<label>背景介绍</label><textarea id="cBackground" rows="3"></textarea>
+<label>主要地理现象 / 问题</label><textarea id="cIssue" rows="3"></textarea>
+<label>形成原因</label><textarea id="cCause" rows="3"></textarea>
+<label>影响</label><textarea id="cImpact" rows="3"></textarea>
+<label>解决方法</label><textarea id="cSolution" rows="3"></textarea>
+<label>个人总结 / 重要知识点</label><textarea id="cSummary" rows="2"></textarea>
+<div class="actions"><button onclick="addCase()">保存案例</button></div>
+<div id="caseList"></div>
+</section>
+
+<section class="panel">
+<h2>🧠 KBAT Answer Builder</h2>
+<label>题目</label><textarea id="kQuestion" rows="3"></textarea>
+<div class="grid">
+<div><label>题目类型</label><select id="kType"><option>Explain</option><option>Analyse</option><option>Compare</option><option>Evaluate</option><option>Suggest</option><option>Justify</option></select></div>
+<div><label>相关章节</label><input id="kChapter"></div>
+</div>
+<label>关键词</label><input id="kKeywords" placeholder="填写重要地理关键词">
+<label>Point — 论点</label><textarea id="kPoint" rows="2"></textarea>
+<label>Explain — 解释</label><textarea id="kExplain" rows="2"></textarea>
+<label>Example — 例子</label><textarea id="kExample" rows="2"></textarea>
+<label>Conclusion — 总结</label><textarea id="kConclusion" rows="2"></textarea>
+<label>完整答案</label><textarea id="kAnswer" rows="4"></textarea>
+<div class="actions"><button onclick="addKbat()">保存KBAT练习</button></div>
+<div id="kbatList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 Search Geography Records</h2>
+<input id="search" placeholder="搜索标题、地点、主题、内容..." oninput="searchAll()">
+<div id="searchResults"></div>
+</section>
+
+<section class="panel">
+<h2>💾 Data Management</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">Export JSON</button>
+<button class="secondary" onclick="$('file').click()">Import JSON</button>
+<input id="file" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+<button class="danger" onclick="clearAll()">Clear All</button>
+</div>
+<p class="muted">资料保存在当前浏览器。定期导出备份。地理知识、数据和案例应核对 KSSM 课本及可靠来源。</p>
+</section>
+</main>
+<footer style="text-align:center;padding:20px;color:#91a39a;font-size:12px">Learning Paradise · Geography Data Studio V10.7</footer>
+<script>
+const KEY="lp_geography_data_studio_v107";
+const $=id=>document.getElementById(id);
+let data={datasets:[],fieldwork:[],cases:[],kbat:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function values(ids){return ids.map(id=>$(id).value.trim())}
+function clear(ids){ids.forEach(id=>$(id).value="")}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function addData(){
+ const v=values(["dTitle","dTopic","dPlace","dUnit","dSource","dNote","dValues"]);
+ if(!v[0]||!v[6])return alert("请填写数据标题和数据项目。");
+ const rows=v[6].split("\n").map(line=>{
+  const p=line.split(",");
+  return {name:(p[0]||"").trim(),value:Number((p[1]||"").trim())};
+ }).filter(x=>x.name&&Number.isFinite(x.value));
+ if(!rows.length)return alert("数据格式不正确，请使用：名称,数字");
+ data.datasets.push({id:uid(),title:v[0],topic:v[1],place:v[2],unit:v[3],source:v[4],note:v[5],rows});
+ save();clear(["dTitle","dPlace","dUnit","dSource","dNote","dValues"]);render();
+}
+function addField(){
+ const ids=["fTitle","fDate","fPlace","fTopic","fAim","fMethod","fResult","fProblem","fConclusion"],v=values(ids);
+ if(!v[0])return alert("请填写考察标题。");
+ data.fieldwork.push({id:uid(),title:v[0],date:v[1],place:v[2],topic:v[3],aim:v[4],method:v[5],result:v[6],problem:v[7],conclusion:v[8]});
+ save();clear(ids);render();
+}
+function addCase(){
+ const ids=["cTitle","cTopic","cPlace","cSource","cBackground","cIssue","cCause","cImpact","cSolution","cSummary"],v=values(ids);
+ if(!v[0])return alert("请填写案例名称。");
+ data.cases.push({id:uid(),title:v[0],topic:v[1],place:v[2],source:v[3],background:v[4],issue:v[5],cause:v[6],impact:v[7],solution:v[8],summary:v[9]});
+ save();clear(ids);render();
+}
+function addKbat(){
+ const ids=["kQuestion","kType","kChapter","kKeywords","kPoint","kExplain","kExample","kConclusion","kAnswer"],v=values(ids);
+ if(!v[0])return alert("请填写题目。");
+ data.kbat.push({id:uid(),question:v[0],type:v[1],chapter:v[2],keywords:v[3],point:v[4],explain:v[5],example:v[6],conclusion:v[7],answer:v[8]});
+ save();clear(ids);render();
+}
+function remove(group,id){
+ if(!confirm("确定删除这条记录？"))return;
+ data[group]=data[group].filter(x=>x.id!==id);save();render();
+}
+function card(title,tag,body,id,group){
+ return `<div class="item"><span class="tag">${esc(tag)}</span><b>${esc(title)}</b><details><summary>查看详情</summary>${body}</details><div class="actions"><button class="danger small" onclick="remove('${group}','${id}')">删除</button></div></div>`;
+}
+function renderData(){
+ $("dataList").innerHTML=data.datasets.length?[...data.datasets].reverse().map(x=>card(x.title,x.topic+" · "+x.place,`<p>${esc(x.note)}</p><p>单位：${esc(x.unit)} · 来源：${esc(x.source)}</p><table><tr><th>项目</th><th>数值</th></tr>${x.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.value}</td></tr>`).join("")}</table>`,x.id,"datasets")).join(""):'<div class="empty">还没有数据记录。</div>';
+ const s=$("chartSelect"),old=s.value;
+ s.innerHTML='<option value="">请选择数据集</option>'+data.datasets.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+ if(data.datasets.some(x=>x.id===old))s.value=old;
+ drawChart();
+}
+function drawChart(){
+ const x=data.datasets.find(d=>d.id===$("chartSelect").value);
+ if(!x){$("chartArea").innerHTML="选择数据集后显示数据图表。";return}
+ const max=Math.max(1,...x.rows.map(r=>Math.abs(r.value)));
+ $("chartArea").innerHTML=x.rows.map(r=>`<div><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(r.name)}</span><b>${r.value} ${esc(x.unit)}</b></div><div class="bar"><div class="fill" style="width:${Math.abs(r.value)/max*100}%"></div></div></div>`).join("");
+}
+function renderField(){
+ $("fieldList").innerHTML=data.fieldwork.length?[...data.fieldwork].reverse().map(x=>card(x.title,x.date+" · "+x.place,`<p><b>目的：</b>${esc(x.aim)}</p><p><b>方法：</b>${esc(x.method)}</p><p><b>结果：</b>${esc(x.result)}</p><p><b>问题：</b>${esc(x.problem)}</p><p><b>结论：</b>${esc(x.conclusion)}</p>`,x.id,"fieldwork")).join(""):'<div class="empty">还没有考察记录。</div>';
+}
+function renderCases(){
+ $("caseList").innerHTML=data.cases.length?[...data.cases].reverse().map(x=>card(x.title,x.topic+" · "+x.place,`<p><b>背景：</b>${esc(x.background)}</p><p><b>问题：</b>${esc(x.issue)}</p><p><b>原因：</b>${esc(x.cause)}</p><p><b>影响：</b>${esc(x.impact)}</p><p><b>解决方法：</b>${esc(x.solution)}</p><p><b>总结：</b>${esc(x.summary)}</p><p><b>来源：</b>${esc(x.source)}</p>`,x.id,"cases")).join(""):'<div class="empty">还没有案例研究。</div>';
+}
+function renderKbat(){
+ $("kbatList").innerHTML=data.kbat.length?[...data.kbat].reverse().map(x=>card(x.question,x.type+" · "+x.chapter,`<p><b>关键词：</b>${esc(x.keywords)}</p><p><b>Point：</b>${esc(x.point)}</p><p><b>Explain：</b>${esc(x.explain)}</p><p><b>Example：</b>${esc(x.example)}</p><p><b>Conclusion：</b>${esc(x.conclusion)}</p><p><b>完整答案：</b><br>${esc(x.answer)}</p>`,x.id,"kbat")).join(""):'<div class="empty">还没有KBAT练习。</div>';
+}
+function renderStats(){
+ $("dataCount").textContent=data.datasets.length;
+ $("caseCount").textContent=data.cases.length;
+ $("fieldCount").textContent=data.fieldwork.length;
+ $("kbatCount").textContent=data.kbat.length;
+}
+function searchAll(){
+ const q=$("search").value.toLowerCase().trim();
+ if(!q){$("searchResults").innerHTML="";return}
+ let out=[];
+ Object.entries(data).forEach(([group,arr])=>arr.forEach(x=>{
+  if(JSON.stringify(x).toLowerCase().includes(q)){
+   out.push(`<div class="item"><span class="tag">${esc(group)}</span><b>${esc(x.title||x.question)}</b><p>${esc(x.place||x.topic||x.issue||"")}</p></div>`);
+  }
+ }));
+ $("searchResults").innerHTML=out.length?out.join(""):'<div class="empty">找不到相关记录。</div>';
+}
+function render(){renderStats();renderData();renderField();renderCases();renderKbat();searchAll()}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"LP Geography Data Studio",version:"V10.7",data},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_GeographyData.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const obj=JSON.parse(r.result),d=obj.data||obj;
+   if(!["datasets","fieldwork","cases","kbat"].every(k=>Array.isArray(d[k])))throw Error();
+   if(!confirm("导入会替换当前地理中心资料，继续吗？"))return;
+   data={datasets:d.datasets,fieldwork:d.fieldwork,cases:d.cases,kbat:d.kbat};save();render();alert("导入成功！");
+  }catch(err){alert("文件格式不正确。")}
+  finally{e.target.value=""}
+ };
+ r.readAsText(f);
+}
+function clearAll(){
+ if(!confirm("确定删除所有地理中心资料？"))return;
+ data={datasets:[],fieldwork:[],cases:[],kbat:[]};save();render();
+}
+try{
+ const old=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(old&&["datasets","fieldwork","cases","kbat"].every(k=>Array.isArray(old[k])))data=old;
+}catch(e){}
+render();
+</script>
+</body>
+</html>
