@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V20.1｜作文与写作训练中心</title>
+<style>
+:root{--bg:#f4f6fc;--ink:#29344e;--muted:#7b8499;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 5%;background:linear-gradient(120deg,#617bd9,#9b86dc);color:white}header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1150px;margin:auto;padding:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.good{background:#e5f6ef;color:#278361}button.small{font-size:11px;padding:6px 9px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:100px;resize:vertical}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:10px;background:white;min-width:0}
+.item h3{margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.8;margin:10px 0}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+.check{display:flex;align-items:flex-start;gap:9px;padding:10px;border-bottom:1px solid var(--line);font-size:13px}
+.check input{width:auto;margin-top:2px}
+.progress{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress div{height:100%;background:var(--p)}
+.muted{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>✍️ 学习天堂 · 作文与写作训练中心</h1>
+<p>V20.1｜作文题库 · 写作草稿 · 文章结构 · 范文收藏 · 自我检查 · 修改记录</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>写作题目</span><strong id="topics">0</strong></div>
+<div class="stat"><span>我的文章</span><strong id="drafts">0</strong></div>
+<div class="stat"><span>已完成文章</span><strong id="completed">0</strong></div>
+<div class="stat"><span>收藏范文</span><strong id="models">0</strong></div>
+</div>
+<nav>
+<button class="active" data-page="home">写作总览</button>
+<button data-page="prompts">作文题库</button>
+<button data-page="editor">写作工作室</button>
+<button data-page="draftsPage">我的文章</button>
+<button data-page="modelsPage">范文收藏</button>
+<button data-page="review">自我检查</button>
+<button data-page="report">成长报告</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌷 我的写作空间</h2>
+<div class="notice">写作不需要一次就完美。先完成初稿，再逐步检查内容、结构、语言和表达。你可以使用自己的课本题目、老师给的作文题目及练习素材。</div>
+<div class="grid">
+<div class="item"><h3>📝 今日写作任务</h3><p>选择一个题目，写下你的想法，完成一段或一篇文章。</p><button class="primary" onclick="go('editor')">开始写作</button></div>
+<div class="item"><h3>📚 写作分类</h3><p>BM：Karangan、Ringkasan、Ulasan</p><p>BI：Email、Essay、Article、Story</p><p>BC：记叙文、说明文、议论文、应用文</p></div>
+<div class="item"><h3>🎯 写作进度</h3><div id="homeProgress"></div></div>
+<div class="item"><h3>💡 写作小提醒</h3><p>审题 → 构思 → 列提纲 → 写初稿 → 检查 → 修改。</p></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="prompts">
+<div class="panel">
+<h2>📚 作文题库</h2>
+<label>新增作文题目</label><input id="promptTitle" placeholder="例如：Cara-cara Menjaga Kesihatan">
+<div class="grid">
+<div><label>语言</label><select id="promptLang"><option>Bahasa Melayu</option><option>English</option><option>中文</option></select></div>
+<div><label>写作类型</label><select id="promptType"><option>记叙文</option><option>议论文</option><option>说明文</option><option>描写文</option><option>应用文</option><option>电邮</option><option>Ringkasan</option><option>Ulasan</option><option>其他</option></select></div>
+</div>
+<label>题目要求 / 关键词</label><textarea id="promptDesc" placeholder="输入作文题目、题目要求或老师给的提示"></textarea>
+<button class="primary" onclick="addPrompt()">加入题库</button>
+<div id="promptList"></div>
+</div>
+</section>
+
+<section class="page" id="editor">
+<div class="panel">
+<h2>✍️ 写作工作室</h2>
+<input type="hidden" id="editId">
+<label>文章标题</label><input id="draftTitle" placeholder="输入文章标题">
+<div class="grid">
+<div><label>语言</label><select id="draftLang"><option>Bahasa Melayu</option><option>English</option><option>中文</option></select></div>
+<div><label>文章类型</label><select id="draftType"><option>记叙文</option><option>议论文</option><option>说明文</option><option>描写文</option><option>应用文</option><option>电邮</option><option>Ringkasan</option><option>Ulasan</option><option>其他</option></select></div>
+<div><label>关联题目</label><select id="linkedPrompt"><option value="">自由写作</option></select></div>
+<div><label>写作状态</label><select id="draftStatus"><option value="writing">写作中</option><option value="revision">修改中</option><option value="completed">已完成</option></select></div>
+</div>
+<label>文章提纲</label><textarea id="outline" placeholder="开头：&#10;内容一：&#10;内容二：&#10;内容三：&#10;结尾："></textarea>
+<label>文章正文</label><textarea id="draftBody" style="min-height:260px" placeholder="在这里写下你的文章……"></textarea>
+<div class="grid">
+<div><label>老师评语（可选）</label><textarea id="teacherFeedback"></textarea></div>
+<div><label>我的修改记录</label><textarea id="revisionNote" placeholder="这次修改了什么？"></textarea></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveDraft()">保存文章</button><button onclick="resetDraft()">清空</button><button onclick="countWords()">统计字数</button></div>
+<div id="wordCount" class="muted"></div>
+</div>
+</section>
+
+<section class="page" id="draftsPage">
+<div class="panel">
+<h2>🗂️ 我的文章</h2>
+<div class="grid">
+<div><label>语言筛选</label><select id="draftFilterLang" onchange="renderDrafts()"><option value="">全部</option><option>Bahasa Melayu</option><option>English</option><option>中文</option></select></div>
+<div><label>状态筛选</label><select id="draftFilterStatus" onchange="renderDrafts()"><option value="">全部</option><option value="writing">写作中</option><option value="revision">修改中</option><option value="completed">已完成</option></select></div>
+</div>
+<div id="draftList"></div>
+</div>
+</section>
+
+<section class="page" id="modelsPage">
+<div class="panel">
+<h2>⭐ 范文收藏</h2>
+<label>范文标题</label><input id="modelTitle" placeholder="输入范文标题">
+<div class="grid">
+<div><label>语言</label><select id="modelLang"><option>Bahasa Melayu</option><option>English</option><option>中文</option></select></div>
+<div><label>写作类型</label><input id="modelType" placeholder="例如：议论文"></div>
+</div>
+<label>范文内容 / 优秀句子</label><textarea id="modelBody" placeholder="可以保存老师提供、自己撰写或有权使用的学习范文"></textarea>
+<label>值得学习的地方</label><textarea id="modelNotes" placeholder="好词、句型、结构、表达方法"></textarea>
+<button class="primary" onclick="addModel()">收藏范文</button>
+<div id="modelList"></div>
+</div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🔍 写作自我检查</h2>
+<p class="muted">选择一篇文章，完成检查清单。</p>
+<label>选择文章</label><select id="reviewDraft" onchange="renderReview()"></select>
+<div id="reviewArea"></div>
+</div>
+</section>
+
+<section class="page" id="report">
+<div class="panel">
+<h2>📊 写作成长报告</h2>
+<div id="reportArea"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出 JSON 备份</button>
+<button onclick="$('importFile').click()">导入备份</button>
+<input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">所有资料保存在当前浏览器。建议定期备份。</div>
+<button class="danger" onclick="clearData()">清空本模块资料</button>
+</div>
+</section>
+<footer>Learning Paradise · V20.1 Writing Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v201_writing_centre";
+const EMPTY={prompts:[],drafts:[],models:[],checks:{}};
+const $=id=>document.getElementById(id);
+const v=id=>$(id).value.trim();
+let db=load();
+const CHECKS=[
+"我已经理解题目要求，没有离题。",
+"文章有清楚的开头、主体和结尾。",
+"每个段落都有明确重点。",
+"内容有足够的例子或细节支持。",
+"句子通顺，表达清楚。",
+"词汇和语法使用恰当。",
+"标点、拼写和大小写已经检查。",
+"文章没有明显重复或不必要的内容。",
+"我已经检查并修改需要改善的地方。"
+];
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x?{...JSON.parse(JSON.stringify(EMPTY)),...x}:JSON.parse(JSON.stringify(EMPTY))}catch(e){return JSON.parse(JSON.stringify(EMPTY))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function addPrompt(){
+ if(!v("promptTitle"))return alert("请填写作文题目");
+ db.prompts.unshift({id:uid(),title:v("promptTitle"),language:v("promptLang"),type:v("promptType"),description:v("promptDesc"),date:new Date().toISOString()});
+ $("promptTitle").value="";$("promptDesc").value="";save();
+}
+function deletePrompt(id){if(!confirm("删除这个作文题目？"))return;db.prompts=db.prompts.filter(x=>x.id!==id);save()}
+function renderPrompts(){
+ $("promptList").innerHTML=db.prompts.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.type)}</span><p>${esc(x.description)}</p><div class="actions"><button class="small primary" onclick="usePrompt('${x.id}')">用这个题目写作</button><button class="small danger" onclick="deletePrompt('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">题库暂时为空。</div>';
+}
+function usePrompt(id){
+ let x=db.prompts.find(p=>p.id===id);if(!x)return;
+ resetDraft();$("draftTitle").value=x.title;$("draftLang").value=x.language;$("draftType").value=x.type;$("linkedPrompt").value=id;go("editor");
+}
+function updatePromptOptions(){
+ let old=$("linkedPrompt").value;
+ $("linkedPrompt").innerHTML='<option value="">自由写作</option>'+db.prompts.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+ if(db.prompts.some(x=>x.id===old))$("linkedPrompt").value=old;
+}
+function resetDraft(){
+ ["editId","draftTitle","outline","draftBody","teacherFeedback","revisionNote","wordCount"].forEach(id=>$(id).value="");
+ $("draftStatus").value="writing";$("linkedPrompt").value="";
+}
+function saveDraft(){
+ if(!v("draftTitle"))return alert("请填写文章标题");
+ if(!v("draftBody"))return alert("请先写下文章内容");
+ let id=v("editId"),old=db.drafts.find(x=>x.id===id);
+ let x={id:id||uid(),title:v("draftTitle"),language:v("draftLang"),type:v("draftType"),promptId:v("linkedPrompt"),status:v("draftStatus"),outline:v("outline"),body:v("draftBody"),teacherFeedback:v("teacherFeedback"),revisionNote:v("revisionNote"),created:old?.created||new Date().toISOString(),updated:new Date().toISOString()};
+ let i=db.drafts.findIndex(d=>d.id===id);if(i>=0)db.drafts[i]=x;else db.drafts.unshift(x);
+ resetDraft();save();go("draftsPage");
+}
+function editDraft(id){
+ let x=db.drafts.find(d=>d.id===id);if(!x)return;
+ go("editor");
+ $("editId").value=id;
+ ["title","language","type","status","outline","body","teacherFeedback","revisionNote"].forEach(k=>{let target={title:"draftTitle",language:"draftLang",type:"draftType",status:"draftStatus",outline:"outline",body:"draftBody",teacherFeedback:"teacherFeedback",revisionNote:"revisionNote"}[k];$(target).value=x[k]??""});
+ $("linkedPrompt").value=x.promptId||"";
+}
+function deleteDraft(id){if(!confirm("确定删除这篇文章？"))return;db.drafts=db.drafts.filter(x=>x.id!==id);delete db.checks[id];save()}
+function statusText(s){return s==="completed"?"已完成":s==="revision"?"修改中":"写作中"}
+function renderDrafts(){
+ let lang=v("draftFilterLang"),status=v("draftFilterStatus");
+ let a=db.drafts.filter(x=>(!lang||x.language===lang)&&(!status||x.status===status));
+ $("draftList").innerHTML=a.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.type)}</span><span class="tag">${statusText(x.status)}</span><p>${esc(x.body.slice(0,180))}</p><p class="muted">字数：${wordCount(x.body)}｜更新：${new Date(x.updated).toLocaleDateString()}</p><div class="actions"><button class="small primary" onclick="editDraft('${x.id}')">继续编辑</button><button class="small" onclick="openReview('${x.id}')">自我检查</button><button class="small danger" onclick="deleteDraft('${x.id}')">删除</button></div></div>`).join("")||'<div class="empty">还没有文章，开始写下第一篇吧！</div>';
+}
+function addModel(){
+ if(!v("modelTitle")||!v("modelBody"))return alert("请填写范文标题和内容");
+ db.models.unshift({id:uid(),title:v("modelTitle"),language:v("modelLang"),type:v("modelType"),body:v("modelBody"),notes:v("modelNotes"),date:new Date().toISOString()});
+ ["modelTitle","modelType","modelBody","modelNotes"].forEach(id=>$(id).value="");save();
+}
+function deleteModel(id){if(!confirm("确定取消收藏？"))return;db.models=db.models.filter(x=>x.id!==id);save()}
+function renderModels(){
+ $("modelList").innerHTML=db.models.map(x=>`<div class="item"><h3>${esc(x.title)}</h3><span class="tag">${esc(x.language)}</span><span class="tag">${esc(x.type)}</span><details><summary>阅读范文</summary><p>${esc(x.body)}</p></details><p><b>学习重点：</b>${esc(x.notes)}</p><button class="small danger" onclick="deleteModel('${x.id}')">取消收藏</button></div>`).join("")||'<div class="empty">还没有收藏范文。</div>';
+}
+function wordCount(s){let c=String(s||"").trim();if(!c)return 0;let chinese=(c.match(/[\u3400-\u9fff]/g)||[]).length;let other=(c.replace(/[\u3400-\u9fff]/g,"").match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)||[]).length;return chinese+other}
+function countWords(){$("wordCount").textContent="目前约 "+wordCount(v("draftBody"))+" 字 / 词（中英文混合估算）"}
+function openReview(id){go("review");$("reviewDraft").value=id;renderReview()}
+function renderReview(){
+ let id=v("reviewDraft"),x=db.drafts.find(d=>d.id===id);
+ if(!x){$("reviewArea").innerHTML='<div class="empty">请先选择一篇文章。</div>';return}
+ let checked=db.checks[id]||[];
+ $("reviewArea").innerHTML=`<div class="item"><h3>${esc(x.title)}</h3><p>${esc(x.body.slice(0,600))}</p><p class="muted">完成 ${checked.length}/${CHECKS.length} 项检查</p><div class="progress"><div style="width:${checked.length/CHECKS.length*100}%"></div></div>${CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" ${checked.includes(i)?"checked":""} onchange="toggleCheck('${id}',${i},this.checked)"><span>${c}</span></label>`).join("")}<div class="actions"><button class="primary" onclick="finishReview('${id}')">保存检查结果</button><button onclick="editDraft('${id}')">返回修改文章</button></div></div>`;
+}
+function toggleCheck(id,i,on){
+ let a=db.checks[id]||[];db.checks[id]=on?[...new Set([...a,i])]:a.filter(n=>n!==i);
+ renderReview();
+}
+function finishReview(id){
+ let n=(db.checks[id]||[]).length;
+ if(n===CHECKS.length){let x=db.drafts.find(d=>d.id===id);if(x&&confirm("全部检查项目已完成。要把文章状态设为已完成吗？"))x.status="completed"}
+ save();renderReview();alert("自我检查结果已保存！");
+}
+function renderStats(){
+ $("topics").textContent=db.prompts.length;
+ $("drafts").textContent=db.drafts.length;
+ $("completed").textContent=db.drafts.filter(x=>x.status==="completed").length;
+ $("models").textContent=db.models.length;
+}
+function renderHome(){
+ let done=db.drafts.filter(x=>x.status==="completed").length,total=db.drafts.length;
+ $("homeProgress").innerHTML=`<p>已写文章：${total} 篇</p><p>完成文章：${done} 篇</p><div class="progress"><div style="width:${total?done/total*100:0}%"></div></div><p>范文收藏：${db.models.length} 篇</p>`;
+}
+function renderReport(){
+ let langs=["Bahasa Melayu","English","中文"];
+ $("reportArea").innerHTML=`<div class="grid"><div class="item"><h3>总文章数</h3><strong>${db.drafts.length}</strong></div><div class="item"><h3>完成文章</h3><strong>${db.drafts.filter(x=>x.status==="completed").length}</strong></div><div class="item"><h3>总写作字数</h3><strong>${db.drafts.reduce((s,x)=>s+wordCount(x.body),0)}</strong></div><div class="item"><h3>范文收藏</h3><strong>${db.models.length}</strong></div></div><h3>各语言写作记录</h3>${langs.map(l=>{let a=db.drafts.filter(x=>x.language===l);return `<div class="item"><b>${l}</b><p>${a.length} 篇文章｜${a.reduce((s,x)=>s+wordCount(x.body),0)} 字 / 词</p></div>`}).join("")}<h3>最近写作</h3>${db.drafts.slice(0,10).map(x=>`<div class="item"><b>${esc(x.title)}</b><p>${esc(x.language)}｜${statusText(x.status)}｜${wordCount(x.body)} 字 / 词</p></div>`).join("")||'<div class="empty">暂无写作记录</div>'}`;
+}
+function renderAll(){
+ renderStats();renderHome();renderPrompts();updatePromptOptions();renderDrafts();renderModels();renderReport();
+ let old=$("reviewDraft").value;
+ $("reviewDraft").innerHTML='<option value="">选择文章</option>'+db.drafts.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");
+ if(db.drafts.some(x=>x.id===old))$("reviewDraft").value=old;
+ renderReview();
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"LP V20.1",data:db},null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="learning_paradise_v20_1_backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.prompts)||!Array.isArray(d.drafts)||!Array.isArray(d.models)||typeof d.checks!=="object")throw Error();
+ if(!confirm("导入会覆盖本模块现有资料，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}
+ e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空所有作文题目、文章、范文和检查记录？"))return;db=JSON.parse(JSON.stringify(EMPTY));save()}
+renderAll();
+</script>
+</body>
+</html>
