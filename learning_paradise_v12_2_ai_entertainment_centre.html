@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V12.2 - AI Entertainment Centre</title>
+<style>
+:root{--bg:#f5f2fa;--card:#fff;--text:#45405b;--muted:#928ba3;--primary:#8874b5;--border:#e9e2f0;--soft:#f1edf8;--pink:#c58cae}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:white;padding:18px 20px;border-bottom:1px solid var(--border)}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{padding:25px;border-radius:18px;background:linear-gradient(120deg,#78649f,#c49bb9);color:white}
+.hero h2{margin:0 0 8px}.hero p{margin:0;line-height:1.7}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;margin-top:14px}
+.panel h3{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tool{border:1px solid var(--border);border-radius:12px;padding:14px}
+.tool strong{display:block;margin-bottom:7px}
+.tool p{font-size:12px;color:var(--muted);line-height:1.5;min-height:35px}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:9px;background:var(--primary);color:white;padding:10px 14px;font-weight:bold;cursor:pointer;min-height:40px}
+button.secondary{background:var(--soft);color:var(--text)}
+button.danger{background:#b96d83}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d6b0ce;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;background:#faf8fc;border:1px solid var(--border);padding:14px;border-radius:11px;min-height:100px}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:white;border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}
+.record{padding:13px 0;border-bottom:1px solid var(--border)}
+.record:last-child{border:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:450px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎨 Learning Paradise</h1>
+<p>V12.2 · AI Entertainment Centre</p>
+</header>
+<main>
+<section class="hero">
+<h2>让想象力自由生长。</h2>
+<p>创作故事、设计角色、构建世界。这里是独立的娱乐创作空间，不会影响学习 AI 的功能与使用额度。</p>
+</section>
+
+<div class="stats">
+<div class="stat"><small>创作记录</small><strong id="total">0</strong></div>
+<div class="stat"><small>小说章节</small><strong id="chapters">0</strong></div>
+<div class="stat"><small>角色设定</small><strong id="characters">0</strong></div>
+</div>
+
+<section class="panel">
+<h3>✨ 创作工具</h3>
+<div class="grid">
+<div class="tool"><strong>📖 小说创作</strong><p>构思故事、剧情发展和章节。</p><button onclick="setMode('story')">开始创作</button></div>
+<div class="tool"><strong>🎨 漫画设计</strong><p>设计漫画主题、分镜与场景。</p><button onclick="setMode('comic')">开始设计</button></div>
+<div class="tool"><strong>🧑‍🤝‍🧑 角色设定</strong><p>建立人物性格、背景和关系。</p><button onclick="setMode('character')">建立角色</button></div>
+<div class="tool"><strong>🌍 世界观设计</strong><p>规划故事背景、地点和规则。</p><button onclick="setMode('world')">构建世界</button></div>
+<div class="tool"><strong>💬 对话创作</strong><p>设计自然、有特色的角色对话。</p><button onclick="setMode('dialogue')">写对话</button></div>
+<div class="tool"><strong>🎬 场景创作</strong><p>设计场景气氛、事件与情节。</p><button onclick="setMode('scene')">创作场景</button></div>
+</div>
+</section>
+
+<section class="panel">
+<h3>🪄 创作工作区</h3>
+<label for="project">作品名称</label>
+<input id="project" maxlength="100" placeholder="例如：聆听·梦想">
+<label for="mode">创作类型</label>
+<select id="mode">
+<option value="story">小说创作</option>
+<option value="comic">漫画设计</option>
+<option value="character">角色设定</option>
+<option value="world">世界观设计</option>
+<option value="dialogue">对话创作</option>
+<option value="scene">场景创作</option>
+</select>
+<label for="genre">故事风格</label>
+<select id="genre">
+<option>校园成长</option><option>友情与日常</option>
+<option>奇幻冒险</option><option>悬疑推理</option>
+<option>科幻探索</option><option>温暖治愈</option>
+<option>自由混合</option>
+</select>
+<label for="details">创作要求与灵感</label>
+<textarea id="details" maxlength="5000" placeholder="写下人物、剧情、背景、想要的氛围或其他灵感……"></textarea>
+<div class="actions">
+<button onclick="buildPrompt()">生成创作请求</button>
+<button class="secondary" onclick="clearWorkspace()">清空</button>
+</div>
+<h3 style="margin-top:20px">📝 创作请求预览</h3>
+<div class="output" id="output">你的创作请求会显示在这里。</div>
+<div class="actions">
+<button onclick="copyPrompt()">复制请求</button>
+<button class="secondary" onclick="saveRecord()">保存创作记录</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>📚 我的作品记录</h3>
+<label for="recordFilter">记录分类</label>
+<select id="recordFilter" onchange="render()">
+<option value="全部">全部记录</option>
+<option value="story">小说创作</option>
+<option value="comic">漫画设计</option>
+<option value="character">角色设定</option>
+<option value="world">世界观设计</option>
+<option value="dialogue">对话创作</option>
+<option value="scene">场景创作</option>
+</select>
+<div id="records" class="note">暂无记录。</div>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出创作记录</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">导入记录</button>
+<button class="danger" onclick="clearAll()">清空全部记录</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+</div>
+<p id="message" class="note" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+<h3>🔒 娱乐 AI 独立原则</h3>
+<ul class="note">
+<li>娱乐 AI 与学习 AI 使用独立模块、额度和数据流程。</li>
+<li>使用娱乐功能不会扣除学习 AI 额度。</li>
+<li>娱乐 AI 的合理使用限制不得影响学习功能。</li>
+<li>本版本是创作管理和请求生成工具，尚未连接真实 AI 模型。</li>
+<li>未来接入 AI 时，应通过安全后端保护 API 密钥。</li>
+<li>创作内容应尊重版权、隐私和适龄要求。</li>
+</ul>
+</section>
+</main>
+<footer>Learning Paradise · V12.2 · Independent Entertainment AI</footer>
+
+<script>
+"use strict";
+const KEY="lp_ai_entertainment_v122";
+const labels={
+story:"小说创作",comic:"漫画设计",character:"角色设定",
+world:"世界观设计",dialogue:"对话创作",scene:"场景创作"
+};
+const instructions={
+story:"请协助构思一段原创小说内容。注意人物性格一致、剧情连贯、情节自然，并保留作者的创作决定权。",
+comic:"请规划原创漫画内容，包括主题、人物、分镜顺序、场景描述和画面重点。",
+character:"请建立完整的原创角色档案，包括姓名、年龄设定、性格、背景、目标、优点、缺点和人物关系。",
+world:"请设计原创故事世界，包括时代背景、地点、文化、生活方式、规则和主要冲突。",
+dialogue:"请设计符合人物性格的原创对话。让不同角色有自己的表达习惯，避免所有角色说话方式相同。",
+scene:"请创作一个原创场景，包含地点、气氛、人物行动、事件发展和情节作用。"
+};
+let records=[];
+let currentPrompt="";
+try{
+ const d=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(Array.isArray(d))records=d;
+}catch(e){}
+function setMode(m){
+ document.getElementById("mode").value=m;
+ document.getElementById("details").focus();
+}
+function buildPrompt(){
+ const project=document.getElementById("project").value.trim();
+ const mode=document.getElementById("mode").value;
+ const genre=document.getElementById("genre").value;
+ const details=document.getElementById("details").value.trim();
+ if(!details){alert("请先写下一些创作灵感或要求。");return}
+ currentPrompt=[
+ "Learning Paradise 娱乐 AI 创作请求",
+ "作品名称："+(project||"暂未命名"),
+ "创作类型："+labels[mode],
+ "故事风格："+genre,
+ "",
+ instructions[mode],
+ "",
+ "作者提供的创作要求：",
+ details,
+ "",
+ "创作要求：保持原创，不擅自改变作者已经确定的人物设定；如有资料不足，先说明假设；内容应适龄、尊重版权和隐私。"
+ ].join("\n");
+ document.getElementById("output").textContent=currentPrompt;
+}
+function copyPrompt(){
+ if(!currentPrompt){alert("请先生成创作请求。");return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(currentPrompt).then(()=>alert("创作请求已复制。")).catch(fallback);
+ }else fallback();
+}
+function fallback(){
+ const t=document.createElement("textarea");
+ t.value=currentPrompt;document.body.appendChild(t);t.select();
+ try{document.execCommand("copy");alert("已复制。")}catch(e){alert("复制失败，请手动复制。")}
+ t.remove();
+}
+function clearWorkspace(){
+ ["project","details"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("output").textContent="你的创作请求会显示在这里。";
+ currentPrompt="";
+}
+function saveRecord(){
+ if(!currentPrompt){alert("请先生成创作请求。");return}
+ const mode=document.getElementById("mode").value;
+ records.unshift({
+ id:Date.now()+Math.random(),
+ project:document.getElementById("project").value.trim()||"未命名作品",
+ mode,genre:document.getElementById("genre").value,
+ prompt:currentPrompt,created:new Date().toISOString()
+ });
+ records=records.slice(0,500);
+ if(save()){render();message("创作记录已保存。")}
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(records));return true}
+ catch(e){message("储存失败，请先导出记录或清理浏览器空间。");return false}
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(){
+ const filter=document.getElementById("recordFilter").value;
+ const list=records.filter(r=>filter==="全部"||r.mode===filter);
+ document.getElementById("total").textContent=records.length;
+ document.getElementById("chapters").textContent=records.filter(r=>r.mode==="story").length;
+ document.getElementById("characters").textContent=records.filter(r=>r.mode==="character").length;
+ document.getElementById("records").innerHTML=list.length?list.map(r=>`
+ <div class="record">
+ <strong>${esc(r.project)}</strong><br>
+ <span class="note">${esc(labels[r.mode]||r.mode)} · ${esc(r.genre||"")} · ${new Date(r.created).toLocaleString()}</span>
+ <div class="actions">
+ <button class="secondary" onclick="viewRecord('${String(r.id)}')">查看</button>
+ <button class="danger" onclick="deleteRecord('${String(r.id)}')">删除</button>
+ </div></div>`).join(""):"暂无相关记录。";
+}
+function viewRecord(id){
+ const r=records.find(x=>String(x.id)===id);
+ if(!r)return;
+ currentPrompt=r.prompt;
+ document.getElementById("output").textContent=r.prompt;
+ document.getElementById("project").value=r.project;
+ document.getElementById("mode").value=r.mode;
+ document.getElementById("genre").value=r.genre;
+}
+function deleteRecord(id){
+ if(!confirm("确定删除这条创作记录？"))return;
+ records=records.filter(r=>String(r.id)!==id);
+ if(save())render();
+}
+function exportData(){
+ const data={format:"LP_ENTERTAINMENT_V122",version:122,records};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;
+ a.download="lp_entertainment_v122_backup.json";a.click();
+ URL.revokeObjectURL(url);
+ message("创作记录已导出。");
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(d.format!=="LP_ENTERTAINMENT_V122"||d.version!==122||!Array.isArray(d.records))throw Error();
+   if(!d.records.every(r=>r&&r.id!==undefined&&typeof r.project==="string"&&typeof r.prompt==="string"))throw Error();
+   if(!confirm("导入将替换目前的娱乐创作记录，确定继续？"))return;
+   records=d.records.slice(0,500);
+   if(save())render();
+   message("记录导入成功。");
+  }catch(err){message("文件格式错误或版本不兼容。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空所有娱乐创作记录？此操作无法撤销。"))return;
+ records=[];
+ localStorage.removeItem(KEY);
+ render();message("记录已清空。");
+}
+function message(t){document.getElementById("message").textContent=t}
+render();
+</script>
+</body>
+</html>
