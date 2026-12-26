@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习天堂 V18.6｜知识与资源中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#29344e;--muted:#78839a;--p:#6879d9;--soft:#edf0ff;--line:#e6eaf3;--green:#329b78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:27px 5%;color:white;background:linear-gradient(120deg,#6179d8,#9986dc)}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:13px}
+main{max-width:1200px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 7px 24px #26334d0b}
+.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--p);margin-top:7px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--soft);color:#5667bd;font-weight:600;cursor:pointer}
+button.active,button.primary{background:var(--p);color:white}button.danger{background:#fff0f1;color:#c65f70}button.small{font-size:11px;padding:6px 9px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:white}
+textarea{min-height:110px;resize:vertical}h2{font-size:19px;margin:0 0 13px}h3{font-size:15px;margin:0 0 9px}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin-top:9px;background:white}
+.item h4{margin:0 0 7px;font-size:14px}.item p{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:#5969bf;border-radius:20px;padding:4px 8px;font-size:11px;margin:2px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;background:#f0f2ff;border-radius:10px;color:#5968aa;font-size:12px;line-height:1.7;margin:10px 0}
+.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 学习天堂 · 知识与资源中心</h1>
+<p>V18.6｜学习笔记 · 资料收藏 · 知识分类 · 搜索 · 复习管理</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><span>笔记数量</span><strong id="noteCount">0</strong></div>
+<div class="stat"><span>学习资料</span><strong id="resourceCount">0</strong></div>
+<div class="stat"><span>知识分类</span><strong id="categoryCount">0</strong></div>
+<div class="stat"><span>待复习项目</span><strong id="reviewCount">0</strong></div>
+</div>
+
+<nav>
+<button class="active" data-page="home">总览</button>
+<button data-page="notes">笔记库</button>
+<button data-page="write">新增笔记</button>
+<button data-page="resources">资料收藏</button>
+<button data-page="categories">知识分类</button>
+<button data-page="review">复习中心</button>
+<button data-page="search">全局搜索</button>
+<button data-page="backup">数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🏡 我的知识空间</h2>
+<div class="notice">把课堂重点、错题总结、课外资料和自己的理解整理在一起。资料来源和准确性需要自行核实，尤其是课本章节与考试范围。</div>
+<div class="grid">
+<div class="item"><h3>📝 最近笔记</h3><div id="homeNotes"></div></div>
+<div class="item"><h3>🔖 最近收藏</h3><div id="homeResources"></div></div>
+<div class="item"><h3>📖 待复习</h3><div id="homeReview"></div></div>
+<div class="item"><h3>📂 分类概况</h3><div id="homeCategories"></div></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="notes">
+<div class="panel">
+<h2>📝 我的笔记库</h2>
+<div class="grid">
+<div><label>搜索笔记</label><input id="noteSearch" placeholder="标题、内容、知识点" oninput="renderNotes()"></div>
+<div><label>科目筛选</label><select id="noteSubject" onchange="renderNotes()"><option value="">全部科目</option><option>BM</option><option>BI</option><option>BC</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+</div>
+<div id="noteList"></div>
+</div>
+</section>
+
+<section class="page" id="write">
+<div class="panel">
+<h2>✍️ 新增 / 编辑笔记</h2>
+<input type="hidden" id="editId">
+<label>笔记标题</label><input id="nTitle" placeholder="例如：Science 1.1 Human Nervous System">
+<div class="grid">
+<div><label>科目</label><select id="nSubject"><option>BM</option><option>BI</option><option>BC</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>PSV</option><option>PJPK</option><option>其他</option></select></div>
+<div><label>知识分类</label><select id="nCategory"></select></div>
+</div>
+<label>知识点 / 章节</label><input id="nTopic" placeholder="填写章节或知识点">
+<label>重点内容</label><textarea id="nContent" placeholder="记录重要概念、定义、例子和自己的理解"></textarea>
+<label>关键词（用逗号分隔）</label><input id="nTags" placeholder="例如：神经系统,刺激,反应">
+<div class="actions"><button class="primary" onclick="saveNote()">保存笔记</button><button onclick="clearNoteForm()">清空表格</button></div>
+</div>
+</section>
+
+<section class="page" id="resources">
+<div class="panel">
+<h2>🔖 学习资料收藏</h2>
+<label>资料名称</label><input id="rTitle" placeholder="例如：Science 复习视频">
+<div class="grid">
+<div><label>资料类型</label><select id="rType"><option>网页</option><option>视频</option><option>PDF</option><option>图片</option><option>练习</option><option>其他</option></select></div>
+<div><label>所属科目</label><select id="rSubject"><option>其他</option><option>BM</option><option>BI</option><option>BC</option><option>Mathematics</option><option>Science</option><option>Sejarah</option><option>Geografi</option><option>RBT</option><option>PSV</option><option>PJPK</option></select></div>
+</div>
+<label>资料链接</label><input id="rUrl" type="url" placeholder="https://...">
+<label>资料简介</label><textarea id="rDescription" placeholder="写下资料内容和用途"></textarea>
+<button class="primary" onclick="addResource()">保存收藏</button>
+<div class="grid" style="margin-top:16px">
+<div><label>搜索资料</label><input id="resourceSearch" oninput="renderResources()" placeholder="输入名称或关键词"></div>
+<div><label>类型筛选</label><select id="resourceFilter" onchange="renderResources()"><option value="">全部类型</option><option>网页</option><option>视频</option><option>PDF</option><option>图片</option><option>练习</option><option>其他</option></select></div>
+</div>
+<div id="resourceList"></div>
+</div>
+</section>
+
+<section class="page" id="categories">
+<div class="panel">
+<h2>📂 知识分类管理</h2>
+<label>新增分类</label><input id="categoryName" placeholder="例如：考试重点">
+<button class="primary" onclick="addCategory()">新增分类</button>
+<div id="categoryList"></div>
+</div>
+</section>
+
+<section class="page" id="review">
+<div class="panel">
+<h2>🔁 复习中心</h2>
+<p class="muted">把笔记加入复习清单，复习完成后标记状态。</p>
+<div id="reviewList"></div>
+</div>
+</section>
+
+<section class="page" id="search">
+<div class="panel">
+<h2>🔍 全局知识搜索</h2>
+<label>输入关键词</label><input id="globalSearch" placeholder="搜索笔记、资料、分类和标签" oninput="globalSearch()">
+<div id="globalResults"></div>
+</div>
+</section>
+
+<section class="page" id="backup">
+<div class="panel">
+<h2>💾 数据管理</h2>
+<button class="primary" onclick="exportData()">导出完整备份</button>
+<button onclick="document.getElementById('importFile').click()">导入备份</button>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+<div class="notice">数据保存在当前浏览器。建议定期导出备份。V18.6 不会自动读取其他页面的数据，也不会自动下载或保存外部资料。</div>
+<button class="danger" onclick="clearData()">清空 V18.6 数据</button>
+</div>
+</section>
+<footer>Learning Paradise · V18.6 Unified Knowledge & Resource Centre</footer>
+</main>
+
+<script>
+const KEY="lp_v186_knowledge_resource";
+const defaults=["课堂笔记","考试重点","错题整理","课外知识","待理解"];
+const initial={notes:[],resources:[],categories:defaults.map((name,i)=>({id:i+1,name})),reviews:[]};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));return d&&typeof d==="object"?{...clone(initial),...d}:clone(initial)}catch(e){return clone(initial)}}
+let db=load();
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function go(id){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$(id).classList.add("active");window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function categoryOptions(selected){
+ $("nCategory").innerHTML=db.categories.map(c=>`<option ${c.name===selected?"selected":""}>${esc(c.name)}</option>`).join("");
+}
+function clearNoteForm(){["editId","nTitle","nTopic","nContent","nTags"].forEach(x=>$(x).value="");categoryOptions()}
+function saveNote(){
+ if(!val("nTitle")||!val("nContent"))return alert("请填写笔记标题和内容");
+ let id=Number(val("editId"));
+ let item={id:id||Date.now(),title:val("nTitle"),subject:val("nSubject"),category:val("nCategory"),topic:val("nTopic"),content:val("nContent"),tags:val("nTags"),updated:new Date().toLocaleString()};
+ if(id){let i=db.notes.findIndex(x=>x.id===id);if(i>=0)db.notes[i]=item;else db.notes.unshift(item)}
+ else db.notes.unshift(item);
+ clearNoteForm();save();go("notes");
+}
+function editNote(id){
+ let n=db.notes.find(x=>x.id===id);if(!n)return;
+ $("editId").value=n.id;$("nTitle").value=n.title;$("nSubject").value=n.subject;
+ categoryOptions(n.category);$("nTopic").value=n.topic;$("nContent").value=n.content;$("nTags").value=n.tags;
+ go("write");
+}
+function deleteNote(id){if(!confirm("确定删除这篇笔记？"))return;db.notes=db.notes.filter(x=>x.id!==id);db.reviews=db.reviews.filter(x=>x.noteId!==id);save()}
+function addToReview(id){
+ if(db.reviews.some(x=>x.noteId===id&&x.status==="pending"))return alert("这篇笔记已经在待复习清单中");
+ db.reviews.unshift({id:Date.now(),noteId:id,status:"pending",date:new Date().toLocaleDateString()});save();
+}
+function renderNotes(){
+ let q=val("noteSearch").toLowerCase(),s=val("noteSubject");
+ let arr=db.notes.filter(n=>(!s||n.subject===s)&&(n.title+" "+n.content+" "+n.topic+" "+n.tags).toLowerCase().includes(q));
+ $("noteList").innerHTML=arr.map(n=>`<div class="item"><h4>${esc(n.title)}</h4><span class="tag">${esc(n.subject)}</span><span class="tag">${esc(n.category)}</span><span class="tag">${esc(n.topic)}</span><p>${esc(n.content)}</p><p>关键词：${esc(n.tags||"无")}</p><p>更新：${esc(n.updated)}</p><div class="actions"><button class="small" onclick="editNote(${n.id})">编辑</button><button class="small" onclick="addToReview(${n.id})">加入复习</button><button class="small danger" onclick="deleteNote(${n.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无笔记</div>';
+}
+function addResource(){
+ if(!val("rTitle"))return alert("请填写资料名称");
+ let url=val("rUrl");
+ if(url&&!/^https?:\/\//i.test(url))return alert("链接请以 http:// 或 https:// 开头");
+ db.resources.unshift({id:Date.now(),title:val("rTitle"),type:val("rType"),subject:val("rSubject"),url,description:val("rDescription"),date:new Date().toLocaleDateString()});
+ ["rTitle","rUrl","rDescription"].forEach(x=>$(x).value="");save();
+}
+function deleteResource(id){if(!confirm("删除这项收藏？"))return;db.resources=db.resources.filter(x=>x.id!==id);save()}
+function renderResources(){
+ let q=val("resourceSearch").toLowerCase(),t=val("resourceFilter");
+ let arr=db.resources.filter(x=>(!t||x.type===t)&&(x.title+" "+x.description+" "+x.subject).toLowerCase().includes(q));
+ $("resourceList").innerHTML=arr.map(x=>`<div class="item"><h4>${esc(x.title)}</h4><span class="tag">${esc(x.type)}</span><span class="tag">${esc(x.subject)}</span><p>${esc(x.description)}</p><p>${esc(x.url||"没有填写链接")}</p><div class="actions">${x.url?`<button class="small" onclick="openResource(${x.id})">打开资料</button>`:""}<button class="small danger" onclick="deleteResource(${x.id})">删除</button></div></div>`).join("")||'<div class="empty">暂无收藏资料</div>';
+}
+function openResource(id){let x=db.resources.find(r=>r.id===id);if(x&&x.url)window.open(x.url,"_blank","noopener")}
+function addCategory(){
+ let name=val("categoryName");if(!name)return alert("请填写分类名称");
+ if(db.categories.some(x=>x.name.toLowerCase()===name.toLowerCase()))return alert("分类已经存在");
+ db.categories.push({id:Date.now(),name});$("categoryName").value="";save();
+}
+function deleteCategory(id){
+ let c=db.categories.find(x=>x.id===id);if(!c)return;
+ if(db.notes.some(n=>n.category===c.name))return alert("这个分类仍有笔记使用，请先修改相关笔记分类");
+ if(!confirm("删除这个分类？"))return;
+ db.categories=db.categories.filter(x=>x.id!==id);save();
+}
+function renderCategories(){
+ $("categoryList").innerHTML=db.categories.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="actions"><button class="small danger" onclick="deleteCategory(${c.id})">删除分类</button></div></div>`).join("")||'<div class="empty">暂无分类</div>';
+ categoryOptions();
+}
+function toggleReview(id){
+ let r=db.reviews.find(x=>x.id===id);if(r)r.status=r.status==="done"?"pending":"done";save();
+}
+function removeReview(id){db.reviews=db.reviews.filter(x=>x.id!==id);save()}
+function renderReview(){
+ $("reviewList").innerHTML=db.reviews.map(r=>{let n=db.notes.find(x=>x.id===r.noteId);return `<div class="item"><h4>${esc(n?n.title:"笔记已删除")}</h4><span class="tag">${esc(n?n.subject:"")}</span><span class="tag">${r.status==="done"?"已复习":"待复习"}</span><p>${esc(n?n.topic:"")}</p><div class="actions"><button class="small" onclick="toggleReview(${r.id})">${r.status==="done"?"重新加入待复习":"标记已复习"}</button><button class="small danger" onclick="removeReview(${r.id})">移出清单</button></div></div>`}).join("")||'<div class="empty">复习清单还是空的</div>';
+}
+function globalSearch(){
+ let q=val("globalSearch").toLowerCase();
+ if(!q){$("globalResults").innerHTML="";return}
+ let notes=db.notes.filter(n=>(n.title+" "+n.content+" "+n.topic+" "+n.tags+" "+n.subject).toLowerCase().includes(q));
+ let resources=db.resources.filter(r=>(r.title+" "+r.description+" "+r.subject+" "+r.type).toLowerCase().includes(q));
+ let cats=db.categories.filter(c=>c.name.toLowerCase().includes(q));
+ $("globalResults").innerHTML=
+ notes.map(n=>`<div class="item"><span class="tag">笔记</span><h4>${esc(n.title)}</h4><p>${esc(n.subject)} · ${esc(n.topic)}</p><button class="small" onclick="editNote(${n.id})">打开笔记</button></div>`).join("")+
+ resources.map(r=>`<div class="item"><span class="tag">资料</span><h4>${esc(r.title)}</h4><p>${esc(r.subject)} · ${esc(r.type)}</p>${r.url?`<button class="small" onclick="openResource(${r.id})">打开资料</button>`:""}</div>`).join("")+
+ cats.map(c=>`<div class="item"><span class="tag">分类</span>${esc(c.name)}</div>`).join("")||
+ '<div class="empty">没有找到相关内容</div>';
+}
+function renderHome(){
+ $("homeNotes").innerHTML=db.notes.slice(0,4).map(n=>`<p>${esc(n.title)} · ${esc(n.subject)}</p>`).join("")||'<p class="muted">暂无笔记</p>';
+ $("homeResources").innerHTML=db.resources.slice(0,4).map(r=>`<p>${esc(r.title)} · ${esc(r.type)}</p>`).join("")||'<p class="muted">暂无收藏</p>';
+ let pending=db.reviews.filter(x=>x.status==="pending");
+ $("homeReview").innerHTML=`<p>待复习：${pending.length} 项</p><p>已复习：${db.reviews.length-pending.length} 项</p>`;
+ $("homeCategories").innerHTML=db.categories.map(c=>`<span class="tag">${esc(c.name)}</span>`).join("")||'<p class="muted">暂无分类</p>';
+}
+function renderStats(){
+ $("noteCount").textContent=db.notes.length;$("resourceCount").textContent=db.resources.length;
+ $("categoryCount").textContent=db.categories.length;$("reviewCount").textContent=db.reviews.filter(x=>x.status==="pending").length;
+}
+function renderAll(){renderStats();renderNotes();renderResources();renderCategories();renderReview();renderHome();globalSearch()}
+function exportData(){
+ let blob=new Blob([JSON.stringify({app:"Learning Paradise V18.6",data:db},null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v18_6_backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let r=new FileReader();r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result),d=x.data||x;
+ if(!Array.isArray(d.notes)||!Array.isArray(d.resources)||!Array.isArray(d.categories)||!Array.isArray(d.reviews))throw Error();
+ if(!confirm("导入会覆盖当前 V18.6 数据，确定继续？"))return;
+ db=d;save();alert("导入成功");
+ }catch(err){alert("备份文件格式不正确")}
+ e.target.value="";
+ };r.readAsText(f);
+}
+function clearData(){if(!confirm("确定清空 V18.6 全部资料？请先备份。"))return;db=clone(initial);save()}
+renderAll();
+</script>
+</body>
+</html>
