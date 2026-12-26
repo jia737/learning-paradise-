@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V17.16 全球平台权限与角色管理中心</title>
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#29334b;--muted:#7b8499;--primary:#6879d8;--soft:#eef0ff;--line:#e8ebf3;--green:#269875;--red:#d75e70;--orange:#c58a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{padding:26px 20px;background:linear-gradient(125deg,#5369c7,#8996e8);color:white}
+header h1{margin:0 0 8px;font-size:23px}header p{margin:0;font-size:13px;opacity:.9}
+main{max-width:1150px;margin:22px auto;padding:0 14px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--soft);color:#5366c5;cursor:pointer;font-weight:600}
+nav button.active,.btn.primary{background:var(--primary);color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #28345b08}
+.card h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:700;margin-top:8px}
+.muted,small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+.field{margin-bottom:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.neutral{background:#eef0f5;color:#596176}
+.btn.orange{background:#fff4e5;color:var(--orange)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf7f1;color:var(--green);font-size:11px}
+.tag.orange{background:#fff4e5;color:var(--orange)}
+.tag.red{background:#fff0f1;color:var(--red)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.permission{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.permission input{width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+#notice{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#26334e;color:white;padding:11px 18px;border-radius:10px;z-index:10}
+</style>
+</head>
+<body>
+<header>
+<h1>🔐 V17.16 全球平台权限与角色管理中心</h1>
+<p>Global Role & Permission Management Centre · Learning Paradise</p>
+</header>
+<main>
+<nav>
+<button class="active" data-tab="overview">权限总览</button>
+<button data-tab="roles">角色管理</button>
+<button data-tab="permissions">权限配置</button>
+<button data-tab="matrix">角色对照表</button>
+<button data-tab="checker">权限检查</button>
+<button data-tab="logs">操作记录</button>
+<button data-tab="backup">备份中心</button>
+</nav>
+
+<section class="panel active" id="overview">
+<div class="grid">
+<div class="card"><div class="muted">角色总数</div><div class="stat" id="roleCount">0</div></div>
+<div class="card"><div class="muted">权限项目</div><div class="stat" id="permissionCount">0</div></div>
+<div class="card"><div class="muted">自定义角色</div><div class="stat" id="customCount">0</div></div>
+<div class="card"><div class="muted">检查记录</div><div class="stat" id="checkCount">0</div></div>
+</div>
+<div class="card">
+<h2>系统角色</h2><div id="roleOverview"></div>
+</div>
+<div class="card">
+<h2>权限管理说明</h2>
+<p class="muted">本模块用于设计和记录角色权限。由于当前学习天堂仍以独立 HTML 页面和浏览器本地储存为主，这里的权限配置不会自动限制其他网页的访问，也不构成真实账号认证或服务器端安全控制。</p>
+</div>
+</section>
+
+<section class="panel" id="roles">
+<div class="card">
+<h2>➕ 创建角色</h2>
+<div class="grid">
+<div class="field"><label>角色名称</label><input id="rName" placeholder="例如：内容编辑员"></div>
+<div class="field"><label>角色类别</label><select id="rType"><option>管理员</option><option>教师</option><option>学生</option><option>访客</option><option>自定义</option></select></div>
+<div class="field"><label>角色状态</label><select id="rStatus"><option>启用</option><option>停用</option></select></div>
+</div>
+<div class="field"><label>角色说明</label><textarea id="rDesc"></textarea></div>
+<button class="btn primary" onclick="addRole()">创建角色</button>
+</div>
+<div class="card"><h2>角色列表</h2><div id="roleList"></div></div>
+</section>
+
+<section class="panel" id="permissions">
+<div class="card">
+<h2>⚙️ 权限配置</h2>
+<div class="field"><label>选择角色</label><select id="permissionRole" onchange="renderPermissionEditor()"></select></div>
+<div id="permissionEditor"></div>
+<div class="actions"><button class="btn primary" onclick="savePermissions()">保存权限配置</button><button class="btn neutral" onclick="selectAllPermissions(true)">全部勾选</button><button class="btn neutral" onclick="selectAllPermissions(false)">全部取消</button></div>
+</div>
+<div class="card">
+<h2>权限项目说明</h2>
+<div id="permissionDescriptions"></div>
+</div>
+</section>
+
+<section class="panel" id="matrix">
+<div class="card">
+<h2>📊 角色权限对照表</h2>
+<div style="overflow-x:auto"><table id="matrixTable"></table></div>
+</div>
+</section>
+
+<section class="panel" id="checker">
+<div class="card">
+<h2>🧪 权限模拟检查</h2>
+<div class="field"><label>选择角色</label><select id="checkRole"></select></div>
+<div class="field"><label>选择要检查的权限</label><select id="checkPermission"></select></div>
+<button class="btn primary" onclick="runCheck()">执行检查</button>
+<div id="checkResult"></div>
+</div>
+<div class="card"><h2>检查说明</h2><p class="muted">检查结果只根据本模块保存的角色配置进行模拟判断，不会向其他模块发出访问请求，也不会验证真实用户身份。</p></div>
+</section>
+
+<section class="panel" id="logs">
+<div class="card">
+<h2>📜 权限操作记录</h2>
+<div class="grid">
+<div class="field"><label>操作类别</label><select id="logFilter" onchange="renderLogs()"><option value="">全部操作</option><option>创建角色</option><option>删除角色</option><option>修改权限</option><option>权限检查</option><option>角色状态</option></select></div>
+<div class="field"><label>关键词</label><input id="logSearch" oninput="renderLogs()" placeholder="搜索操作内容"></div>
+</div>
+<div id="logList"></div>
+</div>
+</section>
+
+<section class="panel" id="backup">
+<div class="card">
+<h2>💾 备份与恢复</h2>
+<div class="actions">
+<button class="btn primary" onclick="exportData()">导出 JSON</button>
+<label class="btn neutral" for="importFile">导入 JSON</label>
+<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+</div>
+</div>
+<div class="card">
+<h2>恢复初始角色</h2>
+<p class="muted">会清除自定义角色和本模块的检查记录，并恢复默认角色权限。</p>
+<button class="btn danger" onclick="resetData()">恢复初始设置</button>
+</div>
+</section>
+<footer>Learning Paradise · V17.16 Global Role & Permission Management Centre</footer>
+</main>
+<div id="notice"></div>
+
+<script>
+const KEY="lp_global_role_permission_v1716";
+const permissionDefs=[
+{id:"view_dashboard",name:"查看平台总览",desc:"查看平台首页及概览资料"},
+{id:"view_learning",name:"查看学习模块",desc:"打开学习相关页面"},
+{id:"edit_learning",name:"编辑学习资料",desc:"添加或修改学习资料"},
+{id:"manage_tasks",name:"管理任务",desc:"创建和管理任务记录"},
+{id:"manage_resources",name:"管理资源",desc:"添加和管理学习资源"},
+{id:"manage_users",name:"管理用户资料",desc:"管理用户资料记录"},
+{id:"manage_roles",name:"管理角色权限",desc:"修改角色和权限设置"},
+{id:"manage_announcements",name:"管理公告",desc:"新增和编辑公告"},
+{id:"view_analytics",name:"查看数据分析",desc:"查看统计和分析资料"},
+{id:"manage_system",name:"管理系统配置",desc:"管理平台配置记录"},
+{id:"manage_backups",name:"管理数据备份",desc:"导入和导出数据"},
+{id:"view_audit",name:"查看操作记录",desc:"查看审计与操作记录"}
+];
+function all(){return permissionDefs.map(x=>x.id)}
+function pick(...names){return permissionDefs.filter(x=>names.includes(x.id)).map(x=>x.id)}
+const baseRoles=[
+{id:1,name:"超级管理员",type:"管理员",status:"启用",desc:"平台最高级别管理角色。",permissions:all(),builtin:true},
+{id:2,name:"平台管理员",type:"管理员",status:"启用",desc:"负责平台日常管理。",permissions:pick("view_dashboard","view_learning","edit_learning","manage_tasks","manage_resources","manage_users","manage_announcements","view_analytics","manage_backups","view_audit"),builtin:true},
+{id:3,name:"教师",type:"教师",status:"启用",desc:"负责学习内容与教学资料。",permissions:pick("view_dashboard","view_learning","edit_learning","manage_tasks","manage_resources","view_analytics"),builtin:true},
+{id:4,name:"学生",type:"学生",status:"启用",desc:"使用学习功能和个人学习工具。",permissions:pick("view_dashboard","view_learning","edit_learning","manage_tasks","manage_resources"),builtin:true},
+{id:5,name:"访客",type:"访客",status:"启用",desc:"仅用于记录只读访问角色。",permissions:pick("view_dashboard","view_learning"),builtin:true}
+];
+function fresh(){return {roles:JSON.parse(JSON.stringify(baseRoles)),logs:[],checks:[]}}
+let data=load();
+function load(){
+ try{
+ let x=JSON.parse(localStorage.getItem(KEY));
+ return x?{...fresh(),...x}:fresh()
+ }catch(e){return fresh()}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function val(id){return document.getElementById(id).value}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(s){let n=document.getElementById("notice");n.textContent=s;n.style.display="block";setTimeout(()=>n.style.display="none",2200)}
+function log(action,detail){
+ data.logs.unshift({id:Date.now()+Math.random(),action,detail,time:new Date().toLocaleString()});
+ if(data.logs.length>500)data.logs.length=500;
+}
+function addRole(){
+ let name=val("rName").trim();
+ if(!name){notify("请填写角色名称");return}
+ if(data.roles.some(x=>x.name.toLowerCase()===name.toLowerCase())){notify("角色名称已存在");return}
+ let role={id:Date.now(),name,type:val("rType"),status:val("rStatus"),desc:val("rDesc"),permissions:[],builtin:false};
+ data.roles.push(role);log("创建角色","创建角色："+name);
+ ["rName","rDesc"].forEach(id=>document.getElementById(id).value="");
+ save();notify("角色创建成功")
+}
+function deleteRole(id){
+ let r=data.roles.find(x=>x.id===id);
+ if(!r||r.builtin){notify("默认角色不能删除");return}
+ if(!confirm("确定删除角色 "+r.name+"？"))return;
+ data.roles=data.roles.filter(x=>x.id!==id);log("删除角色","删除角色："+r.name);save()
+}
+function toggleRole(id,status){
+ let r=data.roles.find(x=>x.id===id);if(!r)return;
+ if(r.builtin&&r.name==="超级管理员"){notify("超级管理员角色不能停用");return}
+ r.status=status;log("角色状态",r.name+" → "+status);save()
+}
+function renderPermissionEditor(){
+ let id=Number(val("permissionRole")),r=data.roles.find(x=>x.id===id);
+ let el=document.getElementById("permissionEditor");
+ if(!r){el.innerHTML='<div class="empty">请先创建或选择角色</div>';return}
+ el.innerHTML=`<p><b>${esc(r.name)}</b> · ${esc(r.type)}</p>`+permissionDefs.map(p=>`<label class="permission"><input type="checkbox" class="permBox" value="${p.id}" ${r.permissions.includes(p.id)?"checked":""}> <span>${esc(p.name)} <small>— ${esc(p.desc)}</small></span></label>`).join("");
+}
+function selectAllPermissions(v){document.querySelectorAll(".permBox").forEach(x=>x.checked=v)}
+function savePermissions(){
+ let id=Number(val("permissionRole")),r=data.roles.find(x=>x.id===id);
+ if(!r){notify("请选择角色");return}
+ r.permissions=[...document.querySelectorAll(".permBox:checked")].map(x=>x.value);
+ log("修改权限","更新角色 "+r.name+" 的权限配置");
+ save();notify("权限配置已保存")
+}
+function renderMatrix(){
+ let html="<thead><tr><th>权限项目</th>"+data.roles.map(r=>`<th>${esc(r.name)}</th>`).join("")+"</tr></thead><tbody>";
+ html+=permissionDefs.map(p=>`<tr><td>${esc(p.name)}</td>`+data.roles.map(r=>`<td>${r.permissions.includes(p.id)?"✓":"—"}</td>`).join("")+"</tr>`).join("");
+ document.getElementById("matrixTable").innerHTML=html+"</tbody>"
+}
+function runCheck(){
+ let r=data.roles.find(x=>x.id===Number(val("checkRole"))),p=permissionDefs.find(x=>x.id===val("checkPermission"));
+ if(!r||!p){notify("请选择角色和权限");return}
+ let allowed=r.status==="启用"&&r.permissions.includes(p.id);
+ let result={id:Date.now(),role:r.name,permission:p.name,allowed,time:new Date().toLocaleString()};
+ data.checks.unshift(result);log("权限检查",r.name+" / "+p.name+" / "+(allowed?"允许":"不允许"));
+ save();
+ document.getElementById("checkResult").innerHTML=`<div class="card" style="margin-top:14px"><h2>${allowed?"✓ 模拟检查：允许":"✕ 模拟检查：不允许"}</h2><p>角色：${esc(r.name)}</p><p>权限：${esc(p.name)}</p><p>${allowed?"此角色当前配置了该权限。":"此角色未启用或没有配置该权限。"}</p></div>`
+}
+function renderLogs(){
+ let f=val("logFilter"),q=val("logSearch").toLowerCase();
+ let arr=data.logs.filter(x=>(!f||x.action===f)&&(!q||(x.detail+" "+x.action).toLowerCase().includes(q)));
+ document.getElementById("logList").innerHTML=arr.map(x=>`<div class="row"><div><b>${esc(x.action)}</b><small>${esc(x.detail)}</small></div><small>${esc(x.time)}</small></div>`).join("")||'<div class="empty">暂无操作记录</div>'
+}
+function render(){
+ document.getElementById("roleCount").textContent=data.roles.length;
+ document.getElementById("permissionCount").textContent=permissionDefs.length;
+ document.getElementById("customCount").textContent=data.roles.filter(x=>!x.builtin).length;
+ document.getElementById("checkCount").textContent=data.checks.length;
+ document.getElementById("roleOverview").innerHTML=data.roles.map(r=>`<div class="row"><div><b>${esc(r.name)}</b><small>${esc(r.type)} · ${esc(r.desc)}</small></div><span>${r.permissions.length} 项权限 · ${r.status==="启用"?'<span class="tag">启用</span>':'<span class="tag red">停用</span>'}</span></div>`).join("");
+ document.getElementById("roleList").innerHTML=data.roles.map(r=>`<div class="card"><div class="row"><div><b>${esc(r.name)}</b><small>${esc(r.type)} · ${r.builtin?"系统默认角色":"自定义角色"}</small></div>${r.status==="启用"?'<span class="tag">启用</span>':'<span class="tag red">停用</span>'}</div><p>${esc(r.desc)}</p><p class="muted">${r.permissions.length} / ${permissionDefs.length} 项权限</p><div class="actions"><button class="btn orange" onclick="toggleRole(${r.id},'${r.status==="启用"?"停用":"启用"}')">${r.status==="启用"?"停用":"启用"}</button>${r.builtin?'<span class="muted">系统角色不可删除</span>':`<button class="btn danger" onclick="deleteRole(${r.id})">删除角色</button>`}</div></div>`).join("");
+ let opts=data.roles.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+ let old=val("permissionRole");
+ document.getElementById("permissionRole").innerHTML=opts;
+ if(data.roles.some(r=>String(r.id)===old))document.getElementById("permissionRole").value=old;
+ renderPermissionEditor();
+ document.getElementById("permissionDescriptions").innerHTML=permissionDefs.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></div><code>${esc(p.id)}</code></div>`).join("");
+ renderMatrix();
+ document.getElementById("checkRole").innerHTML=opts;
+ document.getElementById("checkPermission").innerHTML=permissionDefs.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ renderLogs()
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="learning_paradise_v1716_role_permission_backup.json";a.click();URL.revokeObjectURL(a.href);notify("备份已导出")
+}
+function importData(e){
+ let f=e.target.files[0];if(!f)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let x=JSON.parse(reader.result);
+ if(!Array.isArray(x.roles)||!Array.isArray(x.logs)||!Array.isArray(x.checks))throw Error();
+ if(!x.roles.every(r=>r&&typeof r.name==="string"&&Array.isArray(r.permissions)&&r.permissions.every(p=>all().includes(p))))throw Error();
+ data=x;save();notify("数据恢复成功")
+ }catch(err){alert("导入失败：文件格式不正确")}
+ e.target.value=""
+ };reader.readAsText(f)
+}
+function resetData(){
+ if(!confirm("确定恢复默认角色？自定义角色和操作记录将被清除。"))return;
+ data=fresh();save();notify("已恢复默认设置")
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")
+}));
+render();
+</script>
+</body>
+</html>
