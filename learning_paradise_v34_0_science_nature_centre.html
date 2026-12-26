@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise V34.0 - 科学探索中心</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#263b39;--muted:#7b8c88;--main:#238d79;--soft:#e4f4ef;--line:#e2ebe7;--red:#d85b69}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:26px 20px 32px;color:white;background:linear-gradient(130deg,#167b70,#55b59a)}
+header h1{margin:0 0 8px;font-size:24px}header p{font-size:13px;opacity:.9;margin:5px 0}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-18px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px}
+.stat span,.muted{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--main);margin-top:5px}
+nav{display:flex;gap:8px;overflow:auto;padding:18px 0 12px}
+nav button{white-space:nowrap;border:0;background:white;padding:10px 13px;border-radius:10px;color:var(--muted);font-weight:600}
+nav button.active{background:var(--main);color:white}
+.page{display:none}.page.active{display:block}
+.panel{margin-bottom:13px}h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:5px 0 10px;font:inherit;color:var(--ink);background:white}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+.btn{border:0;background:var(--main);color:white;border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.light{background:var(--soft);color:var(--main)}.btn.danger{background:#fff0f1;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.item{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.item p{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.itemhead{display:flex;justify-content:space-between;gap:10px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--main);font-size:11px}
+.empty{text-align:center;padding:23px;color:var(--muted);font-size:13px}
+.notice{background:#eaf5f2;color:#34796d;padding:12px;border-radius:10px;font-size:12px;line-height:1.7;margin-bottom:12px}
+.progress{height:8px;background:#edf0ef;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--main)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🔬 科学探索与自然知识中心</h1>
+<p>Observe · Question · Discover · Understand</p>
+<p>Learning Paradise · V34.0</p>
+</header>
+<div class="wrap">
+<section class="stats">
+<div class="stat"><span>知识档案</span><strong id="knowledgeCount">0</strong></div>
+<div class="stat"><span>实验记录</span><strong id="experimentCount">0</strong></div>
+<div class="stat"><span>自然观察</span><strong id="natureCount">0</strong></div>
+<div class="stat"><span>探索问题</span><strong id="questionCount">0</strong></div>
+</section>
+<nav id="nav">
+<button class="active" data-page="home">🏠 总览</button>
+<button data-page="knowledge">📚 科学知识库</button>
+<button data-page="experiments">🧪 实验档案</button>
+<button data-page="nature">🌿 自然观察</button>
+<button data-page="scientists">👩‍🔬 科学家</button>
+<button data-page="questions">💡 科学探索</button>
+<button data-page="quiz">🎮 知识挑战</button>
+<button data-page="report">🏆 学习报告</button>
+<button data-page="settings">⚙️ 数据管理</button>
+</nav>
+
+<section class="page active" id="home">
+<div class="panel">
+<h2>🌱 欢迎来到科学探索空间</h2>
+<div class="notice">科学探索从观察和提问开始。记录自己的发现，理解原理，并使用可靠资料验证结论。</div>
+<div class="grid">
+<div><h3>📌 最近知识</h3><div id="homeKnowledge"></div></div>
+<div><h3>🌿 最近观察</h3><div id="homeNature"></div></div>
+</div>
+</div>
+<div class="panel"><h2>🧪 最近实验</h2><div id="homeExperiments"></div></div>
+<div class="panel"><h2>💡 待探索问题</h2><div id="homeQuestions"></div></div>
+</section>
+
+<section class="page" id="knowledge">
+<div class="panel">
+<h2>➕ 建立科学知识档案</h2>
+<form id="knowledgeForm">
+<label>知识名称 *</label><input id="kTitle" required placeholder="例如：光合作用">
+<div class="grid">
+<div><label>知识领域</label><select id="kCategory"><option>生物学</option><option>物理学</option><option>化学</option><option>地球科学</option><option>天文学</option><option>生态学</option><option>人体科学</option><option>其他</option></select></div>
+<div><label>难度</label><select id="kLevel"><option>基础</option><option>中等</option><option>进阶</option></select></div>
+</div>
+<label>核心概念</label><textarea id="kConcept" placeholder="这个知识是什么？"></textarea>
+<label>原理与解释</label><textarea id="kPrinciple" placeholder="为什么会发生？背后的原理是什么？"></textarea>
+<label>例子与应用</label><textarea id="kExample" placeholder="生活中有哪些例子？"></textarea>
+<label>关键词</label><input id="kKeywords" placeholder="用逗号分隔">
+<label>资料来源</label><input id="kSource" placeholder="课本、书籍、可靠网站等">
+<button class="btn">保存知识档案</button>
+</form>
+</div>
+<div class="panel">
+<h2>📖 我的科学知识</h2>
+<input id="knowledgeSearch" placeholder="搜索知识名称、领域、关键词">
+<select id="knowledgeFilter"><option value="">所有领域</option><option>生物学</option><option>物理学</option><option>化学</option><option>地球科学</option><option>天文学</option><option>生态学</option><option>人体科学</option><option>其他</option></select>
+<div id="knowledgeList"></div>
+</div>
+</section>
+
+<section class="page" id="experiments">
+<div class="panel">
+<h2>🧪 实验档案记录</h2>
+<form id="experimentForm">
+<label>实验名称 *</label><input id="xTitle" required placeholder="实验名称">
+<div class="grid">
+<div><label>实验领域</label><select id="xCategory"><option>生物学</option><option>物理学</option><option>化学</option><option>地球科学</option><option>其他</option></select></div>
+<div><label>记录日期</label><input id="xDate" type="date" required></div>
+</div>
+<label>实验目的</label><textarea id="xAim"></textarea>
+<label>假设</label><textarea id="xHypothesis"></textarea>
+<label>变量与条件</label><textarea id="xVariables" placeholder="操纵变量、反应变量、固定变量（按课本要求记录）"></textarea>
+<label>实验器材</label><textarea id="xMaterials"></textarea>
+<label>实验步骤摘要</label><textarea id="xSteps"></textarea>
+<label>观察结果</label><textarea id="xObservation"></textarea>
+<label>结论与反思</label><textarea id="xConclusion"></textarea>
+<button class="btn">保存实验记录</button>
+</form>
+</div>
+<div class="panel"><h2>📂 实验历史</h2><div id="experimentList"></div></div>
+</section>
+
+<section class="page" id="nature">
+<div class="panel">
+<h2>🌿 自然观察日记</h2>
+<form id="natureForm">
+<label>观察主题 *</label><input id="nTitle" required placeholder="例如：校园里的植物">
+<div class="grid">
+<div><label>观察类别</label><select id="nCategory"><option>植物</option><option>动物</option><option>天气</option><option>昆虫</option><option>天空与星空</option><option>自然环境</option><option>其他</option></select></div>
+<div><label>观察日期</label><input id="nDate" type="date" required></div>
+</div>
+<label>观察地点（可选）</label><input id="nPlace" placeholder="例如：校园、公园">
+<label>观察到的现象</label><textarea id="nObservation" required placeholder="记录颜色、形态、变化、行为等可观察事实。"></textarea>
+<label>我的猜想</label><textarea id="nGuess" placeholder="你认为为什么会这样？"></textarea>
+<label>后续想研究的问题</label><textarea id="nFollow"></textarea>
+<button class="btn">保存观察日记</button>
+</form>
+</div>
+<div class="panel"><h2>📔 自然观察档案</h2><div id="natureList"></div></div>
+</section>
+
+<section class="page" id="scientists">
+<div class="panel">
+<h2>👩‍🔬 科学家档案</h2>
+<form id="scientistForm">
+<label>科学家姓名 *</label><input id="cName" required placeholder="姓名">
+<div class="grid">
+<div><label>研究领域</label><input id="cField" placeholder="例如：物理学"></div>
+<div><label>所属国家或地区（可选）</label><input id="cCountry" placeholder="国家或地区"></div>
+</div>
+<label>主要贡献</label><textarea id="cContribution"></textarea>
+<label>重要发现或作品</label><textarea id="cDiscovery"></textarea>
+<label>资料来源</label><input id="cSource" placeholder="书籍或可靠资料来源">
+<button class="btn">保存科学家档案</button>
+</form>
+</div>
+<div class="panel"><h2>🌟 科学家收藏</h2><div id="scientistList"></div></div>
+</section>
+
+<section class="page" id="questions">
+<div class="panel">
+<h2>💡 科学问题探索</h2>
+<form id="questionForm">
+<label>我想研究的问题 *</label><input id="qTitle" required placeholder="例如：为什么天空会呈现蓝色？">
+<div class="grid">
+<div><label>领域</label><select id="qCategory"><option>生物学</option><option>物理学</option><option>化学</option><option>地球科学</option><option>天文学</option><option>生态学</option><option>其他</option></select></div>
+<div><label>状态</label><select id="qStatus"><option>待探索</option><option>研究中</option><option>已解决</option></select></div>
+</div>
+<label>初步想法</label><textarea id="qIdea"></textarea>
+<label>查证过程与证据</label><textarea id="qEvidence"></textarea>
+<label>最终理解</label><textarea id="qAnswer"></textarea>
+<label>参考来源</label><input id="qSource">
+<button class="btn">保存探索问题</button>
+</form>
+</div>
+<div class="panel"><h2>🔎 探索清单</h2><input id="questionSearch" placeholder="搜索问题"><div id="questionList"></div></div>
+</section>
+
+<section class="page" id="quiz">
+<div class="panel">
+<h2>🎮 科学知识挑战</h2>
+<div class="notice">这里是基础科学常识练习，不代表完整的 KSSM 课本题库。可以自行添加题目。</div>
+<form id="quizForm">
+<label>题目 *</label><textarea id="zQuestion" required placeholder="输入一道科学题目"></textarea>
+<label>选项 A</label><input id="zA" required>
+<label>选项 B</label><input id="zB" required>
+<label>选项 C</label><input id="zC" required>
+<label>选项 D</label><input id="zD" required>
+<label>正确答案</label><select id="zAnswer"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<label>解析</label><textarea id="zExplain"></textarea>
+<button class="btn">添加题目</button>
+</form>
+<hr>
+<h3>开始挑战</h3>
+<div id="quizArea"></div>
+<div class="actions"><button class="btn" id="startQuiz">随机出题</button><button class="btn light" id="nextQuiz">下一题</button></div>
+<div id="quizResult" class="muted" style="margin-top:12px"></div>
+</div>
+<div class="panel"><h2>📊 题库管理</h2><div id="quizList"></div></div>
+</section>
+
+<section class="page" id="report">
+<div class="panel">
+<h2>🏆 科学学习报告</h2>
+<div class="grid">
+<div class="stat"><span>知识档案</span><strong id="rKnowledge">0</strong></div>
+<div class="stat"><span>实验次数</span><strong id="rExperiments">0</strong></div>
+<div class="stat"><span>观察次数</span><strong id="rNature">0</strong></div>
+<div class="stat"><span>已解决问题</span><strong id="rQuestions">0</strong></div>
+</div>
+<hr>
+<h3>知识领域分布</h3><div id="categoryReport"></div>
+<hr>
+<h3>学习反思</h3>
+<textarea id="reflection" placeholder="这段时间学到了什么？还有哪些科学问题想研究？"></textarea>
+<button class="btn" id="saveReflection">保存反思</button>
+</div>
+</section>
+
+<section class="page" id="settings">
+<div class="panel">
+<h2>💾 数据备份与恢复</h2>
+<div class="notice">数据只保存在当前浏览器。建议定期导出 JSON，换设备或清除浏览器资料前先备份。</div>
+<div class="actions">
+<button class="btn" id="exportBtn">导出全部资料</button>
+<button class="btn light" id="importBtn">导入备份</button>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+</div>
+<hr>
+<h3>清空数据</h3>
+<button class="btn danger" id="resetBtn">清空科学中心全部资料</button>
+</div>
+</section>
+<footer>Learning Paradise V34.0 · Science & Nature Exploration Centre</footer>
+</div>
+<script>
+(()=>{
+"use strict";
+const KEY="lp_v340_science_nature";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("en-CA");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const empty=s=>`<div class="empty">${s}</div>`;
+const blank=()=>({knowledge:[],experiments:[],nature:[],scientists:[],questions:[],quiz:[],reflection:""});
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||blank()}catch{data=blank()}
+let currentQuiz=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function del(type,id){if(!confirm("确定删除这条记录吗？"))return;data[type]=data[type].filter(x=>x.id!==id);save()}
+function cardActions(type,id){return `<button class="btn danger small" data-delete="${type}" data-id="${id}">删除</button>`}
+function renderKnowledge(){
+const q=$("knowledgeSearch").value.toLowerCase(),f=$("knowledgeFilter").value;
+const a=data.knowledge.filter(x=>(!f||x.category===f)&&(x.title+" "+x.category+" "+x.keywords).toLowerCase().includes(q));
+$("knowledgeList").innerHTML=a.length?a.map(x=>`<div class="item"><div class="itemhead"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.category)}</span></div><div class="muted">${esc(x.level)} · ${esc(x.date)}</div><p><b>核心概念：</b>${esc(x.concept)}</p><p><b>原理：</b>${esc(x.principle)}</p><p><b>例子：</b>${esc(x.example)}</p><div class="muted">${esc(x.keywords)} ${x.source?"· 来源："+esc(x.source):""}</div>${cardActions("knowledge",x.id)}</div>`).join(""):empty("还没有知识档案。");
+}
+function renderExperiments(){
+$("experimentList").innerHTML=data.experiments.length?[...data.experiments].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.category)}</span><div class="muted">${esc(x.date)}</div><p><b>目的：</b>${esc(x.aim)}</p><p><b>假设：</b>${esc(x.hypothesis)}</p><p><b>变量：</b>${esc(x.variables)}</p><p><b>器材：</b>${esc(x.materials)}</p><p><b>步骤：</b>${esc(x.steps)}</p><p><b>观察：</b>${esc(x.observation)}</p><p><b>结论：</b>${esc(x.conclusion)}</p>${cardActions("experiments",x.id)}</div>`).join(""):empty("还没有实验记录。");
+}
+function renderNature(){
+$("natureList").innerHTML=data.nature.length?[...data.nature].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.category)}</span><div class="muted">${esc(x.date)} · ${esc(x.place)}</div><p><b>观察：</b>${esc(x.observation)}</p><p><b>猜想：</b>${esc(x.guess)}</p><p><b>后续问题：</b>${esc(x.follow)}</p>${cardActions("nature",x.id)}</div>`).join(""):empty("还没有自然观察。");
+}
+function renderScientists(){
+$("scientistList").innerHTML=data.scientists.length?[...data.scientists].reverse().map(x=>`<div class="item"><strong>${esc(x.name)}</strong><div class="muted">${esc(x.field)} · ${esc(x.country)}</div><p><b>主要贡献：</b>${esc(x.contribution)}</p><p><b>发现或作品：</b>${esc(x.discovery)}</p><div class="muted">${esc(x.source)}</div>${cardActions("scientists",x.id)}</div>`).join(""):empty("还没有科学家档案。");
+}
+function renderQuestions(){
+const q=$("questionSearch").value.toLowerCase();
+const a=data.questions.filter(x=>(x.title+" "+x.category).toLowerCase().includes(q));
+$("questionList").innerHTML=a.length?[...a].reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.status)}</span><div class="muted">${esc(x.category)} · ${esc(x.date)}</div><p><b>初步想法：</b>${esc(x.idea)}</p><p><b>证据：</b>${esc(x.evidence)}</p><p><b>理解：</b>${esc(x.answer)}</p><div class="muted">来源：${esc(x.source)}</div><div class="actions"><button class="btn light small" data-questionstatus="${x.id}">更新状态</button>${cardActions("questions",x.id)}</div></div>`).join(""):empty("还没有探索问题。");
+}
+function renderQuizList(){
+$("quizList").innerHTML=data.quiz.length?data.quiz.map((x,i)=>`<div class="item"><strong>${i+1}. ${esc(x.question)}</strong><div class="muted">答案：${x.answer}</div>${cardActions("quiz",x.id)}</div>`).join(""):empty("题库还没有题目。");
+}
+function renderHome(){
+$("homeKnowledge").innerHTML=data.knowledge.length?[...data.knowledge].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.category)}</div></div>`).join(""):empty("尚未添加知识。");
+$("homeNature").innerHTML=data.nature.length?[...data.nature].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.date)}</div></div>`).join(""):empty("尚未记录观察。");
+$("homeExperiments").innerHTML=data.experiments.length?[...data.experiments].slice(-3).reverse().map(x=>`<div class="item"><strong>${esc(x.title)}</strong><div class="muted">${esc(x.date)} · ${esc(x.category)}</div></div>`).join(""):empty("尚未记录实验。");
+const pending=data.questions.filter(x=>x.status!=="已解决");
+$("homeQuestions").innerHTML=pending.length?pending.slice(0,4).map(x=>`<div class="item">${esc(x.title)} <span class="tag">${esc(x.status)}</span></div>`).join(""):empty("没有待解决的问题。");
+}
+function renderReport(){
+$("rKnowledge").textContent=data.knowledge.length;$("rExperiments").textContent=data.experiments.length;$("rNature").textContent=data.nature.length;$("rQuestions").textContent=data.questions.filter(x=>x.status==="已解决").length;
+const c={};data.knowledge.forEach(x=>c[x.category]=(c[x.category]||0)+1);
+$("categoryReport").innerHTML=Object.keys(c).length?Object.entries(c).map(([k,v])=>`<div class="item">${esc(k)} <b style="float:right">${v}</b></div>`).join(""):empty("添加知识后显示领域统计。");
+$("reflection").value=data.reflection||"";
+}
+function renderStats(){
+$("knowledgeCount").textContent=data.knowledge.length;$("experimentCount").textContent=data.experiments.length;$("natureCount").textContent=data.nature.length;$("questionCount").textContent=data.questions.length;
+}
+function render(){renderStats();renderKnowledge();renderExperiments();renderNature();renderScientists();renderQuestions();renderQuizList();renderHome();renderReport()}
+$("nav").addEventListener("click",e=>{
+const b=e.target.closest("[data-page]");if(!b)return;
+document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));
+});
+function bindForm(id,type,build){
+$(id).addEventListener("submit",e=>{e.preventDefault();data[type].push({id:uid(),date:today(),...build()});e.target.reset();if(id==="experimentForm")$("xDate").value=today();if(id==="natureForm")$("nDate").value=today();save();alert("资料已保存！")});
+}
+bindForm("knowledgeForm","knowledge",()=>({title:$("kTitle").value.trim(),category:$("kCategory").value,level:$("kLevel").value,concept:$("kConcept").value,principle:$("kPrinciple").value,example:$("kExample").value,keywords:$("kKeywords").value,source:$("kSource").value}));
+bindForm("experimentForm","experiments",()=>({title:$("xTitle").value.trim(),category:$("xCategory").value,date:$("xDate").value,aim:$("xAim").value,hypothesis:$("xHypothesis").value,variables:$("xVariables").value,materials:$("xMaterials").value,steps:$("xSteps").value,observation:$("xObservation").value,conclusion:$("xConclusion").value}));
+bindForm("natureForm","nature",()=>({title:$("nTitle").value.trim(),category:$("nCategory").value,date:$("nDate").value,place:$("nPlace").value,observation:$("nObservation").value,guess:$("nGuess").value,follow:$("nFollow").value}));
+bindForm("scientistForm","scientists",()=>({name:$("cName").value.trim(),field:$("cField").value,country:$("cCountry").value,contribution:$("cContribution").value,discovery:$("cDiscovery").value,source:$("cSource").value}));
+bindForm("questionForm","questions",()=>({title:$("qTitle").value.trim(),category:$("qCategory").value,status:$("qStatus").value,idea:$("qIdea").value,evidence:$("qEvidence").value,answer:$("qAnswer").value,source:$("qSource").value}));
+$("knowledgeSearch").addEventListener("input",renderKnowledge);$("knowledgeFilter").addEventListener("change",renderKnowledge);$("questionSearch").addEventListener("input",renderQuestions);
+document.body.addEventListener("click",e=>{
+const d=e.target.closest("[data-delete]");if(d){del(d.dataset.delete,d.dataset.id);return}
+const q=e.target.closest("[data-questionstatus]");if(q){const x=data.questions.find(a=>a.id===q.dataset.questionstatus);if(!x)return;const s=["待探索","研究中","已解决"];x.status=s[(s.indexOf(x.status)+1)%s.length];save()}
+});
+$("quizForm").addEventListener("submit",e=>{
+e.preventDefault();data.quiz.push({id:uid(),question:$("zQuestion").value.trim(),options:[$("zA").value,$("zB").value,$("zC").value,$("zD").value],answer:$("zAnswer").value,explain:$("zExplain").value});e.target.reset();save();alert("题目已加入题库！");
+});
+function showQuiz(){
+if(!data.quiz.length){$("quizArea").innerHTML=empty("请先添加自己的科学题目。");return}
+currentQuiz=data.quiz[Math.floor(Math.random()*data.quiz.length)];
+$("quizArea").innerHTML=`<div class="item"><strong>${esc(currentQuiz.question)}</strong><div style="margin-top:12px">${currentQuiz.options.map((o,i)=>`<label style="display:block;padding:9px"><input type="radio" name="quizAnswer" value="${"ABCD"[i]}" style="width:auto;margin-right:8px">${"ABCD"[i]}. ${esc(o)}</label>`).join("")}</div><button class="btn" id="checkAnswer">提交答案</button><div id="answerFeedback"></div></div>`;
+$("checkAnswer").addEventListener("click",()=>{
+const chosen=document.querySelector('input[name="quizAnswer"]:checked');
+if(!chosen){alert("请先选择一个答案。");return}
+$("answerFeedback").innerHTML=`<p><b>${chosen.value===currentQuiz.answer?"回答正确！🎉":"再复习一下！"}</b></p><p>正确答案：${currentQuiz.answer}</p><p>${esc(currentQuiz.explain||"暂无解析")}</p>`;
+});
+}
+$("startQuiz").addEventListener("click",showQuiz);$("nextQuiz").addEventListener("click",showQuiz);
+$("saveReflection").addEventListener("click",()=>{data.reflection=$("reflection").value;localStorage.setItem(KEY,JSON.stringify(data));alert("反思已保存！")});
+$("exportBtn").addEventListener("click",()=>{
+const blob=new Blob([JSON.stringify({app:"Learning Paradise V34.0",data},null,2)],{type:"application/json"});
+const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="Learning_Paradise_V34_Backup.json";a.click();URL.revokeObjectURL(u);
+});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{
+const f=e.target.files[0];if(!f)return;
+try{const parsed=JSON.parse(await f.text()),d=parsed.data||parsed;for(const k of ["knowledge","experiments","nature","scientists","questions","quiz"])if(!Array.isArray(d[k]))throw Error("备份缺少 "+k+" 数据");if(!confirm("导入会覆盖当前科学中心资料，确定继续吗？"))return;data={...blank(),...d};save();alert("导入成功！")}catch(err){alert("导入失败："+err.message)}finally{e.target.value=""}
+});
+$("resetBtn").addEventListener("click",()=>{if(!confirm("确定删除科学中心全部资料吗？"))return;if(!confirm("最后确认：重要资料已经备份了吗？"))return;data=blank();save();alert("资料已清空。")});
+$("xDate").value=today();$("nDate").value=today();render();
+})();
+</script>
+</body>
+</html>
