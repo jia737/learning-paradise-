@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paradise | Creative Studio V6.8</title>
+<style>
+:root{--bg:#f5f3ff;--card:#fff;--ink:#302d4d;--muted:#89869e;--main:#7968d8;--soft:#eeeaff;--line:#e9e6f5;--pink:#fceaf1;--green:#e6f6ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#b56eaa,#df9bc0);color:white;padding:26px 20px}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:25px}
+header p{margin:8px 0;opacity:.9}
+.panel{background:white;padding:19px;border-radius:17px;margin:13px 0;box-shadow:0 4px 16px #51458b0b}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:16px;margin:8px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:11px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font-size:14px;font-family:inherit}
+textarea{resize:vertical;line-height:1.6}
+button{border:0;border-radius:11px;padding:11px 15px;background:var(--main);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--main)}
+button.danger{background:#fff0f1;color:#c65365}
+button.green{background:var(--green);color:#27845f}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#f7f5ff;padding:13px;border-radius:12px;text-align:center}
+.stat strong{display:block;color:var(--main);font-size:24px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.muted{font-size:13px;color:var(--muted);line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.art{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff}
+.art-top{height:8px;border-radius:10px;margin:-15px -15px 13px}
+.tag{display:inline-block;background:var(--soft);color:var(--main);padding:5px 9px;border-radius:20px;font-size:12px;margin:2px}
+.track{height:9px;background:#eeecf6;border-radius:20px;overflow:hidden;margin:9px 0}
+.fill{height:100%;background:#c77fb2;border-radius:20px}
+.entry{padding:11px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.grid,.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>🎨 Creative Studio</h1>
+<p>创意工作室 · Create something meaningful.</p>
+<span class="tag">V6.8</span><span class="tag">Creative Space</span>
+</div>
+</header>
+
+<main class="wrap">
+<section class="panel">
+<h2>✨ 创作概览</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span class="muted">全部作品</span></div>
+<div class="stat"><strong id="drafts">0</strong><span class="muted">创作中</span></div>
+<div class="stat"><strong id="finished">0</strong><span class="muted">已完成</span></div>
+<div class="stat"><strong id="ideas">0</strong><span class="muted">灵感收藏</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2 id="formTitle">➕ 创建新作品</h2>
+<label>作品名称</label>
+<input id="name" maxlength="100" placeholder="例如：My First Short Story">
+<div class="grid">
+<div><label>创作类别</label>
+<select id="category">
+<option>写作</option><option>绘画</option><option>平面设计</option>
+<option>编程</option><option>摄影</option><option>音乐</option>
+<option>手工制作</option><option>视频创作</option><option>其他</option>
+</select></div>
+<div><label>作品状态</label>
+<select id="status"><option value="draft">创作中</option><option value="finished">已完成</option><option value="paused">暂时搁置</option></select>
+</div>
+<div><label>开始日期</label><input id="start" type="date"></div>
+<div><label>完成日期（可选）</label><input id="end" type="date"></div>
+</div>
+<label>作品简介</label>
+<textarea id="description" rows="3" placeholder="介绍一下你的作品……"></textarea>
+<label>创作灵感</label>
+<textarea id="inspiration" rows="3" placeholder="这个作品最初来自什么想法？"></textarea>
+<label>标签（用逗号分隔）</label>
+<input id="tags" placeholder="例如：原创, 校园, 插画">
+<label>创作进度（0–100）</label>
+<input id="progress" type="number" min="0" max="100" value="0">
+<div class="actions">
+<button onclick="saveArt()">保存作品</button>
+<button class="secondary" onclick="clearForm()">清空</button>
+<button class="secondary hidden" id="cancel" onclick="cancelEdit()">取消编辑</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>💡 灵感收藏箱</h2>
+<textarea id="ideaInput" rows="2" placeholder="突然想到的新点子？先记录下来……"></textarea>
+<div class="actions"><button onclick="addIdea()">收藏灵感</button></div>
+<div id="ideaList"></div>
+</section>
+
+<section class="panel">
+<h2>🔎 查找作品</h2>
+<div class="grid">
+<div><label>创作类别</label>
+<select id="filterCategory" onchange="renderArts()">
+<option value="">全部类别</option><option>写作</option><option>绘画</option><option>平面设计</option><option>编程</option><option>摄影</option><option>音乐</option><option>手工制作</option><option>视频创作</option><option>其他</option>
+</select></div>
+<div><label>作品状态</label>
+<select id="filterStatus" onchange="renderArts()">
+<option value="">全部状态</option><option value="draft">创作中</option><option value="finished">已完成</option><option value="paused">暂时搁置</option>
+</select></div>
+</div>
+<label>关键词搜索</label>
+<input id="search" oninput="renderArts()" placeholder="搜索作品名称、简介或标签……">
+</section>
+
+<section class="panel">
+<h2>🖼️ 我的作品集</h2>
+<div id="artList" class="cards"></div>
+</section>
+
+<section id="detail" class="panel hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+<h2 id="detailTitle">作品详情</h2>
+<button class="secondary" onclick="closeDetail()">返回</button>
+</div>
+<div id="detailInfo"></div>
+<label>新增创作记录</label>
+<textarea id="logInput" rows="3" placeholder="今天对作品做了什么修改？"></textarea>
+<div class="actions"><button onclick="addLog()">保存创作记录</button></div>
+<h3>📝 创作过程</h3>
+<div id="logList"></div>
+<div class="actions">
+<button class="secondary" onclick="editArt()">编辑作品</button>
+<button class="danger" onclick="deleteArt()">删除作品</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>💾 数据管理</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">导出作品集</button>
+<button class="secondary" onclick="$('file').click()">导入作品集</button>
+<input class="hidden" id="file" type="file" accept=".json,application/json" onchange="importData(event)">
+<button class="danger" onclick="clearAll()">清空全部作品</button>
+</div>
+<p class="muted">作品资料保存在当前浏览器中。建议定期导出备份。</p>
+</section>
+</main>
+<footer>Learning Paradise · Creative Studio V6.8</footer>
+
+<script>
+const KEY="lp_creative_studio_v68";
+const $=id=>document.getElementById(id);
+let arts=[],ideas=[],editingId=null,selectedId=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function today(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"{}");
+  arts=Array.isArray(d.arts)?d.arts:[];
+  ideas=Array.isArray(d.ideas)?d.ideas:[];
+ }catch(e){arts=[];ideas=[]}
+}
+function saveData(){localStorage.setItem(KEY,JSON.stringify({arts,ideas}))}
+function clearForm(){
+ ["name","description","inspiration","tags"].forEach(id=>$(id).value="");
+ $("start").value=today();$("end").value="";
+ $("category").value="写作";$("status").value="draft";$("progress").value=0;
+}
+function saveArt(){
+ const name=$("name").value.trim();
+ if(!name){alert("请填写作品名称。");return}
+ const pct=Number($("progress").value);
+ if(!Number.isFinite(pct)||pct<0||pct>100){alert("进度必须介于 0 到 100。");return}
+ const old=arts.find(a=>a.id===editingId);
+ const art={
+ id:editingId||uid(),name,category:$("category").value,status:$("status").value,
+ start:$("start").value,end:$("end").value,
+ description:$("description").value.trim(),
+ inspiration:$("inspiration").value.trim(),
+ tags:$("tags").value.split(",").map(x=>x.trim()).filter(Boolean),
+ progress:pct,logs:old?.logs||[],created:old?.created||Date.now()
+ };
+ if(editingId){
+  const i=arts.findIndex(a=>a.id===editingId);
+  if(i>=0)arts[i]=art;
+ }else arts.unshift(art);
+ if(art.status==="finished")art.progress=100;
+ saveData();cancelEdit();clearForm();renderAll();
+}
+function renderStats(){
+ $("total").textContent=arts.length;
+ $("drafts").textContent=arts.filter(a=>a.status==="draft").length;
+ $("finished").textContent=arts.filter(a=>a.status==="finished").length;
+ $("ideas").textContent=ideas.length;
+}
+function renderIdeas(){
+ $("ideaList").innerHTML=ideas.length?ideas.map(i=>`
+ <div class="entry">
+ <div>${esc(i.text)}</div><div class="muted">${esc(i.date)}</div>
+ <button class="danger" style="margin-top:7px" onclick="deleteIdea('${i.id}')">删除</button>
+ </div>`).join(""):'<div class="empty">灵感箱还是空的，随时记录你的想法吧。</div>';
+}
+function addIdea(){
+ const text=$("ideaInput").value.trim();
+ if(!text){alert("先写下一条灵感。");return}
+ ideas.unshift({id:uid(),text,date:new Date().toLocaleString()});
+ $("ideaInput").value="";saveData();renderAll();
+}
+function deleteIdea(id){
+ if(!confirm("删除这条灵感？"))return;
+ ideas=ideas.filter(i=>i.id!==id);saveData();renderAll();
+}
+function renderArts(){
+ const cat=$("filterCategory").value,st=$("filterStatus").value,q=$("search").value.trim().toLowerCase();
+ const arr=arts.filter(a=>
+ (!cat||a.category===cat)&&(!st||a.status===st)&&
+ (!q||[a.name,a.description,a.inspiration,...(a.tags||[])].join(" ").toLowerCase().includes(q))
+ );
+ const statusText={draft:"创作中",finished:"已完成",paused:"暂时搁置"};
+ $("artList").innerHTML=arr.length?arr.map(a=>`
+ <article class="art">
+ <div class="art-top" style="background:${a.status==="finished"?"#82bd9d":a.status==="paused"?"#c3b5d9":"#c77fb2"}"></div>
+ <span class="tag">${esc(a.category)}</span><span class="tag">${statusText[a.status]||"创作中"}</span>
+ <h3>${esc(a.name)}</h3>
+ <p class="muted">${esc(a.description||"暂无简介")}</p>
+ <div class="muted">创作进度：${a.status==="finished"?100:Number(a.progress)||0}%</div>
+ <div class="track"><div class="fill" style="width:${a.status==="finished"?100:Number(a.progress)||0}%"></div></div>
+ <div>${(a.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+ <div class="actions"><button onclick="openArt('${a.id}')">查看作品 →</button></div>
+ </article>`).join(""):'<div class="empty">还没有符合条件的作品。创建你的第一个作品吧！</div>';
+}
+function renderAll(){renderStats();renderIdeas();renderArts()}
+function getSelected(){return arts.find(a=>a.id===selectedId)}
+function openArt(id){
+ selectedId=id;renderDetail();$("detail").classList.remove("hidden");
+ $("detail").scrollIntoView({behavior:"smooth"});
+}
+function closeDetail(){selectedId=null;$("detail").classList.add("hidden")}
+function renderDetail(){
+ const a=getSelected();if(!a)return;
+ $("detailTitle").textContent=a.name;
+ $("detailInfo").innerHTML=`
+ <span class="tag">${esc(a.category)}</span>
+ <span class="tag">${esc(a.status==="finished"?"已完成":a.status==="paused"?"暂时搁置":"创作中")}</span>
+ <p>${esc(a.description||"暂无简介")}</p>
+ <p class="muted">创作灵感：${esc(a.inspiration||"未填写")}</p>
+ <p class="muted">开始：${esc(a.start||"未设置")} · 完成：${esc(a.end||"未设置")}</p>
+ <p class="muted">进度：${a.status==="finished"?100:Number(a.progress)||0}%</p>
+ <p>${(a.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</p>`;
+ $("logList").innerHTML=(a.logs||[]).length?a.logs.map(l=>`
+ <div class="entry"><div>${esc(l.text)}</div><div class="muted">${esc(l.date)}</div></div>`).join(""):'<div class="empty">还没有创作记录。</div>';
+}
+function addLog(){
+ const a=getSelected(),text=$("logInput").value.trim();if(!a)return;
+ if(!text){alert("请先填写创作记录。");return}
+ a.logs=a.logs||[];a.logs.unshift({id:uid(),text,date:new Date().toLocaleString()});
+ $("logInput").value="";saveData();renderDetail();
+}
+function editArt(){
+ const a=getSelected();if(!a)return;
+ editingId=a.id;
+ $("name").value=a.name||"";
+ $("category").value=a.category||"写作";
+ $("status").value=a.status||"draft";
+ $("start").value=a.start||"";
+ $("end").value=a.end||"";
+ $("description").value=a.description||"";
+ $("inspiration").value=a.inspiration||"";
+ $("tags").value=(a.tags||[]).join(", ");
+ $("progress").value=a.progress??0;
+ $("formTitle").textContent="📝 编辑作品";
+ $("cancel").classList.remove("hidden");
+ $("formTitle").scrollIntoView({behavior:"smooth"});
+}
+function cancelEdit(){
+ editingId=null;$("formTitle").textContent="➕ 创建新作品";
+ $("cancel").classList.add("hidden");
+}
+function deleteArt(){
+ if(!selectedId||!confirm("确定删除这个作品及其创作记录吗？"))return;
+ arts=arts.filter(a=>a.id!==selectedId);saveData();closeDetail();renderAll();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({app:"Learning Paradise Creative Studio",version:"V6.8",arts,ideas},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="LearningParadise_CreativeStudio.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const d=JSON.parse(reader.result);
+   if(!Array.isArray(d.arts)||!Array.isArray(d.ideas))throw Error();
+   const artIds=new Set(arts.map(a=>a.id)),ideaIds=new Set(ideas.map(i=>i.id));
+   let count=0;
+   d.arts.forEach(a=>{
+    if(a&&a.name&&!artIds.has(a.id)){
+     arts.push({...a,id:a.id||uid(),logs:Array.isArray(a.logs)?a.logs:[],tags:Array.isArray(a.tags)?a.tags:[]});
+     artIds.add(a.id);count++;
+    }
+   });
+   d.ideas.forEach(i=>{
+    if(i&&i.text&&!ideaIds.has(i.id)){
+     ideas.push({...i,id:i.id||uid()});ideaIds.add(i.id);
+    }
+   });
+   saveData();renderAll();alert("导入成功！新增 "+count+" 个作品。");
+  }catch(err){alert("文件格式不正确，无法导入。")}
+  e.target.value="";
+ };
+ reader.readAsText(file);
+}
+function clearAll(){
+ if(!confirm("确定清空全部作品和灵感吗？此操作无法恢复。"))return;
+ arts=[];ideas=[];saveData();closeDetail();cancelEdit();clearForm();renderAll();
+}
+load();clearForm();renderAll();
+</script>
+</body>
+</html>
