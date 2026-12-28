@@ -1,7 +1,557 @@
-learning-paradise-/
-│
-├── index.html
-├── Learning Paradise 原有文件
-│
-└── project-aboard/
-    └── index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ABOARD | AI Tutor</title>
+<style>
+:root {
+  --bg:#080a12;
+  --panel:#101321;
+  --panel2:#171b2d;
+  --border:#282d43;
+  --purple:#9875ff;
+  --blue:#5b9cff;
+  --text:#f0efff;
+  --muted:#9297b1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#0c0f1b;border-right:1px solid var(--border);
+  padding:22px 15px;display:flex;flex-direction:column;flex-shrink:0;
+}
+.logo{font-size:19px;font-weight:800;letter-spacing:1px;padding:8px 10px}
+.logo span{color:var(--purple)}
+.logo small{display:block;color:var(--muted);font-size:10px;margin-top:5px;letter-spacing:3px}
+.section-label{
+  color:#777e9c;font-size:10px;letter-spacing:2px;
+  margin:28px 10px 10px;
+}
+.nav{
+  width:100%;border:0;background:transparent;color:#aeb3cc;
+  padding:12px;border-radius:10px;text-align:left;margin:3px 0;
+  display:flex;gap:12px;align-items:center;
+}
+.nav:hover,.nav.active{background:#211d3c;color:white}
+.nav.active{border:1px solid #514080}
+.nav .ico{width:22px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;color:var(--muted);font-size:11px;padding:15px 10px}
+.main{flex:1;min-width:0;padding:26px 32px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:15px}
+.topbar h1{font-size:24px;margin:0}
+.topbar p{color:var(--muted);font-size:12px;margin:7px 0 0}
+.status{font-size:11px;color:#a9a0ff;background:#211d3c;border:1px solid #514080;padding:8px 12px;border-radius:30px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;max-width:1450px;margin:auto}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px}
+.card h3{font-size:14px;margin:0 0 15px}
+.field{margin-bottom:17px}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+select,input,textarea{
+  width:100%;background:#0a0d18;color:var(--text);
+  border:1px solid var(--border);border-radius:9px;padding:11px;
+  outline:none;
+}
+select:focus,input:focus,textarea:focus{border-color:var(--purple)}
+.modes{display:grid;gap:8px}
+.mode{
+  padding:12px;border:1px solid var(--border);border-radius:10px;
+  background:#0c0f1b;color:#c4c7db;text-align:left;
+}
+.mode:hover,.mode.active{border-color:var(--purple);background:#211d3c;color:white}
+.mode strong{display:block;font-size:12px;margin-bottom:4px}
+.mode small{font-size:10px;color:var(--muted)}
+.chat-card{padding:0;display:flex;flex-direction:column;min-height:690px;overflow:hidden}
+.chat-head{padding:17px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.chat-head strong{font-size:14px}
+.chat-head small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.small-btn{border:1px solid var(--border);background:#15192a;color:#b9bdd2;padding:8px 12px;border-radius:8px;font-size:11px}
+.messages{flex:1;padding:22px;overflow-y:auto;max-height:590px}
+.welcome{text-align:center;padding:55px 15px}
+.welcome .symbol{font-size:42px;margin-bottom:16px}
+.welcome h2{font-size:23px;margin:0 0 10px}
+.welcome p{color:var(--muted);font-size:13px;line-height:1.7}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:22px}
+.suggestion{background:#171a2b;color:#c9c3ff;border:1px solid #393353;padding:10px 13px;border-radius:20px;font-size:11px}
+.message{display:flex;margin-bottom:20px;gap:11px;align-items:flex-start}
+.avatar{width:32px;height:32px;flex-shrink:0;border-radius:10px;background:#292044;display:grid;place-items:center}
+.message.user .avatar{background:#18304b}
+.bubble{max-width:85%;background:#171a2a;border:1px solid var(--border);padding:13px 15px;border-radius:4px 13px 13px 13px;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user{flex-direction:row-reverse}
+.message.user .bubble{background:#20203b;border-color:#49406e;border-radius:13px 4px 13px 13px}
+.message-meta{font-size:10px;color:var(--muted);margin-bottom:5px}
+.composer{border-top:1px solid var(--border);padding:16px 18px;background:#0e1120}
+.composer textarea{resize:vertical;min-height:65px;max-height:160px}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.composer-bottom small{color:var(--muted);font-size:10px}
+.primary{
+  border:0;color:white;font-weight:700;padding:11px 20px;border-radius:9px;
+  background:linear-gradient(110deg,#7654e8,#477fe8);
+}
+.primary:hover{filter:brightness(1.15)}
+.secondary{background:#191d30;border:1px solid var(--border);color:#c6c9dc;padding:10px 14px;border-radius:9px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool-chip{font-size:10px;color:#aaa4d8;background:#19162b;padding:6px 9px;border-radius:20px}
+.page{display:none}
+.page.active{display:block}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:13px}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:23px;margin-top:9px}
+.history-item{padding:13px 0;border-bottom:1px solid var(--border);font-size:12px}
+.history-item small{display:block;color:var(--muted);margin-top:5px}
+.empty{color:var(--muted);font-size:12px;padding:15px 0}
+.settings-row{padding:15px 0;border-bottom:1px solid var(--border)}
+.settings-row p{font-size:11px;color:var(--muted);line-height:1.6}
+.mobile-nav{display:none}
+.notice{font-size:10px;color:#a9a1cb;line-height:1.6;margin-top:15px}
+@media(max-width:900px){
+ .sidebar{width:200px}
+ .main{padding:20px}
+ .layout{grid-template-columns:210px minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .app{display:block}
+ .sidebar{display:none}
+ .main{padding:16px 12px 85px}
+ .topbar h1{font-size:19px}
+ .layout{grid-template-columns:1fr}
+ .chat-card{min-height:600px}
+ .dashboard-grid{grid-template-columns:1fr}
+ .mobile-nav{
+   display:flex;position:fixed;bottom:0;left:0;right:0;
+   background:#0d1020;border-top:1px solid var(--border);
+   justify-content:space-around;padding:9px 4px;z-index:10
+ }
+ .mobile-nav button{background:none;border:0;color:#aeb3cc;font-size:10px}
+ .mobile-nav span{display:block;font-size:17px;margin-bottom:3px}
+ .messages{padding:15px}
+ .welcome{padding:35px 8px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">PROJECT <span>ABOARD</span><small>YOUR AI LEARNING SPACE</small></div>
+
+  <div class="section-label">WORKSPACE</div>
+  <button class="nav active" data-page="tutor"><span class="ico">✦</span> AI Tutor</button>
+  <button class="nav" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+  <button class="nav" data-page="history"><span class="ico">◷</span> Learning History</button>
+
+  <div class="section-label">LEARNING TOOLS</div>
+  <button class="nav" data-page="library"><span class="ico">▤</span> Smart Library</button>
+  <button class="nav" data-page="notes"><span class="ico">✎</span> Smart Notes</button>
+  <button class="nav" data-page="practice"><span class="ico">◇</span> Practice Center</button>
+
+  <div class="section-label">SYSTEM</div>
+  <button class="nav" data-page="settings"><span class="ico">⚙</span> Settings</button>
+
+  <div class="sidebar-bottom">PROJECT ABOARD · VERSION 03.0<br>Local workspace</div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">AI Tutor</h1>
+      <p id="pageSubtitle">Your personal learning assistant.</p>
+    </div>
+    <div class="status">● WORKSPACE ACTIVE</div>
+  </header>
+
+  <section class="page active" id="page-tutor">
+    <div class="layout">
+      <div class="card">
+        <h3>✦ Tutor Configuration</h3>
+
+        <div class="field">
+          <label>SUBJECT</label>
+          <select id="subject">
+            <option>General Learning</option>
+            <option>Mathematics</option>
+            <option>Science</option>
+            <option>English</option>
+            <option>Bahasa Melayu</option>
+            <option>Chinese</option>
+            <option>History</option>
+            <option>Geography</option>
+            <option>Information Technology</option>
+            <option>Law</option>
+            <option>Psychology</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>LEARNING MODE</label>
+          <div class="modes">
+            <button class="mode active" data-mode="Topic Mode">
+              <strong>📖 Topic Mode</strong><small>Learn a topic step by step</small>
+            </button>
+            <button class="mode" data-mode="Homework Mode">
+              <strong>✏️ Homework Mode</strong><small>Understand your exercises</small>
+            </button>
+            <button class="mode" data-mode="Exam Prep Mode">
+              <strong>🎯 Exam Prep Mode</strong><small>Prepare for examinations</small>
+            </button>
+            <button class="mode" data-mode="Free Chat">
+              <strong>💬 Free Chat</strong><small>Ask anything about learning</small>
+            </button>
+            <button class="mode" data-mode="Lesson Recap">
+              <strong>📝 Lesson Recap</strong><small>Review and summarize lessons</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>EXPLANATION LEVEL</label>
+          <select id="level">
+            <option>Beginner</option>
+            <option selected>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>RESPONSE LANGUAGE</label>
+          <select id="language">
+            <option>English</option>
+            <option selected>中文（简体）</option>
+            <option>Bahasa Melayu</option>
+          </select>
+        </div>
+
+        <div class="tools">
+          <span class="tool-chip">STEP-BY-STEP</span>
+          <span class="tool-chip">EXPLANATIONS</span>
+          <span class="tool-chip">REVIEW</span>
+        </div>
+        <p class="notice">Your preferences are saved on this device.</p>
+      </div>
+
+      <div class="card chat-card">
+        <div class="chat-head">
+          <div><strong>AI Learning Conversation</strong><small id="modeLabel">Topic Mode · General Learning</small></div>
+          <button class="small-btn" id="clearChat">Clear Chat</button>
+        </div>
+
+        <div class="messages" id="messages">
+          <div class="welcome" id="welcome">
+            <div class="symbol">✦</div>
+            <h2>What would you like to learn?</h2>
+            <p>Your learning space is ready.<br>Choose a subject and start a conversation.</p>
+            <div class="suggestions">
+              <button class="suggestion">Explain a difficult concept</button>
+              <button class="suggestion">Help me revise a chapter</button>
+              <button class="suggestion">Create a study summary</button>
+              <button class="suggestion">Give me an example</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea id="prompt" placeholder="Type your question here..."></textarea>
+          <div class="composer-bottom">
+            <small>Enter to send · Shift + Enter for new line</small>
+            <button class="primary" id="send">Send ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-dashboard">
+    <div class="card">
+      <h3>Welcome to PROJECT ABOARD</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.8">
+        Your personal learning workspace. Continue learning, review your activity and build your knowledge.
+      </p>
+    </div>
+    <div class="dashboard-grid">
+      <div class="stat"><small>CHAT MESSAGES</small><strong id="statMessages">0</strong></div>
+      <div class="stat"><small>ACTIVE SUBJECT</small><strong id="statSubject" style="font-size:17px">None</strong></div>
+      <div class="stat"><small>LEARNING SESSIONS</small><strong id="statSessions">0</strong></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Quick Access</h3>
+      <button class="primary" onclick="showPage('tutor')">Open AI Tutor ↗</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-history">
+    <div class="card">
+      <h3>Learning History</h3>
+      <div id="historyList" class="empty">No learning history yet.</div>
+      <button class="secondary" id="exportHistory">Export History JSON</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-library">
+    <div class="card">
+      <h3>Smart Library</h3>
+      <p style="color:var(--muted);font-size:12px">This module will be developed in Phase 04.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-notes">
+    <div class="card">
+      <h3>Smart Notes</h3>
+      <p style="color:var(--muted);font-size:12px">This module will be developed in Phase 05.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-practice">
+    <div class="card">
+      <h3>Practice Center</h3>
+      <p style="color:var(--muted);font-size:12px">This module will be developed in Phase 06.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-settings">
+    <div class="card">
+      <h3>Workspace Settings</h3>
+      <div class="settings-row">
+        <strong style="font-size:13px">Local Storage</strong>
+        <p>Conversation history and preferences are stored in this browser on this device.</p>
+      </div>
+      <div class="settings-row">
+        <strong style="font-size:13px">Export Workspace</strong>
+        <p>Download your locally saved learning history.</p>
+        <button class="secondary" id="exportSettings">Export Data</button>
+      </div>
+      <div class="settings-row">
+        <strong style="font-size:13px">Clear Workspace Data</strong>
+        <p>Remove locally stored conversations and settings. This cannot be undone.</p>
+        <button class="secondary" id="clearData">Clear Local Data</button>
+      </div>
+      <div class="settings-row">
+        <strong style="font-size:13px">AI Connection</strong>
+        <p>AI responses are currently demonstration responses. A secure server connection is required for a real AI tutor.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <button onclick="showPage('tutor')"><span>✦</span>Tutor</button>
+  <button onclick="showPage('dashboard')"><span>▦</span>Home</button>
+  <button onclick="showPage('history')"><span>◷</span>History</button>
+  <button onclick="showPage('settings')"><span>⚙</span>Settings</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "aboard_phase03_data";
+
+let state = {
+  mode:"Topic Mode",
+  messages:[],
+  history:[],
+  sessions:0
+};
+
+function loadData(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved) state={...state,...JSON.parse(saved)};
+  }catch(e){console.warn("Could not load saved data",e)}
+}
+function saveData(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+  catch(e){alert("Unable to save data. Browser storage may be full.")}
+}
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $("page-"+name).classList.add("active");
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  const titles={
+    tutor:["AI Tutor","Your personal learning assistant."],
+    dashboard:["Dashboard","Your learning workspace overview."],
+    history:["Learning History","Review your previous learning sessions."],
+    library:["Smart Library","Your learning materials."],
+    notes:["Smart Notes","Your personal study notes."],
+    practice:["Practice Center","Test and strengthen your knowledge."],
+    settings:["Settings","Manage your local workspace."]
+  };
+  $("pageTitle").textContent=titles[name][0];
+  $("pageSubtitle").textContent=titles[name][1];
+  refreshStats();
+}
+
+document.querySelectorAll(".nav").forEach(b=>{
+  b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+document.querySelectorAll(".mode").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    state.mode=b.dataset.mode;
+    updateModeLabel();
+    saveData();
+  });
+});
+
+function updateModeLabel(){
+  $("modeLabel").textContent=state.mode+" · "+$("subject").value;
+}
+$("subject").addEventListener("change",updateModeLabel);
+
+function addMessage(role,text){
+  const welcome=$("welcome");
+  if(welcome) welcome.remove();
+  const wrapper=document.createElement("div");
+  wrapper.className="message "+role;
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=role==="user"?"U":"✦";
+  const content=document.createElement("div");
+  const meta=document.createElement("div");
+  meta.className="message-meta";
+  meta.textContent=role==="user"?"YOU":"AI TUTOR · DEMO";
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+  content.append(meta,bubble);
+  wrapper.append(avatar,content);
+  $("messages").appendChild(wrapper);
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function makeDemoResponse(question){
+  const subject=$("subject").value;
+  const mode=state.mode;
+  const level=$("level").value;
+  const lang=$("language").value;
+
+  if(lang==="中文（简体）"){
+    return "【AI Tutor 演示模式】\n\n"+
+    "科目："+subject+"\n"+
+    "学习模式："+mode+"\n"+
+    "程度："+level+"\n\n"+
+    "你提出的问题：\n"+question+"\n\n"+
+    "建议学习步骤：\n"+
+    "1. 先确认这个问题涉及的核心概念。\n"+
+    "2. 将复杂内容拆分成几个简单部分。\n"+
+    "3. 使用例子理解每个部分。\n"+
+    "4. 尝试自己解释一次，检查是否真正理解。\n"+
+    "5. 最后进行练习和复习。\n\n"+
+    "注意：目前这是界面演示回复，并非真实 AI 生成的学科答案。完成安全的 AI API 后端连接后，才能进行真正的个性化教学。";
+  }
+  if(lang==="Bahasa Melayu"){
+    return "【Mod Demonstrasi AI Tutor】\n\n"+
+    "Subjek: "+subject+"\nMod: "+mode+"\nTahap: "+level+
+    "\n\nSoalan anda:\n"+question+
+    "\n\nCadangan langkah pembelajaran:\n1. Kenal pasti konsep utama.\n2. Bahagikan topik kepada bahagian kecil.\n3. Gunakan contoh.\n4. Terangkan semula dengan ayat sendiri.\n5. Buat latihan untuk mengukuhkan pemahaman.\n\nIni ialah jawapan demonstrasi, bukan jawapan AI sebenar.";
+  }
+  return "【AI Tutor Demo Mode】\n\n"+
+    "Subject: "+subject+"\nMode: "+mode+"\nLevel: "+level+
+    "\n\nYour question:\n"+question+
+    "\n\nSuggested learning steps:\n1. Identify the main concept.\n2. Break it into smaller parts.\n3. Study practical examples.\n4. Explain the concept in your own words.\n5. Complete practice questions.\n\nThis is a demonstration response, not a real AI-generated answer. A secure AI backend is required for actual tutoring.";
+}
+
+function sendMessage(){
+  const text=$("prompt").value.trim();
+  if(!text)return;
+  const subject=$("subject").value;
+  addMessage("user",text);
+  state.messages.push({role:"user",text,subject,mode:state.mode,time:new Date().toISOString()});
+  $("prompt").value="";
+  const reply=makeDemoResponse(text);
+  setTimeout(()=>{
+    addMessage("assistant",reply);
+    state.messages.push({role:"assistant",text:reply,subject,mode:state.mode,time:new Date().toISOString()});
+    state.history.unshift({
+      question:text,subject,mode:state.mode,
+      time:new Date().toLocaleString()
+    });
+    state.sessions++;
+    saveData();
+    refreshStats();
+  },250);
+  saveData();
+  refreshStats();
+}
+
+$("send").addEventListener("click",sendMessage);
+$("prompt").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();sendMessage();
+  }
+});
+$("clearChat").addEventListener("click",()=>{
+  if(!confirm("Clear the current conversation?"))return;
+  state.messages=[];
+  $("messages").innerHTML=
+  '<div class="welcome" id="welcome"><div class="symbol">✦</div><h2>What would you like to learn?</h2><p>Your learning space is ready.<br>Choose a subject and start a conversation.</p></div>';
+  saveData();refreshStats();
+});
+
+document.querySelectorAll(".suggestion").forEach(b=>{
+  b.addEventListener("click",()=>{
+    $("prompt").value=b.textContent;
+    $("prompt").focus();
+  });
+});
+
+function refreshStats(){
+  $("statMessages").textContent=state.messages.filter(m=>m.role==="user").length;
+  $("statSubject").textContent=$("subject").value;
+  $("statSessions").textContent=state.sessions;
+  const list=$("historyList");
+  if(!state.history.length){
+    list.textContent="No learning history yet.";
+    list.className="empty";
+  }else{
+    list.className="";
+    list.innerHTML="";
+    state.history.forEach(item=>{
+      const row=document.createElement("div");
+      row.className="history-item";
+      const title=document.createElement("strong");
+      title.textContent=item.subject+" · "+item.mode;
+      const detail=document.createElement("small");
+      detail.textContent=item.question+" — "+item.time;
+      row.append(title,detail);
+      list.appendChild(row);
+    });
+  }
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="project-aboard-backup.json";
+  a.click();URL.revokeObjectURL(url);
+}
+$("exportHistory").addEventListener("click",exportData);
+$("exportSettings").addEventListener("click",exportData);
+
+$("clearData").addEventListener("click",()=>{
+  if(!confirm("Permanently clear all locally saved PROJECT ABOARD data?"))return;
+  localStorage.removeItem(STORAGE_KEY);
+  state={mode:"Topic Mode",messages:[],history:[],sessions:0};
+  location.reload();
+});
+
+loadData();
+document.querySelectorAll(".mode").forEach(b=>{
+  b.classList.toggle("active",b.dataset.mode===state.mode);
+});
+updateModeLabel();
+refreshStats();
+</script>
+</body>
+</html>
